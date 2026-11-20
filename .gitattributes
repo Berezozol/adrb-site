@@ -1,0 +1,7 @@
+# Единые окончания строк: генерируемые файлы (openapi.json, schema.d.ts, sr-latn.json)
+# сравниваются в CI на Linux, поэтому в репозитории всегда LF.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.pdf binary
