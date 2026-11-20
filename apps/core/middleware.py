@@ -1,0 +1,161 @@
+"""Middleware that renders the Cyrillic site in Latin script for the sr-latn language."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Callable
+
+from django.http import HttpRequest, HttpResponse
+from django.utils import translation
+
+from .transliteration import cyr_to_lat
+
+LATIN_LANGUAGE = "sr-latn"
+
+# Attributes whose values are human-readable text.
+_TEXT_ATTRS = frozenset({"title", "alt", "aria-label", "placeholder"})
+# Elements whose content is copied as is (raw text; the closing tag is found by search).
+_RAW_TEXT_TAGS = frozenset({"script", "style", "textarea"})
+# Elements whose whole subtree is copied as is (may contain nested markup).
+_VERBATIM_TAGS = frozenset({"pre", "code"})
+
+_TOKEN_RE = re.compile(
+    r"""
+    (?P<comment><!--.*?-->)
+    |(?P<decl><![^>]*>)
+    |(?P<pi><\?.*?>)
+    |(?P<end></\s*(?P<end_name>[a-zA-Z][^\s>/]*)[^>]*>)
+    |(?P<start><(?P<start_name>[a-zA-Z][^\s/>]*)(?:"[^"]*"|'[^']*'|[^'">])*>)
+    """,
+    re.VERBOSE | re.DOTALL,
+)
+_ATTR_RE = re.compile(
+    r"""(?P<head>[\s/]+(?P<name>[^\s=/>"']+)\s*=\s*)(?P<value>"[^"]*"|'[^']*'|[^\s"'>]+)"""
+)
+
+
+_BARE_AMP_RE = re.compile(r"&(?!(?:#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);)")
+_OG_TEXT_PROPERTIES = frozenset({"og:title", "og:description", "og:site_name"})
+
+
+def _to_latin_text(text: str) -> str:
+    """Transliterate text. A bare "&" is escaped first, so that transliteration can never
+    turn something like "&лт;" into the entity "&lt;"."""
+    return cyr_to_lat(_BARE_AMP_RE.sub("&amp;", text))
+
+
+def _transliterate_value(raw: str) -> str:
+    """Transliterate an attribute value, keeping its quotes."""
+    if raw[:1] in {'"', "'"}:
+        return raw[0] + _to_latin_text(raw[1:-1]) + raw[-1]
+    return _to_latin_text(raw)
+
+
+def _json_ld_to_latin(body: str) -> str:
+    """Transliterate JSON-LD and escape markup characters so the script cannot be closed."""
+    return cyr_to_lat(body).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+
+
+def _unquote(raw: str) -> str:
+    return raw[1:-1] if raw[:1] in {'"', "'"} else raw
+
+
+def _rewrite_start_tag(tag: str, name: str) -> str:
+    """Transliterate the text-bearing attributes of a start tag, leaving the rest untouched."""
+    lname = name.lower()
+    attrs = {m["name"].lower(): _unquote(m["value"]).lower() for m in _ATTR_RE.finditer(tag)}
+    translate_content = lname == "meta" and (
+        attrs.get("name") == "description" or attrs.get("property", "") in _OG_TEXT_PROPERTIES
+    )
+
+    def repl(m: re.Match[str]) -> str:
+        attr = m["name"].lower()
+        if attr in _TEXT_ATTRS or (translate_content and attr == "content"):
+            return m["head"] + _transliterate_value(m["value"])
+        return m.group(0)
+
+    return _ATTR_RE.sub(repl, tag)
+
+
+def _is_json_ld(tag: str, name: str) -> bool:
+    if name != "script":
+        return False
+    return any(
+        m["name"].lower() == "type"
+        and _unquote(m["value"]).strip().lower() == "application/ld+json"
+        for m in _ATTR_RE.finditer(tag)
+    )
+
+
+def html_to_latin(html: str) -> str:
+    """Transliterate text nodes and human-readable attributes of an HTML document.
+
+    Tag and attribute names, href/src and other attributes, <script>, <style>, <textarea>,
+    <pre> and <code> content stay unchanged, except <script type="application/ld+json">.
+    Entities are preserved as they are.
+    """
+    out: list[str] = []
+    pos = 0
+    verbatim_depth = 0
+    n = len(html)
+    while pos < n:
+        lt = html.find("<", pos)
+        if lt == -1:
+            text = html[pos:]
+            out.append(text if verbatim_depth else _to_latin_text(text))
+            break
+        if lt > pos:
+            text = html[pos:lt]
+            out.append(text if verbatim_depth else _to_latin_text(text))
+        m = _TOKEN_RE.match(html, lt)
+        if m is None:
+            # A stray "<" that does not open markup: ordinary text.
+            out.append("<" if verbatim_depth else "&lt;")
+            pos = lt + 1
+            continue
+        pos = m.end()
+        token = m.group(0)
+        if m["start"] is not None:
+            name = m["start_name"].lower()
+            if verbatim_depth:
+                out.append(token)
+                if name in _VERBATIM_TAGS and not token.rstrip(">").endswith("/"):
+                    verbatim_depth += 1
+                continue
+            out.append(_rewrite_start_tag(token, name))
+            if name in _RAW_TEXT_TAGS and not token.endswith("/>"):
+                close = re.compile(rf"</{name}[\s>/]", re.IGNORECASE).search(html, pos)
+                end = close.start() if close else n
+                body = html[pos:end]
+                # JSON-LD is data for crawlers: <, > and & are escaped as \u escapes.
+                out.append(_json_ld_to_latin(body) if _is_json_ld(token, name) else body)
+                pos = end
+            elif name in _VERBATIM_TAGS and not token.endswith("/>"):
+                verbatim_depth = 1
+        else:
+            if m["end"] is not None and verbatim_depth and m["end_name"].lower() in _VERBATIM_TAGS:
+                verbatim_depth -= 1
+            out.append(token)
+    return "".join(out)
+
+
+class LatinScriptMiddleware:
+    """Transliterate finished HTML responses when the active language is sr-latn."""
+
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
+        self.get_response = get_response
+
+    def __call__(self, request: HttpRequest) -> HttpResponse:
+        response = self.get_response(request)
+        # Only URLs under the /sr-latn/ prefix are transliterated (never /admin/, /health, ...).
+        if translation.get_language_from_path(request.path_info) != LATIN_LANGUAGE:
+            return response
+        if getattr(response, "streaming", False):
+            return response
+        if not response.get("Content-Type", "").lower().startswith("text/html"):
+            return response
+        charset = response.charset or "utf-8"
+        response.content = html_to_latin(response.content.decode(charset)).encode(charset)
+        if response.has_header("Content-Length"):
+            response["Content-Length"] = str(len(response.content))
+        return response

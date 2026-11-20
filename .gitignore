@@ -10,15 +10,11 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .pytest_cache/
-backend/staticfiles/
-backend/media/
+staticfiles/
+test-results/
+playwright-report/
+media/
 
-# node
-node_modules/
-.next/
-out/
-*.tsbuildinfo
-next-env.d.ts
 
 # прочее
 .DS_Store

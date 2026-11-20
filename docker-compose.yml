@@ -1,0 +1,63 @@
+# Production-like ADRB stack (demo / production).
+# Requires .env (see .env.example). Port 8000 is never published on the host.
+# Only caddy is reachable, on 127.0.0.1:${ADRB_HTTP_PORT:-8180}.
+name: adrb
+
+x-app: &app
+  build:
+    context: .
+    target: prod
+  env_file: .env
+  restart: unless-stopped
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  web:
+    <<: *app
+    command: sh -c "python manage.py migrate --noinput && gunicorn config.wsgi:application -b 0.0.0.0:8000 --workers 3 --access-logfile -"
+    volumes:
+      - adrb_media:/app/media
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).status == 200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  scheduler:
+    <<: *app
+    command: supercronic /app/infra/crontab
+    volumes:
+      - adrb_media:/app/media
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    restart: unless-stopped
+    volumes:
+      - adrb_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${ADRB_HTTP_PORT:-8180}:80"
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - adrb_media:/srv/media:ro
+    depends_on:
+      - web
+
+volumes:
+  adrb_pgdata:
+  adrb_media:

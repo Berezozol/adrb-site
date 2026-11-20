@@ -1,0 +1,57 @@
+# Dev environment for the ADRB site.
+# Start:    docker compose -f docker-compose.dev.yml up --build
+# URLs:     http://localhost:8100/sr/   http://localhost:8100/admin/
+# Tests:    docker compose -f docker-compose.dev.yml exec -T web python -m pytest -q tests
+#            docker compose -f docker-compose.dev.yml exec -T web python -m pytest e2e
+# Port 8000 is never published on the host (used by Mars API); the DB port is not exposed.
+name: adrb-dev
+
+x-web-env: &web-env
+  DJANGO_SETTINGS_MODULE: config.settings.dev
+  DATABASE_URL: postgres://adrb:adrb@db:5432/adrb
+
+services:
+  web:
+    build:
+      context: .
+      target: dev
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "127.0.0.1:8100:8000"
+    volumes:
+      - .:/app
+      - /app/.venv
+    environment: *web-env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: adrb
+      POSTGRES_USER: adrb
+      POSTGRES_PASSWORD: adrb
+    volumes:
+      - adrb_dev_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U adrb -d adrb"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  scheduler:
+    build:
+      context: .
+      target: dev
+    command: supercronic /app/infra/crontab
+    volumes:
+      - .:/app
+      - /app/.venv
+    environment: *web-env
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  adrb_dev_pgdata:

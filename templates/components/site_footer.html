@@ -1,0 +1,28 @@
+{% load i18n %}<footer class="site-footer" data-testid="site-footer">
+  <div class="container">
+    <div class="cols">
+      <section aria-labelledby="f-name">
+        <h2 id="f-name">{{ site_settings.society_name }}</h2>
+        <p>{% translate "The oldest astronomical society in the Balkans" %}</p>
+      </section>
+      <section aria-labelledby="f-contact">
+        <h2 id="f-contact">{% translate "Contact" %}</h2>
+        <address>
+          {% if site_settings.address %}{{ site_settings.address }}<br>{% endif %}
+          {% if site_settings.phone %}<a href="{{ site_settings.phone_href }}">{{ site_settings.phone }}</a><br>{% endif %}
+          {% if site_settings.email %}<a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a>{% endif %}
+        </address>
+      </section>
+      {% if site_settings.facebook_url or site_settings.instagram_url %}
+      <section aria-labelledby="f-social">
+        <h2 id="f-social">{% translate "Social media" %}</h2>
+        <ul>
+          {% if site_settings.facebook_url %}<li><a href="{{ site_settings.facebook_url }}" rel="noopener">Facebook</a></li>{% endif %}
+          {% if site_settings.instagram_url %}<li><a href="{{ site_settings.instagram_url }}" rel="noopener">Instagram</a></li>{% endif %}
+        </ul>
+      </section>
+      {% endif %}
+    </div>
+    <p class="since">{% translate "Since 1934" %}</p>
+  </div>
+</footer>

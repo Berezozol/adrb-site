@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block content %}
+<section class="home-hero" data-testid="home-hero" aria-labelledby="hero-title">
+  <div class="container">
+    <p class="est">{% translate "Since 1934" %}</p>
+    <h1 id="hero-title">{{ site_settings.society_name }}</h1>
+    <p class="lead">{% translate "The oldest astronomical society in the Balkans" %}</p>
+    <div class="cta"><a class="btn" href="#visit">{% translate "Visit us" %}</a></div>
+  </div>
+</section>
+<div class="container">
+  <section class="block" id="visit" aria-labelledby="visit-title">
+    <h2 id="visit-title">{% translate "Visit us" %}</h2>
+    <div class="card">
+      <dl class="contact-list">
+        {% if site_settings.address %}<div class="row"><dt>{% translate "Address" %}</dt><dd>{{ site_settings.address }}</dd></div>{% endif %}
+        {% if site_settings.phone %}<div class="row"><dt>{% translate "Phone" %}</dt><dd><a href="{{ site_settings.phone_href }}">{{ site_settings.phone }}</a></dd></div>{% endif %}
+        {% if site_settings.email %}<div class="row"><dt>{% translate "E-mail" %}</dt><dd><a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a></dd></div>{% endif %}
+      </dl>
+    </div>
+  </section>
+  <section class="block" id="soon" aria-labelledby="soon-title">
+    <h2 id="soon-title">{% translate "Coming soon" %}</h2>
+    <ul class="soon-list">
+      <li>{% translate "Forecast for observing" %}</li>
+      <li>{% translate "Mars today" %}</li>
+      <li>{% translate "Sky over Belgrade tonight" %}</li>
+      <li>{% translate "Events" %}</li>
+      <li>{% translate "Blog" %}</li>
+    </ul>
+  </section>
+</div>
+{% endblock %}

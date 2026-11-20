@@ -7,7 +7,7 @@ argument-hint: "[fast — без e2e]"
 Проверки идут в контейнере `web` из `docker-compose.dev.yml`: на этой машине Windows Application Control блокирует бинарные модули Python из venv, поэтому нативный Python не используем. Аргументы: $ARGUMENTS
 
 ## 1. Окружение
-- `docker compose -f docker-compose.dev.yml ps` — если `web` и `db` не запущены: `docker compose -f docker-compose.dev.yml up -d --build` и дождись `/health` (`curl -sf http://localhost:8000/health`).
+- `docker compose -f docker-compose.dev.yml ps` — если `web` и `db` не запущены: `docker compose -f docker-compose.dev.yml up -d --build` и дождись `/health` (`curl -sf http://localhost:8100/health`).
 
 ## 2. Проверки
 Префикс каждой команды: `docker compose -f docker-compose.dev.yml exec -T web`.

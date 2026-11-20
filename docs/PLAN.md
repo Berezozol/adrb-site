@@ -17,17 +17,17 @@
 
 ## Этап 0. Каркас монолита
 Переход с каркаса Wagtail + Next.js (сделан 2026-11-17) на Django-монолит.
-- [ ] ADR 0001–0003 (`docs/adr/`): монолит, команды по расписанию вместо Celery, латиница через транслитерацию ответа
-- [ ] Структура из `ARCHITECTURE.md` §3: `config/`, `apps/`, `templates/`, `static/`, `locale/`, `tests/`, `e2e/` в корне репозитория; убрать Wagtail, wagtail-localize, Django Ninja, Celery, Redis, `frontend/` (Next.js)
-- [ ] Перенести из старого каркаса: настройки через env, транслитерацию с тестами, `SiteSettings`, Docker, CI
-- [ ] i18n: `i18n_patterns` для `sr`, `sr-latn`, `en`; middleware транслитерации ответа для `sr-latn`; переключатель языка
-- [ ] `django-modeltranslation` подключён; тема админки — решение (штатная или Unfold) с ADR
-- [ ] Базовый шаблон: шапка с навигацией, подвал с контактами из `SiteSettings`, светлая и тёмная тема; главная-заглушка
-- [ ] `designer`: макеты главной и страницы раздела (`design/`) — по ним `frontend-dev` делает базовый шаблон
-- [ ] `GET /health` с проверкой БД
-- [ ] Docker Compose: `web`, `db`, `scheduler` (пустое расписание), `caddy`; dev-режим с автоперезагрузкой
-- [ ] pytest (unit, integration, views) и Playwright (`e2e/`) подключены, по одному тесту на слой; CI: ruff, mypy, `makemigrations --check`, pytest, e2e, сборка образа
-- [ ] README (на английском): что это, как поднять, как запустить тесты
+- [x] ADR 0001–0003 (`docs/adr/`): монолит, команды по расписанию вместо Celery, латиница через транслитерацию ответа
+- [x] Структура из `ARCHITECTURE.md` §3: `config/`, `apps/`, `templates/`, `static/`, `locale/`, `tests/`, `e2e/` в корне репозитория; убрать Wagtail, wagtail-localize, Django Ninja, Celery, Redis, `frontend/` (Next.js)
+- [x] Перенести из старого каркаса: настройки через env, транслитерацию с тестами, `SiteSettings`, Docker, CI
+- [x] i18n: `i18n_patterns` для `sr`, `sr-latn`, `en`; middleware транслитерации ответа для `sr-latn`; переключатель языка
+- [x] `django-modeltranslation` подключён; тема админки — решение (штатная или Unfold) с ADR
+- [x] Базовый шаблон: шапка с навигацией, подвал с контактами из `SiteSettings`, светлая и тёмная тема; главная-заглушка
+- [x] `designer`: макеты главной и страницы раздела (`design/`) — по ним `frontend-dev` делает базовый шаблон
+- [x] `GET /health` с проверкой БД
+- [x] Docker Compose: `web`, `db`, `scheduler` (пустое расписание), `caddy`; dev-режим с автоперезагрузкой
+- [x] pytest (unit, integration, views) и Playwright (`e2e/`) подключены, по одному тесту на слой; CI: ruff, mypy, `makemigrations --check`, pytest, e2e, сборка образа
+- [x] README (на английском): что это, как поднять, как запустить тесты
 
 **Готово, когда:** `docker compose up` → главная открывается на `/sr/`, `/sr-latn/`, `/en/`; админка доступна; `pytest` и e2e зелёные в контейнере и в CI; в репозитории нет Wagtail, Next.js, Celery.
 
@@ -88,6 +88,7 @@
 ## Этап 7. Демо-выкладка и показ правлению
 - [ ] `devops`: выкладка на ноутбук рядом с Mars API (Docker Compose, Tailscale Funnel, отдельный хост), бэкапы БД, скилл `/release`
 - [ ] `security-reviewer`: проверка публичной поверхности (админка, формы, заголовки, секреты)
+- [ ] Из ревью этапа 0: Caddy за Funnel — `X-Forwarded-Proto https`, site-блок по имени демо-хоста, `ALLOWED_HOSTS`/`CSRF_TRUSTED_ORIGINS` ровно под него (иначе бесконечный редирект `SECURE_SSL_REDIRECT`); `/admin/` не публиковать через Funnel (только tailnet) или — лимит попыток входа и 2FA; HSTS; CSP (сначала Report-Only; inline-скрипт темы — в файл или hash; htmx без eval); `Permissions-Policy` шире; actions и базовые образы закреплены по SHA/digest; `pip-audit` в CI и перед выкладкой; `check --deploy --fail-level WARNING` в `/release`; `SITE_URL` из окружения для canonical/og/JSON-LD
 - [ ] Отчёт о тестах как витрина: покрытие, отчёт Playwright, бейджи CI в README
 - [ ] Доступность (axe), Lighthouse ≥ 90 на мобильном
 - [ ] Короткая презентация для правления: что умеет сайт, как волонтёры ведут контент, чем лучше старого
@@ -114,3 +115,4 @@
 ## Журнал этапов
 - 2026-11-17 — каркас Wagtail + Next.js (прошлая архитектура): Django + Wagtail + Ninja API, Next.js с тремя языками, Docker, CI. Переделывается на этапе 0.
 - 2026-11-20 — выбран Django-монолит; команда ролей, скиллы, план, приватный репозиторий.
+- 2026-11-21 — **этап 0 закрыт** (CI — после пуша). Django-монолит в корне: `config/`, `apps/core` (SiteSettings с переводами, `LatinScriptMiddleware` по префиксу `/sr-latn/` с защитой от создания разметки, `/health`), шаблоны и CSS по макетам `design/`, переводы `locale/sr`; Docker (dev `127.0.0.1:8100`, prod-подобный стек за Caddy `127.0.0.1:8180`), CI; ADR 0001–0004. Удалены Wagtail, Ninja, Celery, Redis, Next.js. Проверки: pytest 110 (unit 55, integration 15, views 40), e2e 11, ruff, mypy strict, `check --deploy` — только W004/W008 (до этапа 7). Ревью: 2 круга до APPROVE; security — без CRITICAL/HIGH, M1–M3 исправлены, остальное — в этапе 7. Известное: тест обратимости миграций мешает параллельному прогону pytest на той же тестовой БД.

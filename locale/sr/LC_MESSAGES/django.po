@@ -1,0 +1,161 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: adrb\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-21 00:29+0100\n"
+"PO-Revision-Date: 2026-11-21 00:30+0100\n"
+"Last-Translator: ADRB\n"
+"Language-Team: ADRB\n"
+"Language: sr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: apps/core/admin.py:14
+msgid "Contacts"
+msgstr "Контакти"
+
+#: apps/core/admin.py:15
+msgid "Requisites"
+msgstr "Подаци о друштву"
+
+#: apps/core/admin.py:16
+msgid "Social networks"
+msgstr "Друштвене мреже"
+
+#: apps/core/admin.py:17
+msgid "Location"
+msgstr "Локација"
+
+#: apps/core/apps.py:8
+msgid "Core"
+msgstr "Основно"
+
+#: apps/core/models.py:15
+msgid "Society name"
+msgstr "Назив друштва"
+
+#: apps/core/models.py:16 templates/home.html:17
+msgid "Address"
+msgstr "Адреса"
+
+#: apps/core/models.py:17 templates/home.html:18
+msgid "Phone"
+msgstr "Телефон"
+
+#: apps/core/models.py:18 templates/home.html:19
+msgid "E-mail"
+msgstr "Е-пошта"
+
+#: apps/core/models.py:19
+msgid "Bank account"
+msgstr "Текући рачун"
+
+#: apps/core/models.py:20
+msgid "Tax ID (PIB)"
+msgstr "ПИБ"
+
+#: apps/core/models.py:21
+msgid "Registration number"
+msgstr "Матични број"
+
+#: apps/core/models.py:22
+msgid "Facebook"
+msgstr "Фејсбук"
+
+#: apps/core/models.py:23
+msgid "Instagram"
+msgstr "Инстаграм"
+
+#: apps/core/models.py:25
+msgid "Observatory latitude"
+msgstr "Географска ширина опсерваторије"
+
+#: apps/core/models.py:28
+msgid "Observatory longitude"
+msgstr "Географска дужина опсерваторије"
+
+#: apps/core/models.py:32 apps/core/models.py:33 apps/core/models.py:36
+msgid "Site settings"
+msgstr "Подешавања сајта"
+
+#: templates/base.html:8 templates/base.html:12
+#: templates/components/site_footer.html:6 templates/home.html:8
+msgid "The oldest astronomical society in the Balkans"
+msgstr "Најстарије астрономско друштво на Балкану"
+
+#: templates/base.html:30
+msgid "Skip to content"
+msgstr "Пређи на садржај"
+
+#: templates/components/language_switcher.html:1
+msgid "Language"
+msgstr "Језик"
+
+#: templates/components/site_footer.html:9
+msgid "Contact"
+msgstr "Контакт"
+
+#: templates/components/site_footer.html:18
+msgid "Social media"
+msgstr "Друштвене мреже"
+
+#: templates/components/site_footer.html:26 templates/home.html:6
+msgid "Since 1934"
+msgstr "Од 1934. године"
+
+#: templates/components/site_header.html:3
+msgid "ADRB"
+msgstr "АДРБ"
+
+#: templates/components/site_header.html:7
+msgid "Menu"
+msgstr "Мени"
+
+#: templates/components/site_header.html:9
+msgid "Main navigation"
+msgstr "Главна навигација"
+
+#: templates/components/site_header.html:11
+msgid "Home"
+msgstr "Почетна"
+
+#: templates/components/site_header.html:12 templates/home.html:9
+#: templates/home.html:14
+msgid "Visit us"
+msgstr "Посетите нас"
+
+#: templates/components/site_header.html:13 templates/home.html:24
+msgid "Coming soon"
+msgstr "Ускоро"
+
+#: templates/components/theme_toggle.html:1
+msgid "Dark theme"
+msgstr "Тамна тема"
+
+#: templates/home.html:26
+msgid "Forecast for observing"
+msgstr "Прогноза за посматрање"
+
+#: templates/home.html:27
+msgid "Mars today"
+msgstr "Марс данас"
+
+#: templates/home.html:28
+msgid "Sky over Belgrade tonight"
+msgstr "Небо над Београдом вечерас"
+
+#: templates/home.html:29
+msgid "Events"
+msgstr "Догађаји"
+
+#: templates/home.html:30
+msgid "Blog"
+msgstr "Блог"

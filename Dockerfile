@@ -1,0 +1,72 @@
+# syntax=docker/dockerfile:1
+# Build context is the repository root. Targets: dev, prod.
+
+# supercronic is downloaded in a throwaway stage so curl stays out of the final images.
+FROM python:3.13-slim AS supercronic
+ARG SUPERCRONIC_VERSION=v0.2.51
+ARG TARGETARCH
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+# sha1 values come from the GitHub release page of the pinned version.
+RUN set -eu; \
+    case "${TARGETARCH:-amd64}" in \
+      amd64) SHA1=1692066e350a88ff4d7d6474fe3c7a6c41ec5e89 ;; \
+      arm64) SHA1=9d4c2000493215a1898502b2fc2dada3e8ea8c7a ;; \
+      *) echo "unsupported arch: ${TARGETARCH}" >&2; exit 1 ;; \
+    esac; \
+    curl -fsSL -o /supercronic \
+      "https://github.com/aptible/supercronic/releases/download/${SUPERCRONIC_VERSION}/supercronic-linux-${TARGETARCH:-amd64}"; \
+    echo "${SHA1}  /supercronic" | sha1sum -c -; \
+    chmod +x /supercronic
+
+FROM python:3.13-slim AS base
+COPY --from=ghcr.io/astral-sh/uv:0.13.9 /uv /uvx /bin/
+COPY --from=supercronic /supercronic /usr/local/bin/supercronic
+ENV UV_PYTHON_DOWNLOADS=never \
+    UV_LINK_MODE=copy \
+    UV_PROJECT_ENVIRONMENT=/app/.venv \
+    PATH="/app/.venv/bin:$PATH" \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+WORKDIR /app
+
+# gettext is needed for compilemessages.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends gettext \
+    && rm -rf /var/lib/apt/lists/*
+
+# Skyfield ephemeris (de440s.bsp) is downloaded in stage 6, not here.
+
+# ---------- dev ----------
+FROM base AS dev
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-install-project
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+# libatomic1 is required by the Playwright node driver before the browser install.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libatomic1 \
+    && rm -rf /var/lib/apt/lists/*
+RUN python -m playwright install --with-deps chromium
+COPY . .
+EXPOSE 8000
+CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+
+# ---------- prod ----------
+FROM base AS prod
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project
+COPY . .
+# Build-only dummy secret (>= 50 chars); it is never used at runtime.
+RUN export DJANGO_SETTINGS_MODULE=config.settings.prod \
+        DJANGO_SECRET_KEY=build-only-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \
+        DATABASE_URL=sqlite:////tmp/build.sqlite3 \
+    && python manage.py collectstatic --noinput \
+    && python manage.py compilemessages
+RUN useradd --system --uid 10001 --home-dir /app --shell /usr/sbin/nologin app \
+    && mkdir -p /app/media \
+    && chown -R app:app /app/media /app/staticfiles
+USER app
+ENV DJANGO_SETTINGS_MODULE=config.settings.prod
+EXPOSE 8000
+CMD ["gunicorn", "config.wsgi:application", "-b", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-"]

@@ -1,0 +1,79 @@
+[project]
+name = "adrb-site"
+version = "0.1.0"
+description = "ADRB website — Django monolith"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "django>=6.1,<6.2",
+    "psycopg[binary]>=3.2",
+    "django-environ>=0.12",
+    "django-modeltranslation>=0.19",
+    "whitenoise>=6.9",
+    "gunicorn>=23",
+    "httpx>=0.28",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-django>=4.10",
+    "respx>=0.22",
+    "ruff>=0.12",
+    "mypy>=1.16",
+    "django-stubs[compatible-mypy]>=5.2",
+    "pytest-playwright>=0.7",
+    "axe-playwright-python>=0.1.4",
+    "time-machine>=2.16",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["**/migrations/*", "tasteshift"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ", "S", "SIM", "RUF"]
+ignore = [
+    "RUF001", "RUF002", "RUF003",  # Cyrillic in strings is normal for this project
+    "RUF012",  # Django declares Meta.ordering etc. as class-level lists
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["apps", "config", "pages"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S106"]
+"e2e/**" = ["S101", "S106"]
+"config/settings/*" = ["S105"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+disallow_subclassing_any = false
+disallow_untyped_decorators = false
+plugins = ["mypy_django_plugin.main"]
+exclude = ["migrations/", "tests/", "e2e/", "tasteshift/"]
+
+[[tool.mypy.overrides]]
+module = ["environ.*", "modeltranslation.*"]
+ignore_missing_imports = true
+
+[tool.django-stubs]
+django_settings_module = "config.settings.test"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+filterwarnings = ["ignore:No directory at:UserWarning"]
+markers = [
+    "unit: pure logic tests without database or network",
+    "integration: tests using the database or several layers together",
+    "views: HTTP-level tests through the Django test client",
+    "contract: source-client tests against recorded fixtures (respx)",
+    "contract_live: tests against real external APIs (manual, not in CI)",
+]

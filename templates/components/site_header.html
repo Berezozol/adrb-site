@@ -1,0 +1,17 @@
+{% load i18n %}{% url 'home' as home_url %}<header class="site-header" data-testid="site-header">
+  <div class="bar">
+    <a class="brand" href="{{ home_url }}">{% translate "ADRB" %} <small>{{ site_settings.society_name }}</small></a>
+    <div class="tools">
+      {% include "components/language_switcher.html" %}
+      {% include "components/theme_toggle.html" %}
+      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav">{% translate "Menu" %}</button>
+    </div>
+    <nav class="main-nav" id="main-nav" data-open="false" aria-label="{% translate 'Main navigation' %}">
+      <ul>
+        <li><a href="{{ home_url }}"{% if request.path == home_url %} aria-current="page"{% endif %}>{% translate "Home" %}</a></li>
+        <li><a href="{{ home_url }}#visit">{% translate "Visit us" %}</a></li>
+        <li><a href="{{ home_url }}#soon">{% translate "Coming soon" %}</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>

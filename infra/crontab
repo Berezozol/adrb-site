@@ -1,0 +1,4 @@
+# supercronic schedule (cron format: 5 time fields + command, times in UTC).
+# Example (commands will appear in stages 4-6):
+#   17 * * * *  python /app/manage.py refresh_mars
+# The schedule is empty for now.

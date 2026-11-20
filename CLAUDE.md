@@ -2,7 +2,7 @@
 
 Новый сайт Астрономского друштва «Руђер Бошковић» (Белград, с 1934 г.) — с живым небом и Марсом внутри. Пишется как собственный проект и приходит в АДРБ готовым демо. Django-монолит: страницы, Django admin для волонтёров, фоновые обновления данных. Снимки Марса — из отдельного сервиса автора, Mars API (`Berezozol/mars-rover-api`); сайт — его первый реальный клиент.
 
-> **Состояние:** в `backend/` и `frontend/` лежит каркас прошлой архитектуры (Wagtail + Next.js, 2026-11-17). Этап 0 переводит его на монолит из `docs/ARCHITECTURE.md`. До закрытия этапа 0 команды ниже описывают целевое состояние.
+В папке проекта лежит посторонний `tasteshift/` — отдельный репозиторий, не часть АДРБ (исключён из git, линтеров и образа); не трогать.
 
 ## Документы — источник правды
 - `docs/PLAN.md` — этапы, критерии готовности, журнал.
@@ -19,7 +19,7 @@ Python 3.13, Django 6.1, PostgreSQL 17, Django admin, `django-modeltranslation`,
 
 ## Команды
 Python запускается **только в контейнере**: на этой машине Windows Application Control блокирует бинарные модули из venv (psycopg, mypy) и Python, скачанный uv. Префикс — `docker compose -f docker-compose.dev.yml exec web`.
-- поднять: `docker compose -f docker-compose.dev.yml up -d --build` → сайт `http://localhost:8000/sr/`, админка `/admin/`
+- поднять: `docker compose -f docker-compose.dev.yml up -d --build` → сайт `http://localhost:8100/sr/`, админка `http://localhost:8100/admin/`. **Порт 8000 на этой машине занят production-сервером Mars API (его публикует Tailscale Funnel) — ADRB никогда не слушает 8000.**
 - миграции: `… exec web python manage.py migrate`; новая — `makemigrations <app>`
 - все проверки: скилл `/check`
 - тесты: `… exec web python -m pytest -q tests` (слои: `-m unit`, `integration`, `views`, `contract`); e2e — `… exec web python -m pytest -q e2e`
@@ -48,17 +48,26 @@ Python запускается **только в контейнере**: на э�
 - Падающий тест не ослабляют: сначала выясняют, кто не прав — код, тест или документ.
 
 ## Команда ролей
-- `/stage <N>` — провести этап из `docs/PLAN.md`: план → моё «ок» → пары ролей параллельно → `/check` → `reviewer` (+ `security-reviewer`) → итог и сообщение коммита.
-- Роли: `@agent-architect` (план этапа, модель данных, правила, ADR — до разработки), `@agent-backend-dev`, `@agent-frontend-dev`, `@agent-designer` (HTML-макеты), `@agent-qa-engineer` (pytest: unit, integration, views, contract; фикстуры), `@agent-e2e-qa` (Playwright, доступность), `@agent-data-engineer` (проверка источников и эталонов), `@agent-content-editor` (перенос с adrb.org, переводы), `@agent-devops` (Docker, CI, демо-выкладка), `@agent-reviewer`, `@agent-security-reviewer`.
-- Скиллы проекта: `/check` (все проверки), `/commit-msg` (сообщение коммита), `/record-fixtures <источник>`, `/mars-contract` (контракт с Mars API), `/content-import <раздел>` (перенос с adrb.org), `/translations`, `/budget before|after`. `/release` появится на этапе 7.
+- `/stage <N>` — провести этап из `docs/PLAN.md`: спецификация (`/spec`) → моё «ок» → пары ролей параллельно → `/check` → `reviewer` (+ `security-reviewer`) → интерфейс глазами → итог, расход по ролям и сообщение коммита.
+- Роли: `@agent-architect` (спецификация этапа, модель данных, правила, ADR — до разработки), `@agent-backend-dev`, `@agent-frontend-dev`, `@agent-designer` (HTML-макеты), `@agent-qa-engineer` (pytest: unit, integration, views, contract; фикстуры), `@agent-e2e-qa` (Playwright, доступность), `@agent-data-engineer` (проверка источников и эталонов), `@agent-content-editor` (перенос с adrb.org, переводы), `@agent-tech-writer` (README, инструкция для волонтёров, тексты для правления), `@agent-devops` (Docker, CI, демо-выкладка, дежурство), `@agent-reviewer`, `@agent-security-reviewer`. Модели: opus — у тех, кто планирует и принимает (`architect`, `reviewer`, `security-reviewer`), sonnet — у исполнителей.
+- Скиллы проекта: `/spec <задача>` (спецификация с критериями `AC-N` по `docs/proposals/_TEMPLATE.md`), `/check` (все проверки), `/commit-msg` (сообщение коммита), `/record-fixtures <источник>`, `/mars-contract` (контракт с Mars API), `/content-import <раздел>` (перенос с adrb.org), `/translations`, `/budget before|after`, `/usage-by-role` (расход токенов субагентов по ролям). `/release` появится на этапе 7.
+
+Общие правила ролей:
+1. Одна роль — одна зона файлов; параллельные роли не пересекаются.
+2. Тесты пишет не тот, кто пишет код; QA работает по документам, а не по реализации.
+3. Приёмку не отдают тому, кто писал: план и ревью — opus, код и тесты — sonnet.
+4. Субагенты не видят разговор: тимлид передаёт задачу целиком — этап, критерии `AC-N`, файлы, разделы документов, точные имена на стыке.
+5. Нечего придумывать: требование неясно — остановиться и спросить; документ и код расходятся — сообщить, сторону не выбирать.
+6. Перед отчётом — самопроверка своей зоны (линтер, типы, свои тесты, просмотр результата).
+7. Отчёт роли: что сделано и список файлов; решения, принятые самостоятельно, и почему; отступления от документов и вопросы; как проверить вручную.
 - Внешние скиллы, которые пригодятся: `engineering:architecture` (ADR), `engineering:testing-strategy` (план тестов этапа), `security-review` и `code-review` (дополнительное ревью), `engineering:deploy-checklist` (перед выкладкой демо), `dataviz` (графики прогноза).
 
 Цикл разработки (этап или отдельная доработка):
-1. План — `architect` для модели и правил, `data-engineer` для источников (каждый запуск — внутри `/budget before` и `/budget after`); `/record-fixtures`, `/content-import` — до разработки; все внешние запросы этапа — одним списком на моё «ок».
-2. Разработка — пары `backend-dev` + `qa-engineer`, `frontend-dev` + `e2e-qa`; `designer` до `frontend-dev`; `content-editor` параллельно.
+1. Спецификация — `/spec`: цель, границы, критерии `AC-N`, задания ролям, внешние запросы, вопросы; мелкое пишет тимлид, нетривиальное — `architect`; стоп до моего «ок». `data-engineer` — для источников (каждый запуск — внутри `/budget before` и `/budget after`); `/record-fixtures`, `/content-import` — до разработки; все внешние запросы этапа — одним списком на моё «ок».
+2. Разработка — пары `backend-dev` + `qa-engineer`, `frontend-dev` + `e2e-qa`; `designer` до `frontend-dev`; `content-editor` параллельно; `tech-writer`, если меняется то, что видят волонтёры или читатели README.
 3. Сборка — `/check`; ревью — `reviewer`, плюс `security-reviewer` при изменении публичной поверхности.
-4. Mars API — `/mars-contract`, если этап его касается.
-5. Коммит — `/commit-msg` и моё «ок»; пуш — отдельное «ок».
+4. Живая проверка — `/mars-contract`, если этап касается Mars API; интерфейс глазами — скриншоты изменённых страниц (три языка, две темы, 360 px) во встроенном браузере.
+5. Итог — журнал этапа в `docs/PLAN.md`, `/usage-by-role`; коммит — `/commit-msg` и моё «ок»; пуш — отдельное «ок».
 
 Владение файлами, чтобы параллельная работа не конфликтовала:
 - `backend-dev` — `config/`, `apps/`, миграции, `pyproject.toml`, `uv.lock`, `.env.example`;
@@ -70,7 +79,8 @@ Python запускается **только в контейнере**: на э�
 - `content-editor` — `content/`, `locale/`;
 - `devops` — `Dockerfile`, `.dockerignore`, `docker-compose*.yml`, `infra/`, `.github/`, `deploy/`;
 - `architect` — `docs/ARCHITECTURE.md`, `docs/adr/`, `docs/proposals/`;
-- тимлид (основная сессия) — остальное в `docs/`, `CLAUDE.md`, `README.md`, `.claude/`;
+- `tech-writer` — `README.md`, `docs/guide/` (инструкции для волонтёров), `docs/presentation/` (материалы для правления);
+- тимлид (основная сессия) — остальное в `docs/`, `CLAUDE.md`, `.claude/`;
 - `reviewer` и `security-reviewer` — ничего не меняют;
 - агенты не запускают команды в фоне (`run_in_background`).
 
