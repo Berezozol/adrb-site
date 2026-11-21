@@ -1,0 +1,35 @@
+{
+  "items": [
+    {
+      "id": 1723130,
+      "rover": "perseverance",
+      "sol": 2032,
+      "earth_date": "2026-11-07",
+      "taken_at": "2026-11-07T11:12:25Z",
+      "camera": {
+        "code": "SKYCAM",
+        "name": "MEDA Skycam"
+      },
+      "sample_type": "full",
+      "title": null,
+      "img_src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02032/ids/edr/browse/meda/WSM_2032_0847320424_000ECM_N0930000MEDA00000_0000LUJ01.png",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02032/ids/edr/browse/meda/WSM_2032_0847320424_000ECM_N0930000MEDA00000_0000LUJ01.png"
+      },
+      "credit": null,
+      "source": {
+        "id": "WSM_2032_0847320424_000ECM_N0930000MEDA00000_0000LUJ",
+        "link": null
+      },
+      "width": null,
+      "height": null
+    }
+  ],
+  "page": 1,
+  "per_page": 50,
+  "total": 1,
+  "nearest_sols": null
+}

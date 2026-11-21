@@ -1,6 +1,7 @@
 """Common settings. All secrets and addresses come from environment variables (.env.example)."""
 
 import os
+import tomllib
 from pathlib import Path
 
 import environ
@@ -29,6 +30,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "apps.core",
+    "apps.mars",
 ]
 
 MIDDLEWARE = [
@@ -102,6 +104,10 @@ STORAGES: dict[str, dict[str, object]] = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
+
+# Single source of truth for the version: [project].version in pyproject.toml.
+with (BASE_DIR / "pyproject.toml").open("rb") as _pyproject:
+    APP_VERSION: str = tomllib.load(_pyproject)["project"]["version"]
 
 # --- External sources --------------------------------------------------------
 MARS_API_BASE_URL = env("MARS_API_BASE_URL", default="")

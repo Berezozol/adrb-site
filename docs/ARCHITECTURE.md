@@ -44,7 +44,8 @@ apps/
   events/            события, .ics, ссылка «в Google Календарь»      → backend-dev
   blog/              блог и новости                                  → backend-dev
   sky/               прогноз для наблюдений, небо над Белградом      → backend-dev
-  mars/              клиент Mars API и кэш снимков                   → backend-dev
+  mars/              клиент Mars API (sources/mars_api.py, этап 1),
+                     модели и кэш снимков (этап 5)                   → backend-dev
 templates/           все шаблоны                                     → frontend-dev
 static/              CSS, JS (HTMX), иконки                          → frontend-dev
 locale/              переводы интерфейса (.po)                       → content-editor
@@ -77,7 +78,7 @@ docs/, CLAUDE.md, .claude/                                           → тим�
 **Кэш внешних данных** (пишут только команды по расписанию)
 - `sky.ForecastSnapshot` — источник (`7timer`, `open-meteo`), время получения, сырые данные (JSON), нормализованные точки прогноза.
 - `sky.SkyTonight` — расчёт на дату: сумерки, Луна (фаза, восход/заход), планеты (видимость, высота, направление).
-- `mars.MarsPhoto` — последние снимки Curiosity и Perseverance из Mars API: id, марсоход, сол, дата, камера, превью, ссылка, `credit`.
+- `mars.MarsPhoto` — последние снимки Curiosity и Perseverance из Mars API: id, марсоход, сол, дата, камера, превью, ссылка, `credit`. Предложение по полям для этапа 5 — `docs/proposals/stage-1.md` §6.
 - `core.SourceStatus` — по каждому источнику: последний успех, последняя ошибка, ожидаемый интервал.
 
 Все переводимые поля — через `modeltranslation` (`_sr`, `_en`).
@@ -109,11 +110,14 @@ docs/, CLAUDE.md, .claude/                                           → тим�
 
 ## 7. Mars API
 
-Отдельный сервис (`https://mars-api.sungrazing-menkent.ts.net`, FastAPI, свой репозиторий). Сайт использует только ручки, перечисленные в `docs/MARS-API.md`. Правила:
-- запросы — только из команды `refresh_mars`, не из страниц;
-- лимит Mars API — 60 запросов в минуту с IP; сайт делает единицы запросов раз в 3 часа;
-- авторство снимков (`credit`) показывается всегда;
-- контрактные тесты (`tests/contract/`) проверяют, что ответы Mars API соответствуют ожиданиям сайта: на записанных фикстурах в CI и на живом сервисе — скиллом `/mars-contract`.
+Отдельный сервис (`https://mars-api.sungrazing-menkent.ts.net`, FastAPI, свой репозиторий). Базовый URL — только переменная окружения `MARS_API_BASE_URL`, в коде значения нет (пустая — `ImproperlyConfigured`). Сайт использует только то, что перечислено в `docs/MARS-API.md`. Правила:
+- ручка — `GET /api/v2/rovers/{rover}/photos?sample_type=full&per_page=50`, по запросу на марсоход (`perseverance`, `curiosity`); не `photos/latest`: она отдаёт только `max_sol`, и без полных кадров в нём блок замирает. Что показать из 50 кадров, решает сайт (этап 5);
+- формат ответа Mars API знает только клиент `apps/mars/sources/mars_api.py` (`MarsApiClient`);
+- запросы — только из команды `refresh_mars`, записи фикстур и живых контрактных тестов, не из страниц;
+- лимит Mars API — 60 запросов в минуту и 2000 в час с IP; бюджет запуска `refresh_mars` — 2 запроса, с повторами не больше 6;
+- ошибки — по классам: `500`, `502`, `503`, `504`, таймаут, обрыв — до 3 попыток; прочие `5xx` — недоступность без повтора; `429` — без повтора, запросы прекращаются до следующего запуска; прочие `4xx`/`3xx` — без повтора; `1xx`/`2xx` кроме `200` и ответ не по контракту — нарушение контракта, без повтора. Ошибка не стирает кэш. Таблица — `docs/MARS-API.md`, «Ошибки и поведение сайта»;
+- авторство снимков (`credit`) показывается всегда; снимок без `credit` не показывается;
+- контрактные тесты (`tests/contract/`) проверяют клиент сайта против `docs/MARS-API.md`: на записанных фикстурах в CI и на живом сервисе — скиллом `/mars-contract` (раздел 8).
 
 Если сайту нужна новая ручка — задача уходит в репозиторий Mars API (там свой `/contract-change`), а сюда — обновление `docs/MARS-API.md`.
 
@@ -124,8 +128,11 @@ docs/, CLAUDE.md, .claude/                                           → тим�
 | unit | `tests/unit/` | транслитерация, генерация `.ics`, оценка «смотрим или нет», расчёты неба, нормализация источников |
 | integration | `tests/integration/` | модели, команды обновления на тестовой БД (источники мокаются `respx`) |
 | views | `tests/views/` | страницы через Django test client: статусы, контент на трёх языках, деградация при пустом кэше |
-| contract | `tests/contract/` | ответы Mars API против `docs/MARS-API.md`: в CI — фикстуры, `-m contract_live` — живой сервис |
+| contract | `tests/contract/` | клиент Mars API против `docs/MARS-API.md` на фикстурах (маркер `contract`, без сети) |
+| contract_live | `tests/contract/` | тот же контракт на живом Mars API (маркер `contract_live`) |
 | e2e | `e2e/` | Playwright: ключевые сценарии в браузере + axe-core |
+
+Живой слой включается только переменной окружения `MARS_API_LIVE_BASE_URL` (адрес Mars API); без неё тесты `contract_live` — SKIPPED, сетевых запросов нет. `MARS_API_BASE_URL` в тестах зашит (`config/settings/test.py`) и для этого не используется. CI запускает `-m "not contract_live"`. Фикстуры Mars API (`tests/fixtures/upstream/mars_api/`) записывает `scripts/record_fixtures.py mars-api` (скилл `/record-fixtures`) с тем же `MARS_API_LIVE_BASE_URL`.
 
 Ключевые e2e-сценарии:
 1. Посетитель открывает главную → видит прогноз на пятницу/субботу и вердикт «смотрим / нет».

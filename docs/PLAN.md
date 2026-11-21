@@ -33,11 +33,12 @@
 
 ## Этап 1. Mars API для сайта
 Порядок из плана: сначала ручки Mars API, которые нужны сайту, потом сам сайт.
-- [ ] `docs/MARS-API.md`: какие ручки v2 использует сайт, какие поля, ожидаемое поведение при ошибках и `429`
-- [ ] Сверка с живым Mars API: хватает ли `GET /api/v2/rovers/{rover}/photos/latest` (превью `images.small`/`medium`, `credit`, только полнокадровые) — или нужна новая ручка («лучшие снимки сола»: один полный кадр на камеру)
-- [ ] Если нужна новая ручка — задача в репозиторий `mars-rover-api` (там `/contract-change`); ADRB ждёт её выкладки
-- [ ] Контрактные тесты `tests/contract/` на записанных фикстурах Mars API; маркер `contract_live` для живого сервиса
-- [ ] Скилл `/mars-contract` проверен на живом сервисе
+- [x] `docs/MARS-API.md`: какие ручки v2 использует сайт, какие поля, ожидаемое поведение при ошибках и `429`
+- [x] Минимальный клиент Mars API `apps/mars/sources/mars_api.py`: запрос, разбор в типизированные объекты, ошибки и повторы — без моделей, команды и страниц (перенесено из этапа 5)
+- [x] Сверка с живым Mars API: хватает ли `GET /api/v2/rovers/{rover}/photos/latest` (превью `images.small`/`medium`, `credit`, только полнокадровые) — или нужна новая ручка («лучшие снимки сола»: один полный кадр на камеру)
+- [x] Если нужна новая ручка — задача в репозиторий `mars-rover-api` (там `/contract-change`); ADRB ждёт её выкладки. **Не нужна:** `latest` у Curiosity — `total: 0` (сол 5080), у Perseverance — 1 кадр; `photos?sample_type=full` даёт 50 кадров, 10 и 4 камеры (фикстуры `latest_full_*`, `photos_full_*`)
+- [x] Контрактные тесты `tests/contract/` на записанных фикстурах Mars API; маркер `contract_live` для живого сервиса
+- [x] Скилл `/mars-contract` проверен на живом сервисе
 
 **Готово, когда:** контракт описан и подтверждён владельцем; контрактные тесты зелёные на фикстурах и на живом Mars API.
 
@@ -70,10 +71,11 @@
 **Готово, когда:** e2e-сценарии 1 и 6 зелёные; вердикт объясняет причину; источники указаны.
 
 ## Этап 5. Марс сегодня (фича 4)
-- [ ] Клиент Mars API по `docs/MARS-API.md`, `MarsPhoto`, команда `refresh_mars` в `scheduler`
+- [ ] `MarsPhoto`, команда `refresh_mars` в `scheduler` на клиенте этапа 1; отбор снимков для показа (не больше одного кадра на камеру, без снимков без `credit`)
 - [ ] Блок на главной и страница «Марс данас»: свежие снимки Curiosity и Perseverance, сол и земная дата, камера, `credit`, ссылка на снимок в Mars API
 - [ ] Деградация при недоступности Mars API и при `429`
 - [ ] Контрактные тесты обновлены, `/mars-contract` зелёный
+- [ ] `apps/mars/apps.py`: `verbose_name` через gettext и перевод «Марс» (из ревью этапа 1 — станет видно в админке вместе с моделями)
 
 **Готово, когда:** снимки обновляются по расписанию; при выключенном Mars API сайт показывает последние снимки без ошибки.
 
@@ -115,4 +117,5 @@
 ## Журнал этапов
 - 2026-11-17 — каркас Wagtail + Next.js (прошлая архитектура): Django + Wagtail + Ninja API, Next.js с тремя языками, Docker, CI. Переделывается на этапе 0.
 - 2026-11-20 — выбран Django-монолит; команда ролей, скиллы, план, приватный репозиторий.
-- 2026-11-21 — **этап 0 закрыт** (CI — после пуша). Django-монолит в корне: `config/`, `apps/core` (SiteSettings с переводами, `LatinScriptMiddleware` по префиксу `/sr-latn/` с защитой от создания разметки, `/health`), шаблоны и CSS по макетам `design/`, переводы `locale/sr`; Docker (dev `127.0.0.1:8100`, prod-подобный стек за Caddy `127.0.0.1:8180`), CI; ADR 0001–0004. Удалены Wagtail, Ninja, Celery, Redis, Next.js. Проверки: pytest 110 (unit 55, integration 15, views 40), e2e 11, ruff, mypy strict, `check --deploy` — только W004/W008 (до этапа 7). Ревью: 2 круга до APPROVE; security — без CRITICAL/HIGH, M1–M3 исправлены, остальное — в этапе 7. Известное: тест обратимости миграций мешает параллельному прогону pytest на той же тестовой БД.
+- 2026-11-21 — **этап 0 закрыт** (коммит `012f79a`, CI зелёный: lint, tests, e2e, docker dev/prod). Django-монолит в корне: `config/`, `apps/core` (SiteSettings с переводами, `LatinScriptMiddleware` по префиксу `/sr-latn/` с защитой от создания разметки, `/health`), шаблоны и CSS по макетам `design/`, переводы `locale/sr`; Docker (dev `127.0.0.1:8100`, prod-подобный стек за Caddy `127.0.0.1:8180`), CI; ADR 0001–0004. Удалены Wagtail, Ninja, Celery, Redis, Next.js. Проверки: pytest 110 (unit 55, integration 15, views 40), e2e 11, ruff, mypy strict, `check --deploy` — только W004/W008 (до этапа 7). Ревью: 2 круга до APPROVE; security — без CRITICAL/HIGH, M1–M3 исправлены, остальное — в этапе 7. Известное: тест обратимости миграций мешает параллельному прогону pytest на той же тестовой БД.
+- 2026-11-21 — **этап 1 закрыт** (спецификация `docs/proposals/stage-1.md`, одобрена владельцем). Контракт `docs/MARS-API.md`: ручка `GET /api/v2/rovers/{rover}/photos?sample_type=full&per_page=50` вместо `photos/latest` (у Curiosity `latest` пуст: `total: 0`), отбор снимков — на сайте (этап 5); новая ручка в Mars API не нужна. Клиент `apps/mars/sources/mars_api.py` (перенесён из этапа 5): разбор в dataclass-ы, ошибки по классам, повторы `tenacity` только на 500/502/503/504 и сетевые сбои, `429` без повтора. Фикстуры записаны с живого сервиса (5 запросов, сервер на этапе 18D+), `tests/contract/` — 67 тестов, живые `contract_live` — по `MARS_API_LIVE_BASE_URL`. pytest в контейнере теперь всегда на `config.settings.test` (`--ds`; раньше compose подставлял dev-настройки). Проверки: pytest 183 + 4 skipped (unit 61, integration 15, views 40, contract 67), e2e 11, ruff, mypy strict; `/mars-contract` на живом Mars API — 4 passed. Ревью: APPROVE, MINOR 1–4 и NIT исправлены; `verbose_name` — в этап 5. Запросов к Mars API за этап — 15 из одобренных 19.

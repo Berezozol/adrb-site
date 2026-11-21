@@ -11,6 +11,7 @@ dependencies = [
     "whitenoise>=6.9",
     "gunicorn>=23",
     "httpx>=0.28",
+    "tenacity>=9",
 ]
 
 [dependency-groups]
@@ -68,7 +69,7 @@ django_settings_module = "config.settings.test"
 DJANGO_SETTINGS_MODULE = "config.settings.test"
 pythonpath = ["."]
 testpaths = ["tests"]
-addopts = "-ra --strict-markers"
+addopts = "-ra --strict-markers --ds=config.settings.test"
 filterwarnings = ["ignore:No directory at:UserWarning"]
 markers = [
     "unit: pure logic tests without database or network",

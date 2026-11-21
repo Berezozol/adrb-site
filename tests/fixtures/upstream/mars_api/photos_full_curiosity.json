@@ -1,0 +1,1358 @@
+{
+  "items": [
+    {
+      "id": 1732097,
+      "rover": "curiosity",
+      "sol": 5079,
+      "earth_date": "2026-11-19",
+      "taken_at": "2026-11-19T20:11:34Z",
+      "camera": {
+        "code": "NAV_RIGHT_B",
+        "name": "Navigation Camera - Right B"
+      },
+      "sample_type": "full",
+      "title": "Sol 5079: Right Navigation Camera",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05079/opgs/edr/ncam/NRB_848386706EDR_F1260000CCAM05077M_.JPG",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05079/opgs/edr/ncam/NRB_848386706EDR_F1260000CCAM05077M_.JPG"
+      },
+      "credit": "NASA/JPL-Caltech",
+      "source": {
+        "id": "1656938",
+        "link": "https://mars.nasa.gov/raw_images/1656938"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 1732096,
+      "rover": "curiosity",
+      "sol": 5079,
+      "earth_date": "2026-11-19",
+      "taken_at": "2026-11-19T20:11:34Z",
+      "camera": {
+        "code": "NAV_LEFT_B",
+        "name": "Navigation Camera - Left B"
+      },
+      "sample_type": "full",
+      "title": "Sol 5079: Left Navigation Camera",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05079/opgs/edr/ncam/NLB_848386706EDR_F1260000CCAM05077M_.JPG",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05079/opgs/edr/ncam/NLB_848386706EDR_F1260000CCAM05077M_.JPG"
+      },
+      "credit": "NASA/JPL-Caltech",
+      "source": {
+        "id": "1656937",
+        "link": "https://mars.nasa.gov/raw_images/1656937"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 1731053,
+      "rover": "curiosity",
+      "sol": 5079,
+      "earth_date": "2026-11-19",
+      "taken_at": "2026-11-19T19:43:43Z",
+      "camera": {
+        "code": "FHAZ_RIGHT_B",
+        "name": "Front Hazard Avoidance Camera - Right B"
+      },
+      "sample_type": "full",
+      "title": "Sol 5079: Front Hazard Avoidance Camera (Front Hazcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05079/opgs/edr/fcam/FRB_848385035EDR_F1260000FHAZ00302M_.JPG",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05079/opgs/edr/fcam/FRB_848385035EDR_F1260000FHAZ00302M_.JPG"
+      },
+      "credit": "NASA/JPL-Caltech",
+      "source": {
+        "id": "1656874",
+        "link": "https://mars.nasa.gov/raw_images/1656874"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 1731052,
+      "rover": "curiosity",
+      "sol": 5079,
+      "earth_date": "2026-11-19",
+      "taken_at": "2026-11-19T19:43:43Z",
+      "camera": {
+        "code": "FHAZ_LEFT_B",
+        "name": "Front Hazard Avoidance Camera - Left B"
+      },
+      "sample_type": "full",
+      "title": "Sol 5079: Front Hazard Avoidance Camera (Front Hazcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05079/opgs/edr/fcam/FLB_848385035EDR_F1260000FHAZ00302M_.JPG",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05079/opgs/edr/fcam/FLB_848385035EDR_F1260000FHAZ00302M_.JPG"
+      },
+      "credit": "NASA/JPL-Caltech",
+      "source": {
+        "id": "1656873",
+        "link": "https://mars.nasa.gov/raw_images/1656873"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 1724399,
+      "rover": "curiosity",
+      "sol": 5078,
+      "earth_date": "2026-11-18",
+      "taken_at": "2026-11-18T21:57:48Z",
+      "camera": {
+        "code": "RHAZ_RIGHT_B",
+        "name": "Rear Hazard Avoidance Camera - Right B"
+      },
+      "sample_type": "full",
+      "title": "Sol 5078: Rear Hazard Avoidance Camera (Rear Hazcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/rcam/RRB_848306681EDR_F1252490RHAZ00337M_.JPG",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/rcam/RRB_848306681EDR_F1252490RHAZ00337M_.JPG"
+      },
+      "credit": "NASA/JPL-Caltech",
+      "source": {
+        "id": "1656482",
+        "link": "https://mars.nasa.gov/raw_images/1656482"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 1724398,
+      "rover": "curiosity",
+      "sol": 5078,
+      "earth_date": "2026-11-18",
+      "taken_at": "2026-11-18T21:57:48Z",
+      "camera": {
+        "code": "RHAZ_LEFT_B",
+        "name": "Rear Hazard Avoidance Camera - Left B"
+      },
+      "sample_type": "full",
+      "title": "Sol 5078: Rear Hazard Avoidance Camera (Rear Hazcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/rcam/RLB_848306681EDR_F1252490RHAZ00337M_.JPG",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/rcam/RLB_848306681EDR_F1252490RHAZ00337M_.JPG"
+      },
+      "credit": "NASA/JPL-Caltech",
+      "source": {
+        "id": "1656483",
+        "link": "https://mars.nasa.gov/raw_images/1656483"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 1724397,
+      "rover": "curiosity",
+      "sol": 5078,
+      "earth_date": "2026-11-18",
+      "taken_at": "2026-11-18T21:56:51Z",
+      "camera": {
+        "code": "FHAZ_LEFT_B",
+        "name": "Front Hazard Avoidance Camera - Left B"
+      },
+      "sample_type": "full",
+      "title": "Sol 5078: Front Hazard Avoidance Camera (Front Hazcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/fcam/FLB_848306624EDR_F1252490FHAZ00337M_.JPG",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/fcam/FLB_848306624EDR_F1252490FHAZ00337M_.JPG"
+      },
+      "credit": "NASA/JPL-Caltech",
+      "source": {
+        "id": "1656478",
+        "link": "https://mars.nasa.gov/raw_images/1656478"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 1724396,
+      "rover": "curiosity",
+      "sol": 5078,
+      "earth_date": "2026-11-18",
+      "taken_at": "2026-11-18T21:56:51Z",
+      "camera": {
+        "code": "FHAZ_RIGHT_B",
+        "name": "Front Hazard Avoidance Camera - Right B"
+      },
+      "sample_type": "full",
+      "title": "Sol 5078: Front Hazard Avoidance Camera (Front Hazcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/fcam/FRB_848306624EDR_F1252490FHAZ00337M_.JPG",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/fcam/FRB_848306624EDR_F1252490FHAZ00337M_.JPG"
+      },
+      "credit": "NASA/JPL-Caltech",
+      "source": {
+        "id": "1656479",
+        "link": "https://mars.nasa.gov/raw_images/1656479"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 1731147,
+      "rover": "curiosity",
+      "sol": 5078,
+      "earth_date": "2026-11-18",
+      "taken_at": "2026-11-18T21:44:40Z",
+      "camera": {
+        "code": "NAV_RIGHT_B",
+        "name": "Navigation Camera - Right B"
+      },
+      "sample_type": "full",
+      "title": "Sol 5078: Right Navigation Camera",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/ncam/NRB_848305893EDR_F1252490NCAM00200M_.JPG",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/ncam/NRB_848305893EDR_F1252490NCAM00200M_.JPG"
+      },
+      "credit": "NASA/JPL-Caltech",
+      "source": {
+        "id": "1656838",
+        "link": "https://mars.nasa.gov/raw_images/1656838"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 1731140,
+      "rover": "curiosity",
+      "sol": 5078,
+      "earth_date": "2026-11-18",
+      "taken_at": "2026-11-18T21:44:09Z",
+      "camera": {
+        "code": "FHAZ_LEFT_B",
+        "name": "Front Hazard Avoidance Camera - Left B"
+      },
+      "sample_type": "full",
+      "title": "Sol 5078: Front Hazard Avoidance Camera (Front Hazcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/fcam/FLB_848305862EDR_F1252490FHAZ00200M_.JPG",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/fcam/FLB_848305862EDR_F1252490FHAZ00200M_.JPG"
+      },
+      "credit": "NASA/JPL-Caltech",
+      "source": {
+        "id": "1656837",
+        "link": "https://mars.nasa.gov/raw_images/1656837"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 1731148,
+      "rover": "curiosity",
+      "sol": 5078,
+      "earth_date": "2026-11-18",
+      "taken_at": "2026-11-18T21:31:43Z",
+      "camera": {
+        "code": "NAV_RIGHT_B",
+        "name": "Navigation Camera - Right B"
+      },
+      "sample_type": "full",
+      "title": "Sol 5078: Right Navigation Camera",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/ncam/NRB_848305117EDR_F1252490NCAM00200M_.JPG",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/ncam/NRB_848305117EDR_F1252490NCAM00200M_.JPG"
+      },
+      "credit": "NASA/JPL-Caltech",
+      "source": {
+        "id": "1656836",
+        "link": "https://mars.nasa.gov/raw_images/1656836"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 1731141,
+      "rover": "curiosity",
+      "sol": 5078,
+      "earth_date": "2026-11-18",
+      "taken_at": "2026-11-18T21:31:08Z",
+      "camera": {
+        "code": "FHAZ_LEFT_B",
+        "name": "Front Hazard Avoidance Camera - Left B"
+      },
+      "sample_type": "full",
+      "title": "Sol 5078: Front Hazard Avoidance Camera (Front Hazcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/fcam/FLB_848305081EDR_F1252490FHAZ00200M_.JPG",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/fcam/FLB_848305081EDR_F1252490FHAZ00200M_.JPG"
+      },
+      "credit": "NASA/JPL-Caltech",
+      "source": {
+        "id": "1656835",
+        "link": "https://mars.nasa.gov/raw_images/1656835"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 1731149,
+      "rover": "curiosity",
+      "sol": 5078,
+      "earth_date": "2026-11-18",
+      "taken_at": "2026-11-18T21:12:05Z",
+      "camera": {
+        "code": "NAV_RIGHT_B",
+        "name": "Navigation Camera - Right B"
+      },
+      "sample_type": "full",
+      "title": "Sol 5078: Right Navigation Camera",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/ncam/NRB_848303938EDR_F1252490NCAM00200M_.JPG",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/ncam/NRB_848303938EDR_F1252490NCAM00200M_.JPG"
+      },
+      "credit": "NASA/JPL-Caltech",
+      "source": {
+        "id": "1656834",
+        "link": "https://mars.nasa.gov/raw_images/1656834"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 1731142,
+      "rover": "curiosity",
+      "sol": 5078,
+      "earth_date": "2026-11-18",
+      "taken_at": "2026-11-18T21:11:41Z",
+      "camera": {
+        "code": "FHAZ_LEFT_B",
+        "name": "Front Hazard Avoidance Camera - Left B"
+      },
+      "sample_type": "full",
+      "title": "Sol 5078: Front Hazard Avoidance Camera (Front Hazcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/fcam/FLB_848303914EDR_F1252490FHAZ00200M_.JPG",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/fcam/FLB_848303914EDR_F1252490FHAZ00200M_.JPG"
+      },
+      "credit": "NASA/JPL-Caltech",
+      "source": {
+        "id": "1656833",
+        "link": "https://mars.nasa.gov/raw_images/1656833"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 1731150,
+      "rover": "curiosity",
+      "sol": 5078,
+      "earth_date": "2026-11-18",
+      "taken_at": "2026-11-18T21:02:44Z",
+      "camera": {
+        "code": "NAV_RIGHT_B",
+        "name": "Navigation Camera - Right B"
+      },
+      "sample_type": "full",
+      "title": "Sol 5078: Right Navigation Camera",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/ncam/NRB_848303377EDR_F1252490NCAM00200M_.JPG",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/ncam/NRB_848303377EDR_F1252490NCAM00200M_.JPG"
+      },
+      "credit": "NASA/JPL-Caltech",
+      "source": {
+        "id": "1656832",
+        "link": "https://mars.nasa.gov/raw_images/1656832"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 1731143,
+      "rover": "curiosity",
+      "sol": 5078,
+      "earth_date": "2026-11-18",
+      "taken_at": "2026-11-18T21:02:20Z",
+      "camera": {
+        "code": "FHAZ_LEFT_B",
+        "name": "Front Hazard Avoidance Camera - Left B"
+      },
+      "sample_type": "full",
+      "title": "Sol 5078: Front Hazard Avoidance Camera (Front Hazcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/fcam/FLB_848303354EDR_F1252490FHAZ00200M_.JPG",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/fcam/FLB_848303354EDR_F1252490FHAZ00200M_.JPG"
+      },
+      "credit": "NASA/JPL-Caltech",
+      "source": {
+        "id": "1656831",
+        "link": "https://mars.nasa.gov/raw_images/1656831"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 1731151,
+      "rover": "curiosity",
+      "sol": 5078,
+      "earth_date": "2026-11-18",
+      "taken_at": "2026-11-18T20:56:59Z",
+      "camera": {
+        "code": "NAV_RIGHT_B",
+        "name": "Navigation Camera - Right B"
+      },
+      "sample_type": "full",
+      "title": "Sol 5078: Right Navigation Camera",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/ncam/NRB_848303032EDR_F1252490NCAM00200M_.JPG",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/ncam/NRB_848303032EDR_F1252490NCAM00200M_.JPG"
+      },
+      "credit": "NASA/JPL-Caltech",
+      "source": {
+        "id": "1656830",
+        "link": "https://mars.nasa.gov/raw_images/1656830"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 1731144,
+      "rover": "curiosity",
+      "sol": 5078,
+      "earth_date": "2026-11-18",
+      "taken_at": "2026-11-18T20:56:16Z",
+      "camera": {
+        "code": "FHAZ_LEFT_B",
+        "name": "Front Hazard Avoidance Camera - Left B"
+      },
+      "sample_type": "full",
+      "title": "Sol 5078: Front Hazard Avoidance Camera (Front Hazcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/fcam/FLB_848302990EDR_F1252490FHAZ00200M_.JPG",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/fcam/FLB_848302990EDR_F1252490FHAZ00200M_.JPG"
+      },
+      "credit": "NASA/JPL-Caltech",
+      "source": {
+        "id": "1656829",
+        "link": "https://mars.nasa.gov/raw_images/1656829"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 1721234,
+      "rover": "curiosity",
+      "sol": 5078,
+      "earth_date": "2026-11-18",
+      "taken_at": "2026-11-18T16:14:14Z",
+      "camera": {
+        "code": "CHEMCAM_RMI",
+        "name": "ChemCam Remote Micro Imager"
+      },
+      "sample_type": "full",
+      "title": "Sol 5078: Chemistry & Camera (ChemCam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/ccam/CR0_848286068EDR_F1252490CCAM02077M_.JPG",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/ccam/CR0_848286068EDR_F1252490CCAM02077M_.JPG"
+      },
+      "credit": "NASA/JPL-Caltech/LANL/CNES/CNRS/IRAP/IAS/LPG",
+      "source": {
+        "id": "1655644",
+        "link": "https://mars.nasa.gov/raw_images/1655644"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 1721235,
+      "rover": "curiosity",
+      "sol": 5078,
+      "earth_date": "2026-11-18",
+      "taken_at": "2026-11-18T16:03:01Z",
+      "camera": {
+        "code": "CHEMCAM_RMI",
+        "name": "ChemCam Remote Micro Imager"
+      },
+      "sample_type": "full",
+      "title": "Sol 5078: Chemistry & Camera (ChemCam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/ccam/CR0_848285394EDR_F1252490CCAM02077M_.JPG",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05078/opgs/edr/ccam/CR0_848285394EDR_F1252490CCAM02077M_.JPG"
+      },
+      "credit": "NASA/JPL-Caltech/LANL/CNES/CNRS/IRAP/IAS/LPG",
+      "source": {
+        "id": "1655643",
+        "link": "https://mars.nasa.gov/raw_images/1655643"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 581216,
+      "rover": "curiosity",
+      "sol": 5077,
+      "earth_date": "2026-11-17",
+      "taken_at": "2026-11-17T15:31:15Z",
+      "camera": {
+        "code": "CHEMCAM_RMI",
+        "name": "ChemCam Remote Micro Imager"
+      },
+      "sample_type": "full",
+      "title": "Sol 5077: Chemistry & Camera (ChemCam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05077/opgs/edr/ccam/CR0_848197089EDR_F1252490CCAM01077M_.JPG",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05077/opgs/edr/ccam/CR0_848197089EDR_F1252490CCAM01077M_.JPG"
+      },
+      "credit": "NASA/JPL-Caltech/LANL/CNES/CNRS/IRAP/IAS/LPG",
+      "source": {
+        "id": "1655170",
+        "link": "https://mars.nasa.gov/raw_images/1655170"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 581217,
+      "rover": "curiosity",
+      "sol": 5077,
+      "earth_date": "2026-11-17",
+      "taken_at": "2026-11-17T15:20:01Z",
+      "camera": {
+        "code": "CHEMCAM_RMI",
+        "name": "ChemCam Remote Micro Imager"
+      },
+      "sample_type": "full",
+      "title": "Sol 5077: Chemistry & Camera (ChemCam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05077/opgs/edr/ccam/CR0_848196415EDR_F1252490CCAM01077M_.JPG",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05077/opgs/edr/ccam/CR0_848196415EDR_F1252490CCAM01077M_.JPG"
+      },
+      "credit": "NASA/JPL-Caltech/LANL/CNES/CNRS/IRAP/IAS/LPG",
+      "source": {
+        "id": "1655169",
+        "link": "https://mars.nasa.gov/raw_images/1655169"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 196,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T20:33:58Z",
+      "camera": {
+        "code": "MARDI",
+        "name": "Mars Descent Imager"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mars Descent Imager (MARDI)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mrdi/5073MD0018190000402180E01_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mrdi/5073MD0018190000402180E01_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654514",
+        "link": "https://mars.nasa.gov/raw_images/1654514"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 8,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:28:56Z",
+      "camera": {
+        "code": "MAST_RIGHT",
+        "name": "Mast Camera - Right"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690982602417C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690982602417C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654683",
+        "link": "https://mars.nasa.gov/raw_images/1654683"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 7,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:28:56Z",
+      "camera": {
+        "code": "MAST_LEFT",
+        "name": "Mast Camera - Left"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073ML1102690981307212C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073ML1102690981307212C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654785",
+        "link": "https://mars.nasa.gov/raw_images/1654785"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 10,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:28:45Z",
+      "camera": {
+        "code": "MAST_RIGHT",
+        "name": "Mast Camera - Right"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690972602416C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690972602416C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654682",
+        "link": "https://mars.nasa.gov/raw_images/1654682"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 9,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:28:45Z",
+      "camera": {
+        "code": "MAST_LEFT",
+        "name": "Mast Camera - Left"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073ML1102690971307211C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073ML1102690971307211C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654784",
+        "link": "https://mars.nasa.gov/raw_images/1654784"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 12,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:28:34Z",
+      "camera": {
+        "code": "MAST_RIGHT",
+        "name": "Mast Camera - Right"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690962602415C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690962602415C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654681",
+        "link": "https://mars.nasa.gov/raw_images/1654681"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 11,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:28:34Z",
+      "camera": {
+        "code": "MAST_LEFT",
+        "name": "Mast Camera - Left"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073ML1102690961307210C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073ML1102690961307210C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654783",
+        "link": "https://mars.nasa.gov/raw_images/1654783"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 14,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:28:23Z",
+      "camera": {
+        "code": "MAST_RIGHT",
+        "name": "Mast Camera - Right"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690952602414C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690952602414C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654680",
+        "link": "https://mars.nasa.gov/raw_images/1654680"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 13,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:28:23Z",
+      "camera": {
+        "code": "MAST_LEFT",
+        "name": "Mast Camera - Left"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073ML1102690951307209C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073ML1102690951307209C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654782",
+        "link": "https://mars.nasa.gov/raw_images/1654782"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 16,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:28:13Z",
+      "camera": {
+        "code": "MAST_RIGHT",
+        "name": "Mast Camera - Right"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690942602413C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690942602413C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654679",
+        "link": "https://mars.nasa.gov/raw_images/1654679"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 15,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:28:13Z",
+      "camera": {
+        "code": "MAST_LEFT",
+        "name": "Mast Camera - Left"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073ML1102690941307208C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073ML1102690941307208C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654781",
+        "link": "https://mars.nasa.gov/raw_images/1654781"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 18,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:28:01Z",
+      "camera": {
+        "code": "MAST_RIGHT",
+        "name": "Mast Camera - Right"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690932602412C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690932602412C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654678",
+        "link": "https://mars.nasa.gov/raw_images/1654678"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 17,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:28:01Z",
+      "camera": {
+        "code": "MAST_LEFT",
+        "name": "Mast Camera - Left"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073ML1102690931307207C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073ML1102690931307207C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654780",
+        "link": "https://mars.nasa.gov/raw_images/1654780"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 20,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:27:49Z",
+      "camera": {
+        "code": "MAST_RIGHT",
+        "name": "Mast Camera - Right"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690922602411C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690922602411C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654677",
+        "link": "https://mars.nasa.gov/raw_images/1654677"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 19,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:27:49Z",
+      "camera": {
+        "code": "MAST_LEFT",
+        "name": "Mast Camera - Left"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073ML1102690921307206C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073ML1102690921307206C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654779",
+        "link": "https://mars.nasa.gov/raw_images/1654779"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 22,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:27:37Z",
+      "camera": {
+        "code": "MAST_RIGHT",
+        "name": "Mast Camera - Right"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690912602410C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690912602410C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654676",
+        "link": "https://mars.nasa.gov/raw_images/1654676"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 21,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:27:37Z",
+      "camera": {
+        "code": "MAST_LEFT",
+        "name": "Mast Camera - Left"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073ML1102690911307205C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073ML1102690911307205C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654778",
+        "link": "https://mars.nasa.gov/raw_images/1654778"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 24,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:27:25Z",
+      "camera": {
+        "code": "MAST_RIGHT",
+        "name": "Mast Camera - Right"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690902602409C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690902602409C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654675",
+        "link": "https://mars.nasa.gov/raw_images/1654675"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 23,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:27:25Z",
+      "camera": {
+        "code": "MAST_LEFT",
+        "name": "Mast Camera - Left"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073ML1102690901307204C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073ML1102690901307204C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654777",
+        "link": "https://mars.nasa.gov/raw_images/1654777"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 26,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:27:00Z",
+      "camera": {
+        "code": "MAST_RIGHT",
+        "name": "Mast Camera - Right"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690872602408C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690872602408C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654674",
+        "link": "https://mars.nasa.gov/raw_images/1654674"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 25,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:27:00Z",
+      "camera": {
+        "code": "MAST_LEFT",
+        "name": "Mast Camera - Left"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073ML1102690871307203C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073ML1102690871307203C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654776",
+        "link": "https://mars.nasa.gov/raw_images/1654776"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 28,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:26:49Z",
+      "camera": {
+        "code": "MAST_RIGHT",
+        "name": "Mast Camera - Right"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690862602407C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690862602407C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654673",
+        "link": "https://mars.nasa.gov/raw_images/1654673"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 27,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:26:49Z",
+      "camera": {
+        "code": "MAST_LEFT",
+        "name": "Mast Camera - Left"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073ML1102690861307202C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073ML1102690861307202C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654775",
+        "link": "https://mars.nasa.gov/raw_images/1654775"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 30,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:26:38Z",
+      "camera": {
+        "code": "MAST_RIGHT",
+        "name": "Mast Camera - Right"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690852602406C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690852602406C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654672",
+        "link": "https://mars.nasa.gov/raw_images/1654672"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 29,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:26:38Z",
+      "camera": {
+        "code": "MAST_LEFT",
+        "name": "Mast Camera - Left"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073ML1102690851307201C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073ML1102690851307201C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654774",
+        "link": "https://mars.nasa.gov/raw_images/1654774"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 32,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:26:27Z",
+      "camera": {
+        "code": "MAST_RIGHT",
+        "name": "Mast Camera - Right"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690842602405C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690842602405C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654671",
+        "link": "https://mars.nasa.gov/raw_images/1654671"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 31,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:26:27Z",
+      "camera": {
+        "code": "MAST_LEFT",
+        "name": "Mast Camera - Left"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073ML1102690841307200C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073ML1102690841307200C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654773",
+        "link": "https://mars.nasa.gov/raw_images/1654773"
+      },
+      "width": null,
+      "height": null
+    },
+    {
+      "id": 34,
+      "rover": "curiosity",
+      "sol": 5073,
+      "earth_date": "2026-11-13",
+      "taken_at": "2026-11-13T17:26:17Z",
+      "camera": {
+        "code": "MAST_RIGHT",
+        "name": "Mast Camera - Right"
+      },
+      "sample_type": "full",
+      "title": "Sol 5073: Mast Camera (Mastcam)",
+      "img_src": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690832602404C00_DXXX.jpg",
+      "images": {
+        "small": null,
+        "medium": null,
+        "large": null,
+        "full": "https://mars.nasa.gov/msl-raw-images/msss/05073/mcam/5073MR1102690832602404C00_DXXX.jpg"
+      },
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "source": {
+        "id": "1654670",
+        "link": "https://mars.nasa.gov/raw_images/1654670"
+      },
+      "width": null,
+      "height": null
+    }
+  ],
+  "page": 1,
+  "per_page": 50,
+  "total": 156464,
+  "nearest_sols": null
+}

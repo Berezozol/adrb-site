@@ -1,0 +1,35 @@
+{
+  "sol": 2032,
+  "items": [
+    {
+      "id": 1723130,
+      "rover": "perseverance",
+      "sol": 2032,
+      "earth_date": "2026-11-07",
+      "taken_at": "2026-11-07T11:12:25Z",
+      "camera": {
+        "code": "SKYCAM",
+        "name": "MEDA Skycam"
+      },
+      "sample_type": "full",
+      "title": "Mars Perseverance Sol 2032: SkyCam Camera",
+      "img_src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02032/ids/edr/browse/meda/WSM_2032_0847320424_000ECM_N0930000MEDA00000_0000LUJ01.png",
+      "images": {
+        "small": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02032/ids/edr/browse/meda/WSM_2032_0847320424_000ECM_N0930000MEDA00000_0000LUJ01_320.jpg",
+        "medium": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02032/ids/edr/browse/meda/WSM_2032_0847320424_000ECM_N0930000MEDA00000_0000LUJ01_800.jpg",
+        "large": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02032/ids/edr/browse/meda/WSM_2032_0847320424_000ECM_N0930000MEDA00000_0000LUJ01_1200.jpg",
+        "full": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02032/ids/edr/browse/meda/WSM_2032_0847320424_000ECM_N0930000MEDA00000_0000LUJ01.png"
+      },
+      "credit": "NASA/JPL-Caltech/CAB",
+      "source": {
+        "id": "WSM_2032_0847320424_000ECM_N0930000MEDA00000_0000LUJ",
+        "link": "https://mars.nasa.gov/mars2020/multimedia/raw-images/WSM_2032_0847320424_000ECM_N0930000MEDA00000_0000LUJ"
+      },
+      "width": 1056,
+      "height": 1024
+    }
+  ],
+  "page": 1,
+  "per_page": 50,
+  "total": 1
+}

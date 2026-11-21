@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "rover_not_found",
+    "message": "Rover 'notarover' not found",
+    "details": null
+  }
+}

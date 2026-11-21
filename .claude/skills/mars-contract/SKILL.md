@@ -11,7 +11,9 @@ argument-hint: "[fixtures — только на фикстурах]"
 
 ## 2. На живом сервисе (если не `fixtures`)
 - Запросы: `GET` к ручкам из `docs/MARS-API.md`, единицы штук — лимит Mars API 60 в минуту. Покажи мне список и **жди «ок»**, если они не одобрены в плане этапа.
-- `docker compose -f docker-compose.dev.yml exec -T -e MARS_API_BASE_URL=<из .env или по умолчанию> web python -m pytest -q -m contract_live tests/contract`
+- Сначала доступность (вне лимита): `docker compose -f docker-compose.dev.yml exec -T web python -c "import httpx; print(httpx.get('<адрес>/health', timeout=10).status_code)"` — публичный `https://mars-api.sungrazing-menkent.ts.net`, при неудаче запасной `http://host.docker.internal:8000`.
+- `docker compose -f docker-compose.dev.yml exec -T -e MARS_API_LIVE_BASE_URL=<адрес> web python -m pytest -q -m contract_live tests/contract`
+- `MARS_API_BASE_URL` здесь не помогает: в `config/settings/test.py` он зашит (`https://mars-api.test`). Без `MARS_API_LIVE_BASE_URL` живые тесты пропускаются.
 - Сервис недоступен (ноутбук выключен, Funnel не отвечает) — это не провал контракта: так и доложи.
 
 ## 3. Расхождение

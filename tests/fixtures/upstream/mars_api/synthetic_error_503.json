@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "db_unavailable",
+    "message": "Database is unavailable",
+    "details": null
+  }
+}
