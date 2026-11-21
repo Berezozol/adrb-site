@@ -32,6 +32,15 @@ def _organization_jsonld(request: HttpRequest, site_settings: SiteSettings) -> S
     return mark_safe(payload)  # noqa: S308 - escaped above
 
 
+def site_settings_for(request: HttpRequest) -> SiteSettings:
+    """Load SiteSettings once per request; views and the context processor share the instance."""
+    cached: SiteSettings | None = getattr(request, "_site_settings", None)
+    if cached is None:
+        cached = SiteSettings.load()
+        request._site_settings = cached  # type: ignore[attr-defined]
+    return cached
+
+
 def site(request: HttpRequest) -> dict[str, Any]:
     """Expose site settings and language-switcher data to every template."""
     current = getattr(request, "LANGUAGE_CODE", None) or translation.get_language()
@@ -45,7 +54,7 @@ def site(request: HttpRequest) -> dict[str, Any]:
         }
         for code, name in settings.LANGUAGES
     ]
-    site_settings = SiteSettings.load()
+    site_settings = site_settings_for(request)
     return {
         "site_settings": site_settings,
         "language_urls": language_urls,

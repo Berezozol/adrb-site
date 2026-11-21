@@ -1,0 +1,182 @@
+[
+  {
+    "model": "society.priceitem",
+    "pk": 1,
+    "fields": {
+      "category": "observatory",
+      "name": "Ноћно посматрање — улазница",
+      "name_sr": "Ноћно посматрање — улазница",
+      "name_en": "Night observation — admission",
+      "price_rsd": 400,
+      "unit": "по особи",
+      "unit_sr": "по особи",
+      "unit_en": "per person",
+      "note": "Цена није потврђена — проверите телефоном.",
+      "note_sr": "Цена није потврђена — проверите телефоном.",
+      "note_en": "Price not confirmed — please check by phone.",
+      "valid_from": null,
+      "valid_until": null,
+      "order": 1
+    }
+  },
+  {
+    "model": "society.priceitem",
+    "pk": 2,
+    "fields": {
+      "category": "observatory",
+      "name": "Ноћно посматрање — чланови Друштва",
+      "name_sr": "Ноћно посматрање — чланови Друштва",
+      "name_en": "Night observation — society members",
+      "price_rsd": 0,
+      "unit": "",
+      "unit_sr": "",
+      "unit_en": "",
+      "note": "",
+      "note_sr": "",
+      "note_en": "",
+      "valid_from": null,
+      "valid_until": null,
+      "order": 2
+    }
+  },
+  {
+    "model": "society.priceitem",
+    "pk": 3,
+    "fields": {
+      "category": "observatory",
+      "name": "Излазак на терасу (дневни програм)",
+      "name_sr": "Излазак на терасу (дневни програм)",
+      "name_en": "Visit to the terrace (daytime programme)",
+      "price_rsd": 100,
+      "unit": "по особи",
+      "unit_sr": "по особи",
+      "unit_en": "per person",
+      "note": "Цена није потврђена — проверите телефоном.",
+      "note_sr": "Цена није потврђена — проверите телефоном.",
+      "note_en": "Price not confirmed — please check by phone.",
+      "valid_from": null,
+      "valid_until": null,
+      "order": 3
+    }
+  },
+  {
+    "model": "society.priceitem",
+    "pk": 4,
+    "fields": {
+      "category": "observatory",
+      "name": "Излазак на терасу — деца до 7 година",
+      "name_sr": "Излазак на терасу — деца до 7 година",
+      "name_en": "Visit to the terrace — children under 7",
+      "price_rsd": 0,
+      "unit": "",
+      "unit_sr": "",
+      "unit_en": "",
+      "note": "Цена није потврђена — проверите телефоном.",
+      "note_sr": "Цена није потврђена — проверите телефоном.",
+      "note_en": "Price not confirmed — please check by phone.",
+      "valid_from": null,
+      "valid_until": null,
+      "order": 4
+    }
+  },
+  {
+    "model": "society.priceitem",
+    "pk": 5,
+    "fields": {
+      "category": "planetarium",
+      "name": "Пројекција — улазница",
+      "name_sr": "Пројекција — улазница",
+      "name_en": "Projection — admission",
+      "price_rsd": 300,
+      "unit": "по особи",
+      "unit_sr": "по особи",
+      "unit_en": "per person",
+      "note": "Резервације нису потребне; дођите 15 минута раније да купите карте.",
+      "note_sr": "Резервације нису потребне; дођите 15 минута раније да купите карте.",
+      "note_en": "No reservation is needed; please arrive 15 minutes early to buy tickets.",
+      "valid_from": null,
+      "valid_until": null,
+      "order": 1
+    }
+  },
+  {
+    "model": "society.priceitem",
+    "pk": 6,
+    "fields": {
+      "category": "planetarium",
+      "name": "Пројекција — чланови Друштва",
+      "name_sr": "Пројекција — чланови Друштва",
+      "name_en": "Projection — society members",
+      "price_rsd": 0,
+      "unit": "",
+      "unit_sr": "",
+      "unit_en": "",
+      "note": "",
+      "note_sr": "",
+      "note_en": "",
+      "valid_from": null,
+      "valid_until": null,
+      "order": 2
+    }
+  },
+  {
+    "model": "society.priceitem",
+    "pk": 7,
+    "fields": {
+      "category": "groups",
+      "name": "Групна посета Планетаријума",
+      "name_sr": "Групна посета Планетаријума",
+      "name_en": "Group visit to the Planetarium",
+      "price_rsd": 400,
+      "unit": "по особи, група од најмање 30",
+      "unit_sr": "по особи, група од најмање 30",
+      "unit_en": "per person, groups of at least 30",
+      "note": "Заказивање унапред — контакт у подножју странице и на страници „Контакт“. Кашњење групе до 15 минута се прихвата.",
+      "note_sr": "Заказивање унапред — контакт у подножју странице и на страници „Контакт“. Кашњење групе до 15 минута се прихвата.",
+      "note_en": "Book in advance — contact details are in the page footer and on the “Contact” page. A group may arrive up to 15 minutes late.",
+      "valid_from": null,
+      "valid_until": null,
+      "order": 1
+    }
+  },
+  {
+    "model": "society.priceitem",
+    "pk": 8,
+    "fields": {
+      "category": "groups",
+      "name": "Групна посета Опсерваторије (предавање о панорами и прошлости Београда)",
+      "name_sr": "Групна посета Опсерваторије (предавање о панорами и прошлости Београда)",
+      "name_en": "Group visit to the Observatory (talk on the panorama and history of Belgrade)",
+      "price_rsd": 200,
+      "unit": "по особи, група од најмање 30",
+      "unit_sr": "по особи, група од најмање 30",
+      "unit_en": "per person, groups of at least 30",
+      "note": "Цена није потврђена — проверите телефоном.",
+      "note_sr": "Цена није потврђена — проверите телефоном.",
+      "note_en": "Price not confirmed — please check by phone.",
+      "valid_from": null,
+      "valid_until": null,
+      "order": 2
+    }
+  },
+  {
+    "model": "society.priceitem",
+    "pk": 9,
+    "fields": {
+      "category": "membership",
+      "name": "Годишња чланарина",
+      "name_sr": "Годишња чланарина",
+      "name_en": "Annual membership",
+      "price_rsd": 1400,
+      "unit": "годишње",
+      "unit_sr": "годишње",
+      "unit_en": "per year",
+      "note": "Укључује претплату на часопис „Васиона“.",
+      "note_sr": "Укључује претплату на часопис „Васиона“.",
+      "note_en": "Includes a subscription to the magazine Vasiona.",
+      "valid_from": null,
+      "valid_until": null,
+      "order": 1
+    }
+  }
+]

@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>О друштву — АДРБ</title>
+<style>
+:root{
+  --bg:#f6f4ef;--surface:#ffffff;--surface-2:#ece9e1;--text:#1b2230;--muted:#4a5466;
+  --border:#cfcabd;--accent:#1d4f91;--on-accent:#ffffff;--gold:#7a5a14;
+  --ok:#1b6a3b;--maybe:#9a5400;--no:#a3322a;--focus:#1d4f91;
+  --hero-bg:#e4e9f1;--thumb:#d9dde5;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-serif:Georgia,"Times New Roman","Noto Serif",serif;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;
+  --r-sm:6px;--r-md:10px;--r-lg:16px;--container:1100px;--tap:44px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1520;--surface:#18212f;--surface-2:#202b3c;--text:#e8ecf3;--muted:#a9b4c6;
+  --border:#33415a;--accent:#8db9f2;--on-accent:#0f1520;--gold:#e3bf6e;
+  --ok:#7fd69b;--maybe:#f0b35c;--no:#ff9a92;--focus:#8db9f2;--hero-bg:#141d2c;--thumb:#26324a;}}
+:root[data-theme="dark"]{
+  --bg:#0f1520;--surface:#18212f;--surface-2:#202b3c;--text:#e8ecf3;--muted:#a9b4c6;
+  --border:#33415a;--accent:#8db9f2;--on-accent:#0f1520;--gold:#e3bf6e;
+  --ok:#7fd69b;--maybe:#f0b35c;--no:#ff9a92;--focus:#8db9f2;--hero-bg:#141d2c;--thumb:#26324a;}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.6 var(--font);overflow-wrap:break-word;hyphens:auto}
+h1,h2,h3{font-family:var(--font-serif);line-height:1.2;margin:0 0 var(--s3);overflow-wrap:anywhere}
+h1{font-size:1.75rem}h2{font-size:1.4rem}h3{font-size:1.1rem}
+p{margin:0 0 var(--s4)}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:var(--r-sm)}
+.container{max-width:var(--container);margin:0 auto;padding:0 var(--s4)}
+.skip{position:absolute;left:var(--s2);top:-100px;background:var(--accent);color:var(--on-accent);padding:var(--s3) var(--s4);z-index:10;border-radius:var(--r-sm)}
+.skip:focus{top:var(--s2)}
+section.block{padding:var(--s6) 0 0}
+.eyebrow{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 var(--s2)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:var(--s4)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--tap);padding:0 var(--s5);background:var(--accent);color:var(--on-accent);font-weight:600;text-decoration:none;border-radius:var(--r-md);border:2px solid var(--accent)}
+.btn:hover{filter:brightness(1.08)}
+.btn.secondary{background:transparent;color:var(--accent)}
+/* site-header */
+.site-header{background:var(--surface);border-bottom:1px solid var(--border)}
+.site-header .bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);padding:var(--s2) var(--s4);max-width:var(--container);margin:0 auto}
+.brand{display:flex;align-items:center;gap:var(--s2);min-height:var(--tap);color:var(--text);text-decoration:none;font-family:var(--font-serif);font-weight:700;font-size:1.5rem;letter-spacing:.04em;margin-right:auto}
+.brand small{font:400 .7rem/1.2 var(--font);color:var(--muted);letter-spacing:0;max-width:11em;display:none}
+.tools{display:flex;align-items:center;gap:var(--s2)}
+.language-switcher{display:flex;border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden}
+.language-switcher a{display:flex;align-items:center;justify-content:center;min-width:var(--tap);min-height:var(--tap);padding:0 var(--s2);color:var(--text);text-decoration:none;font-size:.9rem}
+.language-switcher a[aria-current="true"]{background:var(--accent);color:var(--on-accent);font-weight:700}
+.theme-toggle,.menu-toggle{min-width:var(--tap);min-height:var(--tap);padding:0 var(--s3);background:transparent;color:var(--text);border:1px solid var(--border);border-radius:var(--r-md);font:inherit;font-size:.9rem;cursor:pointer}
+.menu-toggle{display:none}
+.js .menu-toggle{display:inline-flex;align-items:center}
+.main-nav{flex-basis:100%}
+.main-nav ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.main-nav a{display:flex;align-items:center;min-height:var(--tap);padding:0 var(--s2);color:var(--text);text-decoration:none;border-top:1px solid var(--border)}
+.main-nav a[aria-current="page"]{color:var(--accent);font-weight:700;box-shadow:inset 3px 0 0 var(--accent)}
+.js .main-nav[data-open="false"]{display:none}
+/* home-hero */
+.home-hero{background:var(--hero-bg);border-bottom:1px solid var(--border);padding:var(--s7) 0 var(--s6)}
+.home-hero .est{color:var(--gold);font-weight:700;letter-spacing:.06em;margin:0 0 var(--s2)}
+.home-hero h1{font-size:1.9rem}
+.home-hero .lead{font-size:1.1rem;max-width:36em}
+.home-hero .cta{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s5)}
+.grid{display:grid;gap:var(--s4)}
+/* forecast-verdict */
+.forecast-verdict ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--s4)}
+.forecast-verdict li{display:grid;grid-template-columns:auto 1fr;gap:var(--s1) var(--s3);align-items:center}
+.verdict-badge{display:inline-flex;align-items:center;gap:var(--s2);min-height:32px;padding:0 var(--s3);border-radius:999px;border:2px solid currentColor;font-weight:700;white-space:nowrap}
+.verdict-ok{color:var(--ok)}.verdict-maybe{color:var(--maybe)}.verdict-no{color:var(--no)}
+.forecast-verdict .day{font-weight:700}
+.forecast-verdict .why{grid-column:1/-1;margin:0;color:var(--muted);font-size:.95rem}
+.updated{font-size:.85rem;color:var(--muted);margin:var(--s3) 0 0}
+/* event-card */
+.event-card{display:flex;flex-direction:column;gap:var(--s2)}
+.event-card time{font-weight:700;color:var(--gold)}
+.event-card h3{margin:0}
+.event-card p{margin:0;color:var(--muted)}
+.event-card a.more{display:inline-flex;align-items:center;min-height:var(--tap)}
+/* mars-strip */
+.mars-strip ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.mars-strip figure{margin:0}
+.mars-strip .thumb{aspect-ratio:4/3;background:linear-gradient(160deg,var(--thumb),var(--surface-2));border:1px solid var(--border);border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.8rem}
+.mars-strip figcaption{font-size:.8rem;color:var(--muted);margin-top:var(--s1);line-height:1.35}
+.mars-strip .credit{display:block}
+/* sky-tonight */
+.sky-tonight dl{margin:0;display:grid;gap:var(--s3)}
+.sky-tonight dt{font-size:.85rem;color:var(--muted)}
+.sky-tonight dd{margin:0;font-weight:600}
+/* price-table / opening-hours */
+.table-wrap{overflow-x:auto}
+table.price-table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border)}
+.price-table caption{text-align:left;font-weight:700;padding:var(--s3) 0}
+.price-table th,.price-table td{padding:var(--s3) var(--s4);text-align:left;border-bottom:1px solid var(--border)}
+.price-table thead th{background:var(--surface-2)}
+.price-table td.amount{text-align:right;font-weight:700;white-space:nowrap}
+.opening-hours dl{margin:0;display:grid;gap:var(--s2)}
+.opening-hours .row{display:flex;justify-content:space-between;gap:var(--s4);border-bottom:1px solid var(--border);padding:var(--s2) 0}
+.opening-hours dt{font-weight:600}.opening-hours dd{margin:0;text-align:right}
+.note{font-size:.9rem;color:var(--muted)}
+/* site-footer */
+.site-footer{background:var(--surface);border-top:1px solid var(--border);padding:var(--s6) 0;margin-top:var(--s7)}
+.site-footer .cols{display:grid;gap:var(--s5)}
+.site-footer h2{font-size:1rem}
+.site-footer address{font-style:normal}
+.site-footer ul{list-style:none;margin:0;padding:0}
+.site-footer a{display:inline-flex;align-items:center;min-height:var(--tap)}
+.site-footer .since{color:var(--gold);font-weight:700;margin:var(--s5) 0 0}
+.breadcrumbs{font-size:.9rem;padding:var(--s2) 0}
+.breadcrumbs a{display:inline-flex;align-items:center;min-height:var(--tap)}
+.prose{max-width:42em}
+.two-col{display:grid;gap:var(--s5)}
+@media (min-width:720px){
+  h1{font-size:2.4rem}h2{font-size:1.7rem}
+  .brand small{display:block}
+  .home-hero{padding:var(--s8) 0}.home-hero h1{font-size:2.8rem}
+  .grid.cols-2{grid-template-columns:1fr 1fr}
+  .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+  .mars-strip ul{grid-template-columns:repeat(4,1fr)}
+  .sky-tonight dl{grid-template-columns:repeat(3,1fr)}
+  .site-footer .cols{grid-template-columns:repeat(3,1fr)}
+  .two-col{grid-template-columns:1fr 1fr}
+}
+@media (min-width:960px){
+  .menu-toggle,.js .menu-toggle{display:none}
+  .main-nav,.js .main-nav[data-open="false"]{display:block;flex-basis:100%}
+  .main-nav ul{flex-direction:row;flex-wrap:wrap;gap:var(--s1)}
+  .main-nav a{border-top:0;padding:0 var(--s3);border-radius:var(--r-sm)}
+  .main-nav a[aria-current="page"]{box-shadow:inset 0 -3px 0 var(--accent)}
+  .main-nav a:hover{background:var(--surface-2)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ===== Stage 2 additions (about / telescopes / schedule) ===== */
+.mock-banner{background:var(--surface-2);border-bottom:1px dashed var(--border);color:var(--text);font-size:.85rem;padding:var(--s2) var(--s4);text-align:center}
+.mock-only{margin-top:var(--s7);padding:var(--s4);border:2px dashed var(--border);border-radius:var(--r-md)}
+.mock-only>h2{font-size:1.1rem}
+.mock-only .mock-label{font-size:.85rem;color:var(--muted);margin:var(--s5) 0 var(--s2)}
+.lead{font-size:1.1rem;max-width:42em}
+.badge{display:inline-flex;align-items:center;gap:var(--s1);min-height:28px;padding:0 var(--s3);border:1px solid var(--border);border-radius:999px;font-size:.85rem;font-weight:600;color:var(--text);background:transparent}
+.badge-public{color:var(--ok);border-color:currentColor;border-width:2px}
+.badge-now{color:var(--accent);border-color:currentColor;border-width:2px}
+.badges{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0;padding:0;list-style:none}
+/* empty-state */
+.empty-state{border:2px dashed var(--border);border-radius:var(--r-md);padding:var(--s5) var(--s4);background:var(--surface)}
+.empty-state p{margin:0 0 var(--s2)}
+.empty-state p:last-child{margin:0}
+.empty-state a{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:600}
+/* history-section */
+.history-section{max-width:42em}
+.history-section p{margin:0 0 var(--s4)}
+/* person-card */
+.people-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--s4)}
+.person-card{display:grid;grid-template-columns:72px 1fr;gap:var(--s4);align-items:start;height:100%}
+.person-card.no-photo{grid-template-columns:1fr}
+.person-card .photo{display:block;width:72px;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface-2)}
+.person-card h3{margin:0 0 var(--s1)}
+.person-years{color:var(--gold);font-weight:700;font-size:.95rem;margin:0 0 var(--s2)}
+.person-card .bio{margin:0;color:var(--muted);font-size:.95rem}
+/* telescope-card */
+.telescope-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--s4)}
+.telescope-card{display:flex;flex-direction:column;height:100%;padding:0;overflow:hidden}
+.telescope-card .body{padding:var(--s4);display:flex;flex-direction:column;gap:var(--s3);flex:1}
+.telescope-card .photo{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.telescope-card h3{margin:0}
+.telescope-card .desc{margin:0;color:var(--muted);font-size:.95rem}
+.specs{margin:0;display:grid;grid-template-columns:auto 1fr;gap:var(--s1) var(--s4);font-size:.95rem}
+.specs dt{color:var(--muted)}
+.specs dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+/* opening-hours: full (schedule) */
+.opening-hours .venue+.venue{margin-top:var(--s5)}
+.opening-hours .venue h3{margin:0 0 var(--s2)}
+.opening-hours .row{flex-wrap:wrap;align-items:flex-start;padding:var(--s3)}
+.opening-hours .row dt{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s1)}
+.opening-hours .row dd{display:flex;flex-direction:column;align-items:flex-end;gap:var(--s1);font-weight:700;margin-left:auto}
+.opening-hours .row dd .note{font-weight:400;text-align:right;max-width:26em}
+.opening-hours .season{font-size:.85rem;font-weight:400;color:var(--muted)}
+.opening-hours .row[data-current="true"]{box-shadow:inset 4px 0 0 var(--accent);background:var(--surface-2)}
+.opening-hours .row[data-current="false"]{color:var(--muted)}
+.opening-hours .row[data-current="false"] dd{font-weight:600}
+/* opening-hours-summary (footer / home / contact) */
+.hours-summary{list-style:none;margin:0 0 var(--s3);padding:0}
+.hours-summary li{padding:var(--s1) 0}
+/* meeting-list */
+.meeting-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--s4)}
+.meeting-item h3{margin:0 0 var(--s1)}
+.meeting-item .when{color:var(--gold);font-weight:700;margin:0 0 var(--s1)}
+.meeting-item .where{margin:0 0 var(--s2);color:var(--muted);font-size:.95rem}
+.meeting-item .desc{margin:0}
+@media (min-width:720px){
+  .people-list{grid-template-columns:1fr 1fr}
+  .telescope-list{grid-template-columns:1fr 1fr}
+  .meeting-list{grid-template-columns:1fr 1fr}
+  .person-card{grid-template-columns:96px 1fr}
+  .person-card.no-photo{grid-template-columns:1fr}
+  .person-card .photo{width:96px}
+}
+@media (min-width:960px){
+  .telescope-list{grid-template-columns:repeat(3,1fr)}
+}
+main>.container{padding-top:var(--s5)}
+.mock-banner{background:var(--surface-2);border-bottom:1px dashed var(--border);color:var(--text);font-size:.85rem;padding:var(--s2) var(--s4);text-align:center}
+.hours-summary{list-style:none;margin:0 0 var(--s3);padding:0}.hours-summary li{padding:var(--s1) 0}
+</style>
+<script>
+/* Макет: тема из localStorage до первой отрисовки. В шаблоне — в base.html. */
+(function(){var t=localStorage.getItem('adrb-theme');var d=document.documentElement;if(t==='dark'||t==='light')d.dataset.theme=t;else d.removeAttribute('data-theme');d.classList.add('js')})();
+<body>
+<a class="skip" href="#main">Пређи на садржај</a>
+<div class="mock-banner" role="note">Макет: подаци су зашивени, није повезано са сајтом. Имена, бројеви, часови и датуми су пример (нису сверени са друштвом).</div>
+<header class="site-header" data-testid="site-header">
+  <div class="bar">
+    <a class="brand" href="#" aria-label="АДРБ — почетна страна">АДРБ <small>Астрономско друштво „Руђер Бошковић“</small></a>
+    <div class="tools">
+      <nav class="language-switcher" data-testid="language-switcher" aria-label="Језик / Language">
+        <a href="#" lang="sr" hreflang="sr" data-testid="lang-sr" aria-current="true">Ћир</a>
+        <a href="#" lang="sr-Latn" hreflang="sr-Latn" data-testid="lang-sr-latn">Lat</a>
+        <a href="#" lang="en" hreflang="en" data-testid="lang-en">EN</a>
+      </nav>
+      <button type="button" class="theme-toggle" data-testid="theme-toggle" aria-label="Промени тему (светла / тамна)"><span aria-hidden="true">◐</span> Тема</button>
+      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav">Мени</button>
+    </div>
+    <nav class="main-nav" id="main-nav" data-open="false" aria-label="Главна навигација">
+      <ul>
+        <li><a href="#" data-testid="nav-home">Почетна</a></li>
+        <li><a href="#" data-testid="nav-schedule">Распоред</a></li>
+        <li><a href="#" data-testid="nav-prices">Цене</a></li>
+        <li><a href="#" data-testid="nav-telescopes">Телескопи</a></li>
+        <li><a href="#" data-testid="nav-about" aria-current="page">О друштву</a></li>
+        <li><a href="#" data-testid="nav-contact">Контакт</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main" data-testid="page-about">
+  <div class="container">
+    <h1>О друштву</h1>
+    <p class="lead">Астрономско друштво „Руђер Бошковић“ основано је 1934. године у Београду и најстарије је астрономско друштво на Балкану.</p>
+
+    <!-- history-section: по одной на HistorySection, порядок по order. Текст — простые абзацы (linebreaks). -->
+    <section class="block history-section" data-testid="history-section" aria-labelledby="hs-1">
+      <h2 id="hs-1">Историја друштва</h2>
+      <p>Друштво је добило име по Руђеру Бошковићу (1711–1787), научнику из Дубровника. Од оснивања окупља љубитеље астрономије: оне који желе да науче, и оне који желе да другима покажу небо.</p>
+      <p>Данас друштво ради у Горњем граду Калемегдана: опсерваторија, планетаријум, курсеви, предавања и посматрања за грађане.</p>
+    </section>
+    <section class="block history-section" data-testid="history-section" aria-labelledby="hs-2">
+      <h2 id="hs-2">Чланство и часопис „Васиона“</h2>
+      <p>Чланарина износи 1400 дин. годишње и укључује претплату на часопис „Васиона“.</p>
+    </section>
+
+    <section class="block" data-testid="people-founders" aria-labelledby="p-founders">
+      <h2 id="p-founders">Оснивачи</h2>
+      <ul class="people-list">
+        <li>
+          <article class="card person-card" data-testid="person-card">
+            <img class="photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='288' height='360'%3E%3Crect width='288' height='360' fill='%23c9d1de'/%3E%3Ccircle cx='144' cy='140' r='56' fill='%238b97ab'/%3E%3Cpath d='M44 360c0-80 45-120 100-120s100 40 100 120z' fill='%238b97ab'/%3E%3C/svg%3E" alt="Милан Јовановић" width="288" height="360" loading="lazy">
+            <div>
+              <h3>Милан Јовановић</h3>
+              <p class="person-years" data-testid="person-years">1890–1968</p>
+              <p class="bio">Један од оснивача друштва; професор математике и први руководилац посматрачке секције.</p>
+            </div>
+          </article>
+        </li>
+        <li>
+          <article class="card person-card no-photo" data-testid="person-card">
+            <div>
+              <h3>Јелена Петровић</h3>
+              <p class="person-years" data-testid="person-years">1902–1979</p>
+              <p class="bio">Оснивач и дугогодишњи секретар друштва.</p>
+            </div>
+          </article>
+        </li>
+      </ul>
+    </section>
+
+    <section class="block" data-testid="people-presidents" aria-labelledby="p-presidents">
+      <h2 id="p-presidents">Председници друштва</h2>
+      <ul class="people-list">
+        <li>
+          <article class="card person-card no-photo" data-testid="person-card">
+            <div>
+              <h3>Милан Јовановић</h3>
+              <p class="person-years" data-testid="person-years">1934–1946</p>
+            </div>
+          </article>
+        </li>
+        <li>
+          <article class="card person-card no-photo" data-testid="person-card">
+            <div>
+              <h3>Александар Стојановић-Миловановић</h3>
+              <p class="person-years" data-testid="person-years">1946–1958</p>
+              <p class="bio">Дуго презиме: проверава се прелом реда на 360 px.</p>
+            </div>
+          </article>
+        </li>
+        <li>
+          <article class="card person-card no-photo" data-testid="person-card">
+            <div>
+              <h3>Драгана Ђорђевић</h3>
+              <p class="person-years" data-testid="person-years">од 2020.</p>
+            </div>
+          </article>
+        </li>
+      </ul>
+    </section>
+
+    <section class="block" data-testid="people-board" aria-labelledby="p-board">
+      <h2 id="p-board">Управни одбор</h2>
+      <ul class="people-list">
+        <li>
+          <article class="card person-card no-photo" data-testid="person-card">
+            <div>
+              <h3>Никола Васиљевић</h3>
+              <p class="person-years" data-testid="person-years">од 2022.</p>
+              <p class="bio">Руководилац јавних посматрања.</p>
+            </div>
+          </article>
+        </li>
+        <li>
+          <article class="card person-card no-photo" data-testid="person-card">
+            <div>
+              <h3>Марија Илић</h3>
+              <!-- годы не заданы: элемент person-years не выводится -->
+            </div>
+          </article>
+        </li>
+      </ul>
+    </section>
+
+    <aside class="mock-only" aria-labelledby="mock-about">
+      <h2 id="mock-about">Само за макет: стања која страница може имати</h2>
+      <p class="note">Овај блок није део странице. data-testid у њему не преносити двапут: показује шта се види када је секција или цела страница празна.</p>
+
+      <p class="mock-label">1. Нема људи једне улоге (нпр. нема основача): секција уопште није у страници. Остале се приказују као горе.</p>
+
+      <p class="mock-label">2. Нема ни историје ни људи: страница показује само h1 и ово:</p>
+      <div class="empty-state" data-testid="about-empty">
+        <p>Историја друштва се припрема.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+<footer class="site-footer" data-testid="site-footer">
+  <div class="container">
+    <div class="cols">
+      <section aria-labelledby="f-name">
+        <h2 id="f-name">Астрономско друштво „Руђер Бошковић“</h2>
+        <p>Најстарије астрономско друштво на Балкану.</p>
+      </section>
+      <section aria-labelledby="f-contact">
+        <h2 id="f-contact">Контакт</h2>
+        <address>
+          Горњи град 16, Калемегдан, Београд<br>
+          <a href="tel:+381113032133">011 303-2133</a><br>
+          <a href="mailto:adrb@adrb.org">adrb@adrb.org</a>
+        </address>
+      </section>
+      <section aria-labelledby="f-hours">
+        <h2 id="f-hours">Радно време</h2>
+        <ul class="hours-summary" data-testid="opening-hours-summary">
+          <li><strong>Опсерваторија:</strong> Петак и субота, од 21:00</li>
+          <li><strong>Планетаријум:</strong> Субота, од 19:00</li>
+        </ul>
+        <ul aria-label="Друштвене мреже">
+          <li><a href="#">Facebook</a></li>
+          <li><a href="#">Instagram</a></li>
+          <li><a href="#">YouTube</a></li>
+        </ul>
+      </section>
+    </div>
+    <p class="since">Од 1934.</p>
+  </div>
+</footer>
+<script>
+/* Макет: прекидачи теме и менија. */
+(function(){
+  var d=document.documentElement;
+  document.querySelector('[data-testid=theme-toggle]').addEventListener('click',function(){
+    var dark=d.dataset.theme==='dark'||(d.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+    var n=dark?'light':'dark';d.dataset.theme=n;localStorage.setItem('adrb-theme',n);
+  });
+  var b=document.querySelector('.menu-toggle'),n=document.getElementById('main-nav');
+  b.addEventListener('click',function(){var o=n.dataset.open==='true';n.dataset.open=String(!o);b.setAttribute('aria-expanded',String(!o))});
+})();
+</script>
+</body>
+</html>

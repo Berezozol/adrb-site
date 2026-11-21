@@ -29,8 +29,10 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.postgres",
     "apps.core",
     "apps.mars",
+    "apps.society",
 ]
 
 MIDDLEWARE = [
@@ -88,6 +90,9 @@ LANGUAGES = [("sr", "Српски"), ("sr-latn", "Srpski (latinica)"), ("en", "E
 MODELTRANSLATION_LANGUAGES = ("sr", "en")
 MODELTRANSLATION_DEFAULT_LANGUAGE = "sr"
 MODELTRANSLATION_FALLBACK_LANGUAGES = {"default": ("sr",)}
+# Tabbed admin loads jQuery UI from our own static files, not from a CDN (file: static/vendor/).
+# The setting name has no MODELTRANSLATION_ prefix: that is what modeltranslation reads.
+JQUERY_UI_URL = "vendor/jquery-ui/jquery-ui.min.js"
 LOCALE_PATHS = [BASE_DIR / "locale"]
 USE_I18N = True
 TIME_ZONE = "Europe/Belgrade"

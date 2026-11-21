@@ -1,0 +1,47 @@
+[
+  {
+    "model": "society.openinghours",
+    "pk": 1,
+    "fields": {
+      "venue": "observatory",
+      "weekdays": [5, 6],
+      "opens_at": "20:00:00",
+      "closes_at": null,
+      "season": "winter",
+      "note": "Само када је ведро и не дува ветар. Време није потврђено — проверите телефоном.",
+      "note_sr": "Само када је ведро и не дува ветар. Време није потврђено — проверите телефоном.",
+      "note_en": "Only when the sky is clear and there is no wind. The time is not confirmed — please check by phone.",
+      "order": 1
+    }
+  },
+  {
+    "model": "society.openinghours",
+    "pk": 2,
+    "fields": {
+      "venue": "observatory",
+      "weekdays": [5, 6],
+      "opens_at": "21:00:00",
+      "closes_at": null,
+      "season": "summer",
+      "note": "Само када је ведро и не дува ветар. Време није потврђено — проверите телефоном.",
+      "note_sr": "Само када је ведро и не дува ветар. Време није потврђено — проверите телефоном.",
+      "note_en": "Only when the sky is clear and there is no wind. The time is not confirmed — please check by phone.",
+      "order": 2
+    }
+  },
+  {
+    "model": "society.openinghours",
+    "pk": 3,
+    "fields": {
+      "venue": "planetarium",
+      "weekdays": [6],
+      "opens_at": "19:00:00",
+      "closes_at": null,
+      "season": "all",
+      "note": "Пројекција траје око сат времена.",
+      "note_sr": "Пројекција траје око сат времена.",
+      "note_en": "The projection lasts about an hour.",
+      "order": 3
+    }
+  }
+]

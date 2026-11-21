@@ -132,6 +132,8 @@ table.price-table{width:100%;border-collapse:collapse;background:var(--surface);
   .main-nav a:hover{background:var(--surface-2)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.mock-banner{background:var(--surface-2);border-bottom:1px dashed var(--border);color:var(--text);font-size:.85rem;padding:var(--s2) var(--s4);text-align:center}
+.hours-summary{list-style:none;margin:0 0 var(--s3);padding:0}.hours-summary li{padding:var(--s1) 0}
 </style>
 <script>
 /* Макет: тема из localStorage до первой отрисовки. В шаблоне — в base.html. */
@@ -140,6 +142,7 @@ table.price-table{width:100%;border-collapse:collapse;background:var(--surface);
 </head>
 <body>
 <a class="skip" href="#main">Пређи на садржај</a>
+<div class="mock-banner" role="note">Макет: подаци су зашивени, није повезано са сајтом. Имена, бројеви, часови, вердикти и датуми су пример (нису сверени са друштвом).</div>
 <header class="site-header" data-testid="site-header">
   <div class="bar">
     <a class="brand" href="#" aria-label="АДРБ — почетна страна">АДРБ <small>Астрономско друштво „Руђер Бошковић“</small></a>
@@ -154,13 +157,12 @@ table.price-table{width:100%;border-collapse:collapse;background:var(--surface);
     </div>
     <nav class="main-nav" id="main-nav" data-open="false" aria-label="Главна навигација">
       <ul>
-        <li><a href="#" aria-current="page">Опсерваторија</a></li>
-        <li><a href="#">Планетаријум</a></li>
-        <li><a href="#">Активности</a></li>
-        <li><a href="#">Блог</a></li>
-        <li><a href="#">Свемир</a></li>
-        <li><a href="#">О друштву</a></li>
-        <li><a href="#">Контакт</a></li>
+        <li><a href="#" data-testid="nav-home">Почетна</a></li>
+        <li><a href="#" data-testid="nav-schedule">Распоред</a></li>
+        <li><a href="#" data-testid="nav-prices">Цене</a></li>
+        <li><a href="#" data-testid="nav-telescopes">Телескопи</a></li>
+        <li><a href="#" data-testid="nav-about">О друштву</a></li>
+        <li><a href="#" data-testid="nav-contact">Контакт</a></li>
       </ul>
     </nav>
   </div>
@@ -189,13 +191,13 @@ table.price-table{width:100%;border-collapse:collapse;background:var(--surface);
           <caption class="note">Ноћна посета опсерваторији</caption>
           <thead><tr><th scope="col">Категорија</th><th scope="col" style="text-align:right">Цена</th></tr></thead>
           <tbody>
-            <tr><th scope="row" style="font-weight:400">Одрасли</th><td class="amount">100 дин</td></tr>
-            <tr><th scope="row" style="font-weight:400">Деца до 7 година</th><td class="amount">50 дин</td></tr>
-            <tr><th scope="row" style="font-weight:400">Групе од 30 особа</th><td class="amount">200 дин</td></tr>
+            <tr><th scope="row" style="font-weight:400">Одрасли</th><td class="amount">100 дин.</td></tr>
+            <tr><th scope="row" style="font-weight:400">Деца до 7 година</th><td class="amount">50 дин.</td></tr>
+            <tr><th scope="row" style="font-weight:400">Групе од 30 особа</th><td class="amount">200 дин.</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="note" style="margin-top:12px">Чланарина: 1400 дин годишње, укључује претплату на часопис „Васиона“.</p>
+      <p class="note" style="margin-top:12px">Чланарина: 1400 дин. годишње, укључује претплату на часопис „Васиона“.</p>
     </section>
 
     <section class="block" aria-labelledby="h-way">
@@ -224,7 +226,10 @@ table.price-table{width:100%;border-collapse:collapse;background:var(--surface);
       </section>
       <section aria-labelledby="f-hours">
         <h2 id="f-hours">Посматрање</h2>
-        <p>Петак и субота, 20:00–22:00<br>Планетаријум: субота од 19:00</p>
+        <ul class="hours-summary" data-testid="opening-hours-summary">
+          <li><strong>Опсерваторија:</strong> Петак и субота, од 21:00</li>
+          <li><strong>Планетаријум:</strong> Субота, од 19:00</li>
+        </ul>
         <ul aria-label="Друштвене мреже">
           <li><a href="#">Facebook</a></li>
           <li><a href="#">Instagram</a></li>

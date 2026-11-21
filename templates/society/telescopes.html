@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Telescopes" %} — {{ site_settings.society_name }}{% endblock %}
+{% block description %}{% translate "Telescopes of the society: in the observatory and portable, with their specifications." %}{% endblock %}
+{% block og_title %}{% translate "Telescopes" %} — {{ site_settings.society_name }}{% endblock %}
+{% block og_description %}{% translate "Telescopes of the society: in the observatory and portable, with their specifications." %}{% endblock %}
+{% block content %}
+<div class="container" data-testid="page-telescopes">
+  <h1>{% translate "Telescopes" %}</h1>
+  {% if telescopes %}
+  <p class="lead">{% translate "Instruments of the society, in the observatory and portable. The mark “Used at public observing” means that visitors look through that telescope too." %}</p>
+  <section class="block" aria-labelledby="h-list">
+    <h2 id="h-list">{% translate "Our instruments" %}</h2>
+    <ul class="telescope-list">
+      {% for t in telescopes %}
+      <li>
+        <article class="card telescope-card" data-testid="telescope-card">
+          {% if t.photo %}<img class="photo" src="{{ t.photo.url }}" alt="{{ t.name }}"{% if t.photo_width %} width="{{ t.photo_width }}"{% endif %}{% if t.photo_height %} height="{{ t.photo_height }}"{% endif %} loading="lazy">{% endif %}
+          <div class="body">
+            <h3>{{ t.name }}</h3>
+            <ul class="badges" aria-label="{% translate 'Features' %}">
+              {% if t.is_public %}<li><span class="badge badge-public"><span aria-hidden="true">✓</span> {% translate "Used at public observing" %}</span></li>{% endif %}
+              <li><span class="badge">{{ t.get_location_display }}</span></li>
+            </ul>
+            <dl class="specs">
+              {% if t.kind != "other" %}<dt>{% translate "Type" %}</dt><dd>{{ t.get_kind_display }}</dd>{% endif %}
+              {% if t.aperture_mm %}<dt>{% translate "Aperture" %}</dt><dd>{{ t.aperture_mm }} mm</dd>{% endif %}
+              {% if t.focal_length_mm %}<dt>{% translate "Focal length" %}</dt><dd>{{ t.focal_length_mm }} mm</dd>{% endif %}
+              {% with ratio=t.focal_ratio %}{% if ratio %}<dt>{% translate "Focal ratio" %}</dt><dd>f/{{ ratio|floatformat:"-1" }}</dd>{% endif %}{% endwith %}
+              {% if t.mount %}<dt>{% translate "Mount" %}</dt><dd>{{ t.mount }}</dd>{% endif %}
+              {% if t.year %}<dt>{% translate "Year" %}</dt><dd>{{ t.year }}</dd>{% endif %}
+            </dl>
+            {% if t.description %}<div class="desc">{{ t.description|linebreaks }}</div>{% endif %}
+          </div>
+        </article>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% else %}
+  <div class="empty-state" data-testid="telescopes-empty">
+    <p>{% translate "The list of telescopes is being prepared." %}</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

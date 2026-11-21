@@ -10,7 +10,7 @@ argument-hint: ""
 `docker compose -f docker-compose.dev.yml exec -T web python manage.py makemessages -l sr -l en --ignore=.venv --ignore=e2e --ignore=tests`
 
 ## 2. Что не переведено
-Посчитай в `locale/en/LC_MESSAGES/django.po` пустые `msgstr` и записи `#, fuzzy` (а в `sr` — пустые, если строка в коде не на сербском). Покажи список строк.
+Посчитай в `locale/sr/LC_MESSAGES/django.po` пустые `msgstr` и в обоих языках — записи `#, fuzzy`. В `locale/en` msgid английские, пустой `msgstr` — норма (подставляется msgid); переводи `en` только там, где msgid не годится как английский текст. Покажи список строк.
 
 ## 3. Перевод
 Поручи `content-editor`: перевести, убрать `fuzzy`, сохранить плейсхолдеры (`%(name)s`, `{count}`) и HTML как есть.

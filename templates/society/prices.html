@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load i18n society_tags %}
+{% block title %}{% translate "Prices" %} — {{ site_settings.society_name }}{% endblock %}
+{% block description %}{% translate "Admission prices for the observatory and planetarium, group visits and membership." %}{% endblock %}
+{% block og_title %}{% translate "Prices" %} — {{ site_settings.society_name }}{% endblock %}
+{% block og_description %}{% translate "Admission prices for the observatory and planetarium, group visits and membership." %}{% endblock %}
+{% block content %}
+<div class="container" data-testid="page-prices">
+  <h1>{% translate "Prices" %}</h1>
+  {% price_list %}
+</div>
+{% endblock %}

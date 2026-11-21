@@ -1,4 +1,4 @@
-{% load i18n %}{% url 'home' as home_url %}<header class="site-header" data-testid="site-header">
+{% load i18n %}{% url 'home' as home_url %}{% url 'society:schedule' as schedule_url %}{% url 'society:prices' as prices_url %}{% url 'society:telescopes' as telescopes_url %}{% url 'society:about' as about_url %}{% url 'society:contact' as contact_url %}<header class="site-header" data-testid="site-header">
   <div class="bar">
     <a class="brand" href="{{ home_url }}">{% translate "ADRB" %} <small>{{ site_settings.society_name }}</small></a>
     <div class="tools">
@@ -8,9 +8,12 @@
     </div>
     <nav class="main-nav" id="main-nav" data-open="false" aria-label="{% translate 'Main navigation' %}">
       <ul>
-        <li><a href="{{ home_url }}"{% if request.path == home_url %} aria-current="page"{% endif %}>{% translate "Home" %}</a></li>
-        <li><a href="{{ home_url }}#visit">{% translate "Visit us" %}</a></li>
-        <li><a href="{{ home_url }}#soon">{% translate "Coming soon" %}</a></li>
+        <li><a href="{{ home_url }}" data-testid="nav-home"{% if request.path == home_url %} aria-current="page"{% endif %}>{% translate "Home" %}</a></li>
+        <li><a href="{{ schedule_url }}" data-testid="nav-schedule"{% if request.path == schedule_url %} aria-current="page"{% endif %}>{% translate "Schedule" %}</a></li>
+        <li><a href="{{ prices_url }}" data-testid="nav-prices"{% if request.path == prices_url %} aria-current="page"{% endif %}>{% translate "Prices" %}</a></li>
+        <li><a href="{{ telescopes_url }}" data-testid="nav-telescopes"{% if request.path == telescopes_url %} aria-current="page"{% endif %}>{% translate "Telescopes" %}</a></li>
+        <li><a href="{{ about_url }}" data-testid="nav-about"{% if request.path == about_url %} aria-current="page"{% endif %}>{% translate "About the society" %}</a></li>
+        <li><a href="{{ contact_url }}" data-testid="nav-contact"{% if request.path == contact_url %} aria-current="page"{% endif %}>{% translate "Contact" %}</a></li>
       </ul>
     </nav>
   </div>

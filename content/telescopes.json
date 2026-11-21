@@ -1,0 +1,71 @@
+[
+  {
+    "model": "society.telescope",
+    "pk": 1,
+    "fields": {
+      "name": "Цајс 110/2030",
+      "name_sr": "Цајс 110/2030",
+      "name_en": "Zeiss 110/2030",
+      "kind": "refractor",
+      "aperture_mm": 110,
+      "focal_length_mm": 2030,
+      "mount": "Немачка екваторијална монтажа (рад Љубомира Пауновића)",
+      "mount_sr": "Немачка екваторијална монтажа (рад Љубомира Пауновића)",
+      "mount_en": "German equatorial mount (made by Ljubomir Paunović)",
+      "year": null,
+      "location": "observatory",
+      "is_public": true,
+      "description": "Ахромат са дублетним објективом, произвођача Carl Zeiss Jena (Немачка). Основни је посматрачки инструмент Народне опсерваторије од њеног оснивања 20. децембра 1964. године. Према серијском броју 12064 угравираном на објективу, направљен је око 1922. Први пут се помиње у „Васиони“ 1965, где је наведено да је добијен од Астрономске опсерваторије Београд на Звездари. Стално је постављен на тераси Опсерваторије.",
+      "description_sr": "Ахромат са дублетним објективом, произвођача Carl Zeiss Jena (Немачка). Основни је посматрачки инструмент Народне опсерваторије од њеног оснивања 20. децембра 1964. године. Према серијском броју 12064 угравираном на објективу, направљен је око 1922. Први пут се помиње у „Васиони“ 1965, где је наведено да је добијен од Астрономске опсерваторије Београд на Звездари. Стално је постављен на тераси Опсерваторије.",
+      "description_en": "An achromatic refractor with a doublet objective, made by Carl Zeiss Jena (Germany). It has been the main observing instrument of the People’s Observatory since the observatory was founded on 20 December 1964. Judging by the serial number 12064 engraved on the objective, it was made around 1922. It is first mentioned in Vasiona in 1965, which states that it was received from the Astronomical Observatory Belgrade at Zvezdara. It is permanently installed on the Observatory terrace.",
+      "photo": "",
+      "order": 1
+    }
+  },
+  {
+    "model": "society.telescope",
+    "pk": 2,
+    "fields": {
+      "name": "ТАЛ 200 K",
+      "name_sr": "ТАЛ 200 K",
+      "name_en": "TAL 200 K",
+      "kind": "reflector",
+      "aperture_mm": 200,
+      "focal_length_mm": 2000,
+      "mount": "",
+      "mount_sr": "",
+      "mount_en": "",
+      "year": null,
+      "location": "portable",
+      "is_public": true,
+      "description": "Преносни Клевцовљев рефлектор. Користи се за ноћна посматрања на тераси Опсерваторије.",
+      "description_sr": "Преносни Клевцовљев рефлектор. Користи се за ноћна посматрања на тераси Опсерваторије.",
+      "description_en": "A portable Klevtsov reflector. It is used for the night observations on the Observatory terrace.",
+      "photo": "",
+      "order": 2
+    }
+  },
+  {
+    "model": "society.telescope",
+    "pk": 3,
+    "fields": {
+      "name": "Отвеј 100/1600",
+      "name_sr": "Отвеј 100/1600",
+      "name_en": "Otway 100/1600",
+      "kind": "refractor",
+      "aperture_mm": 100,
+      "focal_length_mm": 1600,
+      "mount": "",
+      "mount_sr": "",
+      "mount_en": "",
+      "year": null,
+      "location": "observatory",
+      "is_public": false,
+      "description": "Рефрактор марке Отвеј (објектив 100/1600). Раних педесетих година поклонио га је обновљеном Друштву проф. Радован Данић. Био је постављен на тераси Народне опсерваторије поред Цајсовог рефрактора; током надградње Деспотове (Диздареве) куле 1977–1979. демонтиран је и конзервиран и више се не користи за посматрања.",
+      "description_sr": "Рефрактор марке Отвеј (објектив 100/1600). Раних педесетих година поклонио га је обновљеном Друштву проф. Радован Данић. Био је постављен на тераси Народне опсерваторије поред Цајсовог рефрактора; током надградње Деспотове (Диздареве) куле 1977–1979. демонтиран је и конзервиран и више се не користи за посматрања.",
+      "description_en": "A refractor by Otway (objective 100/1600). Prof. Radovan Danić gave it to the revived Society in the early 1950s. It stood on the terrace of the People’s Observatory next to the Zeiss refractor; during the rebuilding of the Despot (Dizdar) Tower in 1977–1979 it was dismantled and conserved, and it is no longer used for observing.",
+      "photo": "",
+      "order": 3
+    }
+  }
+]

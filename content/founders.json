@@ -1,0 +1,292 @@
+[
+  {
+    "model": "society.historysection",
+    "pk": 1,
+    "fields": {
+      "title": "О друштву",
+      "title_sr": "О друштву",
+      "title_en": "About the society",
+      "body": "Астрономско друштво „Руђер Бошковић“ бави се популаризацијом астрономије и сродних наука од 1934. године. Данас то чини кроз разне програме у своја два објекта — Народној опсерваторији и Планетаријуму — и преко часописа „Васиона“.",
+      "body_sr": "Астрономско друштво „Руђер Бошковић“ бави се популаризацијом астрономије и сродних наука од 1934. године. Данас то чини кроз разне програме у своја два објекта — Народној опсерваторији и Планетаријуму — и преко часописа „Васиона“.",
+      "body_en": "The Ruđer Bošković Astronomical Society has been popularising astronomy and related sciences since 1934. Today it does so through programmes at its two venues, the People’s Observatory and the Planetarium, and through its magazine Vasiona.",
+      "order": 1
+    }
+  },
+  {
+    "model": "society.historysection",
+    "pk": 2,
+    "fields": {
+      "title": "Оснивање и предратне године",
+      "title_sr": "Оснивање и предратне године",
+      "title_en": "Founding and the pre-war years",
+      "body": "Године 1934. група студената Београдског универзитета одлучила је да покрене астрономско друштво засновано на аматерском раду и популаризацији астрономије. Почасни чланови били су водећи астрономи француских опсерваторија.\n\nОд почетка 1935. до краја 1940. Друштво је издавало часопис „Сатурн“ у 12 бројева годишње, организовало популарна предавања и посматрања небеских тела и појава. Издат је и превод књиге „Atoms and Stars“ сера Артура Едингтона. Све активности Друштва Немци су забранили после окупације земље 1941. године.",
+      "body_sr": "Године 1934. група студената Београдског универзитета одлучила је да покрене астрономско друштво засновано на аматерском раду и популаризацији астрономије. Почасни чланови били су водећи астрономи француских опсерваторија.\n\nОд почетка 1935. до краја 1940. Друштво је издавало часопис „Сатурн“ у 12 бројева годишње, организовало популарна предавања и посматрања небеских тела и појава. Издат је и превод књиге „Atoms and Stars“ сера Артура Едингтона. Све активности Друштва Немци су забранили после окупације земље 1941. године.",
+      "body_en": "In 1934 a group of students of the University of Belgrade decided to start an astronomical society based on amateur work and the popularisation of astronomy. Its honorary members were leading astronomers of French observatories.\n\nFrom the beginning of 1935 to the end of 1940 the Society published the magazine Saturn, twelve issues a year, and organised popular lectures and observations of celestial bodies and events. A translation of Sir Arthur Eddington’s book Atoms and Stars was also published. After the occupation of the country in 1941, the Germans banned all of the Society’s activities.",
+      "order": 2
+    }
+  },
+  {
+    "model": "society.historysection",
+    "pk": 3,
+    "fields": {
+      "title": "Обнова и Народна опсерваторија",
+      "title_sr": "Обнова и Народна опсерваторија",
+      "title_en": "Revival and the People’s Observatory",
+      "body": "Друштво је наставило рад 1951. године као Београдски астрономски клуб „Руђер Бошковић“, а од 1952. носи име Астрономско друштво „Руђер Бошковић“. Часопис „Васиона“ почео је да излази 1953. године. Једна од делатности Друштва је и издавање књига: објављен је превод поеме „Помрачења Сунца и Месеца“ Руђера Бошковића са латинског и обимних објашњења са француског. Преводилац је Ненад Јанковић, најзаслужнији члан Друштва од његовог оснивања.\n\nЗалагањем чланова Град Београд је Диздареву кулу посебно приредио за астрономске потребе, па је 1964. на Калемегдану почела са радом Народна опсерваторија. Исте године Друштво је набавило источнонемачки планетаријум ZKP 2 (пречника 8 m, са 80 седишта), који углавном посећују ученици основних и средњих школа.",
+      "body_sr": "Друштво је наставило рад 1951. године као Београдски астрономски клуб „Руђер Бошковић“, а од 1952. носи име Астрономско друштво „Руђер Бошковић“. Часопис „Васиона“ почео је да излази 1953. године. Једна од делатности Друштва је и издавање књига: објављен је превод поеме „Помрачења Сунца и Месеца“ Руђера Бошковића са латинског и обимних објашњења са француског. Преводилац је Ненад Јанковић, најзаслужнији члан Друштва од његовог оснивања.\n\nЗалагањем чланова Град Београд је Диздареву кулу посебно приредио за астрономске потребе, па је 1964. на Калемегдану почела са радом Народна опсерваторија. Исте године Друштво је набавило источнонемачки планетаријум ZKP 2 (пречника 8 m, са 80 седишта), који углавном посећују ученици основних и средњих школа.",
+      "body_en": "The Society resumed its work in 1951 as the Belgrade Astronomical Club “Ruđer Bošković”, and from 1952 it has carried the name Astronomical Society “Ruđer Bošković”. The magazine Vasiona began publication in 1953. Publishing books is also one of the Society’s activities: it issued a translation of Ruđer Bošković’s poem on the eclipses of the Sun and the Moon from Latin, together with extensive explanations translated from French. The translator was Nenad Janković, the most deserving member of the Society since its founding.\n\nThanks to the efforts of its members, the City of Belgrade adapted the Dizdar Tower specially for astronomy, and in 1964 the People’s Observatory opened on Kalemegdan. In the same year the Society acquired an East German planetarium, a ZKP 2 (8 m in diameter, 80 seats), visited mostly by primary and secondary school pupils.",
+      "order": 3
+    }
+  },
+  {
+    "model": "society.historysection",
+    "pk": 4,
+    "fields": {
+      "title": "Посматрања кроз деценије",
+      "title_sr": "Посматрања кроз деценије",
+      "title_en": "Observing through the decades",
+      "body": "Током шездесетих, седамдесетих и осамдесетих година посматрања Сунца, окултација, двојних и променљивих звезда и планетарних појава била су редовна. Касније, због превише светла око Опсерваторије и застарелих инструмената, Друштво своје посматрачке активности, нарочито појединци, све више усмерава ван града. На тераси Опсерваторије стално се налази телескоп Zeiss.",
+      "body_sr": "Током шездесетих, седамдесетих и осамдесетих година посматрања Сунца, окултација, двојних и променљивих звезда и планетарних појава била су редовна. Касније, због превише светла око Опсерваторије и застарелих инструмената, Друштво своје посматрачке активности, нарочито појединци, све више усмерава ван града. На тераси Опсерваторије стално се налази телескоп Zeiss.",
+      "body_en": "Through the 1960s, 1970s and 1980s, observations of the Sun, occultations, double and variable stars and planetary phenomena were routine. Later, because of too much light around the Observatory and outdated instruments, the Society’s observing activities, especially those of individual members, moved more and more out of the city. A Zeiss telescope is permanently installed on the Observatory terrace.",
+      "order": 4
+    }
+  },
+  {
+    "model": "society.person",
+    "pk": 1,
+    "fields": {
+      "name": "др Ђорђе Николић",
+      "name_sr": "др Ђорђе Николић",
+      "name_en": "Dr Đorđe Nikolić",
+      "role": "founder",
+      "year_from": 1908,
+      "year_to": 1971,
+      "bio": "Оснивач Друштва и један од највећих активиста у првим годинама његовог постојања. Покренуо је и уређивао „Сатурн“, предратни часопис Друштва за астрономију, који је излазио шест година, од 1935. до 1940, у 12 бројева годишње. Објавио је више радова из историје југословенске астрономије, нарочито о делу Руђера Бошковића, и из астрогеодезије, као и бројне популарне чланке из астрономије. Године 1935. објавио је превод Ајнштајновог дела „О специјалној и општој теорији релативности“.\n\nАстрономију је завршио у Француској за време Другог светског рата. Као припадник француског покрета отпора био је од 1943. до 1945. у логору у Немачкој; по повратку у Француску, иако нарушеног здравља, одбранио је докторску тезу. Од 1947. до 1966. радио је у астрогеодетској служби Географског института ЈНА, односно у њеној Опсерваторији на Калемегдану, и објавио неколико уџбеника опште и нумеричке математике.",
+      "bio_sr": "Оснивач Друштва и један од највећих активиста у првим годинама његовог постојања. Покренуо је и уређивао „Сатурн“, предратни часопис Друштва за астрономију, који је излазио шест година, од 1935. до 1940, у 12 бројева годишње. Објавио је више радова из историје југословенске астрономије, нарочито о делу Руђера Бошковића, и из астрогеодезије, као и бројне популарне чланке из астрономије. Године 1935. објавио је превод Ајнштајновог дела „О специјалној и општој теорији релативности“.\n\nАстрономију је завршио у Француској за време Другог светског рата. Као припадник француског покрета отпора био је од 1943. до 1945. у логору у Немачкој; по повратку у Француску, иако нарушеног здравља, одбранио је докторску тезу. Од 1947. до 1966. радио је у астрогеодетској служби Географског института ЈНА, односно у њеној Опсерваторији на Калемегдану, и објавио неколико уџбеника опште и нумеричке математике.",
+      "bio_en": "Founder of the Society and one of its most active members in the first years of its existence. He launched and edited Saturn, the Society’s pre-war astronomy magazine, which appeared for six years, from 1935 to 1940, twelve issues a year. He published a number of papers on the history of Yugoslav astronomy, especially on the work of Ruđer Bošković, and on astrogeodesy, as well as many popular astronomy articles. In 1935 he published a translation of Einstein’s work on the special and general theory of relativity.\n\nHe completed his astronomy studies in France during the Second World War. As a member of the French Resistance he was held in a camp in Germany from 1943 to 1945; on his return to France, although his health was damaged, he defended his doctoral thesis. From 1947 to 1966 he worked in the astrogeodetic service of the Geographical Institute of the Yugoslav People’s Army, that is, at its Observatory on Kalemegdan, and published several textbooks on general and numerical mathematics.",
+      "photo": "",
+      "order": 1
+    }
+  },
+  {
+    "model": "society.person",
+    "pk": 2,
+    "fields": {
+      "name": "Слободанка Димитријевић",
+      "name_sr": "Слободанка Димитријевић",
+      "name_en": "Slobodanka Dimitrijević",
+      "role": "founder",
+      "year_from": 1912,
+      "year_to": 2007,
+      "bio": "Као девојка надарена за математику и љубитељ астрономије, због „Писама“ Милутина Миланковића уписала је астрономију 1931. године. Међу оснивачима је Академског астрономског друштва Универзитета у Београду (1934) и удружења грађана Астрономско друштво (1935). Била је први астроном који је дипломирао на Београдском универзитету (диплома јој је издата 2. јула 1936).\n\nКао професор математике радила је у београдским гимназијама до пензионисања 1969. Њени ђаци из XIV гимназије, у којој је радила најдуже, годинама су успешно представљали Југославију на такмичењима из математике. Била је потпредседник Друштва математичара, физичара и астронома Србије 1966–1967.",
+      "bio_sr": "Као девојка надарена за математику и љубитељ астрономије, због „Писама“ Милутина Миланковића уписала је астрономију 1931. године. Међу оснивачима је Академског астрономског друштва Универзитета у Београду (1934) и удружења грађана Астрономско друштво (1935). Била је први астроном који је дипломирао на Београдском универзитету (диплома јој је издата 2. јула 1936).\n\nКао професор математике радила је у београдским гимназијама до пензионисања 1969. Њени ђаци из XIV гимназије, у којој је радила најдуже, годинама су успешно представљали Југославију на такмичењима из математике. Била је потпредседник Друштва математичара, физичара и астронома Србије 1966–1967.",
+      "bio_en": "A young woman gifted in mathematics and fond of astronomy, she enrolled in astronomy in 1931 after reading Milutin Milanković’s “Letters”. She was among the founders of the Academic Astronomical Society of the University of Belgrade (1934) and of the civic association Astronomical Society (1935). She was the first astronomer to graduate from the University of Belgrade (her diploma was issued on 2 July 1936).\n\nAs a mathematics teacher she worked in Belgrade grammar schools until her retirement in 1969. Her pupils at the 14th Grammar School, where she worked longest, successfully represented Yugoslavia in mathematics competitions for years. She was vice-president of the Society of Mathematicians, Physicists and Astronomers of Serbia in 1966–1967.",
+      "photo": "",
+      "order": 2
+    }
+  },
+  {
+    "model": "society.person",
+    "pk": 3,
+    "fields": {
+      "name": "др Ђорђе Николић",
+      "name_sr": "др Ђорђе Николић",
+      "name_en": "Dr Đorđe Nikolić",
+      "role": "president",
+      "year_from": 1934,
+      "year_to": 1935,
+      "bio": "Оснивач и први председник Друштва; живео је од 1908. до 1971. Оставку је поднео у августу 1935. године.",
+      "bio_sr": "Оснивач и први председник Друштва; живео је од 1908. до 1971. Оставку је поднео у августу 1935. године.",
+      "bio_en": "Founder and first president of the Society; he lived from 1908 to 1971. He resigned in August 1935.",
+      "photo": "",
+      "order": 1
+    }
+  },
+  {
+    "model": "society.person",
+    "pk": 4,
+    "fields": {
+      "name": "Слободанка Димитријевић",
+      "name_sr": "Слободанка Димитријевић",
+      "name_en": "Slobodanka Dimitrijević",
+      "role": "president",
+      "year_from": 1935,
+      "year_to": 1936,
+      "bio": "Живела је од 1912. до 2007. Била је вршилац дужности председника Друштва: после августовске оставке Ђ. Николића 1935. изабрана је за в. д. председника као члан Управног одбора и на том положају остала до годишње скупштине одржане 18. јануара 1936, када је за председника изабран Војин Ђуричић.",
+      "bio_sr": "Живела је од 1912. до 2007. Била је вршилац дужности председника Друштва: после августовске оставке Ђ. Николића 1935. изабрана је за в. д. председника као члан Управног одбора и на том положају остала до годишње скупштине одржане 18. јануара 1936, када је за председника изабран Војин Ђуричић.",
+      "bio_en": "She lived from 1912 to 2007. She served as acting president of the Society: after the August 1935 resignation of Đ. Nikolić she was elected acting president as a member of the Management Board, and remained in that post until the annual assembly of 18 January 1936, when Vojin Đuričić was elected president.",
+      "photo": "",
+      "order": 2
+    }
+  },
+  {
+    "model": "society.person",
+    "pk": 5,
+    "fields": {
+      "name": "Војин Ђуричић",
+      "name_sr": "Војин Ђуричић",
+      "name_en": "Vojin Đuričić",
+      "role": "president",
+      "year_from": 1936,
+      "year_to": 1941,
+      "bio": "Живео је од 1888. до 1944. Права је завршио 1910. у Монпељеу. Од 1927. до 1939. био је директор Државне хипотекарне банке, а 1939/40. председник општине београдске (градоначелник). Као директор банке одобрио је 1929. зајам за подизање објеката Астрономске опсерваторије, а огласима Хипотекарне банке допринео је редовном излажењу „Сатурна“. Са Ђорђем Николићем се 1937. залагао за државно обележавање 150. годишњице смрти Руђера Бошковића.\n\nПод нејасним околностима, вероватно по наредби окупационих власти, потписао је 19. маја 1941. акт о престанку рада Југословенског астрономског друштва. Почасни је члан Друштва.",
+      "bio_sr": "Живео је од 1888. до 1944. Права је завршио 1910. у Монпељеу. Од 1927. до 1939. био је директор Државне хипотекарне банке, а 1939/40. председник општине београдске (градоначелник). Као директор банке одобрио је 1929. зајам за подизање објеката Астрономске опсерваторије, а огласима Хипотекарне банке допринео је редовном излажењу „Сатурна“. Са Ђорђем Николићем се 1937. залагао за државно обележавање 150. годишњице смрти Руђера Бошковића.\n\nПод нејасним околностима, вероватно по наредби окупационих власти, потписао је 19. маја 1941. акт о престанку рада Југословенског астрономског друштва. Почасни је члан Друштва.",
+      "bio_en": "He lived from 1888 to 1944. He graduated in law in 1910 in Montpellier. From 1927 to 1939 he was director of the State Mortgage Bank, and in 1939–1940 president of the Belgrade municipality (mayor). As bank director he approved, in 1929, a loan for building the Astronomical Observatory; the Mortgage Bank’s advertisements helped Saturn appear regularly. Together with Đorđe Nikolić he worked in 1937 for state commemoration of the 150th anniversary of Ruđer Bošković’s death.\n\nUnder unclear circumstances, probably on the orders of the occupation authorities, he signed on 19 May 1941 the act ending the work of the Yugoslav Astronomical Society. He is an honorary member of the Society.",
+      "photo": "",
+      "order": 3
+    }
+  },
+  {
+    "model": "society.person",
+    "pk": 6,
+    "fields": {
+      "name": "проф. др Радован Данић",
+      "name_sr": "проф. др Радован Данић",
+      "name_en": "Prof. Dr Radovan Danić",
+      "role": "president",
+      "year_from": 1951,
+      "year_to": 1966,
+      "bio": "Живео је од 1893. до 1979. Лекар, хирург; медицину је студирао у Немачкој и Швајцарској. Други светски рат дочекао је као пуковник, главни војни хирург Краљевине Југославије, а од 1942. до 1945. био је у немачком заробљеништву. У логору у Хамелбургу за астрономију га је заинтересовао астроном Перо Ђурковић.\n\nЈедан је од покретача „Васионе“ (1953), оснивача Народне опсерваторије (1964) и Планетаријума (1970), чији је управник био до 1977. Раних педесетих година поклонио је обновљеном Друштву телескоп рефрактор са објективом OTWAY 100/1600. Објавио је неколико књига и радова из медицине, као и књижицу и популарне чланке из астрономије.",
+      "bio_sr": "Живео је од 1893. до 1979. Лекар, хирург; медицину је студирао у Немачкој и Швајцарској. Други светски рат дочекао је као пуковник, главни војни хирург Краљевине Југославије, а од 1942. до 1945. био је у немачком заробљеништву. У логору у Хамелбургу за астрономију га је заинтересовао астроном Перо Ђурковић.\n\nЈедан је од покретача „Васионе“ (1953), оснивача Народне опсерваторије (1964) и Планетаријума (1970), чији је управник био до 1977. Раних педесетих година поклонио је обновљеном Друштву телескоп рефрактор са објективом OTWAY 100/1600. Објавио је неколико књига и радова из медицине, као и књижицу и популарне чланке из астрономије.",
+      "bio_en": "He lived from 1893 to 1979. A physician and surgeon, he studied medicine in Germany and Switzerland. He entered the Second World War as a colonel and chief military surgeon of the Kingdom of Yugoslavia, and from 1942 to 1945 he was a prisoner of war in Germany. In the camp at Hammelburg, the astronomer Pero Đurković got him interested in astronomy.\n\nHe was one of the initiators of Vasiona (1953) and a founder of the People’s Observatory (1964) and of the Planetarium (1970), which he directed until 1977. In the early 1950s he gave the revived Society a refractor telescope with an OTWAY 100/1600 objective. He published several books and papers on medicine, as well as a booklet and popular articles on astronomy.",
+      "photo": "",
+      "order": 4
+    }
+  },
+  {
+    "model": "society.person",
+    "pk": 7,
+    "fields": {
+      "name": "проф. др Бранислав Шеварлић",
+      "name_sr": "проф. др Бранислав Шеварлић",
+      "name_en": "Prof. Dr Branislav Ševarlić",
+      "role": "president",
+      "year_from": 1966,
+      "year_to": 1970,
+      "bio": "Живео је од 1914. до 2001. Астрономију на Филозофском факултету уписао је 1932/33, заједно са Ђорђем Николићем. Радио је на Астрономској опсерваторији (1937–1971, углавном хонорарно), на Грађевинском факултету (1950–1973) и на Природно-математичком факултету (1964–1980), где је био први шеф Катедре за астрономију. Писао је и преводио (са руског) универзитетске и средњошколске уџбенике; међу њима је његова „Историја астрономске науке од Њутновог доба до наших дана“.\n\nПрисуствовао је оснивачкој скупштини Друштва 1934, залагао се за набавку планетаријума и био главни и одговорни уредник „Васионе“ 1983. и 1984. године.",
+      "bio_sr": "Живео је од 1914. до 2001. Астрономију на Филозофском факултету уписао је 1932/33, заједно са Ђорђем Николићем. Радио је на Астрономској опсерваторији (1937–1971, углавном хонорарно), на Грађевинском факултету (1950–1973) и на Природно-математичком факултету (1964–1980), где је био први шеф Катедре за астрономију. Писао је и преводио (са руског) универзитетске и средњошколске уџбенике; међу њима је његова „Историја астрономске науке од Њутновог доба до наших дана“.\n\nПрисуствовао је оснивачкој скупштини Друштва 1934, залагао се за набавку планетаријума и био главни и одговорни уредник „Васионе“ 1983. и 1984. године.",
+      "bio_en": "He lived from 1914 to 2001. He enrolled in astronomy at the Faculty of Philosophy in 1932/33, together with Đorđe Nikolić. He worked at the Astronomical Observatory (1937–1971, mostly part-time), at the Faculty of Civil Engineering (1950–1973) and at the Faculty of Natural Sciences and Mathematics (1964–1980), where he was the first head of the Department of Astronomy. He wrote and translated (from Russian) university and secondary-school textbooks, among them his History of Astronomical Science from Newton’s Time to Our Days.\n\nHe attended the Society’s founding assembly in 1934, worked for the acquisition of the planetarium, and was editor-in-chief of Vasiona in 1983 and 1984.",
+      "photo": "",
+      "order": 5
+    }
+  },
+  {
+    "model": "society.person",
+    "pk": 8,
+    "fields": {
+      "name": "Перо Ђурковић",
+      "name_sr": "Перо Ђурковић",
+      "name_en": "Pero Đurković",
+      "role": "president",
+      "year_from": 1970,
+      "year_to": 1972,
+      "bio": "Живео је од 1908. до 1981. Астроном и резервни артиљеријски капетан. У заробљеничком логору у Хамелбургу заинтересовао је за астрономију Радована Данића, а 1949. му је помогао да преведе „Уџбеник астрономије“ Елиса и Бенгта Штремгрена.",
+      "bio_sr": "Живео је од 1908. до 1981. Астроном и резервни артиљеријски капетан. У заробљеничком логору у Хамелбургу заинтересовао је за астрономију Радована Данића, а 1949. му је помогао да преведе „Уџбеник астрономије“ Елиса и Бенгта Штремгрена.",
+      "bio_en": "He lived from 1908 to 1981. An astronomer and reserve artillery captain. In the prisoner-of-war camp at Hammelburg he got Radovan Danić interested in astronomy, and in 1949 he helped him translate the “Textbook of Astronomy” by Elis and Bengt Strömgren.",
+      "photo": "",
+      "order": 6
+    }
+  },
+  {
+    "model": "society.person",
+    "pk": 9,
+    "fields": {
+      "name": "Ненад Ђ. Јанковић",
+      "name_sr": "Ненад Ђ. Јанковић",
+      "name_en": "Nenad Đ. Janković",
+      "role": "president",
+      "year_from": 1972,
+      "year_to": 1974,
+      "bio": "Живео је од 1911. до 1997. Завршио је право; пре Другог светског рата радио је у Министарству иностраних послова, а потом највише у Патентном заводу. Био је један од најбољих познавалаца српских народних представа о васиони и небеским телима и истраживач српске астрономске прошлости. Објавио је неколико књига, од којих су три издале САНУ.\n\nНајзаслужнији је члан Друштва; за почасног члана изабран је 1980. Уређивао је „Сатурн“ 1940, а „Васиону“ од 1953. до 1972. На Народној опсерваторији држао је предавања из историје астрономије на Курсу астрономије за почетнике. Као секретар је у свом стану сачувао предратну архиву Друштва, на основу које је настала књига „Записи и сећања на Астрономско друштво“.",
+      "bio_sr": "Живео је од 1911. до 1997. Завршио је право; пре Другог светског рата радио је у Министарству иностраних послова, а потом највише у Патентном заводу. Био је један од најбољих познавалаца српских народних представа о васиони и небеским телима и истраживач српске астрономске прошлости. Објавио је неколико књига, од којих су три издале САНУ.\n\nНајзаслужнији је члан Друштва; за почасног члана изабран је 1980. Уређивао је „Сатурн“ 1940, а „Васиону“ од 1953. до 1972. На Народној опсерваторији држао је предавања из историје астрономије на Курсу астрономије за почетнике. Као секретар је у свом стану сачувао предратну архиву Друштва, на основу које је настала књига „Записи и сећања на Астрономско друштво“.",
+      "bio_en": "He lived from 1911 to 1997. He graduated in law; before the Second World War he worked at the Ministry of Foreign Affairs and afterwards mostly at the Patent Office. He was one of the best experts on Serbian folk beliefs about the universe and the celestial bodies and a researcher of Serbia’s astronomical past. He published several books, three of them issued by the Serbian Academy of Sciences and Arts.\n\nHe is the most deserving member of the Society; he was elected an honorary member in 1980. He edited Saturn in 1940 and Vasiona from 1953 to 1972. At the People’s Observatory he gave lectures on the history of astronomy in the Astronomy Course for Beginners. As secretary he kept the Society’s pre-war archive in his flat, and the book “Notes and Memories of the Astronomical Society” was written mainly from that archive.",
+      "photo": "",
+      "order": 7
+    }
+  },
+  {
+    "model": "society.person",
+    "pk": 10,
+    "fields": {
+      "name": "проф. др Божидар Поповић",
+      "name_sr": "проф. др Божидар Поповић",
+      "name_en": "Prof. Dr Božidar Popović",
+      "role": "president",
+      "year_from": 1974,
+      "year_to": 1979,
+      "bio": "Живео је од 1913. до 1993.",
+      "bio_sr": "Живео је од 1913. до 1993.",
+      "bio_en": "He lived from 1913 to 1993.",
+      "photo": "",
+      "order": 8
+    }
+  },
+  {
+    "model": "society.person",
+    "pk": 11,
+    "fields": {
+      "name": "др Зоран Кнежевић",
+      "name_sr": "др Зоран Кнежевић",
+      "name_en": "Dr Zoran Knežević",
+      "role": "president",
+      "year_from": 1979,
+      "year_to": 1982,
+      "bio": "Рођен је 1949. Астрономију је завршио на Природно-математичком факултету у Београду 1972, магистрирао је 1976, а докторирао 1989. Бави се кретањем малих тела Сунчевог система, хаотичним кретањем астероида и њиховим фамилијама. На предлог италијанских астронома мала планета бр. 3900 названа је Кнежевић.\n\nОд 2002. до 2014. био је директор Астрономске опсерваторије у Београду и председник Националног комитета за астрономију. За дописног члана САНУ изабран је 2009, за редовног 2015; генерални секретар САНУ постао је 2020, а председник 2023.",
+      "bio_sr": "Рођен је 1949. Астрономију је завршио на Природно-математичком факултету у Београду 1972, магистрирао је 1976, а докторирао 1989. Бави се кретањем малих тела Сунчевог система, хаотичним кретањем астероида и њиховим фамилијама. На предлог италијанских астронома мала планета бр. 3900 названа је Кнежевић.\n\nОд 2002. до 2014. био је директор Астрономске опсерваторије у Београду и председник Националног комитета за астрономију. За дописног члана САНУ изабран је 2009, за редовног 2015; генерални секретар САНУ постао је 2020, а председник 2023.",
+      "bio_en": "Born in 1949. He graduated in astronomy from the Faculty of Natural Sciences and Mathematics in Belgrade in 1972, received his master’s degree in 1976 and his doctorate in 1989. His work covers the motion of small bodies of the Solar System, the chaotic motion of asteroids and their families. At the suggestion of Italian astronomers, minor planet no. 3900 was named Knežević.\n\nFrom 2002 to 2014 he was director of the Astronomical Observatory in Belgrade and chair of the National Committee for Astronomy. He became a corresponding member of the Serbian Academy of Sciences and Arts in 2009 and a full member in 2015; he was its Secretary General from 2020 and its President from 2023.",
+      "photo": "",
+      "order": 9
+    }
+  },
+  {
+    "model": "society.person",
+    "pk": 12,
+    "fields": {
+      "name": "др Милан С. Димитријевић",
+      "name_sr": "др Милан С. Димитријевић",
+      "name_en": "Dr Milan S. Dimitrijević",
+      "role": "president",
+      "year_from": 1982,
+      "year_to": 2004,
+      "bio": "Рођен је 1947. Астрофизику је завршио 1972, а физику 1973. на Природно-математичком факултету у Београду. Бави се астрономском спектроскопијом, астроинформатиком и археоастрономијом; признат је истраживач Штарковог ширења спектралних линија. Био је министар за науку, технологију и развој СР Југославије 1993–1994, директор Астрономске опсерваторије у Београду 1994–2002 и председник Друштва астронома Србије 2008–2012. Организатор је више од тридесет научних конференција, међу њима дванаест конференција „Развој астрономије код Срба“.\n\nСматра се да је, заједно са Ненадом Јанковићем, највише допринео развоју Друштва. Главни и одговорни уредник „Васионе“ био је од 1985. до 2004. и поново од 2018. До краја 2022. одржао је 492 научно-популарна предавања. Почасни члан Друштва је од 2021.",
+      "bio_sr": "Рођен је 1947. Астрофизику је завршио 1972, а физику 1973. на Природно-математичком факултету у Београду. Бави се астрономском спектроскопијом, астроинформатиком и археоастрономијом; признат је истраживач Штарковог ширења спектралних линија. Био је министар за науку, технологију и развој СР Југославије 1993–1994, директор Астрономске опсерваторије у Београду 1994–2002 и председник Друштва астронома Србије 2008–2012. Организатор је више од тридесет научних конференција, међу њима дванаест конференција „Развој астрономије код Срба“.\n\nСматра се да је, заједно са Ненадом Јанковићем, највише допринео развоју Друштва. Главни и одговорни уредник „Васионе“ био је од 1985. до 2004. и поново од 2018. До краја 2022. одржао је 492 научно-популарна предавања. Почасни члан Друштва је од 2021.",
+      "bio_en": "Born in 1947. He graduated in astrophysics in 1972 and in physics in 1973 from the Faculty of Natural Sciences and Mathematics in Belgrade. His fields are astronomical spectroscopy, astroinformatics and archaeoastronomy; he is a recognised researcher of Stark broadening of spectral lines. He was Minister of Science, Technology and Development of the Federal Republic of Yugoslavia in 1993–1994, director of the Astronomical Observatory in Belgrade in 1994–2002 and president of the Society of Astronomers of Serbia in 2008–2012. He organised more than thirty scientific conferences, including twelve conferences on “The Development of Astronomy among the Serbs”.\n\nTogether with Nenad Janković, he is regarded as having contributed most to the development of the Society. He was editor-in-chief of Vasiona from 1985 to 2004 and again from 2018. By the end of 2022 he had given 492 popular-science lectures. He has been an honorary member of the Society since 2021.",
+      "photo": "",
+      "order": 10
+    }
+  },
+  {
+    "model": "society.person",
+    "pk": 13,
+    "fields": {
+      "name": "проф. др Јелена Милоградов-Турин",
+      "name_sr": "проф. др Јелена Милоградов-Турин",
+      "name_en": "Prof. Dr Jelena Milogradov-Turin",
+      "role": "president",
+      "year_from": 2004,
+      "year_to": 2011,
+      "bio": "Живела је од 1936. до 2011. Завршила је физику у Београду; радећи на радиоастрономској опсерваторији у Џодрел Бенку магистрирала је у Манчестеру 1972, а докторирала је у Београду 1982. На Катедри за астрономију Математичког факултета предавала је радиоастрономију и историју и методику наставе астрономије. Била је председник Друштва астронома Србије од 1998. до 2002. и један од наших најзначајнијих и најомиљенијих популаризатора астрономије. Добитница је плакете „за изванредне заслуге у програмској делатности Коларчеве задужбине“ (1994).\n\nГлавни и одговорни уредник „Васионе“ била је од 1975. до 1982, а управник Народне опсерваторије и Планетаријума од 1995. до 1999. После изненадне смрти 2011. проглашена је за почасног члана.",
+      "bio_sr": "Живела је од 1936. до 2011. Завршила је физику у Београду; радећи на радиоастрономској опсерваторији у Џодрел Бенку магистрирала је у Манчестеру 1972, а докторирала је у Београду 1982. На Катедри за астрономију Математичког факултета предавала је радиоастрономију и историју и методику наставе астрономије. Била је председник Друштва астронома Србије од 1998. до 2002. и један од наших најзначајнијих и најомиљенијих популаризатора астрономије. Добитница је плакете „за изванредне заслуге у програмској делатности Коларчеве задужбине“ (1994).\n\nГлавни и одговорни уредник „Васионе“ била је од 1975. до 1982, а управник Народне опсерваторије и Планетаријума од 1995. до 1999. После изненадне смрти 2011. проглашена је за почасног члана.",
+      "bio_en": "She lived from 1936 to 2011. She graduated in physics in Belgrade; while working at the radio astronomy observatory at Jodrell Bank she took her master’s degree in Manchester in 1972, and she received her doctorate in Belgrade in 1982. At the Department of Astronomy of the Faculty of Mathematics she taught radio astronomy and the history and teaching methods of astronomy. She was president of the Society of Astronomers of Serbia from 1998 to 2002 and one of the most important and best-loved popularisers of astronomy. In 1994 she received the plaque “for outstanding merits in the programme activity of the Kolarac Foundation”.\n\nShe was editor-in-chief of Vasiona from 1975 to 1982 and director of the People’s Observatory and the Planetarium from 1995 to 1999. After her sudden death in 2011 she was proclaimed an honorary member.",
+      "photo": "",
+      "order": 11
+    }
+  },
+  {
+    "model": "society.person",
+    "pk": 14,
+    "fields": {
+      "name": "др Миодраг Дачић",
+      "name_sr": "др Миодраг Дачић",
+      "name_en": "Dr Miodrag Dačić",
+      "role": "president",
+      "year_from": 2011,
+      "year_to": null,
+      "bio": "Рођен је 1946. Астрономију је дипломирао на Природно-математичком факултету 1969, на смеру за астрометрију. На специјализацији на Пулковској опсерваторији био је 1976/77, магистрирао је 1980, а докторирао 1999. из геодетске астрономије на Грађевинском факултету. Са Софијом Саџаков добио је 1990. Октобарску награду града Београда за „Београдски каталог двојних звезда“. Радећи на Меридијанском кругу учествовао је у изради седам посматрачких каталога звезданих положаја у оквиру програма Међународне астрономске уније.\n\nОд 2008. до 2023. био је управник Народне опсерваторије и Планетаријума, а од априла 2011. је председник Управног одбора АДРБ.",
+      "bio_sr": "Рођен је 1946. Астрономију је дипломирао на Природно-математичком факултету 1969, на смеру за астрометрију. На специјализацији на Пулковској опсерваторији био је 1976/77, магистрирао је 1980, а докторирао 1999. из геодетске астрономије на Грађевинском факултету. Са Софијом Саџаков добио је 1990. Октобарску награду града Београда за „Београдски каталог двојних звезда“. Радећи на Меридијанском кругу учествовао је у изради седам посматрачких каталога звезданих положаја у оквиру програма Међународне астрономске уније.\n\nОд 2008. до 2023. био је управник Народне опсерваторије и Планетаријума, а од априла 2011. је председник Управног одбора АДРБ.",
+      "bio_en": "Born in 1946. He graduated in astronomy from the Faculty of Natural Sciences and Mathematics in 1969, in the astrometry programme. He spent 1976/77 on a specialisation at the Pulkovo Observatory, received his master’s degree in 1980 and his doctorate in geodetic astronomy at the Faculty of Civil Engineering in 1999. With Sofija Sadžakov he won the October Prize of the City of Belgrade in 1990 for the “Belgrade Catalogue of Double Stars”. Working on the Meridian Circle, he took part in producing seven observational catalogues of stellar positions within programmes of the International Astronomical Union.\n\nFrom 2008 to 2023 he was director of the People’s Observatory and the Planetarium, and since April 2011 he has been president of the Management Board of the ADRB.",
+      "photo": "",
+      "order": 12
+    }
+  }
+]

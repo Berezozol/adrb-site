@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n society_tags %}
 {% block content %}
 <section class="home-hero" data-testid="home-hero" aria-labelledby="hero-title">
   <div class="container">
@@ -10,14 +10,24 @@
   </div>
 </section>
 <div class="container">
-  <section class="block" id="visit" aria-labelledby="visit-title">
+  <section class="block" id="visit" aria-labelledby="visit-title" data-testid="home-visit">
     <h2 id="visit-title">{% translate "Visit us" %}</h2>
-    <div class="card">
-      <dl class="contact-list">
-        {% if site_settings.address %}<div class="row"><dt>{% translate "Address" %}</dt><dd>{{ site_settings.address }}</dd></div>{% endif %}
-        {% if site_settings.phone %}<div class="row"><dt>{% translate "Phone" %}</dt><dd><a href="{{ site_settings.phone_href }}">{{ site_settings.phone }}</a></dd></div>{% endif %}
-        {% if site_settings.email %}<div class="row"><dt>{% translate "E-mail" %}</dt><dd><a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a></dd></div>{% endif %}
-      </dl>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>{% translate "Contact" %}</h3>
+        <dl class="contact-list">
+          {% if site_settings.address %}<div class="row"><dt>{% translate "Address" %}</dt><dd>{{ site_settings.address }}</dd></div>{% endif %}
+          {% if site_settings.phone %}<div class="row"><dt>{% translate "Phone" %}</dt><dd><a href="{{ site_settings.phone_href }}">{{ site_settings.phone }}</a></dd></div>{% endif %}
+          {% if site_settings.email %}<div class="row"><dt>{% translate "E-mail" %}</dt><dd><a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a></dd></div>{% endif %}
+        </dl>
+        <a href="{% url 'society:contact' %}">{% translate "Contact details and map" %}</a>
+      </div>
+      <div class="card opening-hours">
+        <h3>{% translate "Opening hours" %}</h3>
+        {% opening_hours_summary %}
+        <a href="{% url 'society:schedule' %}">{% translate "Full schedule" %}</a>
+      </div>
+      {% price_list "observatory,planetarium" %}
     </div>
   </section>
   <section class="block" id="soon" aria-labelledby="soon-title">

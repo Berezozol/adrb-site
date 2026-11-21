@@ -1,8 +1,12 @@
 """Test settings: independent of the local .env; only DATABASE_URL comes from the environment."""
 
+import os
 import warnings
 
 from .base import *  # noqa: F403
+
+# Parallel runs of different roles can use separate test databases: TEST_DB_NAME=test_adrb_qa.
+DATABASES["default"]["TEST"] = {"NAME": os.environ.get("TEST_DB_NAME") or None}  # noqa: F405
 
 SECRET_KEY = "test-secret-key-not-for-production"
 DEBUG = False

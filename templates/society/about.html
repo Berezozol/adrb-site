@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "About the society" %} — {{ site_settings.society_name }}{% endblock %}
+{% block description %}{% translate "History of the society, its founders, presidents and board members." %}{% endblock %}
+{% block og_title %}{% translate "About the society" %} — {{ site_settings.society_name }}{% endblock %}
+{% block og_description %}{% translate "History of the society, its founders, presidents and board members." %}{% endblock %}
+{% block content %}
+<div class="container" data-testid="page-about">
+  <h1>{% translate "About the society" %}</h1>
+  <p class="lead">{% translate "The oldest astronomical society in the Balkans" %}</p>
+  {% for section in history_sections %}
+  <section class="block history-section" data-testid="history-section" aria-labelledby="hs-{{ forloop.counter }}">
+    <h2 id="hs-{{ forloop.counter }}">{{ section.title }}</h2>
+    {{ section.body|linebreaks }}
+  </section>
+  {% endfor %}
+  {% if founders %}
+  <section class="block" data-testid="people-founders" aria-labelledby="p-founders">
+    <h2 id="p-founders">{% translate "Founders" %}</h2>
+    {% include "components/person_list.html" with people=founders %}
+  </section>
+  {% endif %}
+  {% if presidents %}
+  <section class="block" data-testid="people-presidents" aria-labelledby="p-presidents">
+    <h2 id="p-presidents">{% translate "Presidents of the society" %}</h2>
+    {% include "components/person_list.html" with people=presidents %}
+  </section>
+  {% endif %}
+  {% if board_members %}
+  <section class="block" data-testid="people-board" aria-labelledby="p-board">
+    <h2 id="p-board">{% translate "Board" %}</h2>
+    {% include "components/person_list.html" with people=board_members %}
+  </section>
+  {% endif %}
+  {% if not history_sections and not founders and not presidents and not board_members %}
+  <div class="empty-state" data-testid="about-empty">
+    <p>{% translate "The history of the society is being prepared." %}</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

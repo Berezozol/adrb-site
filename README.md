@@ -6,9 +6,11 @@ This is an independent project and not an official site of the society yet.
 
 ## Status
 
-Stage 0, the skeleton, is what runs today:
+Stages 0 to 2 are done (skeleton, Mars API client, society pages):
 
 - Three language versions: `/sr/` (Serbian, Cyrillic), `/sr-latn/` (Serbian, Latin; generated from the Cyrillic text by transliteration, not translated separately) and `/en/`.
+- Society pages in all three languages: About (`o-drustvu/`), Telescopes (`teleskopi/`), Prices (`cene/`), Schedule (`raspored/`) and Contact (`kontakt/`). Opening hours and prices are edited by volunteers in Django admin; the Schedule, Prices and home pages are built from the same records.
+- Mars API client with contract tests (stage 1). There are no Mars pages yet: they come in stage 5.
 - Django admin at `/admin/`.
 - Health check at `/health`.
 - Docker setup for development and for a production-like stack, tests and CI.
@@ -17,12 +19,11 @@ Planned, by stage (see [docs/PLAN.md](docs/PLAN.md)):
 
 | Feature | Stage |
 |---|---|
-| Society pages edited in admin | 2 |
+| Events with `.ics` files and an "Add to Google Calendar" link | 3 |
+| Blog | 3 |
 | "Are we observing tonight?" forecast (7Timer, Open-Meteo) | 4 |
 | Mars today: rover photos from [Mars Rover API](https://github.com/Berezozol/mars-rover-api), a separate service by the same author | 5 |
 | Sky over Belgrade tonight (Skyfield) | 6 |
-| Events with `.ics` files and an "Add to Google Calendar" link | 3 |
-| Blog | 3 |
 
 ## Stack
 
@@ -50,6 +51,20 @@ Port 8000 is intentionally not published: on the author's machine it is taken by
 
 Stop: `docker compose -f docker-compose.dev.yml down` (add `-v` to also delete the dev database).
 
+## Initial content
+
+The text content moved from the old adrb.org lives in `content/*.json` (sources and open questions: [content/README.md](content/README.md)). Load it once into a fresh database:
+
+```bash
+docker compose -f docker-compose.dev.yml exec web python manage.py load_content
+```
+
+The command loads `founders`, `telescopes`, `prices` and `schedule`. It works only on empty tables: if any target table already has records, it stops with an error and loads nothing, so edits made in admin are never overwritten. Everything is loaded in one transaction or not at all. It accepts only society models (a whitelist) and refuses a fixture with a non-empty `photo`. Pass fixture names to load only some, and `--path <dir>` to read from another folder.
+
+Uploaded photos (people, telescopes) are served by Django at `/media/` only when `DEBUG` is on, which is the dev setup. EXIF metadata (GPS, camera model) is removed from photos on upload. In production Caddy serves `/media/`; checking this on the demo and backing up the media volume are planned for stage 7 ([ADR 0006](docs/adr/0006-photos-imagefield-media.md)).
+
+Photo upload accepts only JPEG, PNG and WebP; the real format must match the file extension; limits are 50 megapixels and 5 MB.
+
 ## Tests
 
 Tests are a showcase of the project: they check values, texts and order, not only status codes. Ordinary tests never touch the network; external sources are mocked with `respx` on recorded fixtures. The database is real PostgreSQL.
@@ -73,7 +88,21 @@ docker compose -f docker-compose.dev.yml exec -T web python -m pytest -q tests -
 docker compose -f docker-compose.dev.yml exec -T web python -m pytest -q e2e
 ```
 
+pytest always runs with `config.settings.test` (set in `pyproject.toml`).
+
+`TEST_DB_NAME` sets the name of the test database (read in `config/settings/test.py`), so two pytest runs at the same time do not clash. Without it a default name is used. Example:
+
+```bash
+docker compose -f docker-compose.dev.yml exec -T -e TEST_DB_NAME=test_adrb_e2e web python -m pytest -q e2e
+```
+
 Replace `unit` with `integration`, `views` or `contract` to run another layer.
+
+`contract_live` tests call a real Mars API and are skipped unless `MARS_API_LIVE_BASE_URL` is set. Run them by hand:
+
+```bash
+docker compose -f docker-compose.dev.yml exec -T -e MARS_API_LIVE_BASE_URL=<base url> web python -m pytest -q tests -m contract_live
+```
 
 On an e2e failure, a trace and a screenshot are saved to `test-results/<test id>/` (`trace.zip`, `failure.png`). Open a trace with `playwright show-trace`. Details: [e2e/README.md](e2e/README.md).
 

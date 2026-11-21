@@ -1,0 +1,6 @@
+{% load i18n %}{% if hours_rows %}<ul class="hours-summary" data-testid="opening-hours-summary">
+{% for row in hours_rows %}  <li><strong>{{ row.venue_label }}:</strong> {{ row.days_label }}, {{ row.time_label }}{% if row.note %} <span class="note">{{ row.note }}</span>{% endif %}</li>
+{% endfor %}</ul>{% else %}<div class="empty-state" data-testid="hours-empty">
+  <p>{% translate "Opening hours are not published yet. Please call us." %}</p>
+  {% if site_settings.phone %}<p><a href="{{ site_settings.phone_href }}">{{ site_settings.phone }}</a></p>{% endif %}
+</div>{% endif %}

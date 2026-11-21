@@ -100,3 +100,87 @@ html[data-theme="light"]{color-scheme:light}
   .menu-toggle,.js .menu-toggle{display:none}
   .main-nav,.js .main-nav[data-open="false"]{display:block;flex-basis:100%}
 }
+/* ===== Stage 2: society pages ===== */
+main>.container{padding-top:var(--s5)}
+.lead{font-size:1.1rem;max-width:42em}
+.contact-list address{font-style:normal}
+.contact-list+.map,.card .map{margin:var(--s4) 0 0}
+.site-footer .cols{grid-template-columns:1fr}
+@media (min-width:720px){.site-footer .cols{grid-template-columns:repeat(auto-fit,minmax(14em,1fr))}}
+.badge{display:inline-flex;align-items:center;gap:var(--s1);min-height:28px;padding:0 var(--s3);border:1px solid var(--border);border-radius:999px;font-size:.85rem;font-weight:600;color:var(--text);background:transparent}
+.badge-public{color:var(--ok);border-color:currentColor;border-width:2px}
+.badge-now{color:var(--accent);border-color:currentColor;border-width:2px}
+.badges{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0;padding:0;list-style:none}
+.empty-state{border:2px dashed var(--border);border-radius:var(--r-md);padding:var(--s5) var(--s4);background:var(--surface)}
+.empty-state p{margin:0 0 var(--s2)}
+.empty-state p:last-child{margin:0}
+.empty-state a{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:600}
+/* price-table */
+.table-wrap{overflow-x:auto}
+table.price-table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border)}
+.price-table th,.price-table td{padding:var(--s3) var(--s4);text-align:left;border-bottom:1px solid var(--border)}
+.price-table thead th{background:var(--surface-2)}
+.price-table tbody th{font-weight:400}
+.price-table th.amount-head{text-align:right}
+.price-table td.amount{text-align:right;font-weight:700;white-space:nowrap}
+.price-table .note{display:block}
+/* price-summary (home) */
+.price-summary h4.group-label{font-size:.85rem;margin:var(--s3) 0 var(--s1);color:var(--muted);font-family:var(--font);font-weight:600}
+.price-lines{list-style:none;margin:0 0 var(--s3);padding:0}
+.price-lines li{display:flex;justify-content:space-between;gap:var(--s4);padding:var(--s2) 0;border-bottom:1px solid var(--border)}
+.price-lines strong{white-space:nowrap}
+.price-summary a,.opening-hours>a{display:inline-flex;align-items:center;min-height:var(--tap)}
+/* history-section */
+.history-section{max-width:42em}
+.history-section p{margin:0 0 var(--s4)}
+/* person-card */
+.people-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--s4)}
+.person-card{display:grid;grid-template-columns:72px 1fr;gap:var(--s4);align-items:start;height:100%}
+.person-card.no-photo{grid-template-columns:1fr}
+.person-card .photo{display:block;width:72px;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface-2)}
+.person-card h3{margin:0 0 var(--s1)}
+.person-years{color:var(--gold);font-weight:700;font-size:.95rem;margin:0 0 var(--s2)}
+.person-card .bio{color:var(--muted);font-size:.95rem}
+.person-card .bio p:last-child{margin:0}
+/* telescope-card */
+.telescope-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--s4)}
+.telescope-card{display:flex;flex-direction:column;height:100%;padding:0;overflow:hidden}
+.telescope-card .body{padding:var(--s4);display:flex;flex-direction:column;gap:var(--s3);flex:1}
+.telescope-card .photo{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.telescope-card h3{margin:0}
+.telescope-card .desc{color:var(--muted);font-size:.95rem}
+.telescope-card .desc p:last-child{margin:0}
+.specs{margin:0;display:grid;grid-template-columns:auto 1fr;gap:var(--s1) var(--s4);font-size:.95rem}
+.specs dt{color:var(--muted)}
+.specs dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+/* opening-hours */
+.opening-hours dl{margin:0;display:grid;gap:var(--s2)}
+.opening-hours .venue+.venue{margin-top:var(--s5)}
+.opening-hours .venue h3{margin:0 0 var(--s2)}
+.opening-hours .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:var(--s4);border-bottom:1px solid var(--border);padding:var(--s3)}
+.opening-hours dt{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s1);font-weight:600}
+.opening-hours dd{display:flex;flex-direction:column;align-items:flex-end;gap:var(--s1);margin:0 0 0 auto;font-weight:700;text-align:right}
+.opening-hours dd .note{font-weight:400;max-width:26em}
+.opening-hours .season{font-size:.85rem;font-weight:400;color:var(--muted)}
+.opening-hours .row[data-current="true"]{box-shadow:inset 4px 0 0 var(--accent);background:var(--surface-2)}
+.opening-hours .row[data-current="false"]{color:var(--muted)}
+.opening-hours .row[data-current="false"] dd{font-weight:600}
+.seasons-note{margin-top:var(--s3)}
+/* opening-hours-summary */
+.hours-summary{list-style:none;margin:0 0 var(--s3);padding:0}
+.hours-summary li{padding:var(--s1) 0}
+/* meeting-list */
+.meeting-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--s4)}
+.meeting-item h3{margin:0 0 var(--s1)}
+.meeting-item .when{color:var(--gold);font-weight:700;margin:0 0 var(--s1)}
+.meeting-item .where{margin:0 0 var(--s2);color:var(--muted);font-size:.95rem}
+.meeting-item .desc p:last-child{margin:0}
+.see-also{margin-top:var(--s5)}
+@media (min-width:720px){
+  .people-list,.telescope-list,.meeting-list{grid-template-columns:1fr 1fr}
+  .person-card{grid-template-columns:96px 1fr}
+  .person-card.no-photo{grid-template-columns:1fr}
+  .person-card .photo{width:96px}
+}
+@media (min-width:960px){.telescope-list{grid-template-columns:repeat(3,1fr)}}
+.table-wrap:focus-visible{outline:3px solid var(--focus);outline-offset:2px}

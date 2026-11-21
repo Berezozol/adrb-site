@@ -1,0 +1,18 @@
+{% load i18n %}{% if venues %}<div class="card opening-hours" data-testid="opening-hours">
+{% for venue in venues %}  <section class="venue" aria-labelledby="venue-{{ venue.venue }}">
+    <h3 id="venue-{{ venue.venue }}">{{ venue.venue_label }}</h3>
+    <dl>
+{% for row in venue.rows %}      <div class="row" data-current="{% if row.is_current %}true{% else %}false{% endif %}">
+        <dt>{{ row.days_label }} <span class="season">{{ row.season_label }}</span>{% if row.is_current %} <span class="badge badge-now">{% translate "Valid now" %}</span>{% endif %}</dt>
+        <dd>
+          <span>{{ row.time_label }}</span>
+          {% if row.note %}<span class="note">{{ row.note }}</span>{% endif %}
+        </dd>
+      </div>
+{% endfor %}    </dl>
+  </section>
+{% endfor %}</div>
+<p class="note seasons-note">{% translate "Winter and summer periods change with the switch to winter and summer time." %}</p>{% else %}<div class="empty-state" data-testid="hours-empty">
+  <p>{% translate "Opening hours are not published yet. Please call us." %}</p>
+  {% if site_settings.phone %}<p><a href="{{ site_settings.phone_href }}">{{ site_settings.phone }}</a></p>{% endif %}
+</div>{% endif %}

@@ -12,6 +12,7 @@ dependencies = [
     "gunicorn>=23",
     "httpx>=0.28",
     "tenacity>=9",
+    "pillow>=13.0.0",
 ]
 
 [dependency-groups]

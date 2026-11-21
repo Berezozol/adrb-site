@@ -1,6 +1,7 @@
 """Shared e2e fixtures: live server, base URL, axe helper, trace/screenshot on failure."""
 
 import os
+import secrets
 
 # Must be set before Django objects are touched: Playwright's sync API runs an event loop
 # in the same thread, which Django's async-safety guard would otherwise reject.
@@ -79,3 +80,89 @@ def site_settings(live_server, transactional_db):
 
     seed = importlib.import_module("apps.core.migrations.0002_initial_site_settings")
     SiteSettings.objects.update_or_create(pk=1, defaults=seed.INITIAL)
+
+
+@pytest.fixture
+def society_content(site_settings):
+    """Representative stage 2 content for every page; all rows are season-independent."""
+    from datetime import time
+
+    from apps.society.models import (
+        HistorySection,
+        Meeting,
+        OpeningHours,
+        Person,
+        PriceItem,
+        Telescope,
+    )
+
+    HistorySection.objects.create(
+        title_sr="Оснивање",
+        title_en="Foundation",
+        body_sr="Друштво је основано 1934.",
+        body_en="The society was founded in 1934.",
+    )
+    Person.objects.create(
+        name_sr="Милутин Миланковић",
+        name_en="Milutin Milankovic",
+        role="founder",
+        year_from=1879,
+        year_to=1958,
+    )
+    Person.objects.create(
+        name_sr="Петар Петровић", name_en="Petar Petrovic", role="president", year_from=2020
+    )
+    Person.objects.create(name_sr="Ана Јовановић", name_en="Ana Jovanovic", role="board")
+    Telescope.objects.create(
+        name_sr="Рефрактор 102",
+        name_en="Refractor 102",
+        kind="refractor",
+        aperture_mm=102,
+        focal_length_mm=1000,
+        is_public=True,
+    )
+    Telescope.objects.create(
+        name_sr="Добсон 250", name_en="Dobsonian 250", kind="reflector", aperture_mm=250
+    )
+    PriceItem.objects.create(
+        category="observatory",
+        name_sr="Одрасли",
+        name_en="Adults",
+        price_rsd=100,
+        unit_sr="по особи",
+        unit_en="per person",
+    )
+    PriceItem.objects.create(
+        category="planetarium", name_sr="Деца", name_en="Children", price_rsd=0
+    )
+    OpeningHours.objects.create(
+        venue="observatory",
+        weekdays=[5, 6],
+        opens_at=time(20, 0),
+        closes_at=time(22, 0),
+        season="all",
+    )
+    OpeningHours.objects.create(
+        venue="planetarium",
+        weekdays=[1, 2, 3, 4, 5],
+        opens_at=time(10, 0),
+        closes_at=time(14, 0),
+        season="all",
+    )
+    Meeting.objects.create(
+        name_sr="Састанак чланова",
+        name_en="Members' meeting",
+        recurrence_sr="сваког првог понедељка у месецу",
+        recurrence_en="every first Monday of the month",
+    )
+
+
+@pytest.fixture
+def volunteer(site_settings):
+    from django.contrib.auth import get_user_model
+
+    password = secrets.token_urlsafe(16)
+    user = get_user_model().objects.create_superuser(
+        username="volunteer", email="volunteer@example.test", password=password
+    )
+    return user.get_username(), password

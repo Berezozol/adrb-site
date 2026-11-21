@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n society_tags %}
+{% block title %}{% translate "Schedule" %} — {{ site_settings.society_name }}{% endblock %}
+{% block description %}{% translate "When you can visit the observatory and planetarium, and when the society meets." %}{% endblock %}
+{% block og_title %}{% translate "Schedule" %} — {{ site_settings.society_name }}{% endblock %}
+{% block og_description %}{% translate "When you can visit the observatory and planetarium, and when the society meets." %}{% endblock %}
+{% block content %}
+<div class="container" data-testid="page-schedule">
+  <h1>{% translate "Schedule" %}</h1>
+  <p class="lead">{% translate "When you can visit the observatory and planetarium. Observing depends on the weather." %}</p>
+  <section class="block" aria-labelledby="h-hours">
+    <h2 id="h-hours">{% translate "Opening hours" %}</h2>
+    {% opening_hours_full %}
+  </section>
+  <section class="block" aria-labelledby="h-meet">
+    <h2 id="h-meet">{% translate "Society meetings" %}</h2>
+    {% if meetings %}
+    <ul class="meeting-list" data-testid="meeting-list">
+      {% for m in meetings %}
+      <li>
+        <article class="card meeting-item" data-testid="meeting-item">
+          <h3>{{ m.name }}</h3>
+          <p class="when">{{ m.recurrence }}{% if m.starts_at %}, {{ m.starts_at|time:"H:i" }}{% endif %}</p>
+          {% if m.location %}<p class="where">{{ m.location }}</p>{% endif %}
+          {% if m.description %}<div class="desc">{{ m.description|linebreaks }}</div>{% endif %}
+        </article>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty-state" data-testid="meetings-empty">
+      <p>{% translate "There are no regular meetings in the schedule yet." %}</p>
+    </div>
+    {% endif %}
+  </section>
+  <p class="see-also"><a href="{% url 'society:prices' %}">{% translate "Prices" %}</a></p>
+</div>
+{% endblock %}

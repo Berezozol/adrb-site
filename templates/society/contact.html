@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load i18n society_tags %}
+{% block title %}{% translate "Contact" %} — {{ site_settings.society_name }}{% endblock %}
+{% block description %}{% translate "Address, phone, e-mail and opening hours of the society." %}{% endblock %}
+{% block og_title %}{% translate "Contact" %} — {{ site_settings.society_name }}{% endblock %}
+{% block og_description %}{% translate "Address, phone, e-mail and opening hours of the society." %}{% endblock %}
+{% block content %}
+<div class="container" data-testid="page-contact">
+  <h1>{% translate "Contact" %}</h1>
+  <section class="block" aria-labelledby="h-details">
+    <h2 id="h-details">{{ site_settings.society_name }}</h2>
+    <div class="card" data-testid="contact-details">
+      <dl class="contact-list">
+        {% if site_settings.address %}<div class="row"><dt>{% translate "Address" %}</dt><dd><address>{{ site_settings.address }}</address></dd></div>{% endif %}
+        {% if site_settings.phone %}<div class="row"><dt>{% translate "Phone" %}</dt><dd><a href="{{ site_settings.phone_href }}">{{ site_settings.phone }}</a></dd></div>{% endif %}
+        {% if site_settings.email %}<div class="row"><dt>{% translate "E-mail" %}</dt><dd><a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a></dd></div>{% endif %}
+        {% if site_settings.registration_number %}<div class="row"><dt>{% translate "Registration number" %}</dt><dd>{{ site_settings.registration_number }}</dd></div>{% endif %}
+        {% if site_settings.pib %}<div class="row"><dt>{% translate "Tax ID (PIB)" %}</dt><dd>{{ site_settings.pib }}</dd></div>{% endif %}
+        {% if site_settings.bank_account %}<div class="row"><dt>{% translate "Bank account" %}</dt><dd>{{ site_settings.bank_account }}</dd></div>{% endif %}
+      </dl>
+      {% if map_url %}<p class="map"><a class="btn secondary" href="{{ map_url }}" rel="noopener" data-testid="map-link">{% translate "Open on the map" %}</a></p>{% endif %}
+    </div>
+  </section>
+  <section class="block" aria-labelledby="h-hours">
+    <h2 id="h-hours">{% translate "Opening hours" %}</h2>
+    {% opening_hours_summary %}
+    <p><a href="{% url 'society:schedule' %}">{% translate "Full schedule" %}</a></p>
+  </section>
+</div>
+{% endblock %}

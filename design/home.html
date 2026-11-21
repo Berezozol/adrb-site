@@ -132,6 +132,9 @@ table.price-table{width:100%;border-collapse:collapse;background:var(--surface);
   .main-nav a:hover{background:var(--surface-2)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.mock-banner{background:var(--surface-2);border-bottom:1px dashed var(--border);color:var(--text);font-size:.85rem;padding:var(--s2) var(--s4);text-align:center}
+#posetite .card a{display:inline-flex;align-items:center;min-height:var(--tap)}
+.hours-summary{list-style:none;margin:0 0 var(--s3);padding:0}.hours-summary li{padding:var(--s1) 0}
 </style>
 <script>
 /* Макет: тема из localStorage до первой отрисовки. В шаблоне — в base.html. */
@@ -140,6 +143,7 @@ table.price-table{width:100%;border-collapse:collapse;background:var(--surface);
 </head>
 <body>
 <a class="skip" href="#main">Пређи на садржај</a>
+<div class="mock-banner" role="note">Макет: подаци су зашивени, није повезано са сајтом. Имена, бројеви, часови, вердикти и датуми су пример (нису сверени са друштвом).</div>
 <header class="site-header" data-testid="site-header">
   <div class="bar">
     <a class="brand" href="#" aria-label="АДРБ — почетна страна">АДРБ <small>Астрономско друштво „Руђер Бошковић“</small></a>
@@ -154,13 +158,12 @@ table.price-table{width:100%;border-collapse:collapse;background:var(--surface);
     </div>
     <nav class="main-nav" id="main-nav" data-open="false" aria-label="Главна навигација">
       <ul>
-        <li><a href="#">Опсерваторија</a></li>
-        <li><a href="#">Планетаријум</a></li>
-        <li><a href="#">Активности</a></li>
-        <li><a href="#">Блог</a></li>
-        <li><a href="#">Свемир</a></li>
-        <li><a href="#">О друштву</a></li>
-        <li><a href="#">Контакт</a></li>
+        <li><a href="#" data-testid="nav-home" aria-current="page">Почетна</a></li>
+        <li><a href="#" data-testid="nav-schedule">Распоред</a></li>
+        <li><a href="#" data-testid="nav-prices">Цене</a></li>
+        <li><a href="#" data-testid="nav-telescopes">Телескопи</a></li>
+        <li><a href="#" data-testid="nav-about">О друштву</a></li>
+        <li><a href="#" data-testid="nav-contact">Контакт</a></li>
       </ul>
     </nav>
   </div>
@@ -198,22 +201,22 @@ table.price-table{width:100%;border-collapse:collapse;background:var(--surface);
       </div>
     </section>
 
-    <section class="block" id="posetite" aria-labelledby="visit-title">
+    <section class="block" id="posetite" aria-labelledby="visit-title" data-testid="home-visit">
       <h2 id="visit-title">Када и колико кошта</h2>
       <div class="grid cols-2">
         <div class="card opening-hours">
           <h3>Посматрање кроз телескопе</h3>
-          <dl>
-            <div class="row"><dt>Петак</dt><dd>20:00–22:00</dd></div>
-            <div class="row"><dt>Субота</dt><dd>20:00–22:00</dd></div>
-            <div class="row"><dt>Планетаријум, субота</dt><dd>од 19:00</dd></div>
+          <dl data-testid="opening-hours-summary">
+            <div class="row"><dt>Опсерваторија: петак и субота</dt><dd>од 21:00</dd></div>
+            <div class="row"><dt>Планетаријум: субота</dt><dd>од 19:00</dd></div>
           </dl>
-          <p class="note">Горњи град 16, Калемегдан. Посматрање зависи од времена.</p>
+          <p class="note">Зими опсерваторија почиње у 20:00. Горњи град 16, Калемегдан. Посматрање зависи од времена.</p>
+          <a href="#">Цео распоред</a>
         </div>
         <div class="card">
           <h3>Улазнице</h3>
-          <p><strong>100 дин</strong> одрасли · <strong>50 дин</strong> деца до 7 година · <strong>200 дин</strong> групе од 30 особа</p>
-          <a href="#">Све цене и како стићи</a>
+          <p><strong>100 дин.</strong> одрасли · <strong>50 дин.</strong> деца до 7 година · <strong>200 дин.</strong> групе од 30 особа</p>
+          <a href="#">Све цене</a><br><a href="#">Како стићи (Контакт)</a>
         </div>
       </div>
     </section>
@@ -282,7 +285,10 @@ table.price-table{width:100%;border-collapse:collapse;background:var(--surface);
       </section>
       <section aria-labelledby="f-hours">
         <h2 id="f-hours">Посматрање</h2>
-        <p>Петак и субота, 20:00–22:00<br>Планетаријум: субота од 19:00</p>
+        <ul class="hours-summary" data-testid="opening-hours-summary">
+          <li><strong>Опсерваторија:</strong> Петак и субота, од 21:00</li>
+          <li><strong>Планетаријум:</strong> Субота, од 19:00</li>
+        </ul>
         <ul aria-label="Друштвене мреже">
           <li><a href="#">Facebook</a></li>
           <li><a href="#">Instagram</a></li>

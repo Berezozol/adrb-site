@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: adrb\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 00:29+0100\n"
+"POT-Creation-Date: 2026-11-21 13:13+0100\n"
 "PO-Revision-Date: 2026-11-21 00:30+0100\n"
 "Last-Translator: ADRB\n"
 "Language-Team: ADRB\n"
@@ -29,7 +29,7 @@ msgstr ""
 msgid "Social networks"
 msgstr ""
 
-#: apps/core/admin.py:17
+#: apps/core/admin.py:17 apps/society/models.py:202
 msgid "Location"
 msgstr ""
 
@@ -41,27 +41,30 @@ msgstr ""
 msgid "Society name"
 msgstr ""
 
-#: apps/core/models.py:16 templates/home.html:17
+#: apps/core/models.py:16 templates/home.html:19
+#: templates/society/contact.html:14
 msgid "Address"
 msgstr ""
 
-#: apps/core/models.py:17 templates/home.html:18
+#: apps/core/models.py:17 templates/home.html:20
+#: templates/society/contact.html:15
 msgid "Phone"
 msgstr ""
 
-#: apps/core/models.py:18 templates/home.html:19
+#: apps/core/models.py:18 templates/home.html:21
+#: templates/society/contact.html:16
 msgid "E-mail"
 msgstr ""
 
-#: apps/core/models.py:19
+#: apps/core/models.py:19 templates/society/contact.html:19
 msgid "Bank account"
 msgstr ""
 
-#: apps/core/models.py:20
+#: apps/core/models.py:20 templates/society/contact.html:18
 msgid "Tax ID (PIB)"
 msgstr ""
 
-#: apps/core/models.py:21
+#: apps/core/models.py:21 templates/society/contact.html:17
 msgid "Registration number"
 msgstr ""
 
@@ -85,8 +88,390 @@ msgstr ""
 msgid "Site settings"
 msgstr ""
 
+#: apps/society/admin.py:27 apps/society/models.py:65
+msgid "Photo"
+msgstr ""
+
+#: apps/society/admin.py:64
+msgid "Valid today"
+msgstr ""
+
+#: apps/society/admin.py:76 apps/society/forms.py:13 apps/society/models.py:309
+msgid "Days of the week"
+msgstr ""
+
+#: apps/society/admin.py:80
+msgid "Time"
+msgstr ""
+
+#: apps/society/apps.py:8
+msgid "Society"
+msgstr ""
+
+#: apps/society/formatting.py:29 apps/society/formatting.py:33
+#, python-format
+msgid "%(first)s and %(last)s"
+msgstr ""
+
+#: apps/society/formatting.py:44
+#, python-format
+msgid "from %(time)s"
+msgstr ""
+
+#: apps/society/formatting.py:51
+msgid "free"
+msgstr ""
+
+#: apps/society/formatting.py:52
+#, python-format
+msgid "%(amount)s RSD"
+msgstr ""
+
+#: apps/society/images.py:38
+msgid "The file is not a valid image."
+msgstr ""
+
+#: apps/society/images.py:43
+#, python-format
+msgid "The image is too large: at most %(max)s megapixels are allowed."
+msgstr ""
+
+#: apps/society/images.py:64
+msgid "The image format does not match the file extension."
+msgstr ""
+
+#: apps/society/models.py:59
+#, python-format
+msgid "The photo is larger than %(max)s MB."
+msgstr ""
+
+#: apps/society/models.py:75
+msgid "JPG, PNG or WebP, up to 5 MB."
+msgstr ""
+
+#: apps/society/models.py:84
+msgid "Title"
+msgstr ""
+
+#: apps/society/models.py:85
+msgid "Text"
+msgstr ""
+
+#: apps/society/models.py:86 apps/society/models.py:126
+#: apps/society/models.py:213 apps/society/models.py:265
+#: apps/society/models.py:323 apps/society/models.py:372
+msgid "Order"
+msgstr ""
+
+#: apps/society/models.py:89
+msgid "History section"
+msgstr ""
+
+#: apps/society/models.py:90
+msgid "History sections"
+msgstr ""
+
+#: apps/society/models.py:103
+msgid "Founder"
+msgstr ""
+
+#: apps/society/models.py:104
+msgid "President"
+msgstr ""
+
+#: apps/society/models.py:105
+msgid "Board member"
+msgstr ""
+
+#: apps/society/models.py:107 apps/society/models.py:185
+#: apps/society/models.py:257 apps/society/models.py:363
+msgid "Name"
+msgstr ""
+
+#: apps/society/models.py:108
+msgid "Role"
+msgstr ""
+
+#: apps/society/models.py:110
+msgid "Year from"
+msgstr ""
+
+#: apps/society/models.py:114
+msgid "For a founder: years of life. For a president or board member: term."
+msgstr ""
+
+#: apps/society/models.py:117
+msgid "Year to"
+msgstr ""
+
+#: apps/society/models.py:122
+msgid "Biography"
+msgstr ""
+
+#: apps/society/models.py:129
+msgid "Person"
+msgstr ""
+
+#: apps/society/models.py:130
+msgid "People"
+msgstr ""
+
+#: apps/society/models.py:138
+msgid "The end year cannot be earlier than the start year."
+msgstr ""
+
+#: apps/society/models.py:164
+#, python-format
+msgid "since %(year)s"
+msgstr ""
+
+#: apps/society/models.py:166
+#, python-format
+msgid "until %(year)s"
+msgstr ""
+
+#: apps/society/models.py:176
+msgid "Refractor"
+msgstr ""
+
+#: apps/society/models.py:177
+msgid "Reflector"
+msgstr ""
+
+#: apps/society/models.py:178
+msgid "Catadioptric"
+msgstr ""
+
+#: apps/society/models.py:179
+msgid "Other"
+msgstr ""
+
+#: apps/society/models.py:182 apps/society/models.py:251
+#: apps/society/models.py:297
+msgid "Observatory"
+msgstr ""
+
+#: apps/society/models.py:183
+msgid "Portable"
+msgstr ""
+
+#: apps/society/models.py:186 templates/society/telescopes.html:26
+msgid "Type"
+msgstr ""
+
+#: apps/society/models.py:188
+msgid "Aperture (mm)"
+msgstr ""
+
+#: apps/society/models.py:191
+msgid "Focal length (mm)"
+msgstr ""
+
+#: apps/society/models.py:193 templates/society/telescopes.html:30
+msgid "Mount"
+msgstr ""
+
+#: apps/society/models.py:195 templates/society/telescopes.html:31
+msgid "Year"
+msgstr ""
+
+#: apps/society/models.py:199
+msgid "Year of manufacture or acquisition."
+msgstr ""
+
+#: apps/society/models.py:205
+msgid "Used at public observations"
+msgstr ""
+
+#: apps/society/models.py:207
+msgid "Shown with a mark on the telescopes page."
+msgstr ""
+
+#: apps/society/models.py:209 apps/society/models.py:371
+msgid "Description"
+msgstr ""
+
+#: apps/society/models.py:216
+msgid "Telescope"
+msgstr ""
+
+#: apps/society/models.py:217 templates/components/site_header.html:14
+#: templates/society/telescopes.html:3 templates/society/telescopes.html:5
+#: templates/society/telescopes.html:9
+msgid "Telescopes"
+msgstr ""
+
+#: apps/society/models.py:252 apps/society/models.py:298
+msgid "Planetarium"
+msgstr ""
+
+#: apps/society/models.py:253
+msgid "Groups"
+msgstr ""
+
+#: apps/society/models.py:254
+msgid "Membership"
+msgstr ""
+
+#: apps/society/models.py:256
+msgid "Category"
+msgstr ""
+
+#: apps/society/models.py:258
+msgid "Price (RSD)"
+msgstr ""
+
+#: apps/society/models.py:258
+msgid "0 means free."
+msgstr ""
+
+#: apps/society/models.py:259
+msgid "Unit"
+msgstr ""
+
+#: apps/society/models.py:260 apps/society/models.py:322
+msgid "Note"
+msgstr ""
+
+#: apps/society/models.py:261
+msgid "Valid from"
+msgstr ""
+
+#: apps/society/models.py:263
+msgid "Valid until"
+msgstr ""
+
+#: apps/society/models.py:263
+msgid "The last day the price applies."
+msgstr ""
+
+#: apps/society/models.py:268 templates/society/_price_list.html:13
+msgid "Price"
+msgstr ""
+
+#: apps/society/models.py:269 templates/components/site_header.html:13
+#: templates/society/prices.html:3 templates/society/prices.html:5
+#: templates/society/prices.html:9 templates/society/schedule.html:36
+msgid "Prices"
+msgstr ""
+
+#: apps/society/models.py:277
+msgid "The end date cannot be earlier than the start date."
+msgstr ""
+
+#: apps/society/models.py:301
+msgid "All year"
+msgstr ""
+
+#: apps/society/models.py:302
+msgid "Winter"
+msgstr ""
+
+#: apps/society/models.py:303
+msgid "Summer"
+msgstr ""
+
+#: apps/society/models.py:305
+msgid "Venue"
+msgstr ""
+
+#: apps/society/models.py:311
+msgid "Opens at"
+msgstr ""
+
+#: apps/society/models.py:313
+msgid "Closes at"
+msgstr ""
+
+#: apps/society/models.py:313
+msgid "Leave empty if unknown."
+msgstr ""
+
+#: apps/society/models.py:316
+msgid "Season"
+msgstr ""
+
+#: apps/society/models.py:320
+msgid "Summer is the period when daylight saving time is in effect."
+msgstr ""
+
+#: apps/society/models.py:326 apps/society/models.py:327
+#: templates/components/site_footer.html:17 templates/home.html:26
+#: templates/society/contact.html:25 templates/society/schedule.html:12
+msgid "Opening hours"
+msgstr ""
+
+#: apps/society/models.py:333
+msgid "The closing time must be later than the opening time."
+msgstr ""
+
+#: apps/society/models.py:351
+msgid "Choose at least one day."
+msgstr ""
+
+#: apps/society/models.py:353
+msgid "Days must be numbered 1 to 7."
+msgstr ""
+
+#: apps/society/models.py:355
+msgid "Days must not repeat."
+msgstr ""
+
+#: apps/society/models.py:365
+msgid "Recurrence"
+msgstr ""
+
+#: apps/society/models.py:367
+msgid "For example: every first Monday of the month."
+msgstr ""
+
+#: apps/society/models.py:369
+msgid "Starts at"
+msgstr ""
+
+#: apps/society/models.py:370
+msgid "Place"
+msgstr ""
+
+#: apps/society/models.py:375
+msgid "Meeting"
+msgstr ""
+
+#: apps/society/models.py:376
+msgid "Meetings"
+msgstr ""
+
+#: apps/society/weekdays.py:8
+msgid "Monday"
+msgstr ""
+
+#: apps/society/weekdays.py:9
+msgid "Tuesday"
+msgstr ""
+
+#: apps/society/weekdays.py:10
+msgid "Wednesday"
+msgstr ""
+
+#: apps/society/weekdays.py:11
+msgid "Thursday"
+msgstr ""
+
+#: apps/society/weekdays.py:12
+msgid "Friday"
+msgstr ""
+
+#: apps/society/weekdays.py:13
+msgid "Saturday"
+msgstr ""
+
+#: apps/society/weekdays.py:14
+msgid "Sunday"
+msgstr ""
+
 #: templates/base.html:8 templates/base.html:12
 #: templates/components/site_footer.html:6 templates/home.html:8
+#: templates/society/about.html:10
 msgid "The oldest astronomical society in the Balkans"
 msgstr ""
 
@@ -99,14 +484,17 @@ msgid "Language"
 msgstr ""
 
 #: templates/components/site_footer.html:9
+#: templates/components/site_header.html:16 templates/home.html:17
+#: templates/society/contact.html:3 templates/society/contact.html:5
+#: templates/society/contact.html:9
 msgid "Contact"
 msgstr ""
 
-#: templates/components/site_footer.html:18
+#: templates/components/site_footer.html:22
 msgid "Social media"
 msgstr ""
 
-#: templates/components/site_footer.html:26 templates/home.html:6
+#: templates/components/site_footer.html:30 templates/home.html:6
 msgid "Since 1934"
 msgstr ""
 
@@ -126,35 +514,176 @@ msgstr ""
 msgid "Home"
 msgstr ""
 
-#: templates/components/site_header.html:12 templates/home.html:9
-#: templates/home.html:14
-msgid "Visit us"
+#: templates/components/site_header.html:12 templates/society/schedule.html:3
+#: templates/society/schedule.html:5 templates/society/schedule.html:9
+msgid "Schedule"
 msgstr ""
 
-#: templates/components/site_header.html:13 templates/home.html:24
-msgid "Coming soon"
+#: templates/components/site_header.html:15 templates/society/about.html:3
+#: templates/society/about.html:5 templates/society/about.html:9
+msgid "About the society"
 msgstr ""
 
 #: templates/components/theme_toggle.html:1
 msgid "Dark theme"
 msgstr ""
 
-#: templates/home.html:26
+#: templates/home.html:9 templates/home.html:14
+msgid "Visit us"
+msgstr ""
+
+#: templates/home.html:23
+msgid "Contact details and map"
+msgstr ""
+
+#: templates/home.html:28 templates/society/contact.html:27
+msgid "Full schedule"
+msgstr ""
+
+#: templates/home.html:34
+msgid "Coming soon"
+msgstr ""
+
+#: templates/home.html:36
 msgid "Forecast for observing"
 msgstr ""
 
-#: templates/home.html:27
+#: templates/home.html:37
 msgid "Mars today"
 msgstr ""
 
-#: templates/home.html:28
+#: templates/home.html:38
 msgid "Sky over Belgrade tonight"
 msgstr ""
 
-#: templates/home.html:29
+#: templates/home.html:39
 msgid "Events"
 msgstr ""
 
-#: templates/home.html:30
+#: templates/home.html:40
 msgid "Blog"
+msgstr ""
+
+#: templates/society/_opening_hours_full.html:6
+msgid "Valid now"
+msgstr ""
+
+#: templates/society/_opening_hours_full.html:15
+msgid ""
+"Winter and summer periods change with the switch to winter and summer time."
+msgstr ""
+
+#: templates/society/_opening_hours_full.html:16
+#: templates/society/_opening_hours_summary.html:4
+msgid "Opening hours are not published yet. Please call us."
+msgstr ""
+
+#: templates/society/_price_list.html:2
+msgid "Tickets"
+msgstr ""
+
+#: templates/society/_price_list.html:7
+msgid "All prices"
+msgstr ""
+
+#: templates/society/_price_list.html:13
+msgid "Item"
+msgstr ""
+
+#: templates/society/_price_list.html:21
+msgid "Prices are not published yet. Please call us."
+msgstr ""
+
+#: templates/society/about.html:4 templates/society/about.html:6
+msgid "History of the society, its founders, presidents and board members."
+msgstr ""
+
+#: templates/society/about.html:19
+msgid "Founders"
+msgstr ""
+
+#: templates/society/about.html:25
+msgid "Presidents of the society"
+msgstr ""
+
+#: templates/society/about.html:31
+msgid "Board"
+msgstr ""
+
+#: templates/society/about.html:37
+msgid "The history of the society is being prepared."
+msgstr ""
+
+#: templates/society/contact.html:4 templates/society/contact.html:6
+msgid "Address, phone, e-mail and opening hours of the society."
+msgstr ""
+
+#: templates/society/contact.html:21
+msgid "Open on the map"
+msgstr ""
+
+#: templates/society/prices.html:4 templates/society/prices.html:6
+msgid ""
+"Admission prices for the observatory and planetarium, group visits and "
+"membership."
+msgstr ""
+
+#: templates/society/schedule.html:4 templates/society/schedule.html:6
+msgid ""
+"When you can visit the observatory and planetarium, and when the society "
+"meets."
+msgstr ""
+
+#: templates/society/schedule.html:10
+msgid ""
+"When you can visit the observatory and planetarium. Observing depends on the "
+"weather."
+msgstr ""
+
+#: templates/society/schedule.html:16
+msgid "Society meetings"
+msgstr ""
+
+#: templates/society/schedule.html:32
+msgid "There are no regular meetings in the schedule yet."
+msgstr ""
+
+#: templates/society/telescopes.html:4 templates/society/telescopes.html:6
+msgid ""
+"Telescopes of the society: in the observatory and portable, with their "
+"specifications."
+msgstr ""
+
+#: templates/society/telescopes.html:11
+msgid ""
+"Instruments of the society, in the observatory and portable. The mark “Used "
+"at public observing” means that visitors look through that telescope too."
+msgstr ""
+
+#: templates/society/telescopes.html:13
+msgid "Our instruments"
+msgstr ""
+
+#: templates/society/telescopes.html:21
+msgid "Features"
+msgstr ""
+
+#: templates/society/telescopes.html:22
+msgid "Used at public observing"
+msgstr ""
+
+#: templates/society/telescopes.html:27
+msgid "Aperture"
+msgstr ""
+
+#: templates/society/telescopes.html:28
+msgid "Focal length"
+msgstr ""
+
+#: templates/society/telescopes.html:29
+msgid "Focal ratio"
+msgstr ""
+
+#: templates/society/telescopes.html:42
+msgid "The list of telescopes is being prepared."
 msgstr ""

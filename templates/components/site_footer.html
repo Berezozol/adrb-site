@@ -1,4 +1,4 @@
-{% load i18n %}<footer class="site-footer" data-testid="site-footer">
+{% load i18n society_tags %}<footer class="site-footer" data-testid="site-footer">
   <div class="container">
     <div class="cols">
       <section aria-labelledby="f-name">
@@ -12,6 +12,10 @@
           {% if site_settings.phone %}<a href="{{ site_settings.phone_href }}">{{ site_settings.phone }}</a><br>{% endif %}
           {% if site_settings.email %}<a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a>{% endif %}
         </address>
+      </section>
+      <section aria-labelledby="f-hours">
+        <h2 id="f-hours">{% translate "Opening hours" %}</h2>
+        {% opening_hours_summary %}
       </section>
       {% if site_settings.facebook_url or site_settings.instagram_url %}
       <section aria-labelledby="f-social">

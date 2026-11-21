@@ -1,0 +1,23 @@
+{% load i18n %}{% if price_groups %}{% if is_summary %}<div class="card price-summary">
+  <h3>{% translate "Tickets" %}</h3>
+{% for group in price_groups %}  <h4 class="group-label">{{ group.label }}</h4>
+  <ul class="price-lines">
+{% for row in group.rows %}    <li><span>{{ row.name }}{% if row.unit %} <span class="note">{{ row.unit }}</span>{% endif %}{% if row.note %}<br><span class="note">{{ row.note }}</span>{% endif %}</span> <strong>{{ row.amount_label }}</strong></li>
+{% endfor %}  </ul>
+{% endfor %}  <a href="{{ prices_url }}">{% translate "All prices" %}</a>
+</div>{% else %}{% for group in price_groups %}<section class="block" aria-labelledby="prices-{{ group.category }}">
+  <h2 id="prices-{{ group.category }}">{{ group.label }}</h2>
+  <div class="table-wrap" role="region" tabindex="0" aria-label="{{ group.label }}">
+    <table class="price-table" data-testid="price-table" data-category="{{ group.category }}">
+      <caption class="visually-hidden">{{ group.label }}</caption>
+      <thead><tr><th scope="col">{% translate "Item" %}</th><th scope="col" class="amount-head">{% translate "Price" %}</th></tr></thead>
+      <tbody>
+{% for row in group.rows %}        <tr><th scope="row">{{ row.name }}{% if row.unit %} <span class="note">{{ row.unit }}</span>{% endif %}{% if row.note %}<br><span class="note">{{ row.note }}</span>{% endif %}</th><td class="amount">{{ row.amount_label }}</td></tr>
+{% endfor %}      </tbody>
+    </table>
+  </div>
+</section>
+{% endfor %}{% endif %}{% elif not is_summary %}<div class="empty-state" data-testid="prices-empty">
+  <p>{% translate "Prices are not published yet. Please call us." %}</p>
+  {% if site_settings.phone %}<p><a href="{{ site_settings.phone_href }}">{{ site_settings.phone }}</a></p>{% endif %}
+</div>{% endif %}
