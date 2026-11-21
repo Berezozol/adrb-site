@@ -2,9 +2,17 @@
 
 from urllib.parse import urlparse
 
+import pytest
 from playwright.sync_api import expect
 
-from pages.admin_pages import AdminChangeForm, AdminLoginPage, EventChangeForm, PostChangeForm
+from pages.admin_pages import (
+    AdminChangeForm,
+    AdminLoginPage,
+    EventChangeForm,
+    PostChangeForm,
+    expect_admin_theme,
+    use_admin_theme,
+)
 
 LOCAL_SCHEMES = ("data", "blob", "about")
 
@@ -27,6 +35,13 @@ def _assert_no_external_scripts(page, base_url: str) -> None:
     sources = page.eval_on_selector_all("script[src]", "els => els.map(e => e.src)")
     foreign = [src for src in sources if urlparse(src).netloc != host]
     assert not foreign, f"external <script src> in the admin: {foreign}"
+    links = page.eval_on_selector_all("link[href]", "els => els.map(e => e.href)")
+    foreign = [
+        href
+        for href in links
+        if urlparse(href).scheme not in LOCAL_SCHEMES and urlparse(href).netloc != host
+    ]
+    assert not foreign, f"external <link href> in the admin: {foreign}"
 
 
 def test_admin_forms_use_no_external_hosts(page, volunteer, base_url):
@@ -78,3 +93,30 @@ def test_event_and_post_forms_use_no_external_hosts_and_the_editor_works(page, v
     assert "English body" in post.body_en
     assert "<strong>" not in post.body_en
     assert not external, f"requests to external hosts: {external}"
+
+
+ADMIN_PAGES = {
+    "login": ("/admin/login/", False),
+    "index": ("/admin/", True),
+    "event-list": ("/admin/events/event/", True),
+    "person-form": ("/admin/society/person/add/", True),
+    "event-form": ("/admin/events/event/add/", True),
+    "post-form": ("/admin/blog/post/add/", True),
+}
+
+
+@pytest.mark.parametrize("theme", ["light", "dark"])
+@pytest.mark.parametrize("path,signed_in", ADMIN_PAGES.values(), ids=ADMIN_PAGES.keys())
+def test_admin_page_loads_without_external_hosts_in_both_themes(
+    page, volunteer, base_url, path, signed_in, theme
+):
+    use_admin_theme(page, theme)
+    external = _track_external_requests(page, base_url)
+    if signed_in:
+        AdminLoginPage(page).log_in(*volunteer)
+    page.goto(path)
+    expect_admin_theme(page, theme)
+    page.wait_for_load_state("load")
+    _assert_no_external_scripts(page, base_url)
+
+    assert not external, f"requests to external hosts on {path} ({theme}): {external}"

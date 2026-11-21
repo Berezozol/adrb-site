@@ -7,15 +7,15 @@ from django.db import models
 from django.forms import Field
 from django.http import HttpRequest
 from django.utils.translation import gettext_lazy as _
-from modeltranslation.admin import TabbedTranslationAdmin
 
+from apps.core.admin_base import TranslatedModelAdmin
 from apps.core.admin_editor import rich_text_widget
 
 from .models import Event
 
 
 @admin.register(Event)
-class EventAdmin(TabbedTranslationAdmin):  # type: ignore[type-arg]
+class EventAdmin(TranslatedModelAdmin):
     list_display = ("title", "kind", "starts_at", "status", "has_cover")
     list_filter = ("kind", "status")
     search_fields = ("title_sr", "title_en", "slug")

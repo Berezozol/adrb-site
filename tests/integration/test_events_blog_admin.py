@@ -14,6 +14,7 @@ from PIL import Image
 
 from apps.blog.models import Post, Tag
 from apps.events.models import Event
+from tests.admin_helpers import assert_yes_no_cells
 from tests.blog_factories import make_post, make_tag
 from tests.events_factories import attach_cover, bg, make_event
 from tests.html_helpers import parse
@@ -150,35 +151,25 @@ def test_event_changelist_search_by_slug_and_title_finds_only_matching_event(adm
     assert [e.slug for e in by_slug] == ["jupiter-1"]
 
 
-def test_event_changelist_has_cover_column_shows_icons(admin_client):
+def test_event_changelist_has_cover_column_value_true_with_cover_false_without(admin_client):
     with_cover = make_event(title_sr="Са насловном")
     attach_cover(with_cover)
     make_event(title_sr="Без насловне")
-    root = parse(admin_client.get(reverse("admin:events_event_changelist")).content.decode())
-    icons = {}
-    for row in root.find_all(tag="tr"):
-        cells = [c for c in row.find_all(tag="td") if "field-has_cover" in (c.get("class") or "")]
-        if cells:
-            (img,) = cells[0].find_all(tag="img")
-            icons["Са насловном" if "Са насловном" in row.text else "Без насловне"] = img.get("alt")
-    assert icons == {"Са насловном": "True", "Без насловне": "False"}
+    response = admin_client.get(reverse("admin:events_event_changelist"))
+    assert_yes_no_cells(
+        response, "has_cover", "title_sr", {"Са насловном": True, "Без насловне": False}
+    )
 
 
-def test_post_changelist_is_visible_column_shows_icons(admin_client):
+def test_post_changelist_is_visible_column_value_true_for_published_false_for_future(admin_client):
     from datetime import timedelta
 
     from tests.events_factories import NOW
 
     make_post(title_sr="Видљива")
     make_post(title_sr="Будућа", published_at=NOW + timedelta(days=3))
-    root = parse(admin_client.get(reverse("admin:blog_post_changelist")).content.decode())
-    icons = {}
-    for row in root.find_all(tag="tr"):
-        cells = [c for c in row.find_all(tag="td") if "field-is_visible" in (c.get("class") or "")]
-        if cells:
-            (img,) = cells[0].find_all(tag="img")
-            icons["Видљива" if "Видљива" in row.text else "Будућа"] = img.get("alt")
-    assert icons == {"Видљива": "True", "Будућа": "False"}
+    response = admin_client.get(reverse("admin:blog_post_changelist"))
+    assert_yes_no_cells(response, "is_visible", "title_sr", {"Видљива": True, "Будућа": False})
 
 
 def test_tag_changelist_post_count_column_counts_posts_of_the_tag(admin_client):

@@ -15,7 +15,7 @@
 Перед работой прочитай раздел, который касается задачи. Документ и код расходятся — сообщи, сам не выбирай.
 
 ## Стек
-Python 3.13, Django 6.1, PostgreSQL 17, Django admin, `django-modeltranslation`, Django templates + HTMX, чистый CSS. Фоновые обновления — management-команды в контейнере `scheduler` (supercronic). `httpx` + `tenacity`, Skyfield, `icalendar`. Тесты: pytest, pytest-django, respx, Playwright (`pytest-playwright`), axe-core. Инструменты: uv, ruff, mypy. Docker Compose: `web`, `db`, `scheduler`, `caddy`.
+Python 3.13, Django 6.1, PostgreSQL 17, Django admin + тема Unfold (`django-unfold`, ADR 0008), `django-modeltranslation`, Django templates + HTMX, чистый CSS. Фоновые обновления — management-команды в контейнере `scheduler` (supercronic). `httpx` + `tenacity`, Skyfield, `icalendar`. Тесты: pytest, pytest-django, respx, Playwright (`pytest-playwright`), axe-core. Инструменты: uv, ruff, mypy. Docker Compose: `web`, `db`, `scheduler`, `caddy`.
 
 ## Команды
 Python запускается **только в контейнере**: на этой машине Windows Application Control блокирует бинарные модули из venv (psycopg, mypy) и Python, скачанный uv. Префикс — `docker compose -f docker-compose.dev.yml exec web`.

@@ -61,3 +61,13 @@ def run_middleware(rf):
         return middleware(rf.get(path))
 
     return _run
+
+
+@pytest.fixture(autouse=True)
+def _reset_active_language():
+    """The test client leaves the language of the last request active; do not leak it."""
+    from django.utils import translation
+
+    yield
+    translation.deactivate_all()
+    translation.deactivate()

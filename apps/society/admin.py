@@ -3,7 +3,8 @@ from __future__ import annotations
 from django.contrib import admin
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-from modeltranslation.admin import TabbedTranslationAdmin
+
+from apps.core.admin_base import TranslatedModelAdmin
 
 from .formatting import format_time_range, format_weekdays
 from .forms import OpeningHoursAdminForm
@@ -11,14 +12,14 @@ from .models import HistorySection, Meeting, OpeningHours, Person, PriceItem, Te
 
 
 @admin.register(HistorySection)
-class HistorySectionAdmin(TabbedTranslationAdmin):  # type: ignore[type-arg]
+class HistorySectionAdmin(TranslatedModelAdmin):
     list_display = ("title", "order")
     search_fields = ("title_sr", "title_en")
     list_editable = ("order",)
 
 
 @admin.register(Person)
-class PersonAdmin(TabbedTranslationAdmin):  # type: ignore[type-arg]
+class PersonAdmin(TranslatedModelAdmin):
     list_display = ("name", "role", "year_from", "year_to", "has_photo", "order")
     list_filter = ("role",)
     search_fields = ("name_sr", "name_en")
@@ -30,7 +31,7 @@ class PersonAdmin(TabbedTranslationAdmin):  # type: ignore[type-arg]
 
 
 @admin.register(Telescope)
-class TelescopeAdmin(TabbedTranslationAdmin):  # type: ignore[type-arg]
+class TelescopeAdmin(TranslatedModelAdmin):
     list_display = (
         "name",
         "kind",
@@ -46,7 +47,7 @@ class TelescopeAdmin(TabbedTranslationAdmin):  # type: ignore[type-arg]
 
 
 @admin.register(PriceItem)
-class PriceItemAdmin(TabbedTranslationAdmin):  # type: ignore[type-arg]
+class PriceItemAdmin(TranslatedModelAdmin):
     list_display = (
         "name",
         "category",
@@ -67,7 +68,7 @@ class PriceItemAdmin(TabbedTranslationAdmin):  # type: ignore[type-arg]
 
 
 @admin.register(OpeningHours)
-class OpeningHoursAdmin(TabbedTranslationAdmin):  # type: ignore[type-arg]
+class OpeningHoursAdmin(TranslatedModelAdmin):
     form = OpeningHoursAdminForm
     list_display = ("venue", "weekdays_display", "time_display", "season", "order")
     list_filter = ("venue", "season")
@@ -83,7 +84,7 @@ class OpeningHoursAdmin(TabbedTranslationAdmin):  # type: ignore[type-arg]
 
 
 @admin.register(Meeting)
-class MeetingAdmin(TabbedTranslationAdmin):  # type: ignore[type-arg]
+class MeetingAdmin(TranslatedModelAdmin):
     list_display = ("name", "recurrence", "starts_at", "location", "order")
     search_fields = ("name_sr", "name_en")
     list_editable = ("order",)

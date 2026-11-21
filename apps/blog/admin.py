@@ -8,15 +8,15 @@ from django.db.models import Count, QuerySet
 from django.forms import Field
 from django.http import HttpRequest
 from django.utils.translation import gettext_lazy as _
-from modeltranslation.admin import TabbedTranslationAdmin
 
+from apps.core.admin_base import TranslatedModelAdmin
 from apps.core.admin_editor import rich_text_widget
 
 from .models import Post, Tag
 
 
 @admin.register(Tag)
-class TagAdmin(TabbedTranslationAdmin):  # type: ignore[type-arg]
+class TagAdmin(TranslatedModelAdmin):
     list_display = ("name", "slug", "post_count")
     search_fields = ("name_sr", "name_en")
     fields = ("name", "slug")
@@ -31,7 +31,7 @@ class TagAdmin(TabbedTranslationAdmin):  # type: ignore[type-arg]
 
 
 @admin.register(Post)
-class PostAdmin(TabbedTranslationAdmin):  # type: ignore[type-arg]
+class PostAdmin(TranslatedModelAdmin):
     list_display = ("title", "kind", "status", "published_at", "is_visible", "author_name")
     list_filter = ("kind", "status", "tags")
     search_fields = ("title_sr", "title_en", "slug")

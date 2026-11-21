@@ -10,11 +10,13 @@ docker compose -f docker-compose.dev.yml exec web python -m pytest e2e -q
 Debug: add `--headed`; single file: `... pytest e2e/test_theme.py`.
 
 ## Structure
-- `conftest.py` - `base_url` (live server), axe helper `assert_no_serious_a11y_violations`, failure artifacts.
-- `pages/` - Page Objects (selectors: `get_by_test_id` and roles only):
+- `conftest.py` - `base_url` (live server), axe helpers `assert_no_serious_a11y_violations` and `run_axe`,
+  failure artifacts, admin fixtures `admin_language`, `admin_content`, `new_user_password`.
+- `pages/` - Page Objects (selectors: public pages - `data-testid` and roles; admin - the selectors of the Admin conventions section):
   `society_pages.py` (stage 2 pages), `events_pages.py` (events, home feeds, `PublicPage` base,
   `belgrade_window`/`ics_utc` helpers), `blog_pages.py` (list, tag, post),
-  `admin_pages.py` (login, change forms, `fill_rich_text` for the prose editor, select2 helper).
+  `admin_pages.py` (Unfold admin: login, change forms, `fill_rich_text` for the prose editor,
+  select2 helper, `use_admin_theme`, `admin_success_text`, computed-style probe).
 - `test_*.py` - scenarios.
 
 ## Scenarios
@@ -23,9 +25,36 @@ Debug: add `--headed`; single file: `... pytest e2e/test_theme.py`.
 - 3 `test_language_switch.py`: `sr` -> `sr-latn` -> `en` on home, telescopes, an event and a post.
 - 4 `test_events_blog_admin_to_site.py`: volunteer creates an event (1280 and 360 px) and a news post
   with bold text and a tag; draft stays hidden.
-- `test_admin_offline.py`: no external hosts; the rich text editor works in the `sr`/`en` tabs.
+- `test_admin_offline.py`: no external hosts in either theme (requests, `<script src>`, `<link href>`);
+  the rich text editor works in the `sr`/`en` tabs.
+- `test_admin_login.py`: sign-in, `next` on the login page, user creation and password change
+  through the admin forms.
+- `test_admin_theme.py`: tabs and editor in light/dark by computed styles (background luminance,
+  text contrast, WCAG 2.x) plus axe `color-contrast` limited to those containers; typing in both
+  language tabs in the dark theme.
+- `test_admin_mobile.py`: 17 admin pages x 2 themes at 360 px have no horizontal scroll (the
+  `Person` form with a photo included); an event is created on a phone in the dark theme.
+- `test_admin_screens.py`: screenshots for review, skipped unless `E2E_SCREENSHOTS_DIR` is set:
+  `E2E_SCREENSHOTS_DIR=/tmp/adrb-shots python -m pytest e2e/test_admin_screens.py` writes 24 PNG
+  (6 pages x 2 themes x 360/1280 px, `sr`).
 - Event/post data comes from the ORM fixtures `lecture_event` and `events_blog_content`
   (real "today" + 7 days, 19:00-21:00 Belgrade; time is not frozen in e2e).
+
+## Admin conventions (Unfold)
+- No own `data-testid` in the admin (own admin templates are forbidden, ADR 0008). Selectors:
+  Django ids (`#id_<field>`), `[name='_save']`, `form#login-form [type=submit]`,
+  `li[role=tab][aria-selected]`, `div[role=tabpanel]`, `.prose-editor .ProseMirror`,
+  `.prose-menubar`; never Tailwind utility classes. Chained locators match relative to their
+  scope, so the editor widget is located first and its parts inside it.
+- Success of a save = redirect URL + Django's message from the catalog under the language of the
+  test (`admin_success_text`), not theme classes.
+- Language: the `admin_language` fixture (cookie `django_language`, default `sr`) is requested by
+  `volunteer`; another language: `@pytest.mark.parametrize("admin_language", ["en"], indirect=True)`.
+- Theme: `use_admin_theme(page, "light"|"dark")` before the first admin page
+  (`emulate_media`; `html.dark` marks the dark theme, `expect_admin_theme` waits for it).
+  Fallback: `via="storage"` sets Unfold's `localStorage['adminTheme']`.
+- Full axe on admin forms is not blocking (the theme's markup cannot be changed without own
+  templates); only `color-contrast` on tabs and editor is asserted.
 
 ## Reports
 On failure, `test-results/<test id>/` holds `trace.zip` and `failure.png`

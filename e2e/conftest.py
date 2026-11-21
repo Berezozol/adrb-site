@@ -162,7 +162,21 @@ def society_content(site_settings):
 
 
 @pytest.fixture
-def volunteer(site_settings):
+def admin_language(request, context, base_url) -> str:
+    """Pin the admin language before any admin page is opened (``/admin/`` ignores the URL).
+
+    Default ``sr``; a test picks another one with
+    ``@pytest.mark.parametrize("admin_language", ["en"], indirect=True)``.
+    """
+    from pages.admin_pages import DEFAULT_ADMIN_LANGUAGE, set_admin_language
+
+    language = getattr(request, "param", DEFAULT_ADMIN_LANGUAGE)
+    set_admin_language(context, base_url, language)
+    return language
+
+
+@pytest.fixture
+def volunteer(site_settings, admin_language):
     from django.contrib.auth import get_user_model
 
     password = secrets.token_urlsafe(16)
@@ -285,3 +299,64 @@ def events_blog_content(lecture_event) -> EventsBlogContent:
         post_slug=post.slug,
         tag_slug=tag.slug,
     )
+
+
+@pytest.fixture
+def new_user_password() -> str:
+    """A throwaway password for users created through the admin UI (never reused)."""
+    return secrets.token_urlsafe(18)
+
+
+def png_bytes(size: tuple[int, int] = (64, 48)) -> bytes:
+    """A small real PNG generated in memory."""
+    import io
+
+    from PIL import Image
+
+    buffer = io.BytesIO()
+    Image.new("RGB", size, (30, 90, 160)).save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+@dataclass(frozen=True)
+class AdminContent:
+    """Rows the admin screens are opened on (spec 6.2): two per list, a person with a photo."""
+
+    person_with_photo_pk: int
+    event_pk: int
+    post_pk: int
+
+
+@pytest.fixture
+def admin_content(events_blog_content, society_content) -> AdminContent:
+    """Two people (one with a photo), prices and events, plus a post; all through the ORM."""
+    from django.core.files.base import ContentFile
+
+    from apps.blog.models import Post
+    from apps.events.models import Event
+    from apps.society.models import Person
+
+    person = Person.objects.get(name_sr="Милутин Миланковић")
+    person.photo.save("portrait.png", ContentFile(png_bytes()), save=True)
+    return AdminContent(
+        person_with_photo_pk=person.pk,
+        event_pk=Event.objects.get(slug=events_blog_content.event_slug).pk,
+        post_pk=Post.objects.get(slug=events_blog_content.post_slug).pk,
+    )
+
+
+@pytest.fixture
+def run_axe(page):
+    """Returns ``run(context=None, rules=None)`` -> list of axe violations (any impact).
+
+    ``context`` limits axe to selectors (axe context); ``rules`` runs only the listed rule ids.
+    """
+    from axe_playwright_python.sync_playwright import Axe
+
+    def run(context=None, rules: list[str] | None = None) -> list[dict]:
+        options: dict = {"resultTypes": ["violations"]}
+        if rules:
+            options["runOnly"] = {"type": "rule", "values": rules}
+        return Axe().run(page, context=context, options=options).response["violations"]
+
+    return run

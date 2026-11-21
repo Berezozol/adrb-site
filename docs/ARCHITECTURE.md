@@ -19,7 +19,7 @@
 |---|---|---|
 | Язык | Python 3.13, `uv`, `ruff`, `mypy` | Единый инструментарий |
 | Фреймворк | **Django 6.1** + PostgreSQL 17 | Монолит: ORM, миграции, формы, i18n, админка |
-| Админка | **Django admin** + тема **Unfold** (`django-unfold`, версия закреплена в `uv.lock`, обновляется вместе с Django); вводится отдельной задачей до этапа 7, до неё — штатная тема; без своих шаблонов админки, переводимые модели — Unfold + `TabbedTranslationAdmin` (ADR 0008) | Готовая админка для волонтёров, мобильная вёрстка, тёмная тема |
+| Админка | **Django admin** + тема **Unfold 0.110.x** (`django-unfold>=0.110.1,<0.111`, точная версия — в `uv.lock`; обновляется вместе с Django, с повторным инвентарём CSP §9); тема по системе с переключателем Unfold (светлая/тёмная); без своих шаблонов админки; переводимые модели — общий класс `TranslatedModelAdmin` (Unfold + `TabbedTranslationAdmin`), `User`/`Group` — на классах и формах Unfold; название «Администрација АДРБ» (`UNFOLD["SITE_TITLE"]`), свой CSS — через `UNFOLD["STYLES"]` (ADR 0008) | Готовая админка для волонтёров, мобильная вёрстка, тёмная тема |
 | Изображения | `ImageField` + Pillow, файлы на томе media, без миниатюр (ADR 0006) | Фото людей и телескопов, обложки событий и записей |
 | Переводы контента | `django-modeltranslation` | Поля `title_sr` / `title_en` с вкладками в админке |
 | Текст статей | `django-prose-editor` (виджет формы админки, статика из пакета, без CDN) + санитайзер `nh3` (`apps.core.html.sanitize_html`, белый список); HTML в `TextField`, санитизация при сохранении и при выводе (фильтр `rich_text`); без изображений в тексте (ADR 0007) | Волонтёрам не нужен Markdown |
@@ -52,7 +52,12 @@ apps/
                      unique_slug), pagination.py (paginate, 404 на
                      неверной странице), sitemaps.py (SiteUrlSitemap,
                      StaticSitemap), admin_editor.py (виджет редактора
-                     rich_text_widget — ADR 0007),
+                     rich_text_widget — ADR 0007), admin_base.py
+                     (TranslatedModelAdmin — база всех ModelAdmin
+                     проекта, ADR 0008), admin_strings.py
+                     (UNFOLD_STRINGS — msgid Unfold для перевода
+                     в locale/, в рантайме не используется), admin.py
+                     (SiteSettings, User/Group на Unfold),
                      templatetags/core_tags.py (фильтр rich_text)     → backend-dev
   society/           история, люди, телескопы, цены, расписание;
                      services.py, templatetags/ (часы и цены)        → backend-dev
@@ -68,7 +73,10 @@ apps/
   mars/              клиент Mars API (sources/mars_api.py, этап 1),
                      модели и кэш снимков (этап 5)                   → backend-dev
 templates/           все шаблоны                                     → frontend-dev
-static/              CSS, JS (HTMX), иконки                          → frontend-dev
+static/              CSS, JS (HTMX), иконки; css/admin.css — стили
+                     админки поверх Unfold (вкладки modeltranslation,
+                     редактор, тёмная тема html.dark, 360 px),
+                     подключается UNFOLD["STYLES"]; не в static/admin/  → frontend-dev
 locale/              переводы интерфейса (.po)                       → content-editor
 content/             начальные данные с adrb.org (fixtures; грузит
                      load_content, только в пустые таблицы)          → content-editor
@@ -180,6 +188,8 @@ docs/, CLAUDE.md, .claude/                                           → тим�
 5. Волонтёр в админке меняет цену и часы работы и добавляет телескоп → изменения видны на главной, в подвале всех страниц и на страницах «Цене», «Распоред», «Телескопи».
 6. Источник прогноза недоступен → сайт показывает последние данные с пометкой, без ошибки.
 
+Админка в теме Unfold (`e2e/test_admin_*.py`, ADR 0008): вход и `next`, `User`; без внешних запросов в светлой и тёмной теме; вкладки и редактор — по вычисленным цветам и axe `color-contrast` только на них (полный axe админки — не блокирующий: разметку Unfold без своих шаблонов не исправить); 360 px без горизонтальной прокрутки; селекторы — без классов Tailwind; скриншоты (`test_admin_screens.py`) — только при `E2E_SCREENSHOTS_DIR`. Язык админки задаёт cookie `django_language`, тему — `emulate_media(color_scheme=…)`.
+
 ## 9. Развёртывание
 
 - Разработка: на машине разработки порт 8000 занят production-сервером Mars API (его публикует Tailscale Funnel), поэтому dev-сайт ADRB слушает `127.0.0.1:8100` и никогда не 8000. Демо-стек поднимается отдельным проектом compose `adrb` (`-p adrb`), чтобы не пересекаться с контейнерами Mars API.
@@ -188,6 +198,27 @@ docs/, CLAUDE.md, .claude/                                           → тим�
 - Адрес сайта и индексация (переменные окружения, `config/settings/base.py`):
   - `SITE_URL` — необязательная: строго `scheme://hostname[:port]` (схема `http` или `https`, без пути, query, фрагмента и `/` в конце). Проверяется при загрузке настроек: другой формат → `ImproperlyConfigured`, сайт не стартует. Из неё строятся абсолютные адреса (canonical, `og:url`, `og:image`, JSON-LD, `sitemap.xml`, RSS, ссылка `webcal://`) — функция `apps.core.seo.absolute_url`; пустая — адрес берётся из запроса (dev, тесты). На демо (этап 7) задаётся значением в окружении, код не меняется.
   - `SITE_ALLOW_INDEXING` — по умолчанию `false`: `robots.txt` отдаёт `Disallow: /` (демо копирует тексты adrb.org и не конкурирует с ним в поиске); `true` — `Disallow: /admin/` и ссылка на `sitemap.xml`. Включается при переезде на adrb.org (этап 8).
+
+### CSP админки — вход этапа 7
+
+Инвентарь Unfold 0.110.1 + `django-prose-editor` + modeltranslation (задача #15, шаг 0 и security-ревью, 2026-11-21; спецификация `docs/proposals/2026-11-21-admin-unfold.md` §6.6а; ADR 0008, условие 8). Политику пишет этап 7; здесь — что она обязана учесть. При обновлении Unfold инвентарь проходится заново.
+
+- **Внешних хостов нет.** Все `<script src>`, `<link href>`, шрифты Inter и Material Symbols (`woff2`) — с того же хоста: `/static/unfold/…`, `/static/admin/…`, `/static/django_prose_editor/…`, `/static/vendor/jquery-ui/…`, `/static/modeltranslation/…`, `/static/css/admin.css`. Страж — `e2e/test_admin_offline.py`.
+- **Inline-скрипты.**
+  - `<script type="importmap">` редактора на формах `Event`/`Post` — единственный исполняемый inline-скрипт. При `ManifestStaticFilesStorage` пути в нём содержат хеши файлов → хеш CSP меняется при каждой сборке: nonce или хеш, вычисляемый при сборке образа.
+  - `<script id="formClasses" type="application/json">` — данные, не исполняются; CSP не требуется.
+  - Атрибутов `on*=`, `style=` и ссылок `javascript:` в серверном HTML — 0.
+- **Inline-стили.**
+  - `<style id="unfold-theme-colors">` (`unfold/templates/…/skeleton.html:65`) — зависит только от `UNFOLD` и версии пакета → хеш стабилен между сборками.
+  - `<style>` `.htmx-indicator`, который вставляет htmx в рантайме, — отключить или дать nonce без своего шаблона нельзя (см. гипотезу ниже).
+  - Итог: хеши/nonce в `style-src` или `style-src 'unsafe-inline'` только для `/admin/`.
+- **`'unsafe-eval'`.** Alpine.js в Unfold — стандартная сборка (`new Function`, 54–70 атрибутов `x-*` на странице); htmx — `eval`/`new Function` (`allowEval: true` по умолчанию, Unfold не настраивает). Для `/admin/` нужен `'unsafe-eval'` в `script-src`; на публичном сайте — нет.
+- **Гипотеза (не проверена в браузере):** файл в `UNFOLD["SCRIPTS"]` с `htmx.config.includeIndicatorStyles = false; htmx.config.allowEval = false;` (стили `.htmx-indicator` — в `static/css/admin.css`) убирает `<style>` и `eval` htmx без своих шаблонов; `'unsafe-eval'` для Alpine остаётся. Проверить на этапе 7 до выбора политики.
+- **Фреймы.** Unfold ставит `@xframe_options_sameorigin` на `changelist_view`/`changeform_view` (`unfold/admin.py:106,119`) и открывает «добавить связанный объект» (`a.related-widget-wrapper-link`, `a.related-lookup`) в `<iframe class="related-modal-frame">` (`unfold/static/unfold/js/app.js:75-120`) → на списках и формах `X-Frame-Options: SAMEORIGIN` вместо `DENY` из `prod.py`. Политика: на `/admin/` — `frame-src 'self'`, `frame-ancestors 'self'`; на остальном сайте — `frame-ancestors 'none'`. Caddy не ставит `X-Frame-Options` поверх ответа Django на `/admin/*` (иначе модальные окна связанных объектов сломаются).
+- **Прочие директивы для `/admin/`:** `script-src 'self' 'unsafe-eval'` + хеш/nonce importmap, `style-src` — по пункту об inline-стилях, `connect-src 'self'`, `font-src 'self'`, `img-src 'self'`, `form-action 'self'`, `frame-src 'self'`, `frame-ancestors 'self'`. Политика для `/admin/` отдельная от публичного сайта.
+- **Порядок включения:** сначала `Content-Security-Policy-Report-Only` (вход, `/admin/`, списки, формы `Event`/`Post`/`Person`, `User`, обе темы, модальное окно связанного объекта), затем — блокирующая.
+- **Известное поведение пакета (не CSP, в обзор этапа 7):** `/admin/search/` с нечисловым или выходящим за границы `page` → 500 (`unfold/sites.py:291-292`, только для вошедших); поиск кэширует результаты 5 минут на пользователя. Консоль: «Permissions policy violation: unload» — от jQuery штатной админки, не Unfold.
+- **Вендоренный JS для обзора уязвимостей этапа 7:** htmx 2.0.4, Alpine.js 3.16.1, Chart.js 4.4.0 (в пакете Unfold); jQuery штатной админки и jQuery UI из `static/vendor/`.
 
 ## 10. Решения (ADR)
 
@@ -199,4 +230,4 @@ docs/, CLAUDE.md, .claude/                                           → тим�
 - [0005](adr/0005-admin-theme-evaluation-stage-3.md) — штатная тема админки до этапа 3; Unfold оценивается на этапе 3 вместе с редактором текста (2026-11-21, решение владельца). Заменён 0008.
 - [0006](adr/0006-photos-imagefield-media.md) — фото в моделях: `ImageField` + Pillow, файлы на томе media, без миниатюр (2026-11-21, решение владельца; уточнено на этапе 3: обложки `Event`/`Post`, общий `apps/core/images.py`).
 - [0007](adr/0007-rich-text-prose-editor-nh3.md) — текст статей: `django-prose-editor` в админке + санитизация `nh3` при сохранении и при выводе, HTML в `TextField`, без изображений в тексте (2026-11-21, решение владельца).
-- [0008](adr/0008-admin-theme-unfold.md) — тема админки Unfold по итогам спайка этапа 3; вводится отдельной задачей до этапа 7 с условиями внедрения (тесты, переводы, тёмная тема вкладок и редактора, 360 px, `next` на логине, mypy, CSP этапа 7) (2026-11-21, решение владельца).
+- [0008](adr/0008-admin-theme-unfold.md) — тема админки Unfold по итогам спайка этапа 3; вводится отдельной задачей до этапа 7 с условиями внедрения (тесты, переводы, тёмная тема вкладок и редактора, 360 px, `next` на логине, mypy, CSP этапа 7) (2026-11-21, решение владельца). Введено 2026-11-21 (задача #15): условия 1–7 выполнены, инвентарь CSP — §9.

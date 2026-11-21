@@ -4,6 +4,7 @@
 - Дата: 2026-11-21
 - Решение: владелец, 2026-11-21 (итог оценки темы админки, AC-44 этапа 3; по рекомендации тимлида после спайка)
 - Заменяет: [0005](0005-admin-theme-evaluation-stage-3.md)
+- Введено: 2026-11-21, задача #15 (коммит — после ревью); спецификация — [`docs/proposals/2026-11-21-admin-unfold.md`](../proposals/2026-11-21-admin-unfold.md). Условия 1–7 выполнены, условие 8 записано как вход этапа 7 — см. «Выполнение условий».
 
 ## Контекст
 
@@ -54,3 +55,21 @@ ADR 0005 оставил штатный Django admin до этапа 3 и наз�
 - `admin.py` по-прежнему без своих шаблонов админки; базовые классы — Unfold в сочетании с `TabbedTranslationAdmin`. Свои шаблоны админки — только с новым ADR.
 - Зона файлов задачи: `backend-dev` — `admin.py`, `config/settings/base.py`, `pyproject.toml`, `uv.lock`; `frontend-dev` — `static/` (стили вкладок и редактора); `content-editor` — `locale/`; `qa-engineer` — `tests/`; `e2e-qa` — `e2e/`; `tech-writer` — `docs/guide/`, если меняются скриншоты и шаги инструкции для волонтёров.
 - Внешние запросы задачи: установка пакета `django-unfold` из PyPI при сборке образа (как у остальных зависимостей); других нет.
+
+## Выполнение условий
+
+Задача #15, 2026-11-21; подробности и критерии `AC-N` — в спецификации задачи.
+
+| № | Условие | Как выполнено |
+|---|---|---|
+| — | Базовые классы | Общий класс `apps.core.admin_base.TranslatedModelAdmin(TabbedTranslationAdmin, unfold.admin.ModelAdmin)` (порядок спайка), на нём все 10 `ModelAdmin` проекта; `User`/`Group` перерегистрированы в `apps/core/admin.py` на штатных классах + `unfold.admin.ModelAdmin` с формами `unfold.forms`. Откат — правка одного базового класса, `apps/core/admin.py`, `INSTALLED_APPS`, `UNFOLD` и зависимости. Своих шаблонов нет. |
+| 1 | Тесты | Селекторы e2e — по спецификации задачи, §6.3: поля Django, `[name='_save']`, кнопка `form#login-form [type=submit]`, успех — URL списка + текст сообщения из каталога Django, вкладки — роли jQuery UI, классы библиотек (`ui-tabs*`, `mt*`, `select2*`, `.prose-editor`), без классов Tailwind. Значки «да/нет» в integration — значение колонки через `django.contrib.admin.utils.lookup_field` + ячейка `td.field-<колонка>`, без имён значков темы. `e2e/test_admin_offline.py` расширен на страницы Unfold в обеих темах. |
+| 2 | Сербский | Через `locale/` проекта (приоритет `LOCALE_PATHS` над пакетом); msgid Unfold — в модуле-маркере `apps/core/admin_strings.py` (`UNFOLD_STRINGS`, `gettext_noop`), чтобы `makemessages` не делал их устаревшими. «Choose file to upload», «Date», «Time» и остальные строки списка спецификации переведены; название админки — `UNFOLD["SITE_TITLE"]`/`["SITE_HEADER"]` = «Администрација АДРБ» / «ADRB administration». |
+| 3 | Вкладки и редактор | `static/css/admin.css`, подключён на всех страницах админки через `UNFOLD["STYLES"]` (`lambda request: static("css/admin.css")`): мост CSS-переменных штатной админки и `django-prose-editor` из переменных Unfold, тёмная тема — селектор `html.dark`; jQuery UI — по-прежнему `static/vendor/`. Проверка — e2e по правилу «тёмный/светлый» и axe `color-contrast` на вкладках и редакторе. |
+| 4 | Телефон | Причина 472 px — `min-content` у `fieldset` от поля с URL фото; исправлено `fieldset.module { min-width: 0 }` в `admin.css`. e2e 360 px — 17 страниц админки × 2 темы. |
+| 5 | Вход | Починено: `LOGIN_REDIRECT_URL = "admin:index"`; `next` из запроса сохраняется, чужие хосты отсекает Django (`url_has_allowed_host_and_scheme`). |
+| 6 | Типы | `"unfold.*"` добавлен в существующий список overrides mypy `ignore_missing_imports` в `pyproject.toml`; глобального нет. |
+| 7 | Депрекации | Не глушатся: фильтров `DeprecationWarning`/`RemovedInDjango…` в `pyproject.toml`, настройках и `conftest.py` нет; integration-тест следит, что депрекации при рендере админки идут только из пакета `unfold`. |
+| 8 | CSP этапа 7 | Инвентарь записан в [`ARCHITECTURE.md` §9](../ARCHITECTURE.md#csp-админки--вход-этапа-7) — вход спецификации этапа 7; сама политика — этап 7. |
+
+Правило версии (security-ревью задачи, LOW-2): в `pyproject.toml` версия ограничена `django-unfold>=0.110.1,<0.111`, точная — в `uv.lock`. Обновление Unfold (в том числе в пределах 0.110.x) — вместе с Django, с прогоном integration- и e2e-тестов админки и с повторным проходом инвентаря CSP (`ARCHITECTURE.md` §9) и поиска внешних URL в шаблонах и статике пакета; строки `apps/core/admin_strings.py` сверяются с пакетом.

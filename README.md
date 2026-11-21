@@ -15,7 +15,7 @@ Stages 0 to 3 are done (skeleton, Mars API client, society pages, events and blo
 - `sitemap.xml` (static pages, events, posts) and `robots.txt`. By default `robots.txt` forbids all crawlers; see `SITE_ALLOW_INDEXING` below.
 - Rich-text editor in admin for event and post bodies (`django-prose-editor`); the HTML is sanitized with `nh3` before it is shown ([ADR 0007](docs/adr/0007-rich-text-prose-editor-nh3.md)). Not implemented: recurring events, preview.
 - Mars API client with contract tests (stage 1). There are no Mars pages yet: they come in stage 5.
-- Django admin at `/admin/`.
+- Django admin at `/admin/` in the [Unfold](https://github.com/unfoldadmin/django-unfold) theme ([ADR 0008](docs/adr/0008-admin-theme-unfold.md)): light or dark theme that follows the system, with a switcher; usable on a phone; `sr` and `en` language tabs on translated fields; rich-text editor for event and post bodies.
 - Health check at `/health`.
 - Docker setup for development and for a production-like stack, tests and CI.
 
@@ -29,7 +29,7 @@ Planned, by stage (see [docs/PLAN.md](docs/PLAN.md)):
 
 ## Stack
 
-Python 3.13, Django 6.1, PostgreSQL 17, Django templates + HTMX, plain CSS, `django-modeltranslation`. Background updates are management commands run by `supercronic` in a `scheduler` container. Production-like stack: gunicorn behind Caddy. Tooling: uv, ruff, mypy.
+Python 3.13, Django 6.1, PostgreSQL 17, Django templates + HTMX, plain CSS, `django-modeltranslation`, `django-unfold` (0.110.x, admin theme). Background updates are management commands run by `supercronic` in a `scheduler` container. Production-like stack: gunicorn behind Caddy. Tooling: uv, ruff, mypy.
 
 ## Quick start (development)
 

@@ -10,6 +10,7 @@ from django.urls import reverse
 from PIL import Image
 
 from apps.society.models import OpeningHours, Person, Telescope
+from tests.admin_helpers import assert_yes_no_cells
 from tests.html_helpers import parse
 from tests.society_factories import (
     image_bytes,
@@ -522,30 +523,16 @@ def test_rejected_replacement_keeps_old_file(admin_client, django_capture_on_com
     assert default_storage.exists(old)
 
 
-# --- MINOR-7: is_active_today icon in the PriceItem changelist -------------------------------
+# --- MINOR-7, AC-3 (unfold): is_active_today column in the PriceItem changelist --------------
 
 
-def test_priceitem_changelist_active_today_icon_true_for_current_false_for_expired(
+def test_priceitem_changelist_active_today_column_true_for_current_false_for_expired(
     admin_client, freeze_summer
 ):
     make_price(name_sr="Текућа", valid_from=date(2026, 7, 1))
     make_price(name_sr="Истекла", valid_until=date(2026, 6, 30), order=1)
-    root = parse(admin_client.get(reverse("admin:society_priceitem_changelist")).content.decode())
-    icons = {}
-    for row in root.find_all(tag="tr"):
-        cells = [
-            c for c in row.find_all(tag="td") if "field-is_active_today" in (c.get("class") or "")
-        ]
-        if cells:
-            (img,) = cells[0].find_all(tag="img")
-            icons["Текућа" if "Текућа" in row.text else "Истекла"] = (
-                img.get("alt"),
-                img.get("src") or "",
-            )
-    assert icons["Текућа"][0] == "True"
-    assert "icon-yes" in icons["Текућа"][1]
-    assert icons["Истекла"][0] == "False"
-    assert "icon-no" in icons["Истекла"][1]
+    response = admin_client.get(reverse("admin:society_priceitem_changelist"))
+    assert_yes_no_cells(response, "is_active_today", "name_sr", {"Текућа": True, "Истекла": False})
 
 
 # --- MINOR-9: bulk deletion through the "delete selected" action ------------------------------

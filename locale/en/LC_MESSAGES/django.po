@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: adrb\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 18:01+0100\n"
+"POT-Creation-Date: 2026-11-21 22:52+0100\n"
 "PO-Revision-Date: 2026-11-21 00:30+0100\n"
 "Last-Translator: ADRB\n"
 "Language-Team: ADRB\n"
@@ -149,20 +149,207 @@ msgstr ""
 msgid "News of the society and texts by our members about observing the sky."
 msgstr ""
 
-#: apps/core/admin.py:14
+#: apps/core/admin.py:20
 msgid "Contacts"
 msgstr ""
 
-#: apps/core/admin.py:15
+#: apps/core/admin.py:21
 msgid "Requisites"
 msgstr ""
 
-#: apps/core/admin.py:16
+#: apps/core/admin.py:22
 msgid "Social networks"
 msgstr ""
 
-#: apps/core/admin.py:17 apps/society/models.py:184
+#: apps/core/admin.py:23 apps/society/models.py:184
 msgid "Location"
+msgstr ""
+
+#: apps/core/admin_strings.py:15
+msgid "Choose file to upload"
+msgstr ""
+
+#: apps/core/admin_strings.py:16
+msgid "Date"
+msgstr ""
+
+#: apps/core/admin_strings.py:17 apps/society/admin.py:81
+msgid "Time"
+msgstr ""
+
+#: apps/core/admin_strings.py:18
+msgid "Image preview"
+msgstr ""
+
+#: apps/core/admin_strings.py:19
+msgid "Click to download"
+msgstr ""
+
+#: apps/core/admin_strings.py:20
+msgid "Toggle password visibility"
+msgstr ""
+
+#: apps/core/admin_strings.py:22
+msgid "Welcome back to"
+msgstr ""
+
+#: apps/core/admin_strings.py:23
+msgid "Return to site"
+msgstr ""
+
+#: apps/core/admin_strings.py:24
+msgid "You have been successfully logged out from the administration"
+msgstr ""
+
+#: apps/core/admin_strings.py:25
+msgid "Light"
+msgstr ""
+
+#: apps/core/admin_strings.py:26
+msgid "Dark"
+msgstr ""
+
+#: apps/core/admin_strings.py:27
+msgid "System"
+msgstr ""
+
+#: apps/core/admin_strings.py:29
+msgid "Type to search"
+msgstr ""
+
+#: apps/core/admin_strings.py:30
+msgid "Filters"
+msgstr ""
+
+#: apps/core/admin_strings.py:31
+msgid "Select action to run"
+msgstr ""
+
+#: apps/core/admin_strings.py:32
+msgid "Select action"
+msgstr ""
+
+#: apps/core/admin_strings.py:33
+msgid "Run the selected action"
+msgstr ""
+
+#: apps/core/admin_strings.py:34
+msgid "Select record"
+msgstr ""
+
+#: apps/core/admin_strings.py:35
+msgid "True"
+msgstr ""
+
+#: apps/core/admin_strings.py:36
+msgid "False"
+msgstr ""
+
+#: apps/core/admin_strings.py:37
+msgid "No results found"
+msgstr ""
+
+#: apps/core/admin_strings.py:38
+msgid "This page yielded into no results."
+msgstr ""
+
+#: apps/core/admin_strings.py:39
+msgid "Reset filters"
+msgstr ""
+
+#: apps/core/admin_strings.py:40
+#, python-format
+msgid "Models in the %(name)s application"
+msgstr ""
+
+#: apps/core/admin_strings.py:43
+#, python-format
+msgid ""
+"Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\"? "
+"All of the following related items will be deleted:"
+msgstr ""
+
+#: apps/core/admin_strings.py:47
+#, python-format
+msgid ""
+"Deleting the %(object_name)s '%(escaped_object)s' would require deleting the "
+"following protected related objects:"
+msgstr ""
+
+#: apps/core/admin_strings.py:51
+#, python-format
+msgid ""
+"Deleting the %(object_name)s '%(escaped_object)s' would result in deleting "
+"related objects, but your account doesn't have permission to delete the "
+"following types of objects:"
+msgstr ""
+
+#: apps/core/admin_strings.py:55
+msgid "After you've created a user, you’ll be able to edit more user options."
+msgstr ""
+
+#: apps/core/admin_strings.py:57
+msgid "Available shortcuts"
+msgstr ""
+
+#: apps/core/admin_strings.py:58
+msgid "Global shortcuts"
+msgstr ""
+
+#: apps/core/admin_strings.py:59
+msgid "Open command tool"
+msgstr ""
+
+#: apps/core/admin_strings.py:60
+msgid "Open shortcuts list"
+msgstr ""
+
+#: apps/core/admin_strings.py:61
+msgid "Toggle sidebar"
+msgstr ""
+
+#: apps/core/admin_strings.py:62
+msgid "Toggle dark/light mode"
+msgstr ""
+
+#: apps/core/admin_strings.py:63
+msgid "Changelist shortcuts"
+msgstr ""
+
+#: apps/core/admin_strings.py:64
+msgid "Toggle filter"
+msgstr ""
+
+#: apps/core/admin_strings.py:65
+msgid "Create new record"
+msgstr ""
+
+#: apps/core/admin_strings.py:66
+msgid "Command tool shortcuts"
+msgstr ""
+
+#: apps/core/admin_strings.py:67
+msgid "Navigate"
+msgstr ""
+
+#: apps/core/admin_strings.py:68
+msgid "Select"
+msgstr ""
+
+#: apps/core/admin_strings.py:69
+msgid "Open selection"
+msgstr ""
+
+#: apps/core/admin_strings.py:70
+msgid "Open selection in new tab"
+msgstr ""
+
+#: apps/core/admin_strings.py:71
+msgid "Nothing matched your search"
+msgstr ""
+
+#: apps/core/admin_strings.py:72
+msgid "Recent searches"
 msgstr ""
 
 #: apps/core/apps.py:8
@@ -427,20 +614,16 @@ msgstr ""
 msgid "ADRB events"
 msgstr ""
 
-#: apps/society/admin.py:27 apps/society/models.py:53
+#: apps/society/admin.py:28 apps/society/models.py:53
 msgid "Photo"
 msgstr ""
 
-#: apps/society/admin.py:64
+#: apps/society/admin.py:65
 msgid "Valid today"
 msgstr ""
 
-#: apps/society/admin.py:76 apps/society/forms.py:13 apps/society/models.py:285
+#: apps/society/admin.py:77 apps/society/forms.py:13 apps/society/models.py:285
 msgid "Days of the week"
-msgstr ""
-
-#: apps/society/admin.py:80
-msgid "Time"
 msgstr ""
 
 #: apps/society/apps.py:8
@@ -748,6 +931,10 @@ msgstr ""
 
 #: apps/society/weekdays.py:14
 msgid "Sunday"
+msgstr ""
+
+#: config/settings/base.py:169 config/settings/base.py:170
+msgid "ADRB administration"
 msgstr ""
 
 #: templates/base.html:33

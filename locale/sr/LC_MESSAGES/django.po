@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: adrb\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 18:01+0100\n"
+"POT-Creation-Date: 2026-11-21 22:52+0100\n"
 "PO-Revision-Date: 2026-11-21 00:30+0100\n"
 "Last-Translator: ADRB\n"
 "Language-Team: ADRB\n"
@@ -150,21 +150,208 @@ msgstr "Запис"
 msgid "News of the society and texts by our members about observing the sky."
 msgstr "Вести друштва и текстови наших чланова о посматрању неба."
 
-#: apps/core/admin.py:14
+#: apps/core/admin.py:20
 msgid "Contacts"
 msgstr "Контакти"
 
-#: apps/core/admin.py:15
+#: apps/core/admin.py:21
 msgid "Requisites"
 msgstr "Подаци о друштву"
 
-#: apps/core/admin.py:16
+#: apps/core/admin.py:22
 msgid "Social networks"
 msgstr "Друштвене мреже"
 
-#: apps/core/admin.py:17 apps/society/models.py:184
+#: apps/core/admin.py:23 apps/society/models.py:184
 msgid "Location"
 msgstr "Локација"
+
+#: apps/core/admin_strings.py:15
+msgid "Choose file to upload"
+msgstr "Изаберите датотеку за отпремање"
+
+#: apps/core/admin_strings.py:16
+msgid "Date"
+msgstr "Датум"
+
+#: apps/core/admin_strings.py:17 apps/society/admin.py:81
+msgid "Time"
+msgstr "Време"
+
+#: apps/core/admin_strings.py:18
+msgid "Image preview"
+msgstr "Преглед слике"
+
+#: apps/core/admin_strings.py:19
+msgid "Click to download"
+msgstr "Кликните за преузимање"
+
+#: apps/core/admin_strings.py:20
+msgid "Toggle password visibility"
+msgstr "Прикажите или сакријте лозинку"
+
+#: apps/core/admin_strings.py:22
+msgid "Welcome back to"
+msgstr "Добродошли назад"
+
+#: apps/core/admin_strings.py:23
+msgid "Return to site"
+msgstr "Повратак на сајт"
+
+#: apps/core/admin_strings.py:24
+msgid "You have been successfully logged out from the administration"
+msgstr "Успешно сте се одјавили из администрације"
+
+#: apps/core/admin_strings.py:25
+msgid "Light"
+msgstr "Светла"
+
+#: apps/core/admin_strings.py:26
+msgid "Dark"
+msgstr "Тамна"
+
+#: apps/core/admin_strings.py:27
+msgid "System"
+msgstr "Системска"
+
+#: apps/core/admin_strings.py:29
+msgid "Type to search"
+msgstr "Упишите за претрагу"
+
+#: apps/core/admin_strings.py:30
+msgid "Filters"
+msgstr "Филтери"
+
+#: apps/core/admin_strings.py:31
+msgid "Select action to run"
+msgstr "Изаберите радњу за извршавање"
+
+#: apps/core/admin_strings.py:32
+msgid "Select action"
+msgstr "Изаберите радњу"
+
+#: apps/core/admin_strings.py:33
+msgid "Run the selected action"
+msgstr "Покрените изабрану радњу"
+
+#: apps/core/admin_strings.py:34
+msgid "Select record"
+msgstr "Изаберите запис"
+
+#: apps/core/admin_strings.py:35
+msgid "True"
+msgstr "Да"
+
+#: apps/core/admin_strings.py:36
+msgid "False"
+msgstr "Не"
+
+#: apps/core/admin_strings.py:37
+msgid "No results found"
+msgstr "Нема резултата"
+
+#: apps/core/admin_strings.py:38
+msgid "This page yielded into no results."
+msgstr "Ова страница нема резултата."
+
+#: apps/core/admin_strings.py:39
+msgid "Reset filters"
+msgstr "Поништите филтере"
+
+#: apps/core/admin_strings.py:40
+#, python-format
+msgid "Models in the %(name)s application"
+msgstr "Модели у апликацији %(name)s"
+
+#: apps/core/admin_strings.py:43
+#, python-format
+msgid ""
+"Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\"? "
+"All of the following related items will be deleted:"
+msgstr "Да ли сте сигурни да желите да обришете објекат %(object_name)s „%(escaped_object)s“? Све следеће повезане ставке биће обрисане:"
+
+#: apps/core/admin_strings.py:47
+#, python-format
+msgid ""
+"Deleting the %(object_name)s '%(escaped_object)s' would require deleting the "
+"following protected related objects:"
+msgstr "Брисање објекта %(object_name)s „%(escaped_object)s“ захтевало би брисање следећих заштићених повезаних објеката:"
+
+#: apps/core/admin_strings.py:51
+#, python-format
+msgid ""
+"Deleting the %(object_name)s '%(escaped_object)s' would result in deleting "
+"related objects, but your account doesn't have permission to delete the "
+"following types of objects:"
+msgstr "Брисање објекта %(object_name)s „%(escaped_object)s“ довело би до брисања повезаних објеката, али ваш налог нема дозволу за брисање следећих типова објеката:"
+
+#: apps/core/admin_strings.py:55
+msgid "After you've created a user, you’ll be able to edit more user options."
+msgstr "Када направите корисника, моћи ћете да уређујете додатне опције корисника."
+
+#: apps/core/admin_strings.py:57
+msgid "Available shortcuts"
+msgstr "Доступне пречице"
+
+#: apps/core/admin_strings.py:58
+msgid "Global shortcuts"
+msgstr "Опште пречице"
+
+#: apps/core/admin_strings.py:59
+msgid "Open command tool"
+msgstr "Отворите алатку за команде"
+
+#: apps/core/admin_strings.py:60
+msgid "Open shortcuts list"
+msgstr "Отворите листу пречица"
+
+#: apps/core/admin_strings.py:61
+msgid "Toggle sidebar"
+msgstr "Прикажите или сакријте бочну траку"
+
+#: apps/core/admin_strings.py:62
+msgid "Toggle dark/light mode"
+msgstr "Пребаците тамни/светли режим"
+
+#: apps/core/admin_strings.py:63
+msgid "Changelist shortcuts"
+msgstr "Пречице за листу"
+
+#: apps/core/admin_strings.py:64
+msgid "Toggle filter"
+msgstr "Прикажите или сакријте филтер"
+
+#: apps/core/admin_strings.py:65
+msgid "Create new record"
+msgstr "Направите нови запис"
+
+#: apps/core/admin_strings.py:66
+msgid "Command tool shortcuts"
+msgstr "Пречице алатке за команде"
+
+#: apps/core/admin_strings.py:67
+msgid "Navigate"
+msgstr "Кретање"
+
+#: apps/core/admin_strings.py:68
+msgid "Select"
+msgstr "Изаберите"
+
+#: apps/core/admin_strings.py:69
+msgid "Open selection"
+msgstr "Отворите избор"
+
+#: apps/core/admin_strings.py:70
+msgid "Open selection in new tab"
+msgstr "Отворите избор у новом језичку"
+
+#: apps/core/admin_strings.py:71
+msgid "Nothing matched your search"
+msgstr "Ништа не одговара вашој претрази"
+
+#: apps/core/admin_strings.py:72
+msgid "Recent searches"
+msgstr "Недавне претраге"
 
 #: apps/core/apps.py:8
 msgid "Core"
@@ -430,21 +617,17 @@ msgstr "Сви"
 msgid "ADRB events"
 msgstr "АДРБ — догађаји"
 
-#: apps/society/admin.py:27 apps/society/models.py:53
+#: apps/society/admin.py:28 apps/society/models.py:53
 msgid "Photo"
 msgstr "Фотографија"
 
-#: apps/society/admin.py:64
+#: apps/society/admin.py:65
 msgid "Valid today"
 msgstr "Важи данас"
 
-#: apps/society/admin.py:76 apps/society/forms.py:13 apps/society/models.py:285
+#: apps/society/admin.py:77 apps/society/forms.py:13 apps/society/models.py:285
 msgid "Days of the week"
 msgstr "Дани у недељи"
-
-#: apps/society/admin.py:80
-msgid "Time"
-msgstr "Време"
 
 #: apps/society/apps.py:8
 msgid "Society"
@@ -752,6 +935,10 @@ msgstr "субота"
 #: apps/society/weekdays.py:14
 msgid "Sunday"
 msgstr "недеља"
+
+#: config/settings/base.py:169 config/settings/base.py:170
+msgid "ADRB administration"
+msgstr "Администрација АДРБ"
 
 #: templates/base.html:33
 msgid "Skip to content"

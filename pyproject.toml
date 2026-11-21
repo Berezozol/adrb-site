@@ -16,6 +16,7 @@ dependencies = [
     "nh3>=0.3.8",
     "icalendar>=7.3.2",
     "django-prose-editor>=0.29.0",
+    "django-unfold>=0.110.1,<0.111",
 ]
 
 [dependency-groups]
@@ -63,7 +64,7 @@ plugins = ["mypy_django_plugin.main"]
 exclude = ["migrations/", "tests/", "e2e/", "tasteshift/"]
 
 [[tool.mypy.overrides]]
-module = ["environ.*", "modeltranslation.*", "django_prose_editor.*", "js_asset.*"]
+module = ["environ.*", "modeltranslation.*", "django_prose_editor.*", "js_asset.*", "unfold.*"]
 ignore_missing_imports = true
 
 [tool.django-stubs]
