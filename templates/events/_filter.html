@@ -1,0 +1,7 @@
+{% load i18n %}<nav class="event-filter" data-testid="event-filter" aria-label="{% translate 'Event type' %}">
+  <ul>
+    {% for k in kinds %}
+    <li><a href="{{ k.url }}" data-testid="event-filter-{% if k.value %}{{ k.value }}{% else %}all{% endif %}"{% if k.is_current %} aria-current="page"{% endif %}>{{ k.label }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>

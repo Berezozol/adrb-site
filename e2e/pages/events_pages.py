@@ -1,0 +1,157 @@
+"""Page objects for the stage 3 events pages, plus helpers shared with the blog pages."""
+
+import re
+from datetime import date, datetime, time, timedelta
+from urllib.parse import parse_qs, urlparse
+from zoneinfo import ZoneInfo
+
+from playwright.sync_api import Locator, Page, expect
+
+LANGUAGES = ("sr", "sr-latn", "en")
+BELGRADE = ZoneInfo("Europe/Belgrade")
+UTC = ZoneInfo("UTC")
+GOOGLE_CALENDAR_PREFIX = "https://calendar.google.com/calendar/render?action=TEMPLATE"
+
+# Header menu in the order of the specification (6.6).
+FULL_NAV_TESTIDS = (
+    "nav-home",
+    "nav-events",
+    "nav-blog",
+    "nav-schedule",
+    "nav-prices",
+    "nav-telescopes",
+    "nav-about",
+    "nav-contact",
+)
+
+
+def belgrade_window(days_ahead: int = 7, *, start_hour: int = 19, hours: int = 2):
+    """Event interval ``days_ahead`` days from the real today, local Belgrade time.
+
+    Returns ``(start, end)`` as aware datetimes in Europe/Belgrade. UTC values are derived with
+    ``zoneinfo`` so a daylight-saving change inside the window is accounted for.
+    """
+    day: date = datetime.now(BELGRADE).date() + timedelta(days=days_ahead)
+    start = datetime.combine(day, time(start_hour, 0), tzinfo=BELGRADE)
+    # Local wall-clock arithmetic: 19:00 + 2 h is 21:00 on the same local day.
+    end = datetime.combine(day, time(start_hour + hours, 0), tzinfo=BELGRADE)
+    return start, end
+
+
+def ics_utc(moment: datetime) -> str:
+    """``YYYYMMDDTHHMMSSZ`` for an aware datetime."""
+    return moment.astimezone(UTC).strftime("%Y%m%dT%H%M%SZ")
+
+
+class PublicPage:
+    """A public page addressed by ``path_template`` (``{lang}`` placeholder) and a root test id."""
+
+    path_template = "/{lang}/"
+    root_testid = ""
+
+    def __init__(self, page: Page):
+        self.page = page
+        self.root = page.get_by_test_id(self.root_testid)
+        self.header = page.get_by_test_id("site-header")
+        self.html = page.locator("html")
+        self.menu_toggle = self.header.locator("button[aria-controls='main-nav']")
+        self.heading = page.get_by_role("heading", level=1)
+
+    def path(self, lang: str) -> str:
+        return self.path_template.format(lang=lang)
+
+    def open(self, lang: str = "sr"):
+        self.page.goto(self.path(lang))
+        expect(self.root).to_be_visible()
+        return self
+
+    def switch_language(self, code: str) -> None:
+        assert code in LANGUAGES, code
+        self.page.get_by_test_id("language-switcher").get_by_test_id(f"lang-{code}").click()
+        self.page.wait_for_url(re.compile(rf"{re.escape(self.path(code))}$"))
+
+    def html_lang(self) -> str:
+        return (self.html.get_attribute("lang") or "").lower()
+
+    def visible_text(self) -> str:
+        return self.page.locator("body").inner_text()
+
+    def open_menu(self) -> None:
+        self.menu_toggle.click()
+        expect(self.menu_toggle).to_have_attribute("aria-expanded", "true")
+
+    def scroll_width(self) -> int:
+        return self.page.evaluate("document.documentElement.scrollWidth")
+
+
+class HomeFeedsPage(PublicPage):
+    """The home page with the upcoming events and latest posts blocks."""
+
+    path_template = "/{lang}/"
+    root_testid = "home-hero"
+
+    def __init__(self, page: Page):
+        super().__init__(page)
+        self.events = page.get_by_test_id("home-events")
+        self.events_empty = page.get_by_test_id("home-events-empty")
+        self.posts = page.get_by_test_id("home-posts")
+        self.posts_empty = page.get_by_test_id("home-posts-empty")
+
+    def open_event(self, title: str) -> None:
+        self.events.get_by_role("link", name=title).first.click()
+
+
+class EventsListPage(PublicPage):
+    path_template = "/{lang}/dogadjaji/"
+    root_testid = "page-events"
+
+    def __init__(self, page: Page):
+        super().__init__(page)
+        self.cards = page.get_by_test_id("event-card")
+        self.empty = page.get_by_test_id("events-empty")
+        self.subscribe = page.get_by_test_id("calendar-subscribe")
+
+
+class EventsArchivePage(PublicPage):
+    path_template = "/{lang}/dogadjaji/arhiva/"
+    root_testid = "page-events-archive"
+
+    def __init__(self, page: Page):
+        super().__init__(page)
+        self.cards = page.get_by_test_id("event-card")
+        self.empty = page.get_by_test_id("events-archive-empty")
+
+
+class EventDetailPage(PublicPage):
+    root_testid = "page-event"
+
+    def __init__(self, page: Page, slug: str):
+        self.slug = slug
+        self.path_template = f"/{{lang}}/dogadjaji/{slug}/"
+        super().__init__(page)
+        self.when = page.get_by_test_id("event-when")
+        self.location = page.get_by_test_id("event-location")
+        self.description = page.get_by_test_id("event-description")
+        self.cancelled = page.get_by_test_id("event-cancelled")
+        self.google_link: Locator = page.get_by_test_id("event-google-link")
+        self.ics_link: Locator = page.get_by_test_id("event-ics-link")
+
+    def google_href(self) -> str:
+        href = self.google_link.get_attribute("href")
+        assert href, "event-google-link has no href"
+        return href
+
+    def google_query(self) -> dict[str, str]:
+        """Query parameters of the Google Calendar link (the link itself is never clicked)."""
+        parsed = urlparse(self.google_href())
+        return {key: values[0] for key, values in parse_qs(parsed.query).items()}
+
+    def download_ics(self) -> tuple[str, str]:
+        """Click the .ics link; returns ``(suggested filename, decoded content)``."""
+        with self.page.expect_download() as info:
+            self.ics_link.click()
+        download = info.value
+        path = download.path()
+        assert path is not None
+        with open(path, encoding="utf-8", newline="") as handle:
+            return download.suggested_filename, handle.read()

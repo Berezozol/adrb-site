@@ -1,6 +1,6 @@
 # Initial content (`content/`)
 
-Fixtures for the stage 2 content: `loaddata` JSON with explicit `pk` values (from 1 in each model). Translatable fields are stored as a triple, as in `core/0002`: `name` = `name_sr` (Serbian Cyrillic), `name_en` (English). `sr-latn` is not stored. All `photo` fields are empty.
+Fixtures for the stage 2 content (events and blog of stage 3: see the last part of this file): `loaddata` JSON with explicit `pk` values (from 1 in each model). Translatable fields are stored as a triple, as in `core/0002`: `name` = `name_sr` (Serbian Cyrillic), `name_en` (English). `sr-latn` is not stored. All `photo` fields are empty.
 
 Load them on an empty database only: `python manage.py load_content` (`--path content`). The command refuses to run if any target table already has rows.
 
@@ -96,3 +96,100 @@ Nothing was downloaded, nothing is referenced in the fixtures. Permission of the
 10. Who is on the Management Board (управа) now, and which of them should be shown? The old pages give only the president. The list of the founders: are Nikolić and Dimitrijević the only ones to name?
 11. Should the directions to the Observatory and the Planetarium (three routes in the old text) go onto the "Contact" page?
 12. The cancellation and lateness rules for group visits of the Planetarium (15 minutes; 50% of prepayment kept): publish them? Where?
+
+---
+
+# Stage 3: events and blog (`events.json`, `blog.json`)
+
+Fixtures with explicit `pk` from 1, translatable fields as a triple (`title` = `title_sr`, `title_en`, as in stage 2), explicit `slug`, `uid` (UUID4), all times in UTC with `Z`. `cover` is empty everywhere. Load them after the stage 2 data with `python manage.py load_content events blog` (only into empty `events_*` / `blog_*` tables).
+
+## Source and requests
+
+The old site adrb.org (WordPress REST API), read-only, 2026-11-21. **6 requests** (limit 12), one thread, pause of 2-3 s, `User-Agent: adrb-site-content-import`. `robots.txt` was not requested (checked earlier by the team lead). Images were not requested. Raw responses were kept outside the repository (the container's `/tmp`, which does not survive a rebuild).
+
+1. `GET /wp-json/wp/v2/types?_fields=slug,name,rest_base` - empty list: no plugin post type for events (events are ordinary posts).
+2. `GET /wp-json/wp/v2/categories?per_page=100&_fields=id,name,slug,count` - "Активности" (id 43, 26 posts), "Вести" (id 114, 10), "Догађаји" (id 44, 1), "Uncategorized" (0).
+3. `GET /wp-json/wp/v2/posts?per_page=100&after=2024-11-21T00:00:00&_fields=id,date,date_gmt,modified,slug,link,title,categories,tags` - 10 posts in total (`X-WP-Total: 10`), none with tags.
+4. `GET /wp-json/wp/v2/posts?include=8670,8660,8582,8541,8410,8395,8327,8324,8021,7986&per_page=100&_fields=…,excerpt,content,…` - texts of all 10.
+5. `GET /wp-json/wp/v2/pages?search=Активности&_fields=id,slug,link,title,content,modified` - no "Активности" page exists (the search returned 4 unrelated pages: home copy, history, locations, "about" copy); "Активности" is only a post category.
+6. `GET /` (HTML) - the event list on the home page (it lists the same posts; older "Вести" items there are from 2024, out of scope).
+
+Not made: tags (no post has tags) and plugin events (no such type).
+
+How the old site works: events are posts of the category "Активности" (URL `/aktivnosti/<slug>/`), news are posts of "Вести" (`/vesti/<slug>/`). A post has no event date field: the date of the event is only in the text (or in an image). The WordPress timezone is a fixed UTC+1 (`date` = `date_gmt` + 1 h also in summer).
+
+## Files
+
+| File | Objects | Source posts (WP id) |
+|---|---|---|
+| `events.json` | 7 `events.event` (pk 1-7, ordered by start) | 7986, 8021, 8324, 8395, 8410, 8582, 8670 |
+| `blog.json` | 0 `blog.tag`, 1 `blog.post` | 8541 |
+
+`created_at` = `date_gmt` of the post, `updated_at` = `modified` minus 1 h (WordPress local time to UTC), `published_at` = `date_gmt`. All events are `published`; none is `cancelled` (the old site has no such notices). `blog.json` has no tags: the old posts have none, and none were invented.
+
+| pk | Event | Kind | Local start - end (Belgrade) | Price |
+|---|---|---|---|---|
+| 1 | 107th course for beginners (WP 7986) | `course` | 2025-04-04 17:00 - 19:00 (first lecture) | not stated |
+| 2 | 25th Belgrade Astronomical Meetings (8021) | `other` | 2025-06-21 12:00 - 2025-06-22 14:30 (*) | free |
+| 3 | Total lunar eclipse, 7 Sept 2025 (8324) | `observation` | 2025-09-07 19:00 - 22:56 (*) | not stated |
+| 4 | Astronomy School 2026, 109th course (8395) | `course` | 2026-04-11 17:00 - 19:00 (first lecture) | not stated |
+| 5 | General Assembly (8410) | `assembly` | 2026-04-18 12:00 - 14:00 (*) | not stated |
+| 6 | 43rd Belgrade Astronomy Weekend (8582) | `weekend` | 2026-07-04 12:00 - 2026-07-05 15:00 | free |
+| 7 | Astronomy School, autumn 2026, 110th course (8670) | `course` | 2026-10-10 17:00 - 19:00 (first lecture) | free (the course) |
+
+(*) assumed end, see "Assumptions". The post: "Почетак лета 2026. године" (`kind` news, author "Бранко Миловановић", 2026-06-21).
+
+## Selection (decision 23)
+
+Events: starting on or after 2024-11-21 (24 months). Posts: published on or after 2025-11-21 (12 months), at most 20.
+
+Left out:
+- WP 8660 "26. Београдски астрономски сусрети" (post of 2026-09-28): **the date of the event is not in the text** (probably only on the three images). An event needs a start, so it was not loaded. Question 14.
+- WP 8327 "Јесен почиње у понедељак 22.9.2025" (news, 2025-09-03): older than 12 months. Only one news post (8541) is inside the window, so the blog is nearly empty. First candidate if the society wants a wider window.
+- Older news from the home page list (2024: "Привремени мини Месец" 2024-10-01, "Представљање Аутостоперског водича кроз фантастику" 2024-07-11): not requested, outside both windows.
+- The 107th course (WP 7986) is also in the categories "Вести" and "Догађаји"; loaded once, as an event.
+
+## What was rewritten
+
+Texts are rewritten, not copied: ALL CAPS titles in normal case, "XXV" became "25.", typos fixed ("ха истоку" to "на истоку", "о полусенке", "Земљиних сенке", "постање" to "постанак"), Latin letters inside Cyrillic words fixed ("Aстрономско", "Tеоријски", "od 20:30ч", "Jesen"), tables turned into lists, signatures dropped (the "АДРБ" line, "Branko Milovanović" under announcements), images and WordPress markup dropped. Body HTML uses only `p, strong, em, ul, ol, li, h2, h3` (no `<a>`, no images, no `wp-content`). Mixed-script check on all `_sr` fields: no mixed words.
+
+Course schedules (32 lectures) are kept as a list of days, two lectures per day. Each course is one event starting at its first lecture (decision 4); the other dates are in the text.
+
+English: full translation in all `_en` fields (`title`, `summary`, `description`, `location`, `author_name`, `excerpt`, `body`). `price_note` and `cover_alt` are empty (no source). Personal names are transcribed to Latin (Bošković, Racković, Gašić ...); names that were already Latin on the old pages (Branko Milovanović) are kept.
+
+## Assumptions
+
+- **Unknown end of an event.** Where the source gives no end, the end is the start plus 2 h: the assembly (14:00). For the courses the end is the end of the second lecture of the first day (19:00). The meetings (pk 2) end at 14:30: the last talk starts at 14:00 and a 30-minute slot is assumed, as for the other talks. The lunar eclipse (pk 3) runs from moonrise (19:00) to the end of the penumbral phase (22:56), both from the text; the hours of the terrace observation are not stated. The weekend (pk 6) ends at 15:00, the end of the Sunday tour.
+- **109th course venue** is not in its text; loaded as the Planetarium (as for the 107th and 110th). Question 17.
+- **Location** "Београдски планетаријум, Калемегдан (Доњи град)" is used throughout; the 107th page gives "Булевар војводе Бојовића 5" (kept in the description only).
+- `price_rsd` is 0 only where the text says entry is free ("улаз слободан", "курс је бесплатан"); otherwise empty (not shown).
+- The author "Бранко Миловановић" of the news post is the signature under the text.
+- The Assembly notice is kept with both agendas, including the list of proposed Board members and officers, as published (question 16).
+- The date in an event slug is the local (Belgrade) start date.
+
+## External links
+
+The texts contain no links (no `<a href>`). Nothing to check, nothing transferred. No SEO spam found.
+
+## Images (permission needed)
+
+None downloaded, none referenced in the fixtures. Permission of the society is needed before any is used (all under `https://adrb.org/wp-content/uploads/` unless stated):
+
+- WP 8670 (110th course): `2026/10/18034.png.webp` (poster).
+- WP 8660 (26th Meetings, not loaded): `2026/09/818062441_18023185382875008_7196882164015610016_n-819x1024.webp`, `2026/09/814222772_18023185409875008_612467923875267832_n.webp`, `2026/09/790397962_18023185397875008_6498842362375491033_n.webp` (the names suggest Instagram posters; they probably carry the date).
+- WP 8582 (43rd Weekend): `2026/07/1-819x1024.png`, `2026/07/2-819x1024.png`, `2026/07/3-819x1024.png` (poster and programme).
+- WP 8541 (start of summer): `2026/06/leto2026-1-1024x768.jpg`.
+- WP 8324 (lunar eclipse): `https://media1.adrb.org/2025/09/Шема-ППМ.jpg` (diagram on another host, `media1.adrb.org`; the sentence about the diagram was dropped from the text).
+- WP 8395, 8410, 8327, 8021, 7986: no images.
+
+## Questions to the society (continuing the numbering of stage 2)
+
+14. **26th Belgrade Astronomical Meetings** (post of 2026-09-28): date, time and place? The old page has no date in the text. Are the "Сусрети" held every June (the 25th: 21-22 June 2025) and the "Викенд" every July (the 43rd: 4-5 July 2026)?
+15. **End times of events.** The assembly (18 April 2026), the meetings (22 June 2025) and the terrace observation during the lunar eclipse (7 September 2025) have no stated end; assumed ones were loaded (see above). Please confirm or give the real times.
+16. **Assembly notice with the Board list.** The notice names 12 proposed Board members, signs as "Председник УО АДРБ" Dr Miodrag Dačić, and proposes Dr Vladimir Gašić as Board president in the second agenda. Keep these names on the new site? Is this the current Board (question 10)? Who is the president of the Board? Is a notice meant for members suitable for the public site?
+17. **Courses.** Where was the 109th course (spring 2026) held and who lectured? Are courses free in general (only the 110th says so) or is there a fee? One event per course (now: the first lecture) or one per lecture?
+18. **Yearly events.** Which of the old events repeat every year and should be re-announced on the new site?
+19. **News window.** Only one news post is younger than 12 months. Should the blog also carry "Јесен почиње у понедељак 22.9.2025" and the 2024 items? Who will write news in the future?
+20. **Author name** under news ("Бранко Миловановић" signs the summer post): show it, or show the Society as the author?
+21. **Images.** May the event posters (list above) be used as covers? Who owns them (the weekend posters may be a designer's work; the eclipse diagram sits on another host)?
+22. **Event kinds.** "Сусрети" are loaded as `other` and "Школа" as `course` (decision of the specification). Does the society want separate kinds?

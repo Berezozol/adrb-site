@@ -7,9 +7,13 @@ import secrets
 # in the same thread, which Django's async-safety guard would otherwise reject.
 os.environ.setdefault("DJANGO_ALLOW_ASYNC_UNSAFE", "true")
 
+from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 
 import pytest
+
+from pages.events_pages import belgrade_window, ics_utc
 
 ARTIFACTS_DIR = Path(os.environ.get("E2E_ARTIFACTS_DIR", "test-results"))
 BLOCKING_IMPACTS = ("serious", "critical")
@@ -166,3 +170,118 @@ def volunteer(site_settings):
         username="volunteer", email="volunteer@example.test", password=password
     )
     return user.get_username(), password
+
+
+@dataclass(frozen=True)
+class LectureEvent:
+    """The reference event of scenarios 2 and 3: 19:00-21:00 Belgrade, seven days from today."""
+
+    slug: str
+    title_sr: str
+    title_en: str
+    start: datetime
+    end: datetime
+
+    @property
+    def dates_param(self) -> str:
+        return f"{ics_utc(self.start)}/{ics_utc(self.end)}"
+
+
+@pytest.fixture
+def lecture_event(site_settings) -> LectureEvent:
+    from apps.events.models import Event
+
+    start, end = belgrade_window(7)
+    event = Event.objects.create(
+        title_sr="Предавање: Марс",
+        title_en="Lecture: Mars",
+        slug="predavanje-mars-e2e",
+        kind="lecture",
+        status="published",
+        starts_at=start,
+        ends_at=end,
+        location_sr="Опсерваторија, Калемегдан",
+        location_en="Observatory, Kalemegdan",
+        summary_sr="Јавно предавање",
+        summary_en="Public lecture",
+        price_rsd=200,
+    )
+    return LectureEvent(event.slug, "Предавање: Марс", "Lecture: Mars", start, end)
+
+
+@dataclass(frozen=True)
+class EventsBlogContent:
+    event_slug: str
+    cancelled_slug: str
+    past_slug: str
+    post_slug: str
+    tag_slug: str
+
+
+@pytest.fixture
+def events_blog_content(lecture_event) -> EventsBlogContent:
+    """Upcoming, cancelled and past events, a post with a tag and a draft."""
+    from apps.blog.models import Post, Tag
+    from apps.events.models import Event
+
+    start, end = belgrade_window(9)
+    Event.objects.create(
+        title_sr="Посматрање Месеца",
+        title_en="Moon observation",
+        slug="posmatranje-meseca-e2e",
+        kind="observation",
+        status="cancelled",
+        starts_at=start,
+        ends_at=end,
+        summary_sr="Отказано због облака",
+        summary_en="Cancelled because of clouds",
+    )
+    start, end = belgrade_window(-10)
+    Event.objects.create(
+        title_sr="Курс астрономије",
+        title_en="Astronomy course",
+        slug="kurs-astronomije-e2e",
+        kind="course",
+        status="published",
+        starts_at=start,
+        ends_at=end,
+        price_rsd=0,
+    )
+    tag = Tag.objects.create(name_sr="Опсерваторија", name_en="Observatory", slug="observatory-e2e")
+    post = Post.objects.create(
+        title_sr="Нови телескоп",
+        title_en="New telescope",
+        slug="novi-teleskop-e2e",
+        kind="news",
+        status="published",
+        author_name_sr="Ана Јовановић",
+        author_name_en="Ana Jovanovic",
+        excerpt_sr="Добили смо нови телескоп.",
+        excerpt_en="We got a new telescope.",
+        body_sr=(
+            "<h2>Поклон</h2><p>Друштво је добило <strong>нови</strong> телескоп. "
+            '<a href="https://example.org">Више</a>.</p>'
+            "<blockquote>Небо је за све.</blockquote><ul><li>Први</li><li>Други</li></ul>"
+        ),
+        body_en=(
+            "<h2>A gift</h2><p>The society received a <strong>new</strong> telescope. "
+            '<a href="https://example.org">More</a>.</p>'
+            "<blockquote>The sky is for everyone.</blockquote>"
+            "<ul><li>First</li><li>Second</li></ul>"
+        ),
+    )
+    post.tags.add(tag)
+    Post.objects.create(
+        title_sr="Нацрт вести",
+        title_en="Draft post",
+        slug="nacrt-vesti-e2e",
+        status="draft",
+        body_sr="<p>Није објављено.</p>",
+    )
+    return EventsBlogContent(
+        event_slug=lecture_event.slug,
+        cancelled_slug="posmatranje-meseca-e2e",
+        past_slug="kurs-astronomije-e2e",
+        post_slug=post.slug,
+        tag_slug=tag.slug,
+    )

@@ -1,0 +1,31 @@
+[
+  {
+    "model": "blog.post",
+    "pk": 1,
+    "fields": {
+      "title": "Почетак лета 2026. године",
+      "title_sr": "Почетак лета 2026. године",
+      "title_en": "Start of summer 2026",
+      "slug": "pocetak-leta-2026-godine",
+      "kind": "news",
+      "status": "published",
+      "published_at": "2026-06-21T14:53:38Z",
+      "author_name": "Бранко Миловановић",
+      "author_name_sr": "Бранко Миловановић",
+      "author_name_en": "Branko Milovanović",
+      "excerpt": "Лето почиње у недељу, 21. јуна 2026, у 10:24 и траје до 23. септембра, када почиње јесен.",
+      "excerpt_sr": "Лето почиње у недељу, 21. јуна 2026, у 10:24 и траје до 23. септембра, када почиње јесен.",
+      "excerpt_en": "Summer begins on Sunday, 21 June 2026, at 10:24 and lasts until 23 September, when autumn begins.",
+      "body": "<p>Лето на северну Земљину полулопту долази у недељу, 21. јуна 2026, у 10:24. У истом тренутку за становнике јужне Земљине полулопте почиње зима.</p><p>Лето ће трајати 93 дана, 15 сати и 40 минута, до 23. септембра 2026. у 2:05, када почиње јесен.</p><p>У тренутку почетка лета Сунце ће од наше планете бити удаљено 1,016159 АЈ, то јест 152 милиона километара. Светлосном зраку биће потребно 8,45 минута да пређе ту раздаљину. Магнитуда Сунца биће −26,7, а угаони пречник 31,5 угаоних минута.</p><p>Првог дана лета Сунце у Београду излази у 4:51 на североистоку, а залази у 20:27 на северозападу. У подне достиже највећу висину над хоризонтом у целој години. Над хоризонтом ће провести 15 сати и 36 минута, па је обданица најдужа, а ноћ (8 сати и 24 минута) најкраћа у 2026. години.</p>",
+      "body_sr": "<p>Лето на северну Земљину полулопту долази у недељу, 21. јуна 2026, у 10:24. У истом тренутку за становнике јужне Земљине полулопте почиње зима.</p><p>Лето ће трајати 93 дана, 15 сати и 40 минута, до 23. септембра 2026. у 2:05, када почиње јесен.</p><p>У тренутку почетка лета Сунце ће од наше планете бити удаљено 1,016159 АЈ, то јест 152 милиона километара. Светлосном зраку биће потребно 8,45 минута да пређе ту раздаљину. Магнитуда Сунца биће −26,7, а угаони пречник 31,5 угаоних минута.</p><p>Првог дана лета Сунце у Београду излази у 4:51 на североистоку, а залази у 20:27 на северозападу. У подне достиже највећу висину над хоризонтом у целој години. Над хоризонтом ће провести 15 сати и 36 минута, па је обданица најдужа, а ноћ (8 сати и 24 минута) најкраћа у 2026. години.</p>",
+      "body_en": "<p>Summer arrives in the Northern Hemisphere on Sunday, 21 June 2026, at 10:24. At the same moment winter begins for people in the Southern Hemisphere.</p><p>Summer will last 93 days, 15 hours and 40 minutes, until 23 September 2026 at 2:05, when autumn begins.</p><p>At the start of summer the Sun will be 1.016159 AU from our planet, that is 152 million kilometres. A ray of light needs 8.45 minutes to cover that distance. The Sun’s magnitude will be −26.7 and its angular diameter 31.5 arcminutes.</p><p>On the first day of summer the Sun rises in Belgrade at 4:51 in the north-east and sets at 20:27 in the north-west. At noon it reaches its highest altitude above the horizon of the whole year. It will spend 15 hours and 36 minutes above the horizon, so this is the longest day and the shortest night (8 hours and 24 minutes) of 2026.</p>",
+      "cover": "",
+      "cover_alt": "",
+      "cover_alt_sr": "",
+      "cover_alt_en": "",
+      "tags": [],
+      "created_at": "2026-06-21T14:53:38Z",
+      "updated_at": "2026-07-01T15:52:36Z"
+    }
+  }
+]

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Events" %} — {{ site_settings.society_name }}{% endblock %}
+{% block description %}{% translate "Lectures, courses, public observing and meetings of the Astronomical Society “Rudjer Bošković”." %}{% endblock %}
+{% block og_title %}{% translate "Events" %} — {{ site_settings.society_name }}{% endblock %}
+{% block og_description %}{% translate "Lectures, courses, public observing and meetings of the Astronomical Society “Rudjer Bošković”." %}{% endblock %}
+{% block content %}
+<div class="container" data-testid="page-events">
+  <div class="page-head">
+    <h1>{% translate "Events" %}</h1>
+    <p class="lead">{% translate "Lectures, courses, public observing and meetings of the Astronomical Society “Rudjer Bošković”." %}</p>
+  </div>
+  {% include "events/_filter.html" %}
+  {% if events %}
+  <ul class="event-list">
+    {% for event in events %}
+    <li>{% include "events/_event_card.html" %}</li>
+    {% endfor %}
+  </ul>
+  <p class="link-row"><a href="{% url 'events:archive' %}" data-testid="events-archive-link">{% translate "Archive of past events" %}</a></p>
+  {% else %}
+  <div class="empty-state" data-testid="events-empty">
+    <p>{% translate "No upcoming events are scheduled yet." %}</p>
+    <p><a href="{% url 'events:archive' %}" data-testid="events-archive-link">{% translate "See the archive of past events" %}</a></p>
+  </div>
+  {% endif %}
+  <section class="card calendar-subscribe" aria-labelledby="cal-title">
+    <h2 id="cal-title">{% translate "Events calendar" %}</h2>
+    <p>{% translate "Add all our upcoming events to your calendar: new dates appear automatically." %}</p>
+    <div class="btn-row">
+      <a class="btn" href="{{ calendar_webcal_url }}" data-testid="calendar-subscribe">{% translate "Subscribe to the calendar" %}</a>
+      <a class="btn secondary" href="{{ calendar_feed_url }}" data-testid="calendar-download">{% translate "Download the calendar (.ics)" %}</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

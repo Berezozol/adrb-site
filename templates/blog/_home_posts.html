@@ -1,0 +1,17 @@
+{% load i18n %}<section class="block home-posts" aria-labelledby="home-posts-title" data-testid="home-posts">
+  <div class="section-head">
+    <h2 id="home-posts-title">{% translate "News and blog" %}</h2>
+    <a href="{{ blog_url }}">{% translate "All posts" %}</a>
+  </div>
+  {% if posts %}
+  <ul class="post-list">
+    {% for post in posts %}
+    <li>{% include "blog/_post_card.html" %}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty-state" data-testid="home-posts-empty">
+    <p>{% translate "There are no posts yet." %}</p>
+  </div>
+  {% endif %}
+</section>

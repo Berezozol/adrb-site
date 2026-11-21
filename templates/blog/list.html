@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Blog" %} — {{ site_settings.society_name }}{% endblock %}
+{% block description %}{% translate "News of the society and texts by our members about observing the sky." %}{% endblock %}
+{% block og_title %}{% translate "Blog" %} — {{ site_settings.society_name }}{% endblock %}
+{% block og_description %}{% translate "News of the society and texts by our members about observing the sky." %}{% endblock %}
+{% block content %}
+<div class="container" data-testid="page-blog">
+  <div class="page-head">
+    <h1>{% translate "Blog" %}</h1>
+    <p class="lead">{% translate "News of the society and texts by our members about observing the sky." %}</p>
+  </div>
+  <div class="blog-tools">
+    {% if tags %}
+    <section aria-labelledby="tags-title">
+      <h2 id="tags-title">{% translate "Tags" %}</h2>
+      <ul class="tag-list" data-testid="tag-list">
+        {% for tag in tags %}<li><a href="{{ tag.get_absolute_url }}" data-testid="tag-link">{{ tag.name }}</a></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+    <p class="rss"><a href="{% url 'blog:rss' %}" data-testid="rss-link">{% translate "RSS: follow new posts" %}</a></p>
+  </div>
+  {% if posts %}
+  <ul class="post-list">
+    {% for post in posts %}
+    <li>{% include "blog/_post_card.html" %}</li>
+    {% endfor %}
+  </ul>
+  {% include "components/pagination.html" %}
+  {% else %}
+  <div class="empty-state" data-testid="posts-empty">
+    <p>{% translate "There are no posts yet." %}</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

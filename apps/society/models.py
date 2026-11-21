@@ -8,7 +8,6 @@ from typing import Any
 
 from django.contrib.postgres.fields import ArrayField
 from django.core.exceptions import ValidationError
-from django.core.files import File
 from django.core.validators import FileExtensionValidator, MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
@@ -17,13 +16,16 @@ from django.dispatch import receiver
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
-from .formatting import format_time_range, format_weekdays
-from .images import (
+from apps.core.images import (
+    PHOTO_EXTENSIONS,
     delete_file_after_commit,
     sanitize_photo_upload,
     stored_photo_name,
     validate_photo_image,
+    validate_photo_size,
 )
+
+from .formatting import format_time_range, format_weekdays
 from .weekdays import Weekday
 
 __all__ = [
@@ -37,9 +39,6 @@ __all__ = [
     "society_photo_path",
 ]
 
-PHOTO_EXTENSIONS = ["jpg", "jpeg", "png", "webp"]
-PHOTO_MAX_BYTES = 5 * 1024 * 1024
-
 
 def society_photo_path(instance: models.Model, filename: str) -> str:
     """Upload path ``society/<people|telescopes>/<uuid4 hex>.<ext>`` (original name dropped)."""
@@ -47,19 +46,6 @@ def society_photo_path(instance: models.Model, filename: str) -> str:
     extension = PurePosixPath(filename.replace("\\", "/")).suffix.lower().lstrip(".")
     name = uuid.uuid4().hex
     return f"society/{folder}/{name}.{extension}" if extension else f"society/{folder}/{name}"
-
-
-def validate_photo_size(photo: File[Any]) -> None:
-    """Reject photos larger than 5 MB."""
-    try:
-        size = photo.size
-    except (OSError, ValueError):
-        # Stored file is missing or unreadable: nothing to validate.
-        return
-    if size > PHOTO_MAX_BYTES:
-        raise ValidationError(
-            _("The photo is larger than %(max)s MB."), code="photo_too_large", params={"max": 5}
-        )
 
 
 def _photo_field() -> models.ImageField:

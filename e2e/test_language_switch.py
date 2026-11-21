@@ -1,9 +1,11 @@
-"""Scenario 3: switching sr -> sr-latn -> en on the home page."""
+"""Scenario 3: switching sr -> sr-latn -> en on the home page, a list page, an event and a post."""
 
 import re
 
 from playwright.sync_api import expect
 
+from pages.blog_pages import BlogPostPage
+from pages.events_pages import EventDetailPage
 from pages.home_page import HomePage
 from pages.society_pages import TelescopesPage
 
@@ -47,3 +49,37 @@ def test_language_switch_on_telescopes_keeps_the_page(page, society_content):
     expect(page).to_have_url(re.compile(r"/en/teleskopi/$"))
     assert telescopes.html_lang() == "en"
     expect(telescopes.cards.first).to_contain_text("Refractor 102")
+
+
+def test_language_switch_on_an_event_keeps_the_slug(page, lecture_event):
+    event_page = EventDetailPage(page, lecture_event.slug).open("sr")
+    assert event_page.html_lang() == "sr"
+    expect(event_page.heading).to_have_text("Предавање: Марс")
+
+    event_page.switch_language("sr-latn")
+    expect(page).to_have_url(re.compile(rf"/sr-latn/dogadjaji/{lecture_event.slug}/$"))
+    assert event_page.html_lang() == "sr-latn"
+    expect(event_page.heading).to_have_text("Predavanje: Mars")
+    assert not CYRILLIC.search(event_page.visible_text()), "Cyrillic found on the Latin page"
+
+    event_page.switch_language("en")
+    expect(page).to_have_url(re.compile(rf"/en/dogadjaji/{lecture_event.slug}/$"))
+    assert event_page.html_lang() == "en"
+    expect(event_page.heading).to_have_text("Lecture: Mars")
+
+
+def test_language_switch_on_a_post_keeps_the_slug(page, events_blog_content):
+    post_page = BlogPostPage(page, events_blog_content.post_slug).open("sr")
+    assert post_page.html_lang() == "sr"
+    expect(post_page.heading).to_have_text("Нови телескоп")
+
+    post_page.switch_language("sr-latn")
+    expect(page).to_have_url(re.compile(rf"/sr-latn/blog/{events_blog_content.post_slug}/$"))
+    assert post_page.html_lang() == "sr-latn"
+    expect(post_page.heading).to_have_text("Novi teleskop")
+    assert not CYRILLIC.search(post_page.visible_text()), "Cyrillic found on the Latin page"
+
+    post_page.switch_language("en")
+    expect(page).to_have_url(re.compile(rf"/en/blog/{events_blog_content.post_slug}/$"))
+    assert post_page.html_lang() == "en"
+    expect(post_page.heading).to_have_text("New telescope")

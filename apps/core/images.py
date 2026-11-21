@@ -9,11 +9,13 @@ from __future__ import annotations
 import contextlib
 import io
 import logging
+import uuid
 import warnings
 from pathlib import PurePosixPath
 from typing import Any
 
 from django.core.exceptions import ValidationError
+from django.core.files import File
 from django.core.files.base import ContentFile
 from django.core.files.storage import Storage
 from django.db import models, transaction
@@ -26,12 +28,34 @@ logger = logging.getLogger(__name__)
 EXTENSION_FORMATS = {"jpg": "JPEG", "jpeg": "JPEG", "png": "PNG", "webp": "WEBP"}
 _FORMATS = sorted(set(EXTENSION_FORMATS.values()))
 MAX_PIXELS = 50_000_000
+PHOTO_EXTENSIONS = ["jpg", "jpeg", "png", "webp"]
+PHOTO_MAX_BYTES = 5 * 1024 * 1024
 # Only data needed to render the picture correctly is kept; everything else is dropped.
 _KEPT_INFO = ("icc_profile", "transparency")
 
 
 def _extension(name: str) -> str:
     return PurePosixPath(name.replace("\\", "/")).suffix.lower().lstrip(".")
+
+
+def validate_photo_size(photo: File[Any]) -> None:
+    """Reject photos larger than 5 MB."""
+    try:
+        size = photo.size
+    except (OSError, ValueError):
+        # Stored file is missing or unreadable: nothing to validate.
+        return
+    if size > PHOTO_MAX_BYTES:
+        raise ValidationError(
+            _("The photo is larger than %(max)s MB."), code="photo_too_large", params={"max": 5}
+        )
+
+
+def random_image_path(folder: str, filename: str) -> str:
+    """Upload path ``<folder>/<uuid4 hex>.<ext>`` (the original name is dropped)."""
+    extension = _extension(filename)
+    name = uuid.uuid4().hex
+    return f"{folder}/{name}.{extension}" if extension else f"{folder}/{name}"
 
 
 def _invalid() -> ValidationError:

@@ -17,7 +17,7 @@ from django.utils import translation
 
 logger = logging.getLogger(__name__)
 
-CONTENT_FIXTURES = ("founders", "telescopes", "prices", "schedule")
+CONTENT_FIXTURES = ("founders", "telescopes", "prices", "schedule", "events", "blog")
 # Only these models may be loaded from content files.
 ALLOWED_MODELS = frozenset(
     {
@@ -27,6 +27,9 @@ ALLOWED_MODELS = frozenset(
         "society.priceitem",
         "society.openinghours",
         "society.meeting",
+        "events.event",
+        "blog.post",
+        "blog.tag",
     }
 )
 
@@ -46,10 +49,13 @@ def _models_in(path: Path) -> list[str]:
         if label.lower() not in ALLOWED_MODELS:
             raise CommandError(f"{path.name}: model '{label}' is not allowed in content files")
         fields = obj.get("fields")
-        if isinstance(fields, dict) and fields.get("photo"):
-            raise CommandError(
-                f"{path.name}: '{label}' must not set 'photo' (upload it in the admin)"
-            )
+        if isinstance(fields, dict):
+            for image_field in ("photo", "cover"):
+                if fields.get(image_field):
+                    raise CommandError(
+                        f"{path.name}: '{label}' must not set '{image_field}' "
+                        "(upload it in the admin)"
+                    )
         labels.append(label.lower())
     return labels
 

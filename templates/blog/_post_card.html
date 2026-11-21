@@ -1,0 +1,9 @@
+{% load i18n %}<article class="card post-card" data-testid="post-card" data-kind="{{ post.kind }}">
+  {% if post.cover %}<img class="cover" src="{{ post.cover.url }}" alt="{{ post.cover_alt }}"{% if post.cover_width %} width="{{ post.cover_width }}"{% endif %}{% if post.cover_height %} height="{{ post.cover_height }}"{% endif %} loading="lazy">{% endif %}
+  <div class="body">
+    <ul class="badges"><li class="badge badge-kind">{{ post.get_kind_display }}</li></ul>
+    <h3><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h3>
+    <p class="meta"><time datetime="{{ post.published_at|date:'c' }}" data-testid="post-date">{{ post.published_at|date:_("j F Y") }}</time></p>
+    {% if post.excerpt_text %}<p class="excerpt">{{ post.excerpt_text }}</p>{% endif %}
+  </div>
+</article>

@@ -13,6 +13,9 @@ dependencies = [
     "httpx>=0.28",
     "tenacity>=9",
     "pillow>=13.0.0",
+    "nh3>=0.3.8",
+    "icalendar>=7.3.2",
+    "django-prose-editor>=0.29.0",
 ]
 
 [dependency-groups]
@@ -60,7 +63,7 @@ plugins = ["mypy_django_plugin.main"]
 exclude = ["migrations/", "tests/", "e2e/", "tasteshift/"]
 
 [[tool.mypy.overrides]]
-module = ["environ.*", "modeltranslation.*"]
+module = ["environ.*", "modeltranslation.*", "django_prose_editor.*", "js_asset.*"]
 ignore_missing_imports = true
 
 [tool.django-stubs]

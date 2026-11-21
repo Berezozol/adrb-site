@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Past events" %} — {{ site_settings.society_name }}{% endblock %}
+{% block description %}{% translate "Archive of events of the Astronomical Society “Rudjer Bošković”, from the newest to the oldest." %}{% endblock %}
+{% block og_title %}{% translate "Past events" %} — {{ site_settings.society_name }}{% endblock %}
+{% block og_description %}{% translate "Archive of events of the Astronomical Society “Rudjer Bošković”, from the newest to the oldest." %}{% endblock %}
+{% block content %}
+<div class="container" data-testid="page-events-archive">
+  <nav class="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}">
+    <ol>
+      <li><a href="{% url 'events:list' %}">{% translate "Events" %}</a></li>
+      <li aria-current="page">{% translate "Archive" %}</li>
+    </ol>
+  </nav>
+  <div class="page-head">
+    <h1>{% translate "Past events" %}</h1>
+    <p class="lead">{% translate "Archive of events of the Astronomical Society “Rudjer Bošković”, from the newest to the oldest." %}</p>
+  </div>
+  {% include "events/_filter.html" %}
+  {% if events %}
+  <ul class="event-list">
+    {% for event in events %}
+    <li>{% include "events/_event_card.html" %}</li>
+    {% endfor %}
+  </ul>
+  {% include "components/pagination.html" with kind=current_kind %}
+  {% else %}
+  <div class="empty-state" data-testid="events-archive-empty">
+    <p>{% translate "There are no past events yet." %}</p>
+    <p><a href="{% url 'events:list' %}">{% translate "Back to upcoming events" %}</a></p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

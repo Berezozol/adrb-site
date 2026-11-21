@@ -1,0 +1,5 @@
+{% load i18n %}{% if page_obj.has_other_pages %}<nav class="pagination" data-testid="pagination" aria-label="{% translate 'Pages' %}">
+  <span class="status" aria-current="page">{% blocktranslate with number=page_obj.number total=page_obj.paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktranslate %}</span>
+  {% if page_obj.has_previous %}<a class="prev" href="{{ request.path }}{% if page_obj.previous_page_number > 1 %}?page={{ page_obj.previous_page_number }}{% if kind %}&amp;type={{ kind|urlencode }}{% endif %}{% elif kind %}?type={{ kind|urlencode }}{% endif %}" rel="prev" data-testid="page-prev"><span aria-hidden="true">←</span> {% translate "Previous" %}</a>{% else %}<span class="disabled" aria-hidden="true">← {% translate "Previous" %}</span>{% endif %}
+  {% if page_obj.has_next %}<a class="next" href="{{ request.path }}?page={{ page_obj.next_page_number }}{% if kind %}&amp;type={{ kind|urlencode }}{% endif %}" rel="next" data-testid="page-next">{% translate "Next" %} <span aria-hidden="true">→</span></a>{% else %}<span class="disabled next" aria-hidden="true">{% translate "Next" %} →</span>{% endif %}
+</nav>{% endif %}

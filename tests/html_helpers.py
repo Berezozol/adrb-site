@@ -97,3 +97,55 @@ def page_title(html: str) -> str:
     match = re.search(r"<title>(.*?)</title>", html, re.S)
     assert match, "page has no <title>"
     return re.sub(r"\s+", " ", match.group(1)).strip()
+
+
+# --- helpers for <head>, JSON-LD and links (stage 3) -------------------------------------------
+
+
+def find_by_id(root: Node, element_id: str) -> Node:
+    found = [n for n in root.descendants() if n.get("id") == element_id]
+    assert len(found) == 1, f"expected exactly one id={element_id!r}, got {len(found)}"
+    return found[0]
+
+
+def href_of(node: Node) -> str:
+    """The href of a link node, or of the single link inside a wrapper node."""
+    if node.get("href") is not None:
+        return node.get("href") or ""
+    links = [n for n in node.find_all(tag="a") if n.get("href") is not None]
+    assert len(links) == 1, f"expected one link inside <{node.tag}>, got {len(links)}"
+    return links[0].get("href") or ""
+
+
+def link_tags(root: Node, rel: str) -> list[Node]:
+    return [n for n in root.find_all(tag="link") if rel in (n.get("rel") or "").split()]
+
+
+def meta_content(root: Node, key: str) -> list[str]:
+    """Contents of <meta name=key> or <meta property=key>."""
+    return [
+        n.get("content") or ""
+        for n in root.find_all(tag="meta")
+        if n.get("name") == key or n.get("property") == key
+    ]
+
+
+def jsonld_blocks(root: Node) -> list[str]:
+    """Raw text of every <script type="application/ld+json"> as the HTML parser sees it."""
+    blocks = []
+    for node in root.find_all(tag="script"):
+        if node.get("type") == "application/ld+json":
+            blocks.append("".join(c for c in node.children if isinstance(c, str)))
+    return blocks
+
+
+def jsonld_of_type(root: Node, ld_type: str | list[str]) -> list[dict]:
+    import json
+
+    wanted = {ld_type} if isinstance(ld_type, str) else set(ld_type)
+    found = []
+    for raw in jsonld_blocks(root):
+        data = json.loads(raw)
+        if data.get("@type") in wanted:
+            found.append(data)
+    return found

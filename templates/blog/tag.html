@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% blocktranslate with name=tag.name %}Tag: {{ name }}{% endblocktranslate %} — {{ site_settings.society_name }}{% endblock %}
+{% block description %}{% blocktranslate with name=tag.name %}Posts of the society with the tag “{{ name }}”.{% endblocktranslate %}{% endblock %}
+{% block og_title %}{% blocktranslate with name=tag.name %}Tag: {{ name }}{% endblocktranslate %} — {{ site_settings.society_name }}{% endblock %}
+{% block og_description %}{% blocktranslate with name=tag.name %}Posts of the society with the tag “{{ name }}”.{% endblocktranslate %}{% endblock %}
+{% block content %}
+<div class="container" data-testid="page-tag">
+  <nav class="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}">
+    <ol>
+      <li><a href="{% url 'blog:list' %}">{% translate "Blog" %}</a></li>
+      <li aria-current="page">{% blocktranslate with name=tag.name %}Tag: {{ name }}{% endblocktranslate %}</li>
+    </ol>
+  </nav>
+  <div class="page-head">
+    <h1>{% blocktranslate with name=tag.name %}Tag: {{ name }}{% endblocktranslate %}</h1>
+  </div>
+  {% if posts %}
+  <ul class="post-list">
+    {% for post in posts %}
+    <li>{% include "blog/_post_card.html" %}</li>
+    {% endfor %}
+  </ul>
+  {% include "components/pagination.html" %}
+  {% else %}
+  <div class="empty-state" data-testid="posts-empty">
+    <p>{% translate "There are no posts yet." %}</p>
+  </div>
+  {% endif %}
+  <p class="link-row"><a href="{% url 'blog:list' %}"><span aria-hidden="true">←</span> {% translate "All posts" %}</a></p>
+</div>
+{% endblock %}

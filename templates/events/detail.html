@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load i18n core_tags %}
+{% block title %}{{ event.title }} — {{ site_settings.society_name }}{% endblock %}
+{% block description %}{{ meta_description }}{% endblock %}
+{% block og_title %}{{ event.title }} — {{ site_settings.society_name }}{% endblock %}
+{% block og_description %}{{ meta_description }}{% endblock %}
+{% block og_image %}{% if og_image_url %}<meta property="og:image" content="{{ og_image_url }}">
+{% if event.cover_width and event.cover_height %}<meta property="og:image:width" content="{{ event.cover_width }}">
+<meta property="og:image:height" content="{{ event.cover_height }}">
+{% endif %}{% endif %}{% endblock %}
+{% block content %}
+<div class="container" data-testid="page-event">
+  <nav class="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}">
+    <ol>
+      <li><a href="{% url 'events:list' %}">{% translate "Events" %}</a></li>
+      <li aria-current="page">{{ event.title }}</li>
+    </ol>
+  </nav>
+  <article class="event-detail" data-kind="{{ event.kind }}" data-status="{{ event.status }}">
+    {% if event.cover %}
+    <figure class="cover-figure" data-testid="event-cover">
+      <img class="cover" src="{{ event.cover.url }}" alt="{{ event.cover_alt }}"{% if event.cover_width %} width="{{ event.cover_width }}"{% endif %}{% if event.cover_height %} height="{{ event.cover_height }}"{% endif %} loading="lazy">
+    </figure>
+    {% endif %}
+    <ul class="badges">
+      <li class="badge badge-kind">{{ event.get_kind_display }}</li>
+      {% if event.status == "cancelled" %}<li class="badge badge-cancelled" data-testid="event-cancelled"><span aria-hidden="true">✕</span> {% translate "Cancelled" %}</li>{% endif %}
+    </ul>
+    <h1>{{ event.title }}</h1>
+    <dl class="card event-facts">
+      <div class="row"><dt>{% translate "When" %}</dt><dd class="when" data-testid="event-when"><time datetime="{{ event.starts_at|date:'c' }}">{{ event.when_label }}</time></dd></div>
+      {% if event_location %}<div class="row"><dt>{% translate "Where" %}</dt><dd data-testid="event-location">{{ event_location }}</dd></div>{% endif %}
+      {% if event.price_rsd is not None %}<div class="row"><dt>{% translate "Price" %}</dt><dd data-testid="event-price">{% if event.price_rsd == 0 %}{% translate "free" %}{% else %}{% blocktranslate with amount=event.price_rsd %}{{ amount }} RSD{% endblocktranslate %}{% endif %}{% if event.price_note %} <span class="note">{{ event.price_note }}</span>{% endif %}</dd></div>{% endif %}
+    </dl>
+    {% if event.safe_registration_url and event.shows_calendar_links or google_calendar_url or ics_url %}
+    <div class="event-actions">
+      {% if event.safe_registration_url and event.shows_calendar_links %}<div><a class="btn" href="{{ event.safe_registration_url }}" data-testid="event-registration" rel="noopener noreferrer">{% translate "Registration" %}</a></div>{% endif %}
+      {% if google_calendar_url or ics_url %}
+      <div>
+        <h2>{% translate "Add to calendar" %}</h2>
+        <div class="btn-row">
+          {% if google_calendar_url %}<a class="btn secondary" href="{{ google_calendar_url }}" data-testid="event-google-link" rel="noopener noreferrer">{% translate "Add to Google Calendar" %}</a>{% endif %}
+          {% if ics_url %}<a class="btn secondary" href="{{ ics_url }}" data-testid="event-ics-link">{% translate "Download for Apple and Outlook (.ics)" %}</a>{% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+    {% if event.description %}<div class="rich-text event-description" data-testid="event-description">{{ event.description|rich_text }}</div>{% endif %}
+    <p><a class="back-link" href="{% url 'events:list' %}"><span aria-hidden="true">←</span> {% translate "All events" %}</a></p>
+  </article>
+</div>
+{% endblock %}

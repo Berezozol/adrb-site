@@ -1,0 +1,19 @@
+{% load i18n %}<section class="block home-events" aria-labelledby="home-events-title" data-testid="home-events">
+  <div class="section-head">
+    <h2 id="home-events-title">{% translate "Upcoming events" %}</h2>
+    <a href="{{ events_url }}">{% translate "All events" %}</a>
+  </div>
+  {% if events %}
+  <ul class="event-list">
+    {% for event in events %}
+    <li>{% include "events/_event_card.html" %}</li>
+    {% endfor %}
+  </ul>
+  <p class="link-row"><a href="{{ archive_url }}">{% translate "Archive of past events" %}</a></p>
+  {% else %}
+  <div class="empty-state" data-testid="home-events-empty">
+    <p>{% translate "No upcoming events are scheduled yet." %}</p>
+    <p><a href="{{ archive_url }}">{% translate "See the archive of past events" %}</a></p>
+  </div>
+  {% endif %}
+</section>

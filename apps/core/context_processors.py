@@ -1,15 +1,15 @@
 from __future__ import annotations
 
-import json
 from typing import Any
 
 from django.conf import settings
 from django.http import HttpRequest
-from django.urls import translate_url
+from django.urls import NoReverseMatch, reverse, translate_url
 from django.utils import translation
-from django.utils.safestring import SafeString, mark_safe
+from django.utils.safestring import SafeString
 
 from .models import SiteSettings
+from .seo import absolute_url, canonical_path, jsonld_payload
 
 
 def _organization_jsonld(request: HttpRequest, site_settings: SiteSettings) -> SafeString:
@@ -18,7 +18,7 @@ def _organization_jsonld(request: HttpRequest, site_settings: SiteSettings) -> S
         "@context": "https://schema.org",
         "@type": "Organization",
         "name": site_settings.society_name,
-        "url": request.build_absolute_uri("/"),
+        "url": absolute_url(request, "/"),
     }
     optional = {
         "address": site_settings.address,
@@ -26,10 +26,7 @@ def _organization_jsonld(request: HttpRequest, site_settings: SiteSettings) -> S
         "email": site_settings.email,
     }
     data.update({key: value for key, value in optional.items() if value})
-    payload = json.dumps(data, ensure_ascii=False)
-    # Escape markup characters so the payload can never close the script element.
-    payload = payload.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
-    return mark_safe(payload)  # noqa: S308 - escaped above
+    return jsonld_payload(data)
 
 
 def site_settings_for(request: HttpRequest) -> SiteSettings:
@@ -55,7 +52,19 @@ def site(request: HttpRequest) -> dict[str, Any]:
         for code, name in settings.LANGUAGES
     ]
     site_settings = site_settings_for(request)
+    path = canonical_path(request)
+    alternate_links = [
+        {"code": code, "url": absolute_url(request, translate_url(path, code))}
+        for code, _name in settings.LANGUAGES
+    ]
+    try:
+        rss_url = absolute_url(request, reverse("blog:rss"))
+    except NoReverseMatch:
+        rss_url = ""
     return {
+        "rss_url": rss_url,
+        "canonical_url": absolute_url(request, path),
+        "alternate_links": alternate_links,
         "site_settings": site_settings,
         "language_urls": language_urls,
         "site_jsonld": _organization_jsonld(request, site_settings),

@@ -10,6 +10,7 @@ from django.http import HttpResponse
 BELGRADE = ZoneInfo("Europe/Belgrade")
 SUMMER_NOW = datetime(2026, 7, 15, 12, 0, tzinfo=BELGRADE)
 WINTER_NOW = datetime(2026, 1, 15, 12, 0, tzinfo=BELGRADE)
+EVENTS_NOW = datetime(2026, 11, 20, 12, 0, tzinfo=BELGRADE)  # 11:00Z, a Friday
 
 
 @pytest.fixture
@@ -34,6 +35,19 @@ def freeze_winter():
     """Freeze the clock at 2026-01-15 12:00 Europe/Belgrade (standard time)."""
     with time_machine.travel(WINTER_NOW, tick=False):
         yield WINTER_NOW
+
+
+@pytest.fixture
+def freeze_events_now():
+    """Freeze the clock at NOW of stage 3: Friday 2026-11-20 12:00 Europe/Belgrade (= 11:00Z)."""
+    with time_machine.travel(EVENTS_NOW, tick=False):
+        yield EVENTS_NOW
+
+
+@pytest.fixture
+def no_site_url(settings):
+    """SITE_URL is empty in tests: absolute addresses fall back to the request (testserver)."""
+    settings.SITE_URL = ""
 
 
 @pytest.fixture

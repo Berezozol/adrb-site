@@ -195,3 +195,131 @@ def test_site_settings_phone_href_strips_formatting_and_adds_country_code():
     from apps.core.models import SiteSettings
 
     assert SiteSettings.load().phone_href == "tel:+381113032133"
+
+
+# --- Stage 3: events and posts on the home page (AC-26) ---------------------------------------
+
+
+def _stage3_home(client, lang="sr"):
+    from tests.html_helpers import parse
+
+    response = client.get(f"/{lang}/")
+    assert response.status_code == 200
+    return parse(response.content.decode())
+
+
+def _numbers(cards):
+    import re
+
+    pattern = re.compile(r"(?:Предавање|Чланак) (\d+)")
+    return [int(pattern.search(c.text).group(1)) for c in cards]  # type: ignore[union-attr]
+
+
+@pytest.fixture
+def four_upcoming(freeze_events_now):
+    from tests.events_factories import bg, make_event
+
+    return [
+        make_event(
+            title_sr=f"Предавање {n}",
+            title_en=f"Lecture {n}",
+            starts_at=bg(2026, 11, 20 + n, 19),
+            ends_at=bg(2026, 11, 20 + n, 21),
+        )
+        for n in (4, 2, 1, 3)
+    ]
+
+
+def test_home_events_block_shows_three_nearest_events_in_ascending_order(client, four_upcoming):
+    root = _stage3_home(client)
+    cards = root.one("home-events").find_all("event-card")
+    assert _numbers(cards) == [1, 2, 3]
+    assert "Предавање 4" not in root.one("home-events").text
+
+
+def test_home_events_block_links_to_the_events_page_and_hides_the_empty_state(
+    client, four_upcoming
+):
+    root = _stage3_home(client, "en")
+    block = root.one("home-events")
+    hrefs = [
+        (a.get("href") or "").removeprefix("http://testserver") for a in block.find_all(tag="a")
+    ]
+    assert "/en/dogadjaji/" in hrefs
+    assert root.find_all("home-events-empty") == []
+
+
+def test_home_events_block_skips_past_and_draft_events_and_keeps_cancelled(
+    client, freeze_events_now
+):
+    from tests.events_factories import bg, make_event
+
+    make_event(title_sr="Прошло 1", starts_at=bg(2026, 11, 1, 19), ends_at=bg(2026, 11, 1, 21))
+    make_event(title_sr="Нацрт 2", status="draft")
+    make_event(title_sr="Отказано 3", status="cancelled")
+    cards = _stage3_home(client).one("home-events").find_all("event-card")
+    assert [c.get("data-status") for c in cards] == ["cancelled"]
+    assert "Отказано 3" in cards[0].text
+
+
+def test_home_without_upcoming_events_shows_empty_state_and_no_cards(client, freeze_events_now):
+    root = _stage3_home(client, "en")
+    assert "No upcoming events are scheduled yet." in root.one("home-events-empty").text
+    assert root.find_all("event-card") == []
+
+
+@pytest.fixture
+def four_posts(freeze_events_now):
+    from datetime import timedelta
+
+    from tests.blog_factories import make_post
+    from tests.events_factories import NOW
+
+    return [
+        make_post(
+            title_sr=f"Чланак {n}", title_en=f"Article {n}", published_at=NOW - timedelta(days=n)
+        )
+        for n in (4, 2, 1, 3)
+    ]
+
+
+def test_home_posts_block_shows_three_latest_visible_posts_newest_first(client, four_posts):
+    from datetime import timedelta
+
+    from tests.blog_factories import make_post
+    from tests.events_factories import NOW
+
+    make_post(title_sr="Чланак 8", status="draft")
+    make_post(title_sr="Чланак 9", published_at=NOW + timedelta(hours=1))
+    root = _stage3_home(client)
+    assert _numbers(root.one("home-posts").find_all("post-card")) == [1, 2, 3]
+    assert root.find_all("home-posts-empty") == []
+
+
+def test_home_posts_block_links_to_the_blog(client, four_posts):
+    block = _stage3_home(client, "en").one("home-posts")
+    hrefs = [
+        (a.get("href") or "").removeprefix("http://testserver") for a in block.find_all(tag="a")
+    ]
+    assert "/en/blog/" in hrefs
+
+
+def test_home_without_visible_posts_shows_empty_state_and_no_cards(client, freeze_events_now):
+    from tests.blog_factories import make_post
+
+    make_post(status="draft")
+    root = _stage3_home(client, "en")
+    assert "There are no posts yet." in root.one("home-posts-empty").text
+    assert root.find_all("post-card") == []
+
+
+@pytest.mark.parametrize(
+    ("lang", "forbidden"),
+    [("sr", ["Догађаји", "Блог"]), ("en", ["Events", "Blog"])],
+)
+def test_home_coming_soon_list_no_longer_mentions_events_and_blog(client, lang, forbidden):
+    from tests.html_helpers import find_by_id
+
+    soon = find_by_id(_stage3_home(client, lang), "soon")
+    for word in forbidden:
+        assert word not in soon.text

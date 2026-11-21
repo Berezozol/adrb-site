@@ -1,10 +1,12 @@
 """Common settings. All secrets and addresses come from environment variables (.env.example)."""
 
 import os
+import re
 import tomllib
 from pathlib import Path
 
 import environ
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -30,9 +32,13 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.postgres",
+    "django.contrib.sitemaps",
+    "django_prose_editor",
     "apps.core",
     "apps.mars",
     "apps.society",
+    "apps.events",
+    "apps.blog",
 ]
 
 MIDDLEWARE = [
@@ -113,6 +119,18 @@ STORAGES: dict[str, dict[str, object]] = {
 # Single source of truth for the version: [project].version in pyproject.toml.
 with (BASE_DIR / "pyproject.toml").open("rb") as _pyproject:
     APP_VERSION: str = tomllib.load(_pyproject)["project"]["version"]
+
+# --- Public address and indexing ----------------------------------------------
+# Origin of the public site, no trailing slash ("https://adrb.example"). Empty: absolute
+# addresses (canonical, Open Graph, sitemap, RSS) are built from the request.
+SITE_URL = env("SITE_URL", default="").strip()
+if SITE_URL and not re.fullmatch(r"https?://[A-Za-z0-9.-]+(?::[0-9]+)?", SITE_URL):
+    raise ImproperlyConfigured(
+        "SITE_URL must be an origin like https://adrb.example (http or https, no path, "
+        f"no trailing slash); got {SITE_URL!r}."
+    )
+# robots.txt closes the site to crawlers until this is true (the demo copies adrb.org texts).
+SITE_ALLOW_INDEXING = env.bool("SITE_ALLOW_INDEXING", default=False)
 
 # --- External sources --------------------------------------------------------
 MARS_API_BASE_URL = env("MARS_API_BASE_URL", default="")

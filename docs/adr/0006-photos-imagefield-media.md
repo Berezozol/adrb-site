@@ -4,6 +4,7 @@
 - Дата: 2026-11-21
 - Решение: владелец, 2026-11-21 (спецификация этапа 2, решение 7)
 - Уточнено 2026-11-21: удаление EXIF (AC-20a), проверка при валидации формы, удаление старых файлов (решения тимлида по ревью этапа 2)
+- Уточнено 2026-11-21 (этап 3): обложки `Event` и `Post` по тем же правилам; общий модуль `apps/core/images.py`; `load_content` грузит модели `society`, `events`, `blog` (спецификация этапа 3, решение 21, 6.1, 6.8; решение владельца)
 
 ## Контекст
 
@@ -26,13 +27,21 @@
   - изображение читается полностью (`load()`), битый файл отклоняется;
   - лимит размера файла — 5 МБ, лимит изображения — 50 Мп.
 - Путь и имя: `society/people/<uuid4 hex>.<ext>` или `society/telescopes/<uuid4 hex>.<ext>`, расширение исходного файла в нижнем регистре (`.jpeg` остаётся `.jpeg`); имя исходного файла не сохраняется (латиница, без личных данных и коллизий).
-- Метаданные удаляются при загрузке через форму (`apps/society/images.py`): ориентация из EXIF применяется к пикселям (`ImageOps.exif_transpose`), файл пересохраняется в том же формате без метаданных; сохраняются только ICC-профиль (`icc_profile` передаётся в `save()`) и `transparency`; качество JPEG и WebP — 92. `photo_width`/`photo_height` — после поворота. Анимированный WebP сохраняется первым кадром.
+- Метаданные удаляются при загрузке через форму (`apps/core/images.py`; до этапа 3 — `apps/society/images.py`): ориентация из EXIF применяется к пикселям (`ImageOps.exif_transpose`), файл пересохраняется в том же формате без метаданных; сохраняются только ICC-профиль (`icc_profile` передаётся в `save()`) и `transparency`; качество JPEG и WebP — 92. `photo_width`/`photo_height` — после поворота. Анимированный WebP сохраняется первым кадром.
 - Миниатюр и изменения размера нет.
 - Старый файл удаляется с диска при замене фото, очистке поля и удалении записи — после коммита транзакции.
 - Хранение — локальная файловая система (`FileSystemStorage`), в тестах — `InMemoryStorage`.
 - Dev: media отдаёт Django при `DEBUG` (`static(settings.MEDIA_URL, …)` в `config/urls.py`).
 - Prod: файлы на томе `adrb_media`, отдаёт Caddy; проверка отдачи и бэкап тома — этап 7 (`devops`).
 - Поля пустые, пока общество не разрешит использовать фото. `load_content` фото не загружает (`photo` в фикстурах `content/` пуст) и работает только с моделями общества.
+
+### Уточнение: обложки событий и записей (этап 3)
+
+- Обложка `Event` и `Post` — поле `cover`: `ImageField(blank=True)` с `width_field="cover_width"`, `height_field="cover_height"` и переводимым `cover_alt` (пустой — `alt=""`, обложка декоративная). Проверки, удаление метаданных, отсутствие миниатюр, хранение и удаление старого файла (при замене, очистке поля, удалении записи, в том числе массовом удалении в списке админки) — те же, что у `photo` выше.
+- Пути: `events/<uuid4 hex>.<ext>` (`event_cover_path`) и `blog/<uuid4 hex>.<ext>` (`post_cover_path`); правило расширения — как у фото.
+- Общий модуль `apps/core/images.py` — перенос из `apps/society/images.py`: константы `PHOTO_EXTENSIONS`, `PHOTO_MAX_BYTES` (5 МБ), `EXTENSION_FORMATS`, `MAX_PIXELS`; функции `validate_photo_size`, `validate_photo_image`, `strip_image_metadata`, `sanitize_photo_upload`, `stored_photo_name`, `delete_file_after_commit` (параметр `field_name`). Новая функция `random_image_path(folder, filename)` → `<folder>/<uuid4 hex>.<ext>` — на ней построены `event_cover_path` и `post_cover_path`. `society` импортирует оттуда; поведение этапа 2 не меняется. Функции путей и сигналы `post_delete` — свои у каждого приложения (`society_photo_path`, `event_cover_path`, `post_cover_path`).
+- `load_content` работает с моделями `society`, `events` (`events.event`) и `blog` (`blog.post`, `blog.tag`); фикстура с непустым `photo` или `cover` отклоняется (`CommandError`). Поля `photo`/`cover` в фикстурах `content/` пусты. Пункт выше «работает только с моделями общества» действует до этапа 3.
+- Ограничение «только через форму» (последствия ниже) касается и обложек.
 
 ## Последствия
 

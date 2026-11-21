@@ -6,10 +6,14 @@ This is an independent project and not an official site of the society yet.
 
 ## Status
 
-Stages 0 to 2 are done (skeleton, Mars API client, society pages):
+Stages 0 to 3 are done (skeleton, Mars API client, society pages, events and blog):
 
 - Three language versions: `/sr/` (Serbian, Cyrillic), `/sr-latn/` (Serbian, Latin; generated from the Cyrillic text by transliteration, not translated separately) and `/en/`.
 - Society pages in all three languages: About (`o-drustvu/`), Telescopes (`teleskopi/`), Prices (`cene/`), Schedule (`raspored/`) and Contact (`kontakt/`). Opening hours and prices are edited by volunteers in Django admin; the Schedule, Prices and home pages are built from the same records.
+- Events (`dogadjaji/`): upcoming list with a filter by type (`?type=`: course, lecture, observation, astronomy weekend, general assembly, other), archive (`dogadjaji/arhiva/`) and an event page. Each event has a downloadable `.ics` file (`dogadjaji/<slug>.ics`) and an "Add to Google Calendar" link. The whole calendar can be subscribed to at `/<lang>/dogadjaji.ics`.
+- Blog (`blog/`): post list, tag pages (`blog/tag/<slug>/`), post page, and an RSS feed at `/<lang>/blog/rss.xml`.
+- `sitemap.xml` (static pages, events, posts) and `robots.txt`. By default `robots.txt` forbids all crawlers; see `SITE_ALLOW_INDEXING` below.
+- Rich-text editor in admin for event and post bodies (`django-prose-editor`); the HTML is sanitized with `nh3` before it is shown ([ADR 0007](docs/adr/0007-rich-text-prose-editor-nh3.md)). Not implemented: recurring events, preview.
 - Mars API client with contract tests (stage 1). There are no Mars pages yet: they come in stage 5.
 - Django admin at `/admin/`.
 - Health check at `/health`.
@@ -19,8 +23,6 @@ Planned, by stage (see [docs/PLAN.md](docs/PLAN.md)):
 
 | Feature | Stage |
 |---|---|
-| Events with `.ics` files and an "Add to Google Calendar" link | 3 |
-| Blog | 3 |
 | "Are we observing tonight?" forecast (7Timer, Open-Meteo) | 4 |
 | Mars today: rover photos from [Mars Rover API](https://github.com/Berezozol/mars-rover-api), a separate service by the same author | 5 |
 | Sky over Belgrade tonight (Skyfield) | 6 |
@@ -59,7 +61,13 @@ The text content moved from the old adrb.org lives in `content/*.json` (sources 
 docker compose -f docker-compose.dev.yml exec web python manage.py load_content
 ```
 
-The command loads `founders`, `telescopes`, `prices` and `schedule`. It works only on empty tables: if any target table already has records, it stops with an error and loads nothing, so edits made in admin are never overwritten. Everything is loaded in one transaction or not at all. It accepts only society models (a whitelist) and refuses a fixture with a non-empty `photo`. Pass fixture names to load only some, and `--path <dir>` to read from another folder.
+By default the command loads `founders`, `telescopes`, `prices`, `schedule`, `events` and `blog`. If the stage 2 content is already loaded, load only the new parts (a plain `load_content` would stop on the non-empty society tables):
+
+```bash
+docker compose -f docker-compose.dev.yml exec web python manage.py load_content events blog
+```
+
+It works only on empty tables: if any target table already has records, it stops with an error and loads nothing, so edits made in admin are never overwritten. Everything is loaded in one transaction or not at all. It accepts only society, event and blog models (a whitelist) and refuses a fixture with a non-empty `photo` or `cover`. Pass fixture names to load only some, and `--path <dir>` to read from another folder.
 
 Uploaded photos (people, telescopes) are served by Django at `/media/` only when `DEBUG` is on, which is the dev setup. EXIF metadata (GPS, camera model) is removed from photos on upload. In production Caddy serves `/media/`; checking this on the demo and backing up the media volume are planned for stage 7 ([ADR 0006](docs/adr/0006-photos-imagefield-media.md)).
 
@@ -122,6 +130,13 @@ docker compose up -d --build
 ```
 
 Open http://127.0.0.1:8180 (change the port with `ADRB_HTTP_PORT` in `.env`). Services: `web` (gunicorn), `db`, `scheduler`, `caddy`. Only Caddy publishes a port. `.env` is never committed.
+
+## Public address and indexing
+
+Two optional environment variables (see `.env.example`):
+
+- `SITE_URL`: origin of the public site, for example `https://adrb.example`, with no path and no trailing `/`. It is used for absolute addresses in canonical links, Open Graph, the sitemap and RSS. If empty, they are built from the request. A malformed value stops the site at start with `ImproperlyConfigured`.
+- `SITE_ALLOW_INDEXING`: `false` by default. While it is false, `robots.txt` says `Disallow: /` for everyone. When true, it allows crawling (except `/admin/`) and points to the sitemap. The demo holds texts copied from adrb.org, so leave it off there.
 
 ## Translations
 

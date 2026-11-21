@@ -15,7 +15,8 @@ argument-hint: "<founders|telescopes|prices|schedule|events|blog|all>"
 - переписать тексты по правилам `docs/CONTENT.md`; английский перевод — в поля `_en`;
 - выгрузить в `content/<раздел>.json` (формат `loaddata`), описать источник в `content/README.md`;
 - изображения — не переносить без разрешения общества: только список с пометкой «разрешение нужно»;
-- проверить загрузку на чистой БД командой `load_content` (только на пустые таблицы и только модели общества; один файл — позиционным именем, например `load_content telescopes`; другой каталог — `--path`): `docker compose -f docker-compose.dev.yml exec -T web python manage.py load_content`. Ручной `loaddata` не используем: он перезаписывает записи по pk.
+- проверить загрузку на чистой БД командой `load_content` (только на пустые таблицы и только модели из белого списка — `society.*`, `events.event`, `blog.post`, `blog.tag`; поля `photo`/`cover` в фикстурах пусты; один или несколько файлов — позиционными именами, например `load_content telescopes` или `load_content events blog`; другой каталог — `--path`): `docker compose -f docker-compose.dev.yml exec -T web python manage.py load_content`. На БД, где контент этапа 2 уже есть, — только новые файлы (`load_content events blog`). Ручной `loaddata` не используем: он перезаписывает записи по pk.
+- HTML тел записей и описаний событий — только теги белого списка санитайзера (ADR 0007); `loaddata` обходит `save()`, поэтому фикстура должна быть чистой сама.
 
 ## 3. Итог
 Сколько записей перенесено, что выброшено (дубли, спам-ссылки), вопросы к обществу — их тимлид добавляет в «Вопросы к обществу» в `docs/CONTENT.md`.
