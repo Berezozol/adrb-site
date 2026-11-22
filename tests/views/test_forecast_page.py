@@ -381,8 +381,16 @@ def test_home_s1_widget_texts_and_link_follow_the_language(client, s1, lang, hea
 @pytest.mark.parametrize(
     ("lang", "absent", "present"),
     [
-        ("sr", ["Прогноза за посматрање", "Forecast for observing"], None),
-        ("en", ["Observing forecast", "Forecast for observing"], "Mars today"),
+        (
+            "sr",
+            ["Прогноза за посматрање", "Forecast for observing", "Марс данас"],
+            "Небо над Београдом вечерас",
+        ),
+        (
+            "en",
+            ["Observing forecast", "Forecast for observing", "Mars today"],
+            "Sky over Belgrade tonight",
+        ),
     ],
 )
 def test_home_coming_soon_list_no_longer_mentions_the_forecast(client, s1, lang, absent, present):
@@ -782,6 +790,7 @@ def test_page_empty_state_still_has_title_and_description(client, lang):
 NAV = [
     "nav-home",
     "nav-forecast",
+    "nav-mars",
     "nav-events",
     "nav-blog",
     "nav-schedule",
@@ -793,6 +802,7 @@ NAV = [
 NAV_HREF = {
     "nav-home": "/{lang}/",
     "nav-forecast": "/{lang}/prognoza/",
+    "nav-mars": "/{lang}/mars/",
     "nav-events": "/{lang}/dogadjaji/",
     "nav-blog": "/{lang}/blog/",
     "nav-schedule": "/{lang}/raspored/",
@@ -804,7 +814,7 @@ NAV_HREF = {
 
 
 @pytest.mark.parametrize("lang", LANGS)
-def test_navigation_on_the_forecast_page_has_nine_links_and_marks_only_forecast(client, s1, lang):
+def test_navigation_on_the_forecast_page_has_ten_links_and_marks_only_forecast(client, s1, lang):
     header = fetch(client, PAGE, lang).one("site-header")
     ids = [n.get("data-testid") for n in header.descendants() if n.get("data-testid") in NAV]
     assert ids == NAV

@@ -16,6 +16,7 @@ GOOGLE_CALENDAR_PREFIX = "https://calendar.google.com/calendar/render?action=TEM
 FULL_NAV_TESTIDS = (
     "nav-home",
     "nav-forecast",
+    "nav-mars",
     "nav-events",
     "nav-blog",
     "nav-schedule",

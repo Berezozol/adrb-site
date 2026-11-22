@@ -72,6 +72,7 @@ PAGES = [
     ("about", "/{lang}/o-drustvu/", "About the society", "website"),
     ("contact", "/{lang}/kontakt/", "Contact", "website"),
     ("forecast", "/{lang}/prognoza/", "Observing forecast", "website"),
+    ("mars", "/{lang}/mars/", "Mars today", "website"),
     ("events", "/{lang}/dogadjaji/", "Events", "website"),
     ("archive", "/{lang}/dogadjaji/arhiva/", "Past events", "website"),
     ("event", "/{lang}/dogadjaji/" + REFERENCE_SLUG + "/", "Lecture: Mars", "website"),
@@ -492,6 +493,7 @@ def expected_paths() -> list[str]:
         "",
         *[f"{s}/" for s in SOCIETY_SLUGS],
         "prognoza/",
+        "mars/",
         "dogadjaji/",
         "dogadjaji/arhiva/",
         "blog/",
@@ -541,6 +543,11 @@ def test_sitemap_lastmod_of_events_and_posts_is_the_date_of_updated_at(client, s
             "blog/vidljiva-vest/",
         ):
             assert entries[f"{ORIGIN}/{lang}/{path}"]["lastmod"] == sitemap_data["stamp"], path
+
+
+def test_sitemap_lists_the_mars_page_in_three_languages(client):
+    locs = set(read_sitemap(client))
+    assert {f"{ORIGIN}/{lang}/mars/" for lang in LANGS} <= locs
 
 
 def test_sitemap_with_site_url_starts_every_address_with_that_origin(
@@ -673,6 +680,7 @@ def cyrillic_data():
 
 LATIN_PAGES = [
     "/sr-latn/",
+    "/sr-latn/mars/",
     "/sr-latn/dogadjaji/",
     "/sr-latn/dogadjaji/arhiva/",
     f"/sr-latn/dogadjaji/{REFERENCE_SLUG}/",

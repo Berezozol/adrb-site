@@ -1,4 +1,4 @@
-"""360 px layout: no horizontal scrolling on any page; the menu lists nine items."""
+"""360 px layout: no horizontal scrolling on any page; the menu lists ten items."""
 
 import pytest
 from playwright.sync_api import expect
@@ -12,6 +12,7 @@ from pages.events_pages import (
     HomeFeedsPage,
 )
 from pages.forecast_pages import ForecastPage, HomeForecastPage
+from pages.mars_pages import HomeMarsPage, MarsPage
 from pages.society_pages import NEW_PAGE_KEYS, SitePage
 
 MOBILE = {"width": 360, "height": 740}
@@ -50,11 +51,11 @@ def test_events_and_blog_pages_do_not_scroll_horizontally_at_360(
     assert site_page.scroll_width() <= 360
 
 
-def test_mobile_menu_opens_with_nine_items(page, events_blog_content):
+def test_mobile_menu_opens_with_ten_items(page, events_blog_content):
     page.set_viewport_size(MOBILE)
     site_page = EventsListPage(page).open("sr")
     site_page.open_menu()
-    assert len(FULL_NAV_TESTIDS) == 9
+    assert len(FULL_NAV_TESTIDS) == 10
     for testid in FULL_NAV_TESTIDS:
         expect(site_page.header.get_by_test_id(testid)).to_be_visible()
     expect(site_page.header.get_by_test_id("nav-events")).to_have_attribute("aria-current", "page")
@@ -94,3 +95,23 @@ def test_mobile_menu_on_the_forecast_page_marks_only_the_forecast(page, forecast
         expect(forecast.header.get_by_test_id(testid)).to_be_visible()
     expect(forecast.header.locator("[aria-current='page']")).to_have_count(1)
     expect(forecast.header.get_by_test_id("nav-forecast")).to_have_attribute("aria-current", "page")
+
+
+@pytest.mark.parametrize("lang", ["sr", "en"])
+@pytest.mark.parametrize("page_class", [HomeMarsPage, MarsPage], ids=["home", "mars"])
+def test_mars_pages_do_not_scroll_horizontally_at_360(page, mars_fresh, page_class, lang):
+    page.set_viewport_size(MOBILE)
+    site_page = page_class(page).open(lang)
+    for card in site_page.cards(4 if page_class is HomeMarsPage else 8):
+        card.expect_image_loaded()
+    assert page.evaluate("document.scrollingElement.scrollWidth") <= 360
+
+
+def test_mobile_menu_on_the_mars_page_marks_only_mars(page, mars_fresh):
+    page.set_viewport_size(MOBILE)
+    mars = MarsPage(page).open("sr")
+    mars.open_menu()
+    for testid in FULL_NAV_TESTIDS:
+        expect(mars.header.get_by_test_id(testid)).to_be_visible()
+    expect(mars.header.locator("[aria-current='page']")).to_have_count(1)
+    expect(mars.header.get_by_test_id("nav-mars")).to_have_attribute("aria-current", "page")

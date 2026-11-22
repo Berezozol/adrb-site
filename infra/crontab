@@ -1,6 +1,7 @@
 # supercronic schedule (cron format: 5 time fields + command, times in UTC).
 # Minutes are deliberately non-zero to stay out of the sources' peak load.
-# Open-Meteo: 24 requests a day; 7Timer: 8 requests a day (retries not counted).
+# Open-Meteo: 24 requests a day; 7Timer: 8 requests a day; Mars API: 16 requests a day (+ previews from MARS_IMAGE_HOSTS, <= 24 per run) (retries not counted).
 7 * * * *     python /app/manage.py refresh_openmeteo
 23 */3 * * *  python /app/manage.py refresh_7timer
-# Later stages add: refresh_mars (stage 5), refresh_sky (stage 6).
+41 */3 * * *  python /app/manage.py refresh_mars
+# Later stages add: refresh_sky (stage 6).

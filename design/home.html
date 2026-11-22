@@ -76,11 +76,7 @@ section.block{padding:var(--s6) 0 0}
 .event-card p{margin:0;color:var(--muted)}
 .event-card a.more{display:inline-flex;align-items:center;min-height:var(--tap)}
 /* mars-strip */
-.mars-strip ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
-.mars-strip figure{margin:0}
-.mars-strip .thumb{aspect-ratio:4/3;background:linear-gradient(160deg,var(--thumb),var(--surface-2));border:1px solid var(--border);border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.8rem}
-.mars-strip figcaption{font-size:.8rem;color:var(--muted);margin-top:var(--s1);line-height:1.35}
-.mars-strip .credit{display:block}
+/* mars-strip: see "Stage 5 additions" below (replaces the stage 1 .thumb placeholder) */
 /* sky-tonight */
 .sky-tonight dl{margin:0;display:grid;gap:var(--s3)}
 .sky-tonight dt{font-size:.85rem;color:var(--muted)}
@@ -114,7 +110,6 @@ table.price-table{width:100%;border-collapse:collapse;background:var(--surface);
   .home-hero{padding:var(--s8) 0}.home-hero h1{font-size:2.8rem}
   .grid.cols-2{grid-template-columns:1fr 1fr}
   .grid.cols-3{grid-template-columns:repeat(3,1fr)}
-  .mars-strip ul{grid-template-columns:repeat(4,1fr)}
   .sky-tonight dl{grid-template-columns:repeat(3,1fr)}
   .site-footer .cols{grid-template-columns:repeat(3,1fr)}
   .two-col{grid-template-columns:1fr 1fr}
@@ -310,6 +305,48 @@ main>.container{padding-top:var(--s5)}
 .forecast-disclaimer{margin:0;font-size:.9rem;color:var(--muted);max-width:42em}
 .forecast-more{margin:var(--s3) 0 0}
 .forecast-more a{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:600}
+
+/* ===== Stage 5 additions (mars) ===== */
+/* menu with 10 items: checked at 960 and 1280 px, one row at 960 with the stage 4 padding (s2) -- see README */
+/* mars-photo: one figure for the page (natural proportions) and the home strip (--compact: 4:3 cover) */
+.mars-photos{list-style:none;margin:0;padding:0;display:grid;gap:var(--s4);align-items:start}
+.mars-photo{margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden}
+.mars-photo-img{display:block;width:100%;height:auto;background:var(--surface-2);border-bottom:1px solid var(--border)}
+.mars-photo figcaption{display:flex;flex-direction:column;gap:var(--s1);padding:var(--s3) var(--s4) var(--s2);font-size:.9rem;color:var(--muted);line-height:1.4}
+.mars-photo figcaption p{margin:0}
+.mars-photo-title{color:var(--text);font-weight:700;font-size:1rem}
+.mars-photo-date{color:var(--gold);font-weight:700}
+.mars-photo .credit{overflow-wrap:anywhere}
+.mars-photo-links{display:flex;flex-wrap:wrap;gap:0 var(--s4);margin-top:var(--s1)!important}
+.mars-photo-links a{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:600}
+/* compact variant (home): 4:3 crop, shorter caption; 2 columns on 360 px, 4 from 720 px */
+.mars-strip .mars-photos{grid-template-columns:1fr 1fr;gap:var(--s3)}
+.mars-photo--compact .mars-photo-img{aspect-ratio:4/3;object-fit:cover}
+.mars-photo--compact figcaption{padding:var(--s2) var(--s3) var(--s1);font-size:.8rem}
+.mars-photo--compact .mars-photo-title{font-size:.9rem}
+/* freshness lines per rover + stale note (shared by the page and the home block) */
+.mars-freshness{margin-top:var(--s4)}
+.mars-updates{list-style:none;margin:0 0 var(--s3);padding:0;display:grid;gap:var(--s1);font-size:.9rem}
+.mars-updates li::before{content:"\2713\00a0";color:var(--ok);font-weight:700}
+.mars-updates li[data-state="stale"]{font-weight:600}
+.mars-updates li[data-state="stale"]::before{content:"\26A0\FE0E\00a0";color:var(--maybe)}
+.mars-updates li[data-state="missing"]{color:var(--muted)}
+.mars-updates li[data-state="missing"]::before{content:"\2013\00a0";color:var(--muted)}
+.mars-stale{margin:0 0 var(--s3);padding:var(--s3) var(--s4);border:2px solid var(--maybe);border-left-width:6px;border-radius:var(--r-md);background:var(--surface)}
+.mars-stale::before{content:"\26A0\FE0E\00a0";color:var(--maybe);font-weight:700}
+.mars-link{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:600}
+/* mars page */
+.mars-rover{padding-top:var(--s6)}
+.mars-rover:first-of-type{padding-top:var(--s5)}
+.mars-rover h2{margin-bottom:var(--s4)}
+.mars-about{max-width:42em}
+@media (min-width:720px){
+  .mars-photos{grid-template-columns:1fr 1fr}
+  .mars-strip .mars-photos{grid-template-columns:repeat(4,1fr)}
+}
+@media (min-width:960px){
+  .mars-rover .mars-photos{grid-template-columns:repeat(3,1fr)}
+}
 </style>
 <script>
 /* Макет: тема из localStorage до первой отрисовки. В шаблоне — в base.html. */
@@ -318,7 +355,7 @@ main>.container{padding-top:var(--s5)}
 </head>
 <body>
 <a class="skip" href="#main">Пређи на садржај</a>
-<div class="mock-banner" role="note">Макет: подаци су зашивени, није повезано са сајтом. Имена, датуми, цене и текстови су пример (нису сверени са друштвом). Вердикти, облачност, ветар и време ажурирања су условни пример (петак 27. и субота 28. новембар 2026).</div>
+<div class="mock-banner" role="note">Макет: подаци су зашивени, није повезано са сајтом. Имена, датуми, цене и текстови су пример (нису сверени са друштвом). Вердикти, облачност, ветар и време ажурирања су условни пример (петак 27. и субота 28. новембар 2026). Снимци Марса су графичке заменице, а солови, датуми и камере су примери.</div>
 <header class="site-header" data-testid="site-header">
   <div class="bar">
     <a class="brand" href="home.html" aria-label="АДРБ — почетна страна">АДРБ <small>Астрономско друштво „Руђер Бошковић“</small></a>
@@ -335,6 +372,7 @@ main>.container{padding-top:var(--s5)}
       <ul>
         <li><a href="home.html" data-testid="nav-home" aria-current="page">Почетна</a></li>
         <li><a href="forecast.html" data-testid="nav-forecast">Прогноза</a></li>
+        <li><a href="mars.html" data-testid="nav-mars">Марс</a></li>
         <li><a href="events.html" data-testid="nav-events">Догађаји</a></li>
         <li><a href="blog.html" data-testid="nav-blog">Блог</a></li>
         <li><a href="schedule.html" data-testid="nav-schedule">Распоред</a></li>
@@ -512,14 +550,66 @@ main>.container{padding-top:var(--s5)}
     </section>
 
     <section class="block mars-strip" aria-labelledby="mars-title" data-testid="mars-strip">
-      <h2 id="mars-title">Марс данас</h2>
-      <ul>
-        <li><figure><div class="thumb" role="img" aria-label="Место за снимак са Марса">снимак 1</div><figcaption>Сол 4123 · Mastcam <span class="credit">NASA/JPL-Caltech</span></figcaption></figure></li>
-        <li><figure><div class="thumb" role="img" aria-label="Место за снимак са Марса">снимак 2</div><figcaption>Сол 4123 · Navcam <span class="credit">NASA/JPL-Caltech</span></figcaption></figure></li>
-        <li><figure><div class="thumb" role="img" aria-label="Место за снимак са Марса">снимак 3</div><figcaption>Сол 4122 · Front Hazcam <span class="credit">NASA/JPL-Caltech</span></figcaption></figure></li>
-        <li><figure><div class="thumb" role="img" aria-label="Место за снимак са Марса">снимак 4</div><figcaption>Сол 4121 · Mastcam <span class="credit">NASA/JPL-Caltech</span></figcaption></figure></li>
+      <div class="section-head">
+        <h2 id="mars-title">Марс данас</h2>
+        <a class="mars-link" href="mars.html" data-testid="mars-link">Сви снимци са Марса</a>
+      </div>
+      <ul class="mars-photos">
+        <li>
+          <figure class="card mars-photo mars-photo--compact" data-testid="mars-photo" data-api-id="101" data-rover="perseverance" data-camera="SKYCAM">
+            <img class="mars-photo-img" data-testid="mars-photo-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3Crect width='800' height='600' fill='%23c9a58a'/%3E%3Cpath d='M0 378 L176 300 L328 360 L520 270 L800 390 V600 H0Z' fill='%238a5a44'/%3E%3Ccircle cx='616' cy='138' r='47' fill='%23e8d3c0'/%3E%3C/svg%3E" width="800" height="600" alt="Ровер Персеверанс, сол 2032, MEDA Skycam" loading="lazy" decoding="async">
+            <figcaption>
+              <p class="mars-photo-title"><span data-testid="mars-photo-rover">Персеверанс</span> · <span data-testid="mars-photo-sol">Сол 2032</span></p>
+              <p><time class="mars-photo-date" data-testid="mars-photo-date" datetime="2026-11-07T12:12:25+01:00">7. новембар 2026</time></p>
+              <p data-testid="mars-photo-camera">MEDA Skycam</p>
+              <p class="credit" data-testid="mars-photo-credit">Аутор снимка: NASA/JPL-Caltech/CAB</p>
+              <p class="mars-photo-links"><a href="#" data-testid="mars-photo-link">Снимак у Mars API</a></p>
+            </figcaption>
+          </figure>
+        </li>
+        <li>
+          <figure class="card mars-photo mars-photo--compact" data-testid="mars-photo" data-api-id="103" data-rover="perseverance" data-camera="SUPERCAM_RMI">
+            <img class="mars-photo-img" data-testid="mars-photo-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 776'%3E%3Crect width='800' height='776' fill='%23c9a58a'/%3E%3Cpath d='M0 488 L176 388 L328 465 L520 349 L800 504 V776 H0Z' fill='%237d4f3b'/%3E%3Ccircle cx='616' cy='178' r='47' fill='%23e8d3c0'/%3E%3C/svg%3E" width="800" height="776" alt="Ровер Персеверанс, сол 2031, SuperCam Remote Micro-Imager" loading="lazy" decoding="async">
+            <figcaption>
+              <p class="mars-photo-title"><span data-testid="mars-photo-rover">Персеверанс</span> · <span data-testid="mars-photo-sol">Сол 2031</span></p>
+              <p><time class="mars-photo-date" data-testid="mars-photo-date" datetime="2026-11-06T13:16:25+01:00">6. новембар 2026</time></p>
+              <p data-testid="mars-photo-camera">SuperCam Remote Micro-Imager</p>
+              <p class="credit" data-testid="mars-photo-credit">Аутор снимка: NASA/JPL-Caltech/LANL/CNES/IRAP</p>
+              <p class="mars-photo-links"><a href="#" data-testid="mars-photo-link">Снимак у Mars API</a></p>
+            </figcaption>
+          </figure>
+        </li>
+        <li>
+          <figure class="card mars-photo mars-photo--compact" data-testid="mars-photo" data-api-id="201" data-rover="curiosity" data-camera="NAV_RIGHT_B">
+            <img class="mars-photo-img" data-testid="mars-photo-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3Crect width='800' height='600' fill='%23a8a8a8'/%3E%3Cpath d='M0 378 L176 300 L328 360 L520 270 L800 390 V600 H0Z' fill='%236e6e6e'/%3E%3Ccircle cx='616' cy='138' r='47' fill='%23d6d6d6'/%3E%3C/svg%3E" width="800" height="600" alt="Ровер Кјуриосити, сол 5079, Navigation Camera - Right B" loading="lazy" decoding="async">
+            <figcaption>
+              <p class="mars-photo-title"><span data-testid="mars-photo-rover">Кјуриосити</span> · <span data-testid="mars-photo-sol">Сол 5079</span></p>
+              <p><time class="mars-photo-date" data-testid="mars-photo-date" datetime="2026-11-19T21:11:34+01:00">19. новембар 2026</time></p>
+              <p data-testid="mars-photo-camera">Navigation Camera - Right B</p>
+              <p class="credit" data-testid="mars-photo-credit">Аутор снимка: NASA/JPL-Caltech</p>
+              <p class="mars-photo-links"><a href="#" data-testid="mars-photo-link">Снимак у Mars API</a></p>
+            </figcaption>
+          </figure>
+        </li>
+        <li>
+          <figure class="card mars-photo mars-photo--compact" data-testid="mars-photo" data-api-id="203" data-rover="curiosity" data-camera="FHAZ_RIGHT_B">
+            <img class="mars-photo-img" data-testid="mars-photo-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 800'%3E%3Crect width='800' height='800' fill='%239c9c9c'/%3E%3Cpath d='M0 504 L176 400 L328 480 L520 360 L800 520 V800 H0Z' fill='%235f5f5f'/%3E%3Ccircle cx='616' cy='184' r='47' fill='%23cfcfcf'/%3E%3C/svg%3E" width="800" height="800" alt="Ровер Кјуриосити, сол 5079, Front Hazard Avoidance Camera - Right B" loading="lazy" decoding="async">
+            <figcaption>
+              <p class="mars-photo-title"><span data-testid="mars-photo-rover">Кјуриосити</span> · <span data-testid="mars-photo-sol">Сол 5079</span></p>
+              <p><time class="mars-photo-date" data-testid="mars-photo-date" datetime="2026-11-19T20:43:43+01:00">19. новембар 2026</time></p>
+              <p data-testid="mars-photo-camera">Front Hazard Avoidance Camera - Right B</p>
+              <p class="credit" data-testid="mars-photo-credit">Аутор снимка: NASA/JPL-Caltech</p>
+              <p class="mars-photo-links"><a href="#" data-testid="mars-photo-link">Снимак у Mars API</a></p>
+            </figcaption>
+          </figure>
+        </li>
       </ul>
-      <p class="updated">Ажурирано пре 3 сата · Mars API</p>
+      <div class="mars-freshness">
+        <ul class="mars-updates">
+          <li data-testid="mars-updated" data-rover="perseverance" data-state="fresh">Персеверанс: ажурирано пре 2 сата</li>
+          <li data-testid="mars-updated" data-rover="curiosity" data-state="fresh">Кјуриосити: ажурирано пре 2 сата</li>
+        </ul>
+      </div>
     </section>
 
     <aside class="mock-only" aria-label="Само за макет">
@@ -579,6 +669,62 @@ main>.container{padding-top:var(--s5)}
         </div>
         <div class="empty-state" data-testid="home-posts-empty">
           <p>Још нема записа.</p>
+        </div>
+      </section>
+      <p class="mock-label">Снимци застарели (Персеверанс старији од 9 сати): <code>mars-stale</code> и <code>data-state="stale"</code>; снимци остају (овде скраћено на 2 од 4)</p>
+      <section class="mars-strip" aria-labelledby="mars-title-s" data-testid="mars-strip">
+        <div class="section-head">
+          <h2 id="mars-title-s">Марс данас</h2>
+          <a class="mars-link" href="mars.html" data-testid="mars-link">Сви снимци са Марса</a>
+        </div>
+        <ul class="mars-photos">
+          <li>
+            <figure class="card mars-photo mars-photo--compact" data-testid="mars-photo" data-api-id="101" data-rover="perseverance" data-camera="SKYCAM">
+              <img class="mars-photo-img" data-testid="mars-photo-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3Crect width='800' height='600' fill='%23c9a58a'/%3E%3Cpath d='M0 378 L176 300 L328 360 L520 270 L800 390 V600 H0Z' fill='%238a5a44'/%3E%3Ccircle cx='616' cy='138' r='47' fill='%23e8d3c0'/%3E%3C/svg%3E" width="800" height="600" alt="Ровер Персеверанс, сол 2032, MEDA Skycam" loading="lazy" decoding="async">
+              <figcaption>
+                <p class="mars-photo-title"><span data-testid="mars-photo-rover">Персеверанс</span> · <span data-testid="mars-photo-sol">Сол 2032</span></p>
+                <p><time class="mars-photo-date" data-testid="mars-photo-date" datetime="2026-11-07T12:12:25+01:00">7. новембар 2026</time></p>
+                <p data-testid="mars-photo-camera">MEDA Skycam</p>
+                <p class="credit" data-testid="mars-photo-credit">Аутор снимка: NASA/JPL-Caltech/CAB</p>
+                <p class="mars-photo-links"><a href="#" data-testid="mars-photo-link">Снимак у Mars API</a></p>
+              </figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="card mars-photo mars-photo--compact" data-testid="mars-photo" data-api-id="201" data-rover="curiosity" data-camera="NAV_RIGHT_B">
+              <img class="mars-photo-img" data-testid="mars-photo-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3Crect width='800' height='600' fill='%23a8a8a8'/%3E%3Cpath d='M0 378 L176 300 L328 360 L520 270 L800 390 V600 H0Z' fill='%236e6e6e'/%3E%3Ccircle cx='616' cy='138' r='47' fill='%23d6d6d6'/%3E%3C/svg%3E" width="800" height="600" alt="Ровер Кјуриосити, сол 5079, Navigation Camera - Right B" loading="lazy" decoding="async">
+              <figcaption>
+                <p class="mars-photo-title"><span data-testid="mars-photo-rover">Кјуриосити</span> · <span data-testid="mars-photo-sol">Сол 5079</span></p>
+                <p><time class="mars-photo-date" data-testid="mars-photo-date" datetime="2026-11-19T21:11:34+01:00">19. новембар 2026</time></p>
+                <p data-testid="mars-photo-camera">Navigation Camera - Right B</p>
+                <p class="credit" data-testid="mars-photo-credit">Аутор снимка: NASA/JPL-Caltech</p>
+                <p class="mars-photo-links"><a href="#" data-testid="mars-photo-link">Снимак у Mars API</a></p>
+              </figcaption>
+            </figure>
+          </li>
+        </ul>
+        <div class="mars-freshness">
+          <p class="mars-stale" data-testid="mars-stale">Снимци се већ неко време нису ажурирали.</p>
+          <ul class="mars-updates">
+            <li data-testid="mars-updated" data-rover="perseverance" data-state="stale">Персеверанс: ажурирано пре 12 сати</li>
+            <li data-testid="mars-updated" data-rover="curiosity" data-state="fresh">Кјуриосити: ажурирано пре 2 сата</li>
+          </ul>
+        </div>
+      </section>
+      <p class="mock-label">Нема снимака (кеш празан): <code>mars-empty</code>; наслов, веза и редови <code>data-state="missing"</code> остају</p>
+      <section class="mars-strip" aria-labelledby="mars-title-e" data-testid="mars-strip">
+        <div class="section-head">
+          <h2 id="mars-title-e">Марс данас</h2>
+          <a class="mars-link" href="mars.html" data-testid="mars-link">Сви снимци са Марса</a>
+        </div>
+        <div class="empty-state" data-testid="mars-empty">
+          <p>Снимци са Марса тренутно нису доступни.</p>
+        </div>
+        <div class="mars-freshness">
+          <ul class="mars-updates">
+            <li data-testid="mars-updated" data-rover="perseverance" data-state="missing">Персеверанс: још нема снимака</li>
+            <li data-testid="mars-updated" data-rover="curiosity" data-state="missing">Кјуриосити: још нема снимака</li>
+          </ul>
         </div>
       </section>
     </aside>

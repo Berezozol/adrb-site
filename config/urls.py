@@ -31,6 +31,7 @@ urlpatterns += i18n_patterns(
     path("", include("apps.events.urls")),
     path("", include("apps.blog.urls")),
     path("", include("apps.sky.urls")),
+    path("", include("apps.mars.urls")),
     prefix_default_language=True,
 )
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: adrb\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 01:49+0100\n"
+"POT-Creation-Date: 2026-11-22 11:21+0100\n"
 "PO-Revision-Date: 2026-11-21 00:30+0100\n"
 "Last-Translator: ADRB\n"
 "Language-Team: ADRB\n"
@@ -30,7 +30,7 @@ msgstr "Видљиво на сајту"
 #: templates/base.html:18 templates/blog/detail.html:16
 #: templates/blog/list.html:3 templates/blog/list.html:5
 #: templates/blog/list.html:10 templates/blog/tag.html:11
-#: templates/components/site_header.html:14
+#: templates/components/site_header.html:15
 msgid "Blog"
 msgstr "Блог"
 
@@ -540,7 +540,7 @@ msgid "Service information"
 msgstr "Сервисни подаци"
 
 #: apps/events/apps.py:8 apps/events/models.py:143
-#: templates/components/site_header.html:13 templates/events/archive.html:11
+#: templates/components/site_header.html:14 templates/events/archive.html:11
 #: templates/events/detail.html:15 templates/events/list.html:3
 #: templates/events/list.html:5 templates/events/list.html:10
 msgid "Events"
@@ -666,6 +666,137 @@ msgstr "Сви"
 msgid "ADRB events"
 msgstr "АДРБ — догађаји"
 
+#: apps/mars/admin.py:50 apps/mars/models.py:47
+msgid "Preview"
+msgstr "Преглед"
+
+#: apps/mars/admin.py:56
+msgid "Has preview"
+msgstr "Има преглед"
+
+#: apps/mars/apps.py:8 templates/components/site_header.html:13
+msgid "Mars"
+msgstr "Марс"
+
+#: apps/mars/models.py:17
+msgid "Perseverance"
+msgstr "Персеверанс"
+
+#: apps/mars/models.py:18
+msgid "Curiosity"
+msgstr "Кјуриосити"
+
+#: apps/mars/models.py:31
+msgid "API id"
+msgstr "API ознака"
+
+#: apps/mars/models.py:32
+msgid "Rover"
+msgstr "Ровер"
+
+#: apps/mars/models.py:33
+msgid "Sol"
+msgstr "Сол"
+
+#: apps/mars/models.py:34
+msgid "Earth date"
+msgstr "Датум на Земљи"
+
+#: apps/mars/models.py:35
+msgid "Taken at"
+msgstr "Снимљено"
+
+#: apps/mars/models.py:35
+msgid "Time of the shot (UTC)."
+msgstr "Време снимања (UTC)."
+
+#: apps/mars/models.py:36
+msgid "Camera code"
+msgstr "Шифра камере"
+
+#: apps/mars/models.py:37
+msgid "Camera"
+msgstr "Камера"
+
+#: apps/mars/models.py:38
+msgid "Credit"
+msgstr "Аутор снимка"
+
+#: apps/mars/models.py:40
+msgid "Preview source"
+msgstr "Извор прегледа"
+
+#: apps/mars/models.py:42
+msgid "Address the preview is downloaded from."
+msgstr "Адреса са које се преузима преглед."
+
+#: apps/mars/models.py:44
+msgid "Full image"
+msgstr "Пуна слика"
+
+#: apps/mars/models.py:45
+msgid "Source page"
+msgstr "Страница извора"
+
+#: apps/mars/models.py:49
+msgid "Preview width"
+msgstr "Ширина прегледа"
+
+#: apps/mars/models.py:50
+msgid "Preview height"
+msgstr "Висина прегледа"
+
+#: apps/mars/models.py:52
+msgid "Hidden"
+msgstr "Сакривено"
+
+#: apps/mars/models.py:54
+msgid ""
+"A hidden photo is not shown on the site and its preview is not downloaded."
+msgstr "Сакривен снимак се не приказује на сајту и његов преглед се не преузима."
+
+#: apps/mars/models.py:57 apps/sky/models.py:24
+msgid "Fetched at"
+msgstr "Преузето"
+
+#: apps/mars/models.py:57
+msgid "The last successful response that contained the photo (UTC)."
+msgstr "Последњи успешан одговор који је садржао снимак (UTC)."
+
+#: apps/mars/models.py:61
+msgid "Mars photo"
+msgstr "Снимак са Марса"
+
+#: apps/mars/models.py:62
+msgid "Mars photos"
+msgstr "Снимци са Марса"
+
+#: apps/mars/services.py:424
+#, python-format
+msgid "%(rover)s: no photos yet"
+msgstr "%(rover)s: још нема снимака"
+
+#: apps/mars/services.py:428
+#, python-format
+msgid "%(rover)s: updated %(age)s ago"
+msgstr "%(rover)s: ажурирано пре %(age)s"
+
+#: apps/mars/services.py:448
+#, python-format
+msgid "Sol %(sol)s"
+msgstr "Сол %(sol)s"
+
+#: apps/mars/services.py:458
+#, python-format
+msgid "%(rover)s rover, sol %(sol)s, %(camera)s"
+msgstr "Ровер %(rover)s, сол %(sol)s, %(camera)s"
+
+#: apps/mars/views.py:11
+msgid ""
+"Fresh raw photos from the Perseverance and Curiosity rovers on Mars: the "
+"latest frame from each camera, with sol, date and credit."
+msgstr "Свежи сирови снимци ровера Персеверанс и Кјуриосити са Марса: најновији кадар сваке камере, са солом, датумом и ауторством."
+
 #: apps/sky/admin.py:25
 msgid "Points"
 msgstr "Тачке"
@@ -782,10 +913,6 @@ msgstr "просечна"
 msgctxt "transparency"
 msgid "poor"
 msgstr "лоша"
-
-#: apps/sky/models.py:24
-msgid "Fetched at"
-msgstr "Преузето"
 
 #: apps/sky/models.py:24
 msgid "Time of the last successful fetch or confirmation (UTC)."
@@ -1075,7 +1202,7 @@ msgstr "Приказује се с ознаком на страници Теле
 msgid "Telescope"
 msgstr "Телескоп"
 
-#: apps/society/models.py:199 templates/components/site_header.html:17
+#: apps/society/models.py:199 templates/components/site_header.html:18
 #: templates/society/telescopes.html:3 templates/society/telescopes.html:5
 #: templates/society/telescopes.html:9
 msgid "Telescopes"
@@ -1126,7 +1253,7 @@ msgstr "Последњи дан важења цене."
 msgid "Price"
 msgstr "Цена"
 
-#: apps/society/models.py:245 templates/components/site_header.html:16
+#: apps/society/models.py:245 templates/components/site_header.html:17
 #: templates/society/prices.html:3 templates/society/prices.html:5
 #: templates/society/prices.html:9 templates/society/schedule.html:36
 msgid "Prices"
@@ -1238,7 +1365,7 @@ msgstr "субота"
 msgid "Sunday"
 msgstr "недеља"
 
-#: config/settings/base.py:198 config/settings/base.py:199
+#: config/settings/base.py:209 config/settings/base.py:210
 msgid "ADRB administration"
 msgstr "Администрација АДРБ"
 
@@ -1311,7 +1438,7 @@ msgid "Next"
 msgstr "Следећа"
 
 #: templates/components/site_footer.html:9
-#: templates/components/site_header.html:19 templates/home.html:18
+#: templates/components/site_header.html:20 templates/home.html:18
 #: templates/society/contact.html:3 templates/society/contact.html:5
 #: templates/society/contact.html:9
 msgid "Contact"
@@ -1345,12 +1472,12 @@ msgstr "Почетна"
 msgid "Forecast"
 msgstr "Прогноза"
 
-#: templates/components/site_header.html:15 templates/society/schedule.html:3
+#: templates/components/site_header.html:16 templates/society/schedule.html:3
 #: templates/society/schedule.html:5 templates/society/schedule.html:9
 msgid "Schedule"
 msgstr "Распоред"
 
-#: templates/components/site_header.html:18 templates/society/about.html:3
+#: templates/components/site_header.html:19 templates/society/about.html:3
 #: templates/society/about.html:5 templates/society/about.html:9
 msgid "About the society"
 msgstr "О друштву"
@@ -1464,17 +1591,53 @@ msgstr "Контакт подаци и мапа"
 msgid "Full schedule"
 msgstr "Цео распоред"
 
-#: templates/home.html:37
+#: templates/home.html:38
 msgid "Coming soon"
 msgstr "Ускоро"
-
-#: templates/home.html:39
-msgid "Mars today"
-msgstr "Марс данас"
 
 #: templates/home.html:40
 msgid "Sky over Belgrade tonight"
 msgstr "Небо над Београдом вечерас"
+
+#: templates/mars/_freshness.html:2
+msgid "The photos have not been updated for a while."
+msgstr "Снимци се већ неко време нису ажурирали."
+
+#: templates/mars/_home_mars.html:3 templates/mars/today.html:3
+#: templates/mars/today.html:5 templates/mars/today.html:10
+msgid "Mars today"
+msgstr "Марс данас"
+
+#: templates/mars/_home_mars.html:4
+msgid "All photos from Mars"
+msgstr "Сви снимци са Марса"
+
+#: templates/mars/_home_mars.html:8 templates/mars/today.html:16
+msgid "Mars photos are not available at the moment."
+msgstr "Снимци са Марса тренутно нису доступни."
+
+#: templates/mars/_photo.html:7
+#, python-format
+msgid "Credit: %(credit)s"
+msgstr "Аутор снимка: %(credit)s"
+
+#: templates/mars/_photo.html:8
+msgid "Photo in Mars API"
+msgstr "Снимак у Mars API"
+
+#: templates/mars/_photo.html:8
+msgid "On the NASA website"
+msgstr "На сајту NASA"
+
+#: templates/mars/today.html:11
+msgid ""
+"Raw photos from the Perseverance and Curiosity rovers as NASA publishes "
+"them: the newest frame from each camera. Updated every three hours."
+msgstr "Сирови снимци ровера Персеверанс и Кјуриосити онако како их NASA објављује: најновији кадар сваке камере. Ажурира се свака три сата."
+
+#: templates/mars/today.html:29
+msgid "No photos from this rover yet."
+msgstr "Још нема снимака овог ровера."
 
 #: templates/sky/_home_forecast.html:2
 msgid "Are we observing?"
@@ -1576,7 +1739,9 @@ msgstr "Подаци Open-Meteo.com су под лиценцом CC BY 4.0."
 msgid ""
 "The verdict uses values averaged over the observing window; 7Timer codes are "
 "converted to percent."
-msgstr "Вердикт користи вредности усредњене за период посматрања; 7Timer кодови се претварају у проценте."
+msgstr ""
+"Вердикт користи вредности усредњене за период посматрања; 7Timer кодови се "
+"претварају у проценте."
 
 #: templates/sky/_sources.html:14
 msgid ""

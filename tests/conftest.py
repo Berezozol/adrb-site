@@ -101,3 +101,31 @@ def no_sleep(monkeypatch):
     import time
 
     monkeypatch.setattr(time, "sleep", lambda seconds: None)
+
+
+# --- Stage 5: Mars today -----------------------------------------------------------------------
+# Sunday 2026-11-22 12:00 Belgrade (= 11:00Z); the photos of the set M1 were fetched 2 h before.
+MARS_NOW = datetime(2026, 11, 22, 12, 0, tzinfo=BELGRADE)
+
+
+@pytest.fixture
+def freeze_mars_now():
+    """Freeze the clock at MARS_NOW: 2026-11-22 12:00 Europe/Belgrade (= 11:00Z)."""
+    with time_machine.travel(MARS_NOW, tick=False):
+        yield MARS_NOW
+
+
+@pytest.fixture
+def isolated_media(settings):
+    """A fresh in-memory media storage for one test (preview files never leak between tests).
+
+    Re-assigning STORAGES makes Django's `setting_changed` handler drop the cached storage objects,
+    so the next access builds a new, empty `InMemoryStorage`; the real `media/` is never touched.
+    """
+    settings.STORAGES = {**settings.STORAGES}
+
+
+@pytest.fixture
+def mars_public_url_unset(settings):
+    """The links 'photo in Mars API' are built from MARS_API_BASE_URL (https://mars-api.test)."""
+    settings.MARS_API_PUBLIC_URL = ""

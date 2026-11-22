@@ -478,3 +478,98 @@ def forecast_state(request, site_settings) -> str:
     else:
         assert state == "empty", state
     return state
+
+
+# --- stage 5: Mars photos (spec 6.8; rows by ORM, preview files served by page.route) ---------
+
+
+def jpeg_bytes(size: tuple[int, int] = (800, 600)) -> bytes:
+    """A small flat-colour JPEG generated in memory (about 5 KB at 800x600)."""
+    import io
+
+    from PIL import Image
+
+    buffer = io.BytesIO()
+    Image.new("RGB", size, (170, 90, 60)).save(buffer, format="JPEG", quality=60)
+    return buffer.getvalue()
+
+
+def _serve_mars_previews(page) -> None:
+    """``live_server`` does not serve media (and tests use an in-memory storage): answer here."""
+    body = jpeg_bytes()
+    page.route(
+        "**/media/mars/**",
+        lambda route: route.fulfill(status=200, content_type="image/jpeg", body=body),
+    )
+
+
+def _seed_mars(*, age_hours: float, failed: bool = False) -> None:
+    """The set M1 without frame 106; ``fetched_at`` of every row is ``now - age_hours``."""
+    from datetime import UTC, timedelta
+
+    from scenario_data.mars_set import M1_ROWS
+
+    from apps.core.models import SourceStatus
+    from apps.mars.models import MarsPhoto
+
+    now = datetime.now(UTC)
+    fetched_at = now - timedelta(hours=age_hours)
+    for api_id, rover, sol, taken_at, code, name, credit, hidden, has_preview in M1_ROWS:
+        MarsPhoto.objects.create(
+            api_id=api_id,
+            rover=rover,
+            sol=sol,
+            earth_date=taken_at.date(),
+            taken_at=taken_at,
+            camera_code=code,
+            camera_name=name,
+            credit=credit,
+            image_url=f"https://mars.nasa.gov/img/{api_id}_800.jpg",
+            full_image_url=f"https://mars.nasa.gov/img/{api_id}.png",
+            source_link=f"https://mars.nasa.gov/raw/{api_id}" if api_id != 103 else "",
+            preview=f"mars/{rover}/{api_id}.jpg" if has_preview else "",
+            preview_width=800 if has_preview else None,
+            preview_height=600 if has_preview else None,
+            is_hidden=hidden,
+            fetched_at=fetched_at,
+        )
+    if failed:
+        SourceStatus.objects.create(
+            source="mars",
+            expected_interval=timedelta(hours=3),
+            last_attempt_at=now - timedelta(minutes=5),
+            last_success_at=fetched_at,
+            last_error_at=now - timedelta(minutes=5),
+            last_error=(
+                "MarsApiUnavailable: perseverance: Mars API returned HTTP 503 (db_unavailable)"
+            ),
+            consecutive_failures=4,
+        )
+
+
+@pytest.fixture
+def mars_fresh(site_settings, page) -> None:
+    """Scenario 7: M1, fetched 30 minutes ago."""
+    _serve_mars_previews(page)
+    _seed_mars(age_hours=0.5)
+
+
+@pytest.fixture
+def mars_stale(site_settings, page) -> None:
+    """Scenario 8, variant A: M1 fetched 12 hours ago; the latest refresh failed with a 503."""
+    _serve_mars_previews(page)
+    _seed_mars(age_hours=12, failed=True)
+
+
+@pytest.fixture
+def mars_state(request, site_settings, page) -> str:
+    """``fresh`` | ``stale`` | ``empty`` (no rows, scenario 8 variant B); use indirectly."""
+    state = request.param
+    _serve_mars_previews(page)
+    if state == "fresh":
+        _seed_mars(age_hours=0.5)
+    elif state == "stale":
+        _seed_mars(age_hours=12, failed=True)
+    else:
+        assert state == "empty", state
+    return state

@@ -5,9 +5,11 @@ This module is the only place that knows the wire format of the Mars API.
 
 from __future__ import annotations
 
+import json
 import logging
 import re
-from collections.abc import Mapping
+import time
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from types import TracebackType
@@ -28,6 +30,10 @@ logger = logging.getLogger(__name__)
 
 ROVERS: tuple[str, ...] = ("perseverance", "curiosity")
 DEFAULT_PER_PAGE = 50
+# A response body larger than this is a contract violation (the real one is about 60 KB).
+MAX_RESPONSE_BYTES = 2_000_000
+# Total time of one attempt (headers and body together); httpx timeouts are per read.
+ATTEMPT_DEADLINE_SECONDS = 60.0
 _MAX_PER_PAGE = 100
 _RETRYABLE_STATUSES = frozenset({500, 502, 503, 504})
 _EARTH_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -240,10 +246,10 @@ def _parse_page(payload: object) -> MarsApiPhotoPage:
     )
 
 
-def _error_code(response: httpx.Response) -> str | None:
+def _error_code(raw: bytes) -> str | None:
     """Take error.code from a {"error": {"code": ...}} body; None if the body is not that."""
     try:
-        body = response.json()
+        body = json.loads(raw)
     except ValueError:
         return None
     if isinstance(body, dict):
@@ -251,6 +257,40 @@ def _error_code(response: httpx.Response) -> str | None:
         if isinstance(error, dict) and isinstance(error.get("code"), str):
             return str(error["code"])
     return None
+
+
+def photo_page_url(base_url: str, photo_id: int) -> str:
+    """Address of the photo page in the Mars API: ``<base>/photos/<id>``."""
+    return f"{base_url.rstrip('/')}/photos/{photo_id}"
+
+
+def _too_slow() -> MarsApiUnavailable:
+    error = MarsApiUnavailable(
+        f"Mars API response is too slow (over {ATTEMPT_DEADLINE_SECONDS:.0f} s)"
+    )
+    error.retryable = True
+    return error
+
+
+def _read_limited(response: httpx.Response, clock: Callable[[], float], deadline: float) -> bytes:
+    """Read the body of a response, refusing more than MAX_RESPONSE_BYTES or too slow a read."""
+    declared = response.headers.get("Content-Length", "")
+    if declared.isascii() and declared.isdigit() and int(declared) > MAX_RESPONSE_BYTES:
+        raise MarsApiContractError(
+            f"response is larger than {MAX_RESPONSE_BYTES} bytes", status=response.status_code
+        )
+    chunks: list[bytes] = []
+    size = 0
+    for chunk in response.iter_bytes():
+        size += len(chunk)
+        if size > MAX_RESPONSE_BYTES:
+            raise MarsApiContractError(
+                f"response is larger than {MAX_RESPONSE_BYTES} bytes", status=response.status_code
+            )
+        if clock() >= deadline:
+            raise _too_slow()
+        chunks.append(chunk)
+    return b"".join(chunks)
 
 
 def _retry_after(response: httpx.Response) -> int | None:
@@ -277,7 +317,13 @@ class MarsApiClient:
         connect_timeout: float = 5.0,
         max_attempts: int = 3,
         backoff_seconds: float = 2.0,
+        clock: Callable[[], float] = time.monotonic,
+        deadline: float = ATTEMPT_DEADLINE_SECONDS,
     ) -> None:
+        self._clock = clock
+        self._attempt_deadline = deadline
+        self._timeout = timeout
+        self._connect_timeout = connect_timeout
         self._base_url = base_url.rstrip("/")
         self._max_attempts = max_attempts
         self._backoff_seconds = backoff_seconds
@@ -307,7 +353,7 @@ class MarsApiClient:
         return _parse_page(payload)
 
     def photo_page_url(self, photo_id: int) -> str:
-        return f"{self._base_url}/photos/{photo_id}"
+        return photo_page_url(self._base_url, photo_id)
 
     def _get_json(self, path: str, params: dict[str, str | int]) -> object:
         """GET; returns decoded JSON of a 200, raises MarsApiError otherwise.
@@ -332,8 +378,20 @@ class MarsApiClient:
         logger.warning("Mars API attempt %d failed, retrying: %s", state.attempt_number, error)
 
     def _get_json_once(self, path: str, params: dict[str, str | int]) -> object:
+        deadline = self._clock() + self._attempt_deadline
+        timeout = httpx.Timeout(
+            min(self._timeout, self._attempt_deadline),
+            connect=min(self._connect_timeout, self._attempt_deadline),
+        )
         try:
-            response = self._http.get(f"{self._base_url}{path}", params=params)
+            with self._http.stream(
+                "GET", f"{self._base_url}{path}", params=params, timeout=timeout
+            ) as response:
+                status = response.status_code
+                if self._clock() >= deadline:
+                    raise _too_slow()
+                body = _read_limited(response, self._clock, deadline)
+                retry_after = _retry_after(response)
         except (httpx.UnsupportedProtocol, httpx.InvalidURL) as exc:
             # A broken base URL is a configuration error; retrying cannot help.
             raise MarsApiRequestError(f"Mars API URL is invalid: {exc}") from exc
@@ -346,14 +404,13 @@ class MarsApiClient:
         except httpx.HTTPError as exc:
             raise MarsApiRequestError(f"Mars API request failed: {exc!r}") from exc
 
-        status = response.status_code
         if status == 200:
             try:
-                return response.json()
+                return json.loads(body)
             except ValueError:
                 raise _contract("response body is not JSON") from None
 
-        code = _error_code(response)
+        code = _error_code(body)
         message = f"Mars API returned HTTP {status}" + (f" ({code})" if code else "")
         if 500 <= status < 600:
             error = MarsApiUnavailable(message, status=status, code=code)
@@ -361,9 +418,7 @@ class MarsApiClient:
             error.retryable = status in _RETRYABLE_STATUSES
             raise error
         if status == 429:
-            raise MarsApiRateLimited(
-                message, status=status, code=code, retry_after=_retry_after(response)
-            )
+            raise MarsApiRateLimited(message, status=status, code=code, retry_after=retry_after)
         if 300 <= status < 500:
             raise MarsApiRequestError(message, status=status, code=code)
         # Unexpected 1xx or 2xx other than 200: not what the contract describes, no retry.

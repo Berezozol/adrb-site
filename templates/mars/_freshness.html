@@ -1,0 +1,8 @@
+{% load i18n %}<div class="mars-freshness">
+  {% if has_stale %}<p class="mars-stale" data-testid="mars-stale">{% translate "The photos have not been updated for a while." %}</p>{% endif %}
+  <ul class="mars-updates">
+    {% if rovers %}{% for item in rovers %}<li data-testid="mars-updated" data-rover="{{ item.freshness.rover }}" data-state="{{ item.freshness.state }}">{{ item.freshness.text }}</li>
+    {% endfor %}{% else %}{% for item in freshness %}<li data-testid="mars-updated" data-rover="{{ item.rover }}" data-state="{{ item.state }}">{{ item.text }}</li>
+    {% endfor %}{% endif %}
+  </ul>
+</div>

@@ -11,6 +11,7 @@ from pages.events_pages import (
     HomeFeedsPage,
 )
 from pages.forecast_pages import ForecastPage, HomeForecastPage
+from pages.mars_pages import HomeMarsPage, MarsPage
 from pages.society_pages import PAGE_SPECS, SitePage
 
 WIDTHS = {"mobile-360": (360, 740), "desktop-1280": (1280, 800)}
@@ -117,4 +118,24 @@ def test_forecast_pages_have_no_serious_a11y_violations(
         expect(site_page.empty).to_be_visible()
     else:
         expect(site_page.day_cards).to_have_count(2)
+    assert_no_serious_a11y_violations()
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+@pytest.mark.parametrize("size", WIDTHS.values(), ids=WIDTHS.keys())
+@pytest.mark.parametrize("lang", ["sr", "en"])
+@pytest.mark.parametrize("page_class", [HomeMarsPage, MarsPage], ids=["home", "mars"])
+@pytest.mark.parametrize("mars_state", ["fresh", "stale", "empty"], indirect=True)
+def test_mars_pages_have_no_serious_a11y_violations(
+    page, mars_state, assert_no_serious_a11y_violations, page_class, lang, size, scheme
+):
+    """Mars page and home strip: with photos, with an old cache, with nothing cached."""
+    page.set_viewport_size({"width": size[0], "height": size[1]})
+    page.emulate_media(color_scheme=scheme)
+    site_page = page_class(page).open(lang)
+    if mars_state == "empty":
+        expect(site_page.empty).to_be_visible()
+    else:
+        for card in site_page.cards(4 if page_class is HomeMarsPage else 8):
+            card.expect_image_loaded()
     assert_no_serious_a11y_violations()

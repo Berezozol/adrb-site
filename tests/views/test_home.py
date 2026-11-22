@@ -325,14 +325,14 @@ def test_home_coming_soon_list_no_longer_mentions_events_and_blog(client, lang, 
         assert word not in soon.text
 
 
-# --- Stage 4: the forecast moved out of the coming-soon list (AC-24) ---------------------------
+# --- Stage 4: the forecast and stage 5: Mars moved out of the coming-soon list -----------------
 
 
 @pytest.mark.parametrize(
     ("lang", "forbidden", "kept"),
     [
-        ("sr", ["Прогноза за посматрање", "Forecast for observing"], None),
-        ("en", ["Observing forecast", "Forecast for observing"], "Mars today"),
+        ("sr", ["Прогноза за посматрање", "Forecast for observing"], "Небо над Београдом вечерас"),
+        ("en", ["Observing forecast", "Forecast for observing"], "Sky over Belgrade tonight"),
     ],
 )
 def test_home_coming_soon_list_no_longer_mentions_the_forecast(client, lang, forbidden, kept):
@@ -351,3 +351,24 @@ def test_home_without_forecast_data_shows_the_empty_notice_and_links_to_sources(
     root = _stage3_home(client, "en")
     assert root.one("forecast-empty").text == "The forecast is not available right now."
     assert href_of(root.one("source-link-open-meteo")) == "https://open-meteo.com/"
+
+
+@pytest.mark.parametrize(
+    ("lang", "mars", "kept"),
+    [
+        ("sr", "Марс данас", "Небо над Београдом вечерас"),
+        ("en", "Mars today", "Sky over Belgrade tonight"),
+    ],
+)
+def test_home_coming_soon_list_no_longer_mentions_mars_today(client, lang, mars, kept):
+    from tests.html_helpers import find_by_id
+
+    soon = find_by_id(_stage3_home(client, lang), "soon")
+    assert mars not in soon.text
+    assert kept in soon.text
+
+
+def test_home_without_mars_photos_shows_the_empty_notice_and_no_photo_cards(client):
+    root = _stage3_home(client, "en")
+    assert root.one("mars-empty").text == "Mars photos are not available at the moment."
+    assert root.find_all("mars-photo") == []

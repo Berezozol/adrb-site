@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: adrb\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 01:49+0100\n"
+"POT-Creation-Date: 2026-11-22 11:21+0100\n"
 "PO-Revision-Date: 2026-11-21 00:30+0100\n"
 "Last-Translator: ADRB\n"
 "Language-Team: ADRB\n"
@@ -29,7 +29,7 @@ msgstr ""
 #: templates/base.html:18 templates/blog/detail.html:16
 #: templates/blog/list.html:3 templates/blog/list.html:5
 #: templates/blog/list.html:10 templates/blog/tag.html:11
-#: templates/components/site_header.html:14
+#: templates/components/site_header.html:15
 msgid "Blog"
 msgstr ""
 
@@ -531,7 +531,7 @@ msgid "Service information"
 msgstr ""
 
 #: apps/events/apps.py:8 apps/events/models.py:143
-#: templates/components/site_header.html:13 templates/events/archive.html:11
+#: templates/components/site_header.html:14 templates/events/archive.html:11
 #: templates/events/detail.html:15 templates/events/list.html:3
 #: templates/events/list.html:5 templates/events/list.html:10
 msgid "Events"
@@ -655,6 +655,137 @@ msgstr ""
 msgid "ADRB events"
 msgstr ""
 
+#: apps/mars/admin.py:50 apps/mars/models.py:47
+msgid "Preview"
+msgstr ""
+
+#: apps/mars/admin.py:56
+msgid "Has preview"
+msgstr ""
+
+#: apps/mars/apps.py:8 templates/components/site_header.html:13
+msgid "Mars"
+msgstr ""
+
+#: apps/mars/models.py:17
+msgid "Perseverance"
+msgstr ""
+
+#: apps/mars/models.py:18
+msgid "Curiosity"
+msgstr ""
+
+#: apps/mars/models.py:31
+msgid "API id"
+msgstr ""
+
+#: apps/mars/models.py:32
+msgid "Rover"
+msgstr ""
+
+#: apps/mars/models.py:33
+msgid "Sol"
+msgstr ""
+
+#: apps/mars/models.py:34
+msgid "Earth date"
+msgstr ""
+
+#: apps/mars/models.py:35
+msgid "Taken at"
+msgstr ""
+
+#: apps/mars/models.py:35
+msgid "Time of the shot (UTC)."
+msgstr ""
+
+#: apps/mars/models.py:36
+msgid "Camera code"
+msgstr ""
+
+#: apps/mars/models.py:37
+msgid "Camera"
+msgstr ""
+
+#: apps/mars/models.py:38
+msgid "Credit"
+msgstr ""
+
+#: apps/mars/models.py:40
+msgid "Preview source"
+msgstr ""
+
+#: apps/mars/models.py:42
+msgid "Address the preview is downloaded from."
+msgstr ""
+
+#: apps/mars/models.py:44
+msgid "Full image"
+msgstr ""
+
+#: apps/mars/models.py:45
+msgid "Source page"
+msgstr ""
+
+#: apps/mars/models.py:49
+msgid "Preview width"
+msgstr ""
+
+#: apps/mars/models.py:50
+msgid "Preview height"
+msgstr ""
+
+#: apps/mars/models.py:52
+msgid "Hidden"
+msgstr ""
+
+#: apps/mars/models.py:54
+msgid ""
+"A hidden photo is not shown on the site and its preview is not downloaded."
+msgstr ""
+
+#: apps/mars/models.py:57 apps/sky/models.py:24
+msgid "Fetched at"
+msgstr ""
+
+#: apps/mars/models.py:57
+msgid "The last successful response that contained the photo (UTC)."
+msgstr ""
+
+#: apps/mars/models.py:61
+msgid "Mars photo"
+msgstr ""
+
+#: apps/mars/models.py:62
+msgid "Mars photos"
+msgstr ""
+
+#: apps/mars/services.py:424
+#, python-format
+msgid "%(rover)s: no photos yet"
+msgstr ""
+
+#: apps/mars/services.py:428
+#, python-format
+msgid "%(rover)s: updated %(age)s ago"
+msgstr ""
+
+#: apps/mars/services.py:448
+#, python-format
+msgid "Sol %(sol)s"
+msgstr ""
+
+#: apps/mars/services.py:458
+#, python-format
+msgid "%(rover)s rover, sol %(sol)s, %(camera)s"
+msgstr ""
+
+#: apps/mars/views.py:11
+msgid ""
+"Fresh raw photos from the Perseverance and Curiosity rovers on Mars: the "
+"latest frame from each camera, with sol, date and credit."
+msgstr ""
+
 #: apps/sky/admin.py:25
 msgid "Points"
 msgstr ""
@@ -769,10 +900,6 @@ msgstr ""
 #: apps/sky/formatting.py:104
 msgctxt "transparency"
 msgid "poor"
-msgstr ""
-
-#: apps/sky/models.py:24
-msgid "Fetched at"
 msgstr ""
 
 #: apps/sky/models.py:24
@@ -1061,7 +1188,7 @@ msgstr ""
 msgid "Telescope"
 msgstr ""
 
-#: apps/society/models.py:199 templates/components/site_header.html:17
+#: apps/society/models.py:199 templates/components/site_header.html:18
 #: templates/society/telescopes.html:3 templates/society/telescopes.html:5
 #: templates/society/telescopes.html:9
 msgid "Telescopes"
@@ -1112,7 +1239,7 @@ msgstr ""
 msgid "Price"
 msgstr ""
 
-#: apps/society/models.py:245 templates/components/site_header.html:16
+#: apps/society/models.py:245 templates/components/site_header.html:17
 #: templates/society/prices.html:3 templates/society/prices.html:5
 #: templates/society/prices.html:9 templates/society/schedule.html:36
 msgid "Prices"
@@ -1224,7 +1351,7 @@ msgstr ""
 msgid "Sunday"
 msgstr ""
 
-#: config/settings/base.py:198 config/settings/base.py:199
+#: config/settings/base.py:209 config/settings/base.py:210
 msgid "ADRB administration"
 msgstr ""
 
@@ -1297,7 +1424,7 @@ msgid "Next"
 msgstr ""
 
 #: templates/components/site_footer.html:9
-#: templates/components/site_header.html:19 templates/home.html:18
+#: templates/components/site_header.html:20 templates/home.html:18
 #: templates/society/contact.html:3 templates/society/contact.html:5
 #: templates/society/contact.html:9
 msgid "Contact"
@@ -1331,12 +1458,12 @@ msgstr ""
 msgid "Forecast"
 msgstr ""
 
-#: templates/components/site_header.html:15 templates/society/schedule.html:3
+#: templates/components/site_header.html:16 templates/society/schedule.html:3
 #: templates/society/schedule.html:5 templates/society/schedule.html:9
 msgid "Schedule"
 msgstr ""
 
-#: templates/components/site_header.html:18 templates/society/about.html:3
+#: templates/components/site_header.html:19 templates/society/about.html:3
 #: templates/society/about.html:5 templates/society/about.html:9
 msgid "About the society"
 msgstr ""
@@ -1446,16 +1573,52 @@ msgstr ""
 msgid "Full schedule"
 msgstr ""
 
-#: templates/home.html:37
+#: templates/home.html:38
 msgid "Coming soon"
-msgstr ""
-
-#: templates/home.html:39
-msgid "Mars today"
 msgstr ""
 
 #: templates/home.html:40
 msgid "Sky over Belgrade tonight"
+msgstr ""
+
+#: templates/mars/_freshness.html:2
+msgid "The photos have not been updated for a while."
+msgstr ""
+
+#: templates/mars/_home_mars.html:3 templates/mars/today.html:3
+#: templates/mars/today.html:5 templates/mars/today.html:10
+msgid "Mars today"
+msgstr ""
+
+#: templates/mars/_home_mars.html:4
+msgid "All photos from Mars"
+msgstr ""
+
+#: templates/mars/_home_mars.html:8 templates/mars/today.html:16
+msgid "Mars photos are not available at the moment."
+msgstr ""
+
+#: templates/mars/_photo.html:7
+#, python-format
+msgid "Credit: %(credit)s"
+msgstr ""
+
+#: templates/mars/_photo.html:8
+msgid "Photo in Mars API"
+msgstr ""
+
+#: templates/mars/_photo.html:8
+msgid "On the NASA website"
+msgstr ""
+
+#: templates/mars/today.html:11
+msgid ""
+"Raw photos from the Perseverance and Curiosity rovers as NASA publishes "
+"them: the newest frame from each camera. Updated every three hours."
+msgstr ""
+
+#: templates/mars/today.html:29
+msgid "No photos from this rover yet."
 msgstr ""
 
 #: templates/sky/_home_forecast.html:2

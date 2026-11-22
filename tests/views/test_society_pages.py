@@ -52,6 +52,7 @@ SOCIETY_NAME_IN_TITLE = {
 NAV = {
     "nav-home": None,
     "nav-forecast": "prognoza",
+    "nav-mars": "mars",
     "nav-events": "dogadjaji",
     "nav-blog": "blog",
     "nav-schedule": "raspored",
@@ -469,7 +470,7 @@ def _inside(node, testid: str) -> bool:
 
 @pytest.mark.parametrize("current", list(NAV_FOR_PAGE))
 @pytest.mark.parametrize("lang", LANGS)
-def test_navigation_has_nine_links_with_language_prefix_and_current_marker(client, lang, current):
+def test_navigation_has_ten_links_with_language_prefix_and_current_marker(client, lang, current):
     root = fetch_root(client, lang, current)
     header = root.one("site-header")
     for testid, slug in NAV.items():
@@ -489,6 +490,7 @@ def test_navigation_link_order_in_header(client):
     assert ids == [
         "nav-home",
         "nav-forecast",
+        "nav-mars",
         "nav-events",
         "nav-blog",
         "nav-schedule",
@@ -509,11 +511,13 @@ def test_navigation_labels_sr_and_en(client):
     assert sr.one("nav-events").text == "Догађаји"
     assert sr.one("nav-blog").text == "Блог"
     assert sr.one("nav-forecast").text == "Прогноза"
+    assert sr.one("nav-mars").text == "Марс"
     en = fetch_root(client, "en", "home").one("site-header")
     assert en.one("nav-schedule").text == "Schedule"
     assert en.one("nav-about").text == "About the society"
     assert (en.one("nav-events").text, en.one("nav-blog").text) == ("Events", "Blog")
     assert en.one("nav-forecast").text == "Forecast"
+    assert en.one("nav-mars").text == "Mars"
 
 
 def test_language_switcher_on_society_page_keeps_the_page(client):

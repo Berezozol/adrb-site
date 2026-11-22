@@ -659,3 +659,157 @@ def test_retry_pauses_are_two_then_four_seconds(monkeypatch, photos_route, fixtu
 
     assert route.call_count == 3
     assert pauses == [2.0, 4.0]
+
+
+# --- stage 5, AC-36: the size limit and the public page address ------------------------------
+
+
+def _padded(payload: dict[str, Any], size: int) -> bytes:
+    """The JSON of a payload padded with trailing spaces to exactly `size` bytes."""
+    import json
+
+    body = json.dumps(payload).encode()
+    assert len(body) <= size
+    return body + b" " * (size - len(body))
+
+
+def test_max_response_bytes_is_two_megabytes():
+    from apps.mars.sources.mars_api import MAX_RESPONSE_BYTES
+
+    assert MAX_RESPONSE_BYTES == 2_000_000
+
+
+def test_recent_full_photos_body_over_the_limit_is_a_contract_error_without_retry(
+    client, photos_route, fixture_json
+):
+    body = _padded(fixture_json("photos_full_perseverance.json"), 2_000_001)
+    route = photos_route("perseverance").mock(
+        return_value=httpx.Response(200, content=body, headers={"Content-Type": "application/json"})
+    )
+
+    with pytest.raises(MarsApiContractError):
+        client.recent_full_photos("perseverance")
+
+    assert route.call_count == 1
+
+
+def test_recent_full_photos_streamed_body_over_the_limit_is_a_contract_error(
+    client, photos_route, fixture_json
+):
+    body = _padded(fixture_json("photos_full_perseverance.json"), 2_000_001)
+    chunks = [body[i : i + 100_000] for i in range(0, len(body), 100_000)]
+    route = photos_route("perseverance").mock(
+        return_value=httpx.Response(200, content=iter(chunks))
+    )
+
+    with pytest.raises(MarsApiContractError):
+        client.recent_full_photos("perseverance")
+
+    assert "content-length" not in route.calls[0].response.headers
+    assert route.call_count == 1
+
+
+def test_recent_full_photos_body_exactly_at_the_limit_is_accepted(
+    client, photos_route, fixture_json
+):
+    body = _padded(fixture_json("photos_full_perseverance.json"), 2_000_000)
+    photos_route("perseverance").mock(
+        return_value=httpx.Response(200, content=body, headers={"Content-Type": "application/json"})
+    )
+
+    assert len(client.recent_full_photos("perseverance").items) == 50
+
+
+@pytest.mark.parametrize(
+    ("base", "expected"),
+    [
+        ("https://mars-api.test/", "https://mars-api.test/photos/5"),
+        ("https://mars-api.test", "https://mars-api.test/photos/5"),
+    ],
+    ids=["trailing-slash", "plain"],
+)
+def test_photo_page_url_function_joins_base_and_id(base, expected):
+    from apps.mars.sources.mars_api import photo_page_url
+
+    assert photo_page_url(base, 5) == expected
+
+
+def test_photo_page_url_method_agrees_with_the_function(client):
+    from apps.mars.sources.mars_api import photo_page_url
+
+    assert client.photo_page_url(5) == photo_page_url(BASE_URL, 5)
+
+
+# --- section 13.2: 60 seconds for one attempt --------------------------------------------------
+
+
+class _FakeClock:
+    """A clock that moves only when a test moves it (no waiting, no wall clock)."""
+
+    def __init__(self) -> None:
+        self.now = 100.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+def _slow_json(clock: _FakeClock, body: bytes, step: float) -> httpx.Response:
+    """A valid answer in pieces; the clock moves `step` seconds before each piece."""
+
+    def pieces():
+        for i in range(0, len(body), 5000):
+            clock.now += step
+            yield body[i : i + 5000]
+
+    return httpx.Response(200, content=pieces(), headers={"Content-Type": "application/json"})
+
+
+def _body(fixture_json) -> bytes:
+    import json
+
+    return json.dumps(fixture_json("photos_full_perseverance.json")).encode()
+
+
+def test_recent_full_photos_slow_body_past_sixty_seconds_is_unavailable_and_retried(
+    photos_route, fixture_json
+):
+    clock = _FakeClock()
+    body = _body(fixture_json)
+    route = photos_route("perseverance").mock(
+        side_effect=lambda request: _slow_json(clock, body, step=30.0)
+    )
+    with (
+        MarsApiClient(BASE_URL, backoff_seconds=0, clock=clock, deadline=60.0) as slow,
+        pytest.raises(MarsApiUnavailable),
+    ):
+        slow.recent_full_photos("perseverance")
+    assert route.call_count == 3  # a network-class error: the common retry rules apply
+
+
+def test_recent_full_photos_deadline_is_counted_for_each_attempt_separately(
+    photos_route, fixture_json
+):
+    clock = _FakeClock()
+    body = _body(fixture_json)
+    answers = [
+        lambda: _slow_json(clock, body, step=30.0),  # too slow
+        lambda: _slow_json(clock, body, step=0.0),  # in time although the clock is far ahead
+    ]
+    route = photos_route("perseverance").mock(side_effect=lambda request: answers.pop(0)())
+    with MarsApiClient(BASE_URL, backoff_seconds=0, clock=clock, deadline=60.0) as client:
+        page = client.recent_full_photos("perseverance")
+    assert len(page.items) == 50
+    assert route.call_count == 2
+
+
+def test_recent_full_photos_body_that_arrives_in_time_is_not_affected_by_the_deadline(
+    photos_route, fixture_json
+):
+    clock = _FakeClock()
+    body = _body(fixture_json)
+    route = photos_route("perseverance").mock(
+        side_effect=lambda request: _slow_json(clock, body, step=1.0)
+    )
+    with MarsApiClient(BASE_URL, backoff_seconds=0, clock=clock, deadline=60.0) as client:
+        assert len(client.recent_full_photos("perseverance").items) == 50
+    assert route.call_count == 1

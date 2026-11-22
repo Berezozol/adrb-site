@@ -6,7 +6,9 @@ This is an independent project and not an official site of the society yet.
 
 ## Status
 
-Stages 0 to 4 are done (skeleton, Mars API client, society pages, events and blog, observing forecast):
+Stages 0 to 5 are done (skeleton, Mars API client, society pages, events and blog, observing forecast, Mars today):
+
+- Mars today page (`/<lang>/mars/`) and a block on the home page: the newest frame from each camera of the Perseverance and Curiosity rovers, with sol, date, camera, credit and a link to the frame in [Mars Rover API](https://github.com/Berezozol/mars-rover-api). Data comes from the database, filled by `refresh_mars` (see "Mars data" below); the pages never call Mars API. Previews are downloaded and stored locally in the media folder, so a visitor's browser never contacts NASA. A volunteer can hide a frame in admin ("Mars photos", field "Hidden").
 
 - Observing forecast page (`/<lang>/prognoza/`) and a widget on the home page: a verdict ("observe or not") for Friday and Saturday, cloud cover by layer (low, mid, high) from Open-Meteo, and seeing and transparency from 7Timer. Seeing is shown only; it does not affect the verdict. Links to both sources and the Open-Meteo license are always visible. Data comes from the database, filled by background commands (see "Forecast data" below); the pages never call the sources.
 
@@ -16,7 +18,7 @@ Stages 0 to 4 are done (skeleton, Mars API client, society pages, events and blo
 - Blog (`blog/`): post list, tag pages (`blog/tag/<slug>/`), post page, and an RSS feed at `/<lang>/blog/rss.xml`.
 - `sitemap.xml` (static pages, events, posts) and `robots.txt`. By default `robots.txt` forbids all crawlers; see `SITE_ALLOW_INDEXING` below.
 - Rich-text editor in admin for event and post bodies (`django-prose-editor`); the HTML is sanitized with `nh3` before it is shown ([ADR 0007](docs/adr/0007-rich-text-prose-editor-nh3.md)). Not implemented: recurring events, preview.
-- Mars API client with contract tests (stage 1). There are no Mars pages yet: they come in stage 5.
+- Mars API client with contract tests (stage 1).
 - Django admin at `/admin/` in the [Unfold](https://github.com/unfoldadmin/django-unfold) theme ([ADR 0008](docs/adr/0008-admin-theme-unfold.md)): light or dark theme that follows the system, with a switcher; usable on a phone; `sr` and `en` language tabs on translated fields; rich-text editor for event and post bodies.
 - Health check at `/health`.
 - Docker setup for development and for a production-like stack, tests and CI.
@@ -25,7 +27,6 @@ Planned, by stage (see [docs/PLAN.md](docs/PLAN.md)):
 
 | Feature | Stage |
 |---|---|
-| Mars today: rover photos from [Mars Rover API](https://github.com/Berezozol/mars-rover-api), a separate service by the same author | 5 |
 | Sky over Belgrade tonight (Skyfield) | 6 |
 
 ## Stack
@@ -77,6 +78,26 @@ Optional environment variables (defaults in `config/settings/base.py`, examples 
 - `OPEN_METEO_BASE_URL`: default `https://api.open-meteo.com`.
 
 A failed update does not erase the previous data; success and error are recorded per source.
+
+## Mars data
+
+Rover photos come from [Mars Rover API](https://github.com/Berezozol/mars-rover-api), a separate service by the same author; the site is its client. A management command stores the frames in the database and downloads a small preview of the chosen ones into the media folder:
+
+```bash
+docker compose -f docker-compose.dev.yml exec web python manage.py refresh_mars
+```
+
+Run by hand, this command makes live requests to Mars API and to `mars.nasa.gov` (preview downloads). Use it sparingly.
+
+In production the `scheduler` container runs it by `infra/crontab` at minute 41 every 3 hours (`41 */3 * * *`). The `scheduler` is off in dev unless you use `--profile scheduler` (see "Forecast data").
+
+Environment variables (defaults in `config/settings/base.py`, examples in `.env.example`):
+
+- `MARS_API_BASE_URL`: address of Mars API used by `refresh_mars`.
+- `MARS_API_PUBLIC_URL`: optional. Address of Mars API for links shown to visitors. Empty by default: `MARS_API_BASE_URL` is used. Set it when `MARS_API_BASE_URL` is an internal address.
+- `MARS_IMAGE_HOSTS`: hosts that previews may be downloaded from, comma-separated, exact match, https only. Default `mars.nasa.gov`.
+
+A failed update does not erase the previous frames; success and error are recorded in the source status (`mars` for Mars API, `mars-images` for preview downloads). Design: [ADR 0010](docs/adr/0010-mars-photo-cache.md).
 
 ## Initial content
 
@@ -177,4 +198,4 @@ UI strings go through gettext: `locale/sr` (Cyrillic) and `locale/en`. Translata
 
 ## Credits
 
-Mars photos will be shown with their credit (NASA/JPL-Caltech). This project is unofficial and is not affiliated with or endorsed by NASA or JPL; it does not use their logos.
+Mars photos are shown with the credit given by Mars API (for example NASA/JPL-Caltech). This project is unofficial and is not affiliated with or endorsed by NASA or JPL; it does not use their logos.

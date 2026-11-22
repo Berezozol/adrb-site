@@ -1,0 +1,17 @@
+{% load i18n %}<section class="block mars-strip" aria-labelledby="mars-title" data-testid="mars-strip">
+  <div class="section-head">
+    <h2 id="mars-title">{% translate "Mars today" %}</h2>
+    <a class="mars-link" href="{{ mars_url }}" data-testid="mars-link">{% translate "All photos from Mars" %}</a>
+  </div>
+  {% if mars.is_empty %}
+  <div class="empty-state" data-testid="mars-empty">
+    <p>{% translate "Mars photos are not available at the moment." %}</p>
+  </div>
+  {% else %}
+  <ul class="mars-photos">
+    {% for photo in mars.photos %}<li>{% include "mars/_photo.html" with photo=photo compact=True %}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% include "mars/_freshness.html" with freshness=mars.freshness has_stale=mars.has_stale %}
+</section>

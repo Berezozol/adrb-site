@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Mars today" %} — {{ site_settings.society_name }}{% endblock %}
+{% block description %}{{ meta_description }}{% endblock %}
+{% block og_title %}{% translate "Mars today" %} — {{ site_settings.society_name }}{% endblock %}
+{% block og_description %}{{ meta_description }}{% endblock %}
+{% block content %}
+<div class="container" data-testid="page-mars">
+  <div class="page-head">
+    <h1>{% translate "Mars today" %}</h1>
+    <p class="lead mars-about" data-testid="mars-about">{% translate "Raw photos from the Perseverance and Curiosity rovers as NASA publishes them: the newest frame from each camera. Updated every three hours." %}</p>
+  </div>
+  {% include "mars/_freshness.html" with rovers=mars.rovers has_stale=mars.has_stale %}
+  {% if mars.is_empty %}
+  <div class="empty-state" data-testid="mars-empty">
+    <p>{% translate "Mars photos are not available at the moment." %}</p>
+  </div>
+  {% else %}
+  {% for rover in mars.rovers %}
+  <section class="mars-rover" aria-labelledby="rover-{{ rover.rover }}" data-testid="mars-rover" data-rover="{{ rover.rover }}">
+    <h2 id="rover-{{ rover.rover }}">{{ rover.rover_label }}</h2>
+    {% if rover.photos %}
+    <ul class="mars-photos">
+      {% for photo in rover.photos %}<li>{% if forloop.first and forloop.parentloop.first %}{% include "mars/_photo.html" with photo=photo first=True %}{% else %}{% include "mars/_photo.html" with photo=photo %}{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty-state" data-testid="mars-rover-empty">
+      <p>{% translate "No photos from this rover yet." %}</p>
+    </div>
+    {% endif %}
+  </section>
+  {% endfor %}
+  {% endif %}
+</div>
+{% endblock %}

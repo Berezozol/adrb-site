@@ -1,0 +1,10 @@
+{% load i18n %}<figure class="card mars-photo{% if compact %} mars-photo--compact{% endif %}" data-testid="mars-photo" data-api-id="{{ photo.api_id }}" data-rover="{{ photo.rover }}" data-camera="{{ photo.camera_code }}">
+  <img class="mars-photo-img" data-testid="mars-photo-img" src="{{ photo.image_url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ photo.alt }}" decoding="async"{% if first %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
+  <figcaption>
+    <p class="mars-photo-title"><span class="mars-photo-rover" data-testid="mars-photo-rover">{{ photo.rover_label }}</span> · <span class="mars-photo-sol" data-testid="mars-photo-sol">{{ photo.sol_label }}</span></p>
+    <p><time class="mars-photo-date" data-testid="mars-photo-date" datetime="{{ photo.taken_at|date:'c' }}">{% if compact %}{{ photo.date_label }}{% else %}{{ photo.datetime_label }}{% endif %}</time></p>
+    <p class="mars-photo-camera" data-testid="mars-photo-camera">{{ photo.camera_name }}</p>
+    <p class="credit" data-testid="mars-photo-credit">{% blocktranslate with credit=photo.credit %}Credit: {{ credit }}{% endblocktranslate %}</p>
+    {% if photo.mars_api_url or photo.nasa_url and not compact %}<p class="mars-photo-links">{% if photo.mars_api_url %}<a href="{{ photo.mars_api_url }}" rel="noopener noreferrer" data-testid="mars-photo-link">{% translate "Photo in Mars API" %}</a>{% endif %}{% if photo.nasa_url and not compact %} <a href="{{ photo.nasa_url }}" rel="noopener noreferrer" data-testid="mars-photo-nasa-link">{% translate "On the NASA website" %}</a>{% endif %}</p>{% endif %}
+  </figcaption>
+</figure>

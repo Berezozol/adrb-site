@@ -141,6 +141,15 @@ SITE_ALLOW_INDEXING = env.bool("SITE_ALLOW_INDEXING", default=False)
 
 # --- External sources --------------------------------------------------------
 MARS_API_BASE_URL = env("MARS_API_BASE_URL", default="")
+# Public address of the Mars API for links shown to visitors; empty: MARS_API_BASE_URL is used.
+# Needed when refresh_mars talks to an internal address (the demo).
+MARS_API_PUBLIC_URL = env("MARS_API_PUBLIC_URL", default="").strip()
+# Hosts refresh_mars may download photo previews from (exact match, https only).
+MARS_IMAGE_HOSTS: list[str] = [
+    host.strip().lower()
+    for host in env("MARS_IMAGE_HOSTS", default="mars.nasa.gov").split(",")
+    if host.strip()
+]
 # Forecast sources (apps/sky). 7Timer: HTTPS verified, TLS check is on.
 SEVENTIMER_BASE_URL = env("SEVENTIMER_BASE_URL", default="https://www.7timer.info")
 OPEN_METEO_BASE_URL = env("OPEN_METEO_BASE_URL", default="https://api.open-meteo.com")
@@ -166,6 +175,16 @@ def _checked_base_url(name: str, url: str) -> str:
 
 SEVENTIMER_BASE_URL = _checked_base_url("SEVENTIMER_BASE_URL", SEVENTIMER_BASE_URL)
 OPEN_METEO_BASE_URL = _checked_base_url("OPEN_METEO_BASE_URL", OPEN_METEO_BASE_URL)
+if MARS_API_BASE_URL:
+    MARS_API_BASE_URL = _checked_base_url("MARS_API_BASE_URL", MARS_API_BASE_URL)
+if MARS_API_PUBLIC_URL:
+    MARS_API_PUBLIC_URL = _checked_base_url("MARS_API_PUBLIC_URL", MARS_API_PUBLIC_URL)
+_HOST_NAME_RE = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?")
+if not MARS_IMAGE_HOSTS or not all(_HOST_NAME_RE.fullmatch(host) for host in MARS_IMAGE_HOSTS):
+    raise ImproperlyConfigured(
+        "MARS_IMAGE_HOSTS must be a non-empty comma-separated list of host names "
+        f"(no scheme, port or wildcard); got {MARS_IMAGE_HOSTS!r}."
+    )
 
 # --- E-mail ------------------------------------------------------------------
 # Django 6.1+: MAILERS replaces the legacy EMAIL_* settings. Dev uses Mailpit on 1025.
