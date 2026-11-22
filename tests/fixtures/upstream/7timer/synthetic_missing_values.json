@@ -1,0 +1,90 @@
+{
+  "product": "astro",
+  "init": "2026112600",
+  "dataseries": [
+    {
+      "timepoint": 3,
+      "cloudcover": 2,
+      "seeing": 3,
+      "transparency": 3,
+      "lifted_index": 10,
+      "rh2m": 8,
+      "wind10m": {
+        "direction": "NW",
+        "speed": 2
+      },
+      "temp2m": 5,
+      "prec_type": "none"
+    },
+    {
+      "timepoint": 6,
+      "cloudcover": 2,
+      "seeing": -9999,
+      "transparency": 3,
+      "lifted_index": 10,
+      "rh2m": 8,
+      "wind10m": {
+        "direction": "NW",
+        "speed": 2
+      },
+      "temp2m": 5,
+      "prec_type": "none"
+    },
+    {
+      "timepoint": 9,
+      "cloudcover": 0,
+      "seeing": 3,
+      "transparency": 3,
+      "lifted_index": 10,
+      "rh2m": 8,
+      "wind10m": {
+        "direction": "NW",
+        "speed": 2
+      },
+      "temp2m": 5,
+      "prec_type": "none"
+    },
+    {
+      "timepoint": 12,
+      "cloudcover": 10,
+      "seeing": 3,
+      "transparency": 3,
+      "lifted_index": 10,
+      "rh2m": 8,
+      "wind10m": {
+        "direction": "NW",
+        "speed": 2
+      },
+      "temp2m": 5,
+      "prec_type": "none"
+    },
+    {
+      "timepoint": 15,
+      "cloudcover": 2,
+      "seeing": 3,
+      "transparency": 3,
+      "lifted_index": 10,
+      "rh2m": 8,
+      "wind10m": {
+        "direction": "NW",
+        "speed": 2
+      },
+      "temp2m": 5,
+      "prec_type": "hail"
+    },
+    {
+      "timepoint": 18,
+      "cloudcover": -9999,
+      "seeing": 3,
+      "transparency": -9999,
+      "lifted_index": 10,
+      "rh2m": 8,
+      "wind10m": {
+        "direction": "NW",
+        "speed": -9999
+      },
+      "temp2m": 5,
+      "prec_type": "none"
+    }
+  ]
+}

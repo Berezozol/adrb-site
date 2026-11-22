@@ -1,0 +1,21 @@
+<ul class="forecast-days">
+  {% for day in forecast.days %}
+  <li class="card forecast-day" data-testid="forecast-day" data-date="{{ day.date|date:'Y-m-d' }}" data-verdict="{{ day.state }}">
+    <div class="day-head">
+      <h3 class="forecast-day-name" data-testid="forecast-day-name">{{ day.name_label }}</h3>
+      <span class="verdict-badge {% if day.state == 'go' %}verdict-ok{% elif day.state == 'maybe' %}verdict-maybe{% elif day.state == 'no_go' %}verdict-no{% else %}verdict-neutral{% endif %}" data-testid="verdict-badge"><span aria-hidden="true">{% if day.state == 'go' %}&#10003;{% elif day.state == 'maybe' %}?{% elif day.state == 'no_go' %}&#10005;{% elif day.state == 'no_data' %}&hellip;{% else %}&ndash;{% endif %}</span> {{ day.state_label }}</span>
+    </div>
+    {% if day.window_label %}<p class="forecast-window" data-testid="forecast-window">{{ day.window_label }}</p>{% endif %}
+    <ul class="verdict-reasons" data-testid="verdict-reasons">
+      {% for reason in day.reasons %}<li data-testid="verdict-reason" data-reason="{{ reason.code }}">{{ reason.text }}</li>
+      {% endfor %}
+    </ul>
+    {% if show_tables %}{% if day.open_meteo_hours or day.seventimer_points %}
+    <div class="forecast-tables">
+      {% if day.open_meteo_hours %}{% include "sky/_hours_open_meteo.html" %}{% endif %}
+      {% if day.seventimer_points %}{% include "sky/_points_7timer.html" %}{% endif %}
+    </div>
+    {% endif %}{% endif %}
+  </li>
+  {% endfor %}
+</ul>

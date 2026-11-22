@@ -71,3 +71,33 @@ def _reset_active_language():
     yield
     translation.deactivate_all()
     translation.deactivate()
+
+
+# --- Stage 4: observing forecast ---------------------------------------------------------------
+# Thursday 2026-11-26 12:00 Belgrade (= 11:00Z): the next Friday and Saturday are 27 and 28
+# November, the observatory window (winter, 20:00, no closing time) is 19:00Z-22:00Z.
+FORECAST_NOW = datetime(2026, 11, 26, 12, 0, tzinfo=BELGRADE)
+
+
+@pytest.fixture
+def freeze_forecast_now():
+    """Freeze the clock at FORECAST_NOW: Thursday 2026-11-26 12:00 Europe/Belgrade (= 11:00Z)."""
+    with time_machine.travel(FORECAST_NOW, tick=False):
+        yield FORECAST_NOW
+
+
+@pytest.fixture
+def forecast_mock():
+    """respx router that fails on any request without a registered route (no network)."""
+    import respx
+
+    with respx.mock(assert_all_mocked=True, assert_all_called=False) as router:
+        yield router
+
+
+@pytest.fixture
+def no_sleep(monkeypatch):
+    """Retries must not wait: the clients' backoff goes through time.sleep (via tenacity)."""
+    import time
+
+    monkeypatch.setattr(time, "sleep", lambda seconds: None)

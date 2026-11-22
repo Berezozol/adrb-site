@@ -154,3 +154,46 @@
 4. Фильтр событий по типу и архив: «Остало» и пустые типы показываются всегда (ссылки без проверки наличия событий); пустой результат — `events-empty`.
 5. Подписка по `webcal://` не работает в веб-версиях Google/Outlook (нужен публичный URL, этап 7) — в тексте блока это не оговорено.
 6. Обложки списка: в карточках события обложка сверху на всю ширину (16:9); при отсутствии — карточка без картинки, заглушек нет (как у телескопов).
+
+## Этап 4: прогноз для наблюдений
+
+Макеты: `forecast.html` (`page-forecast`, новый), `home.html` (обновлена: блок `forecast-verdict` после hero, меню из 9 пунктов). Состояния — в `<aside class="mock-only">` (переносить не нужно). Проверено в Chromium (Playwright): 360, 960 и 1280 px, светлая и тёмная; горизонтальной прокрутки страницы нет (таблицы — внутри `.table-wrap`); внешних запросов нет; меню из 9 пунктов на 960 px — в одну строку. Данные Калемегдана условные (S1 из спецификации: пятница 27 и суббота 28.11.2026).
+
+### Меню (9 пунктов)
+Почетна, **Прогноза (`nav-forecast`, второй)**, Догађаји, Блог, Распоред, Цене, Телескопи, О друштву, Контакт. С 960 px отступ ссылок `--s2` (до 1100 px), дальше `--s3`; до 960 — «Мени» и столбец 9 × 44 px. Эталон — `home.html` и `forecast.html`; остальные макеты этапов 1–3 оставлены со старым меню.
+
+### Компоненты и классы
+| Компонент | Классы / data-testid | Примечание |
+|---|---|---|
+| forecast-verdict (виджет, `sky/_home_forecast.html`) | `section.forecast-verdict` `forecast-verdict`; `h2` «Да ли посматрамо?»; `ul.forecast-days`; `a` `forecast-link` в `p.forecast-more`; затем `forecast-sources` | сразу после hero; не в `#soon` |
+| forecast-day (partial `_forecast_days.html`, общий для главной и страницы) | `li.card.forecast-day` `forecast-day`, `data-date`, `data-verdict` (`go`/`maybe`/`no_go`/`no_data`/`no_session`) | внутри: `.day-head` (`h3.forecast-day-name` `forecast-day-name` + `span.verdict-badge` `verdict-badge`), `p.forecast-window` `forecast-window` (нет окна — элемент не выводится), `ul.verdict-reasons` `verdict-reasons` > `li` `verdict-reason` `data-reason`; на странице ещё `.forecast-tables`. Левая полоса 6 px в цвете вердикта (на `no_data`/`no_session` — пунктир) |
+| verdict-badge | `.verdict-badge` + `.verdict-ok` / `.verdict-maybe` / `.verdict-no` / `.verdict-neutral` | иконка в `<span aria-hidden>` + текст: `go` ✓ Посматрамо; `maybe` ? Под знаком питања; `no_go` ✕ Не посматрамо; `no_data` … Још нема прогнозе; `no_session` – Нема јавног посматрања. `neutral` — `--muted` и пунктирная рамка. Цвет не единственный признак |
+| forecast-tables | `.forecast-tables` > `.table-wrap[role=region][tabindex=0][aria-labelledby=caption-id]` > `table.forecast-table` | у `.table-wrap` фокус виден (прокрутка клавиатурой); первый столбец (`th scope=row`) липкий; `min-width: 36rem` → на 360 px прокрутка внутри обёртки; `p.scroll-hint` «Табела се помера удесно.» только < 720 px. Показываются только при `go`/`maybe`/`no_go` |
+| таблица Open-Meteo | `forecast-hours-open-meteo`; строки `tr` `forecast-hour` (`data-time` ISO UTC), `th scope=row` > `time[datetime со смещением]` | столбцы: Време, Укупно (`td.cloud-cell` `cloud-cell` `data-level`), Ниски / Средњи / Високи (`td.cloud-cell` с `data-layer="low|mid|high"` и `data-level`, без testid), Ветар m/s и Падавине mm (`td.num`, на `sr` запятая) |
+| таблица 7Timer | `forecast-points-7timer`; строки `tr` `forecast-point` (`data-time`) | столбцы: Време, Облачност (`cloud-cell`), Seeing «3 · добар», Прозрачност «3 · добра», Ветар m/s, Падавине («нема»…). Под таблицей `p.scale-note` — подписи шкал (1 — лучше) |
+| cloud-cell (полоска) | `td.cloud-cell[data-level="0".."10"]` | число + полоска 6 px: `td::after` с `linear-gradient`, ширина — `--fill` из селектора по `data-level` (11 правил). Без JS и без `style=` |
+| forecast-sources (partial `_sources.html`) | `.card.forecast-sources` `forecast-sources` | порядок: `p.forecast-stale` `forecast-stale` (только если есть `stale`), `ul.source-updates` > `li` `source-updated` (`data-source`, `data-state` `fresh`/`stale`/`missing`; иконка ✓ / ⚠ / – — в CSS `::before`, текст по 6.3.5 без иконки), `p.sources-label` «Извори прогнозе:», `ul.source-links` (`source-link-7timer`, `source-link-open-meteo`, `source-license-open-meteo`), `p.forecast-disclaimer` `forecast-disclaimer`. На странице дополнительно `p.note` «Подаци Open-Meteo.com су под лиценцом CC BY 4.0.» |
+| forecast-empty | `.empty-state` `forecast-empty` | «Прогноза тренутно није доступна.»; ниже всегда `forecast-sources` (`missing` ×2) со ссылками и оговоркой |
+
+На странице: `h1` «Прогноза за посматрање» + `.lead`; `section.block` с `h2` «Најближа посматрања» (дни), `section.block` с `h2` «Извори и ажурност» (источники). На главной — без `h2` у источников. Название дня — `h3` и там и там.
+
+### Состояния (в `mock-only` `forecast.html` и `home.html`)
+Пять состояний дня; два источника — свежие; «один источник» (7Timer `missing` → `maybe` + `single_source`); устарело (`forecast-stale`, 7Timer `stale`, вердикты и таблицы остаются); кеш пуст. «Источник недоступен» для посетителя выглядит как `stale` (спец. решение 26: текст ошибки не показывается). Длинный случай: `maybe` с четырьмя причинами.
+
+### Решения по вёрстке
+- Полоски облачности — серо-синий `--muted` по треку `--surface-2` с контуром; число всегда рядом (контраст текста — токены этапа 1).
+- Классы вердикта на бейдже оставлены из этапа 1 (`.verdict-no`, не `-no_go`); `data-verdict` на карточке — состояние (`no_go`). Старые `.forecast-verdict ul/li/.day/.why` удалены; причина — `.verdict-reasons li`.
+- Новых цветовых токенов нет.
+- Все стили этапа 4 — в блоке «Stage 4 additions» `<style>` обоих макетов (переносить в `main.css`).
+- Дни с одним и тем же `data-date` в `mock-only` повторяются: это только макет.
+
+### Тексты вне 6.6 (в gettext, content-editor переводит)
+«Најближа посматрања» (h2 дней), «Извори и ажурност» (h2 источников), «Табела се помера удесно.», «Подаци Open-Meteo.com су под лиценцом CC BY 4.0.», лид страницы («Да ли ће небо бити ведро у петак и суботу? Процена за јавно посматрање у опсерваторији на Калемегдану: облаци, ветар, seeing и прозрачност.»), заголовки столбцов «Ветар, m/s» в таблице 7Timer, подпись шкал («Скала: 1 је најбоље, 8 најлошије. Seeing: … Прозрачност: … Време је локално (Београд); тачка 7Timer важи за ±1,5 сат.»), «CC BY 4.0» (текст ссылки), `aria-label` «Само за макет» не переносить.
+
+### Отступления от спецификации и вопросы (этап 4)
+1. **Ветер в таблице 7Timer** — по заданию есть столбец «Ветар, m/s» (нижняя граница кода), но `PointRow` в 6.6 поля `wind_speed` не содержит. Нужно добавить поле или убрать столбец.
+2. Для строк таблицы 7Timer введён `data-testid="forecast-point"` (в 6.7 не назван); слои облачности — `data-layer`, без testid.
+3. `.table-wrap` получил `role="region"`, `tabindex="0"`, `aria-labelledby` (прокручиваемая область должна быть доступна с клавиатуры; axe).
+4. Ссылка 7Timer в макете — `http://www.7timer.info/` (зависит от итога проверки HTTPS data-engineer).
+5. «Прогноза за 20:00–23:00» — окно прогноза, не часы работы; подтвердить владельцу вместе с вопросом 5 спецификации (3 часа по умолчанию).
+6. Неразрывный пробел в `timesince` (F13) на вёрстку не влияет.

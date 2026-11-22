@@ -66,12 +66,8 @@ section.block{padding:var(--s6) 0 0}
 .home-hero .cta{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s5)}
 .grid{display:grid;gap:var(--s4)}
 /* forecast-verdict */
-.forecast-verdict ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--s4)}
-.forecast-verdict li{display:grid;grid-template-columns:auto 1fr;gap:var(--s1) var(--s3);align-items:center}
 .verdict-badge{display:inline-flex;align-items:center;gap:var(--s2);min-height:32px;padding:0 var(--s3);border-radius:999px;border:2px solid currentColor;font-weight:700;white-space:nowrap}
 .verdict-ok{color:var(--ok)}.verdict-maybe{color:var(--maybe)}.verdict-no{color:var(--no)}
-.forecast-verdict .day{font-weight:700}
-.forecast-verdict .why{grid-column:1/-1;margin:0;color:var(--muted);font-size:.95rem}
 .updated{font-size:.85rem;color:var(--muted);margin:var(--s3) 0 0}
 /* event-card */
 .event-card{display:flex;flex-direction:column;gap:var(--s2)}
@@ -259,6 +255,61 @@ main>.container{padding-top:var(--s5)}
   .home-events .event-list,.home-posts .post-list{grid-template-columns:repeat(3,1fr)}
   .event-list.cols-3,.post-list.cols-3{grid-template-columns:repeat(3,1fr)}
 }
+
+/* ===== Stage 4 additions (forecast) ===== */
+/* menu with 9 items: tight padding 960-1100 px (checked: one row at 960 px) */
+@media (min-width:960px){.main-nav a{padding:0 var(--s2)}}
+@media (min-width:1100px){.main-nav a{padding:0 var(--s3)}}
+/* verdict badge: neutral variant (no_data / no_session): muted + dashed border, icon + text */
+.verdict-neutral{color:var(--muted);border-style:dashed}
+.verdict-badge{min-height:36px}
+/* forecast-days: one list, shared by the home widget and the page */
+.forecast-days{list-style:none;margin:0;padding:0;display:grid;gap:var(--s4)}
+.forecast-day{border-left-width:6px}
+.forecast-day[data-verdict="go"]{border-left-color:var(--ok)}
+.forecast-day[data-verdict="maybe"]{border-left-color:var(--maybe)}
+.forecast-day[data-verdict="no_go"]{border-left-color:var(--no)}
+.forecast-day[data-verdict="no_data"],.forecast-day[data-verdict="no_session"]{border-left-color:var(--border);border-left-style:dashed}
+.forecast-day .day-head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3)}
+.forecast-day-name{font-size:1.15rem;margin:0}
+.forecast-window{margin:var(--s2) 0 0;color:var(--muted);font-size:.9rem}
+.verdict-reasons{list-style:none;margin:var(--s3) 0 0;padding:0;display:grid;gap:var(--s1)}
+.verdict-reasons li{position:relative;padding-left:var(--s4)}
+.verdict-reasons li::before{content:"";position:absolute;left:0;top:.7em;width:6px;height:6px;border-radius:50%;background:var(--muted)}
+/* forecast tables (no JS, no style="": the bar is a pseudo-element, its width comes from data-level) */
+.forecast-tables{display:grid;gap:var(--s5);margin-top:var(--s5)}
+.forecast-table{width:100%;min-width:36rem;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.forecast-table caption{text-align:left;font-weight:700;padding:0 0 var(--s2);position:sticky;left:0;width:min(calc(100vw - 5rem),100%)}
+.forecast-table th,.forecast-table td{padding:var(--s2) var(--s3);text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+.forecast-table thead th{background:var(--surface-2);font-size:.9rem}
+.forecast-table tbody th{position:sticky;left:0;background:var(--surface);box-shadow:1px 0 0 var(--border);font-weight:700}
+.forecast-table td.num,.forecast-table th.num{text-align:right;white-space:nowrap}
+.forecast-table td.cloud-cell{min-width:5.5rem;white-space:nowrap}
+.cloud-cell::after{content:"";display:block;height:6px;margin-top:var(--s1);border-radius:3px;background:linear-gradient(90deg,var(--muted) var(--fill,0%),var(--surface-2) 0);box-shadow:inset 0 0 0 1px var(--border)}
+.cloud-cell[data-level="0"]{--fill:0%}.cloud-cell[data-level="1"]{--fill:10%}.cloud-cell[data-level="2"]{--fill:20%}
+.cloud-cell[data-level="3"]{--fill:30%}.cloud-cell[data-level="4"]{--fill:40%}.cloud-cell[data-level="5"]{--fill:50%}
+.cloud-cell[data-level="6"]{--fill:60%}.cloud-cell[data-level="7"]{--fill:70%}.cloud-cell[data-level="8"]{--fill:80%}
+.cloud-cell[data-level="9"]{--fill:90%}.cloud-cell[data-level="10"]{--fill:100%}
+.table-wrap:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.scale-note,.scroll-hint{font-size:.85rem;color:var(--muted);margin:var(--s2) 0 0}
+@media (min-width:720px){.scroll-hint{display:none}}
+/* forecast-stale / forecast-sources */
+.forecast-stale{margin:0 0 var(--s4);padding:var(--s3) var(--s4);border:2px solid var(--maybe);border-left-width:6px;border-radius:var(--r-md);background:var(--surface)}
+.forecast-stale::before{content:"\26A0\FE0E\00a0";color:var(--maybe);font-weight:700}
+.forecast-sources{margin-top:var(--s4)}
+.forecast-sources h3{font-size:1rem;margin:0 0 var(--s2)}
+.source-updates{list-style:none;margin:0 0 var(--s3);padding:0;display:grid;gap:var(--s1)}
+.source-updates li::before{content:"\2713\00a0";color:var(--ok);font-weight:700}
+.source-updates li[data-state="stale"]{font-weight:600}
+.source-updates li[data-state="stale"]::before{content:"\26A0\FE0E\00a0";color:var(--maybe)}
+.source-updates li[data-state="missing"]{color:var(--muted)}
+.source-updates li[data-state="missing"]::before{content:"\2013\00a0";color:var(--muted)}
+.sources-label{margin:0;font-size:.9rem;color:var(--muted)}
+.source-links{display:flex;flex-wrap:wrap;gap:0 var(--s5);margin:0 0 var(--s2);padding:0;list-style:none}
+.source-links a{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:600}
+.forecast-disclaimer{margin:0;font-size:.9rem;color:var(--muted);max-width:42em}
+.forecast-more{margin:var(--s3) 0 0}
+.forecast-more a{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:600}
 </style>
 <script>
 /* Макет: тема из localStorage до первой отрисовки. В шаблоне — в base.html. */
@@ -267,7 +318,7 @@ main>.container{padding-top:var(--s5)}
 </head>
 <body>
 <a class="skip" href="#main">Пређи на садржај</a>
-<div class="mock-banner" role="note">Макет: подаци су зашивени, није повезано са сајтом. Имена, датуми, цене и текстови су пример (нису сверени са друштвом).</div>
+<div class="mock-banner" role="note">Макет: подаци су зашивени, није повезано са сајтом. Имена, датуми, цене и текстови су пример (нису сверени са друштвом). Вердикти, облачност, ветар и време ажурирања су условни пример (петак 27. и субота 28. новембар 2026).</div>
 <header class="site-header" data-testid="site-header">
   <div class="bar">
     <a class="brand" href="home.html" aria-label="АДРБ — почетна страна">АДРБ <small>Астрономско друштво „Руђер Бошковић“</small></a>
@@ -283,6 +334,7 @@ main>.container{padding-top:var(--s5)}
     <nav class="main-nav" id="main-nav" data-open="false" aria-label="Главна навигација">
       <ul>
         <li><a href="home.html" data-testid="nav-home" aria-current="page">Почетна</a></li>
+        <li><a href="forecast.html" data-testid="nav-forecast">Прогноза</a></li>
         <li><a href="events.html" data-testid="nav-events">Догађаји</a></li>
         <li><a href="blog.html" data-testid="nav-blog">Блог</a></li>
         <li><a href="schedule.html" data-testid="nav-schedule">Распоред</a></li>
@@ -309,21 +361,42 @@ main>.container{padding-top:var(--s5)}
 
   <div class="container">
     <section class="block forecast-verdict" aria-labelledby="fv-title" data-testid="forecast-verdict">
-      <h2 id="fv-title">Да ли вечерас посматрамо?</h2>
-      <div class="card">
-        <ul>
-          <li>
-            <span class="day">Петак</span>
-            <span class="verdict-badge verdict-ok"><span aria-hidden="true">✓</span> Посматрамо</span>
-            <p class="why">Ведро небо, добра прозрачност; Месец је тек у првој четвртини и залази пре 22:00.</p>
-          </li>
-          <li>
-            <span class="day">Субота</span>
-            <span class="verdict-badge verdict-maybe"><span aria-hidden="true">?</span> Под знаком питања</span>
-            <p class="why">Очекују се високи облаци после 21:00; одлука се доноси у 18:00.</p>
-          </li>
+      <h2 id="fv-title">Да ли посматрамо?</h2>
+      <ul class="forecast-days">
+        <li class="card forecast-day" data-testid="forecast-day" data-date="2026-11-27" data-verdict="go">
+          <div class="day-head">
+            <h3 class="forecast-day-name" data-testid="forecast-day-name">Петак, 27. новембар 2026</h3>
+            <span class="verdict-badge verdict-ok" data-testid="verdict-badge"><span aria-hidden="true">✓</span> Посматрамо</span>
+          </div>
+          <p class="forecast-window" data-testid="forecast-window">Прогноза за 20:00–23:00</p>
+          <ul class="verdict-reasons" data-testid="verdict-reasons">
+            <li data-testid="verdict-reason" data-reason="clear">Ведро: облачност 15%, без падавина, слаб ветар.</li>
+          </ul>
+        </li>
+        <li class="card forecast-day" data-testid="forecast-day" data-date="2026-11-28" data-verdict="no_go">
+          <div class="day-head">
+            <h3 class="forecast-day-name" data-testid="forecast-day-name">Субота, 28. новембар 2026</h3>
+            <span class="verdict-badge verdict-no" data-testid="verdict-badge"><span aria-hidden="true">✕</span> Не посматрамо</span>
+          </div>
+          <p class="forecast-window" data-testid="forecast-window">Прогноза за 20:00–23:00</p>
+          <ul class="verdict-reasons" data-testid="verdict-reasons">
+            <li data-testid="verdict-reason" data-reason="cloudy">Облачно: 85% неба (Open-Meteo).</li>
+          </ul>
+        </li>
+      </ul>
+      <p class="forecast-more"><a href="forecast.html" data-testid="forecast-link">Детаљна прогноза</a></p>
+      <div class="card forecast-sources" data-testid="forecast-sources">
+        <ul class="source-updates">
+          <li data-testid="source-updated" data-source="7timer" data-state="fresh">7Timer: ажурирано пре 2 сата</li>
+          <li data-testid="source-updated" data-source="open-meteo" data-state="fresh">Open-Meteo: ажурирано пре 30 минута</li>
         </ul>
-        <p class="updated">Ажурирано пре 2 сата · 7Timer, Open-Meteo</p>
+        <p class="sources-label">Извори прогнозе:</p>
+        <ul class="source-links">
+          <li><a href="http://www.7timer.info/" data-testid="source-link-7timer">7Timer</a></li>
+          <li><a href="https://open-meteo.com/" data-testid="source-link-open-meteo">Open-Meteo</a></li>
+          <li><a href="https://creativecommons.org/licenses/by/4.0/" data-testid="source-license-open-meteo">CC BY 4.0</a></li>
+        </ul>
+        <p class="forecast-disclaimer" data-testid="forecast-disclaimer">Ово је процена на основу прогнозе; о посматрању се одлучује истог вечери. Проверите телефоном.</p>
       </div>
     </section>
 
@@ -451,7 +524,43 @@ main>.container{padding-top:var(--s5)}
 
     <aside class="mock-only" aria-label="Само за макет">
       <h2>Само за макет: празна стања главне</h2>
-      <p class="mock-label">Нема предстојећих догађаја: <code>home-events-empty</code> (блок остаје, са насловом и везом на архиву)</p>
+      <p class="mock-label">Нема прогнозе (кеш празан): <code>forecast-empty</code> + извори са <code>data-state="missing"</code>; блок и везе на изворе остају</p>
+      <section class="forecast-verdict" aria-labelledby="fv-title-e" data-testid="forecast-verdict">
+        <h2 id="fv-title-e">Да ли посматрамо?</h2>
+        <div class="empty-state" data-testid="forecast-empty">
+          <p>Прогноза тренутно није доступна.</p>
+        </div>
+        <p class="forecast-more"><a href="forecast.html" data-testid="forecast-link">Детаљна прогноза</a></p>
+        <div class="card forecast-sources" data-testid="forecast-sources">
+          <ul class="source-updates">
+            <li data-testid="source-updated" data-source="7timer" data-state="missing">7Timer: још нема података</li>
+            <li data-testid="source-updated" data-source="open-meteo" data-state="missing">Open-Meteo: још нема података</li>
+          </ul>
+          <p class="sources-label">Извори прогнозе:</p>
+          <ul class="source-links">
+            <li><a href="http://www.7timer.info/" data-testid="source-link-7timer">7Timer</a></li>
+            <li><a href="https://open-meteo.com/" data-testid="source-link-open-meteo">Open-Meteo</a></li>
+            <li><a href="https://creativecommons.org/licenses/by/4.0/" data-testid="source-license-open-meteo">CC BY 4.0</a></li>
+          </ul>
+          <p class="forecast-disclaimer" data-testid="forecast-disclaimer">Ово је процена на основу прогнозе; о посматрању се одлучује истог вечери. Проверите телефоном.</p>
+        </div>
+      </section>
+      <p class="mock-label">Подаци застарели (7Timer старији од 9 сати): <code>forecast-stale</code> изнад извора; вердикти остају</p>
+      <div class="card forecast-sources" data-testid="forecast-sources">
+        <p class="forecast-stale" data-testid="forecast-stale">Део прогнозе није ажуран; приказани су последњи примљени подаци.</p>
+        <ul class="source-updates">
+          <li data-testid="source-updated" data-source="7timer" data-state="stale">7Timer: ажурирано пре 10 сати</li>
+          <li data-testid="source-updated" data-source="open-meteo" data-state="fresh">Open-Meteo: ажурирано пре 30 минута</li>
+        </ul>
+        <p class="sources-label">Извори прогнозе:</p>
+        <ul class="source-links">
+          <li><a href="http://www.7timer.info/" data-testid="source-link-7timer">7Timer</a></li>
+          <li><a href="https://open-meteo.com/" data-testid="source-link-open-meteo">Open-Meteo</a></li>
+          <li><a href="https://creativecommons.org/licenses/by/4.0/" data-testid="source-license-open-meteo">CC BY 4.0</a></li>
+        </ul>
+        <p class="forecast-disclaimer" data-testid="forecast-disclaimer">Ово је процена на основу прогнозе; о посматрању се одлучује истог вечери. Проверите телефоном.</p>
+      </div>
+      <p class="mock-label">Нема предстојећих догађаја:<code>home-events-empty</code> (блок остаје, са насловом и везом на архиву)</p>
       <section class="home-events" aria-labelledby="ev-title-e" data-testid="home-events">
         <div class="section-head">
           <h2 id="ev-title-e">Најближи догађаји</h2>

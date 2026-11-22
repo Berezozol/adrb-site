@@ -1,4 +1,4 @@
-{% load i18n %}{% url 'home' as home_url %}{% url 'events:list' as events_url %}{% url 'blog:list' as blog_url %}{% url 'society:schedule' as schedule_url %}{% url 'society:prices' as prices_url %}{% url 'society:telescopes' as telescopes_url %}{% url 'society:about' as about_url %}{% url 'society:contact' as contact_url %}<header class="site-header" data-testid="site-header">
+{% load i18n %}{% url 'home' as home_url %}{% url 'sky:forecast' as forecast_url %}{% url 'events:list' as events_url %}{% url 'blog:list' as blog_url %}{% url 'society:schedule' as schedule_url %}{% url 'society:prices' as prices_url %}{% url 'society:telescopes' as telescopes_url %}{% url 'society:about' as about_url %}{% url 'society:contact' as contact_url %}<header class="site-header" data-testid="site-header">
   <div class="bar">
     <a class="brand" href="{{ home_url }}">{% translate "ADRB" %} <small>{{ site_settings.society_name }}</small></a>
     <div class="tools">
@@ -9,6 +9,7 @@
     <nav class="main-nav" id="main-nav" data-open="false" aria-label="{% translate 'Main navigation' %}">
       <ul>
         <li><a href="{{ home_url }}" data-testid="nav-home"{% if request.path == home_url %} aria-current="page"{% endif %}>{% translate "Home" %}</a></li>
+        <li><a href="{{ forecast_url }}" data-testid="nav-forecast"{% if request.path == forecast_url %} aria-current="page"{% endif %}>{% translate "Forecast" %}</a></li>
         <li><a href="{{ events_url }}" data-testid="nav-events"{% if request.path == events_url %} aria-current="page"{% endif %}>{% translate "Events" %}</a></li>
         <li><a href="{{ blog_url }}" data-testid="nav-blog"{% if request.path == blog_url %} aria-current="page"{% endif %}>{% translate "Blog" %}</a></li>
         <li><a href="{{ schedule_url }}" data-testid="nav-schedule"{% if request.path == schedule_url %} aria-current="page"{% endif %}>{% translate "Schedule" %}</a></li>

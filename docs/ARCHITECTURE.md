@@ -25,9 +25,10 @@
 | Текст статей | `django-prose-editor` (виджет формы админки, статика из пакета, без CDN) + санитайзер `nh3` (`apps.core.html.sanitize_html`, белый список); HTML в `TextField`, санитизация при сохранении и при выводе (фильтр `rich_text`); без изображений в тексте (ADR 0007) | Волонтёрам не нужен Markdown |
 | Шаблоны | Django templates + **HTMX** (подгрузка виджетов). Фильтры списков — обычные ссылки с параметром (`?type=<kind>` у событий), работают без JS; HTMX можно добавить поверх позже без смены URL | Без сборки JS и без Node |
 | Стили | Чистый CSS с custom properties, светлая и тёмная тема | Без сборщика; Tailwind — только через ADR |
-| Фоновые обновления | management-команды по расписанию в контейнере `scheduler` (supercronic) | Без Celery и Redis |
-| HTTP-клиент | `httpx` + `tenacity` | Таймауты, ретраи |
-| Астрономия | **Skyfield** (эфемериды DE440s), при необходимости Astropy | Луна, планеты, сумерки над Белградом |
+| Фоновые обновления | management-команды по расписанию в контейнере `scheduler` (supercronic); в dev — только с профилем compose `scheduler` (ADR 0002, уточнение этапа 4) | Без Celery и Redis |
+| Кэш | Внешние данные — таблицы в БД (`sky.ForecastSnapshot`/`ForecastPoint`, `core.SourceStatus`; ADR 0009). Кэша страниц нет: вердикт прогноза считается при запросе страницы; `CACHES` — LocMem | Страница читает только БД, вердикт не устаревает |
+| HTTP-клиент | `httpx` + `tenacity`: таймауты, до 3 попыток на 500/502/503/504 и сетевые сбои, без редиректов, TLS проверяется всегда; у источников прогноза — предел тела 2 МБ (ADR 0009) | Таймауты, ретраи |
+| Астрономия | **Skyfield** (эфемериды DE440s), при необходимости Astropy — с этапа 6 (в образе их пока нет) | Луна, планеты, сумерки над Белградом |
 | Календарь | `icalendar`: время в UTC (`…Z`) без `VTIMEZONE`, `METHOD:PUBLISH`, `UID` = `<Event.uid>@adrb.org`; в подписке — `X-WR-TIMEZONE:Europe/Belgrade`. Google Календарь — ссылка `calendar.google.com/calendar/render?action=TEMPLATE` с `dates` в UTC и `ctz=Europe/Belgrade` (`apps/events/calendar.py`) | `.ics` для Apple и Outlook, подписка `/<lang>/dogadjaji.ics` |
 | SEO | `django.contrib.sitemaps` (`sitemap.xml` с alternates языков), `robots.txt`, canonical, Open Graph, JSON-LD (`Organization`, `Event`, `NewsArticle`/`BlogPosting`); абсолютные адреса — `apps.core.seo.absolute_url` (`SITE_URL`, раздел 9) | Поиск и превью ссылок |
 | Тесты | `pytest`, `pytest-django`, `respx`, **Playwright** (`pytest-playwright`), `axe-core` | Слои — раздел 8 |
@@ -41,7 +42,9 @@
 manage.py, pyproject.toml, uv.lock
 config/              настройки, urls, wsgi                         → backend-dev
 apps/
-  core/              SiteSettings, транслитерация, middleware sr-latn,
+  core/              SiteSettings, SourceStatus (состояние внешних
+                     источников, ADR 0002/0009), транслитерация,
+                     middleware sr-latn,
                      команда load_content, robots.txt (views.py);
                      html.py (sanitize_html, plain_text — ADR 0007),
                      images.py (проверка и очистка фото и обложек —
@@ -57,7 +60,8 @@ apps/
                      проекта, ADR 0008), admin_strings.py
                      (UNFOLD_STRINGS — msgid Unfold для перевода
                      в locale/, в рантайме не используется), admin.py
-                     (SiteSettings, User/Group на Unfold),
+                     (SiteSettings, User/Group на Unfold; SourceStatus —
+                     только просмотр),
                      templatetags/core_tags.py (фильтр rich_text)     → backend-dev
   society/           история, люди, телескопы, цены, расписание;
                      services.py, templatetags/ (часы и цены)        → backend-dev
@@ -69,7 +73,24 @@ apps/
   blog/              Post, Tag; services.py (видимые записи), feeds.py (RSS),
                      views.py, urls.py, sitemaps.py,
                      templatetags/blog_tags.py (блок на главной)     → backend-dev
-  sky/               прогноз для наблюдений, небо над Белградом      → backend-dev
+  sky/               прогноз для наблюдений (этап 4, ADR 0009), небо
+                     над Белградом (этап 6): models.py (ForecastSnapshot,
+                     ForecastPoint), admin.py (снимки — только просмотр),
+                     sources/ (__init__.py — адреса сайтов источников и
+                     лицензии; types.py — SourceForecast, NormalizedPoint;
+                     http.py — общий HTTP-слой и ошибки Source*;
+                     seventimer.py, open_meteo.py — единственное место,
+                     где известен формат 7Timer и Open-Meteo),
+                     verdict.py (evaluate — чистая функция), windows.py
+                     (Window, expected_hours, expected_points), services.py
+                     (окно и дни наблюдений, свежесть, store_snapshot,
+                     refresh_source, forecast_overview), formatting.py
+                     (тексты причин, метки шкал), views.py, urls.py
+                     (sky:forecast → /<lang>/prognoza/),
+                     templatetags/sky_tags.py ({% forecast_block %} на
+                     главной), management/commands/_refresh.py (общий код
+                     команд), refresh_7timer.py,
+                     refresh_openmeteo.py                            → backend-dev
   mars/              клиент Mars API (sources/mars_api.py, этап 1),
                      модели и кэш снимков (этап 5)                   → backend-dev
 templates/           все шаблоны                                     → frontend-dev
@@ -117,11 +138,14 @@ docs/, CLAUDE.md, .claude/                                           → тим�
 
 **Настройки** (`core.SiteSettings`, одна запись): название, адрес, телефон, e-mail, реквизиты, соцсети, координаты обсерватории.
 
-**Кэш внешних данных** (пишут только команды по расписанию)
-- `sky.ForecastSnapshot` — источник (`7timer`, `open-meteo`), время получения, сырые данные (JSON), нормализованные точки прогноза.
-- `sky.SkyTonight` — расчёт на дату: сумерки, Луна (фаза, восход/заход), планеты (видимость, высота, направление).
+**Кэш внешних данных** (пишут только команды по расписанию; в админке — только просмотр). Прогноз и `SourceStatus` — ADR 0009, `docs/proposals/stage-4.md` §6.1–6.2; переводимых полей нет.
+- `sky.ForecastSnapshot` — один успешный ответ источника. `source` (`CharField(20)`, choices `Source`: `"7timer"` «7Timer», `"open-meteo"` «Open-Meteo» — метки не переводятся), `fetched_at` (время получения или подтверждения по хешу, UTC), `issued_at` (`init` 7Timer; у Open-Meteo пусто), `content_hash` (`CharField(64)`, sha256 от `{issued_at, points}`), `raw` (`JSONField`, тело ответа без изменений). `ordering = ["-fetched_at", "-pk"]`; индекс `sky_snapshot_source_fetched_ix` (`source`, `-fetched_at`). Хранится 7 дней по `fetched_at`; очистка — только после успешного обновления своего источника. Админка: `source`, `fetched_at`, `issued_at`, число точек; фильтр `source`; `date_hierarchy = "fetched_at"`.
+- `sky.ForecastPoint` — нормализованная точка снимка (`snapshot` FK `CASCADE`, `related_name="points"`), время `time` в UTC: `cloud_cover`, `cloud_low`, `cloud_mid`, `cloud_high` (%, 0–100, у 7Timer — только `cloud_cover`, код → середина интервала), `precipitation_mm` (`Decimal(5, 1)`, Open-Meteo), `precipitation_type` (`none`, `rain`, `snow`, `frzr`, `icep` или пусто; 7Timer), `wind_speed` (м/с, `Decimal(4, 1)`; у 7Timer — нижняя граница кода), `seeing`, `transparency` (коды 7Timer 1–8, 1 — лучше). Числовые значения необязательны (`NULL` — нет данных), тип осадков без данных — пустая строка. `ordering = ["time"]`; ограничения `sky_forecastpoint_unique_time` (`snapshot`, `time`), `sky_forecastpoint_cloud_range`, `sky_forecastpoint_seeing_range`, `sky_forecastpoint_transparency_range`. В админке не показывается.
+- `sky.SkyTonight` — расчёт на дату: сумерки, Луна (фаза, восход/заход), планеты (видимость, высота, направление). Этап 6.
 - `mars.MarsPhoto` — последние снимки Curiosity и Perseverance из Mars API: id, марсоход, сол, дата, камера, превью, ссылка, `credit`. Предложение по полям для этапа 5 — `docs/proposals/stage-1.md` §6.
-- `core.SourceStatus` — по каждому источнику: последний успех, последняя ошибка, ожидаемый интервал.
+- `core.SourceStatus` — одна запись на источник (`source` уникален: `7timer`, `open-meteo`, с этапа 5 — `mars`): `expected_interval`, `last_attempt_at`, `last_success_at`, `last_error_at`, `last_error` (`"<ИмяКласса>: <сообщение>"`, до 500 символов), `consecutive_failures`. Методы `record_success`, `record_failure`, `is_stale(now)` (успеха нет или он старше `STALE_FACTOR = 3` интервалов) — ADR 0002, уточнение этапа 4. `ordering = ["source"]`. Админка: `source`, `last_success_at`, `last_error_at`, `consecutive_failures`, «Stale»; текст ошибки — только в админке, посетителю не показывается.
+
+Вердикт прогноза не хранится: он считается при запросе страницы (ADR 0009).
 
 Все переводимые поля — через `modeltranslation` (`_sr`, `_en`).
 
@@ -139,17 +163,21 @@ docs/, CLAUDE.md, .claude/                                           → тим�
 
 | Данные | Источник | Как часто | Где |
 |---|---|---|---|
-| Облачность, seeing, прозрачность на 72 ч | 7Timer ASTRO | каждые 3 ч | `sky` |
-| Облачность по слоям (низкая/средняя/высокая) | Open-Meteo (бесплатно для некоммерческого, со ссылкой на источник) | каждый час | `sky` |
-| Луна, планеты, сумерки | Skyfield, локальный расчёт | раз в сутки + по запросу на дату | `sky` |
+| Облачность, seeing, прозрачность, ветер, тип осадков на 72 ч (точки каждые 3 ч UTC) | 7Timer ASTRO | каждые 3 ч (`refresh_7timer`, `23 */3 * * *` UTC) | `sky` |
+| Облачность по слоям (общая, низкая, средняя, высокая), осадки, ветер — по часам на 3 дня | Open-Meteo (бесплатно для некоммерческого; CC BY 4.0, указание источника обязательно) | каждый час (`refresh_openmeteo`, `7 * * * *` UTC) | `sky` |
+| Луна, планеты, сумерки | Skyfield, локальный расчёт — этап 6 | раз в сутки + по запросу на дату | `sky` |
 | Снимки марсоходов | Mars API v2 (`docs/MARS-API.md`) | каждые 3 ч | `mars` |
 
-Поток: `scheduler` → `python manage.py refresh_<источник>` → клиент источника (`httpx`, таймаут, ретраи) → нормализация → запись в БД → `SourceStatus`. Страница читает только БД. Если данные старше трёх интервалов — показываем их с пометкой «ажурирано пре …».
+Поток: `scheduler` (supercronic, `infra/crontab`) → `python manage.py refresh_<источник>` → клиент источника (`httpx`, таймаут, ретраи, предел размера) → нормализация (в `apps/<app>/sources/`, время — UTC) → в одной транзакции: запись в БД, очистка устаревшего, `SourceStatus.record_success`. Ошибка (любая, в том числе неожиданная) → `SourceStatus.record_failure`, ненулевой код, кэш не меняется. Страница читает только БД.
 
-Детали источников, поля и причуды — `docs/DATA-SOURCES.md`.
+Прогноз (ADR 0009): `refresh_7timer` / `refresh_openmeteo` → `SevenTimerClient` / `OpenMeteoClient` → `parse_astro` / `parse_forecast` → `ForecastSnapshot` + `ForecastPoint` или подтверждение последнего снимка по `content_hash` (новых строк нет, обновляется `fetched_at`) → удаление снимков источника старше 7 дней. Open-Meteo запрашивается в UTC (без `timezone`, ветер в м/с). Страница и виджет → `forecast_overview(now)` → последние снимки обоих источников + `OpeningHours` → дни и окно → `evaluate` → шаблоны; внешних запросов со страниц нет.
+
+**Деградация.** Свежесть источника — по `fetched_at` его последнего снимка: старше трёх интервалов (7Timer > 9 ч, Open-Meteo > 3 ч) — `stale`, снимка нет — `missing`. Устаревшие данные показываются и участвуют в вердикте (если покрывают окно), с пометкой «ажурирано пре …» по источнику и общим предупреждением. Данных нет — пустое состояние «Прогноза тренутно није доступна.», страница отвечает `200`. Ссылки на 7Timer и Open-Meteo (с лицензией CC BY 4.0) видны во всех состояниях. Текст ошибки источника посетителю не показывается — он есть только в админке (`SourceStatus`).
+
+Детали источников, запросы, шкалы, поля и причуды — `docs/DATA-SOURCES.md`.
 
 ### Прогноз «смотрим или нет»
-Для ближайших пятницы и субботы, окно наблюдений — из `OpeningHours` обсерватории на эту дату (время с учётом сезона; точное правило — этап 4, `docs/DATA-SOURCES.md`): облачность (7Timer + Open-Meteo по слоям), seeing и прозрачность (7Timer), Луна (фаза и высота — засветка), сумерки. Итог — одна из трёх оценок: «смотрим», «под вопросом», «не смотрим» — с объяснением, почему. Правила оценки фиксируются в `docs/DATA-SOURCES.md` и покрываются unit-тестами.
+Для ближайших пятницы и субботы, окно которых ещё не кончилось (страница `/<lang>/prognoza/` и виджет на главной). Окно наблюдений — из `OpeningHours` обсерватории на эту дату с учётом сезона: начало — самое раннее открытие, конец — самое позднее закрытие или открытие + 3 ч, если закрытия нет. Входы: облачность (7Timer + Open-Meteo по слоям), осадки и ветер (оба источника), прозрачность (7Timer). Seeing (7Timer) только показывается в таблице и на вердикт не влияет (решение владельца 2026-11-22). Пятница получает вердикт со среды, суббота — с четверга; раньше — «Још нема прогнозе». Итог — «Посматрамо», «Под знаком питања», «Не посматрамо» (плюс «Још нема прогнозе», «Нема јавног посматрања») — с причинами. «Посматрамо» — только если оба источника покрывают окно; «не посматрамо» — достаточно одного. Вердикт считается при запросе страницы чистой функцией (`apps.sky.verdict.evaluate`), не хранится. Правила оценки — `docs/DATA-SOURCES.md`, «Правила оценки» (одобренный текст — спецификация этапа 4, 6.3), покрыты unit-тестами граничных случаев. Луна (фаза и высота — засветка) и сумерки входят в вердикт с этапа 6.
 
 ## 7. Mars API
 
@@ -178,7 +206,8 @@ docs/, CLAUDE.md, .claude/                                           → тим�
 Живой слой включается только переменной окружения `MARS_API_LIVE_BASE_URL` (адрес Mars API); без неё тесты `contract_live` — SKIPPED, сетевых запросов нет. `MARS_API_BASE_URL` в тестах зашит (`config/settings/test.py`) и для этого не используется. CI запускает `-m "not contract_live"`. Фикстуры Mars API (`tests/fixtures/upstream/mars_api/`) записывает `scripts/record_fixtures.py mars-api` (скилл `/record-fixtures`) с тем же `MARS_API_LIVE_BASE_URL`.
 
 Ключевые e2e-сценарии:
-1. Посетитель открывает главную → видит прогноз на пятницу/субботу и вердикт «смотрим / нет».
+1. Посетитель открывает главную → видит прогноз на пятницу/субботу и вердикт.
+   ORM: `OpeningHours` обсерватории `[5, 6]`, 20:00, `closes_at` пуст, `all`; снимки обоих источников с `fetched_at` = сейчас − 30 мин, точки на 9 суток от начала сегодняшних суток UTC (Open-Meteo — каждый час, 7Timer — каждые 3 ч UTC): в пятницу по Белграду — облачность 10 / код 2, seeing 3, прозрачность 3, ветер 3.0 / код 2, без осадков; в субботу — облачность 85 / код 7; в остальные дни — 50 / код 5. e2e время не фиксирует: какие два дня покажет сайт, тест не вычисляет, а проверяет по `data-date` каждого `forecast-day`. `/sr/` → `forecast-verdict` виден; ровно 2 `forecast-day`; пятница → `data-verdict="go"`, `verdict-badge` «Посматрамо», `verdict-reason[data-reason="clear"]`; суббота → `no_go`, «Не посматрамо», `verdict-reason[data-reason="cloudy"]` содержит «85%» и «Open-Meteo»; `source-link-7timer`, `source-link-open-meteo` видны с `href` по спецификации этапа 4, 6.4.2. Клик `forecast-link` → `/sr/prognoza/`, `page-forecast`, у пятницы `forecast-hours-open-meteo` — 4 строки `forecast-hour`, `forecast-points-7timer` — не пусто. `/en/prognoza/` → «Observing», «Not observing».
 2. Посетитель открывает событие → скачивает `.ics` и видит ссылку «Додај у Google календар».
    ORM-фикстура: опубликованное событие «Предавање: Марс» / «Lecture: Mars», 19:00–21:00 по Белграду через 7 дней от реального сегодня (e2e время не фиксирует). `/sr/` → `home-events` → клик по карточке → `page-event`; `event-google-link` видна, `href` начинается с `https://calendar.google.com/calendar/render?action=TEMPLATE`, `dates` = UTC начала и конца, вычисленные через `zoneinfo` (по ссылке не переходим — тест без внешней сети); `event-ics-link` → скачивание `<slug>.ics` с `BEGIN:VCALENDAR`, `SUMMARY:Предавање: Марс` и тем же `DTSTART`. На `/en/` — `SUMMARY:Lecture: Mars`.
 3. Переключение языка `sr` → `sr-latn` → `en` на одной и той же странице.
@@ -187,6 +216,7 @@ docs/, CLAUDE.md, .claude/                                           → тим�
    Вход суперпользователем (ORM). Событие: названия во вкладках `sr`/`en`, тип `lecture`, статус `published`, дата и время начала и конца (через 7 дней, 19:00–21:00), текст в редакторе `description_sr` → после сохранения название есть на `/sr/dogadjaji/` и на `/sr/` (`home-events`), английское — на `/en/dogadjaji/`. Новость: тип `news`, статус `published`, `published_at` по умолчанию, жирный (Ctrl+B) в `body_sr`, тег → `post-card` на `/sr/blog/`, `post-body` записи содержит `<strong>`, `post-tags` — тег, `/sr/blog/rss.xml` содержит название. Черновик на `/sr/blog/` не виден. Отдельно — создание события на 360×740. Поле редактора заполняет помощник `AdminChangeForm.fill_rich_text(field, language, text)`.
 5. Волонтёр в админке меняет цену и часы работы и добавляет телескоп → изменения видны на главной, в подвале всех страниц и на страницах «Цене», «Распоред», «Телескопи».
 6. Источник прогноза недоступен → сайт показывает последние данные с пометкой, без ошибки.
+   Вариант А: данные сценария 1, но снимок 7Timer с `fetched_at` = сейчас − 10 ч и `SourceStatus("7timer")` с `last_error_at` = сейчас − 5 мин, `last_error` = `"SourceUnavailable: 7Timer returned HTTP 503"`, `consecutive_failures` = 3. `/sr/` и `/sr/prognoza/` → ответ `200`, нет `pageerror`; вердикты дней как в сценарии 1; `source-updated[data-source="7timer"]` — `data-state="stale"`, текст содержит «10»; `forecast-stale` виден; текста «503» и «SourceUnavailable» на страницах нет. Вариант Б: снимков нет → на главной и `/sr/prognoza/` `forecast-empty`, ссылки на источники видны, `200`. Отказ самой команды (`refresh_7timer` при `503`) проверяют integration-тесты (AC-18 этапа 4), не e2e.
 
 Админка в теме Unfold (`e2e/test_admin_*.py`, ADR 0008): вход и `next`, `User`; без внешних запросов в светлой и тёмной теме; вкладки и редактор — по вычисленным цветам и axe `color-contrast` только на них (полный axe админки — не блокирующий: разметку Unfold без своих шаблонов не исправить); 360 px без горизонтальной прокрутки; селекторы — без классов Tailwind; скриншоты (`test_admin_screens.py`) — только при `E2E_SCREENSHOTS_DIR`. Язык админки задаёт cookie `django_language`, тему — `emulate_media(color_scheme=…)`.
 
@@ -198,6 +228,11 @@ docs/, CLAUDE.md, .claude/                                           → тим�
 - Адрес сайта и индексация (переменные окружения, `config/settings/base.py`):
   - `SITE_URL` — необязательная: строго `scheme://hostname[:port]` (схема `http` или `https`, без пути, query, фрагмента и `/` в конце). Проверяется при загрузке настроек: другой формат → `ImproperlyConfigured`, сайт не стартует. Из неё строятся абсолютные адреса (canonical, `og:url`, `og:image`, JSON-LD, `sitemap.xml`, RSS, ссылка `webcal://`) — функция `apps.core.seo.absolute_url`; пустая — адрес берётся из запроса (dev, тесты). На демо (этап 7) задаётся значением в окружении, код не меняется.
   - `SITE_ALLOW_INDEXING` — по умолчанию `false`: `robots.txt` отдаёт `Disallow: /` (демо копирует тексты adrb.org и не конкурирует с ним в поиске); `true` — `Disallow: /admin/` и ссылка на `sitemap.xml`. Включается при переезде на adrb.org (этап 8).
+- Источники прогноза (переменные окружения, `config/settings/base.py`; в `.env.example` — закомментированы; в `config/settings/test.py` — те же значения явно; ADR 0009):
+  - `SEVENTIMER_BASE_URL` — базовый адрес 7Timer, по умолчанию `https://www.7timer.info` (HTTPS с валидным сертификатом подтверждён 2026-11-22, `tests/fixtures/upstream/7timer/https_probe.md`). `http://www.7timer.info` — запасной вариант значением env, если сертификат сломается (код не меняется); допустим только потому, что запрос делает сервер (`scheduler`), а не браузер. Проверка TLS не отключается никогда. Ссылка на сайт 7Timer на странице (`SEVENTIMER_SITE_URL`) пока `http://www.7timer.info/` — главная по HTTPS не проверялась.
+  - `OPEN_METEO_BASE_URL` — по умолчанию `https://api.open-meteo.com`.
+  - Ключей у источников нет. Адреса сайтов источников и лицензии для ссылок на странице — константы в `apps/sky/sources/__init__.py`, не настройки.
+- Фоновые обновления в dev: `scheduler` в `docker-compose.dev.yml` — в профиле compose `scheduler` и не стартует по `up` (иначе каждый запуск — живые запросы к 7Timer и Open-Meteo). Включить: `docker compose -f docker-compose.dev.yml --profile scheduler up -d`. На демо (`docker-compose.yml`) `scheduler` работает всегда (ADR 0002, уточнение этапа 4).
 
 ### CSP админки — вход этапа 7
 
@@ -224,10 +259,11 @@ docs/, CLAUDE.md, .claude/                                           → тим�
 
 Решения, которые трудно откатить, — в `docs/adr/NNNN-название.md`:
 - [0001](adr/0001-django-monolith.md) — Django-монолит (шаблоны + HTMX + Django admin) вместо Wagtail headless + Next.js (2026-11-20, решение владельца).
-- [0002](adr/0002-scheduled-commands.md) — фоновые обновления командами `refresh_*` по расписанию (supercronic), без Celery и Redis.
+- [0002](adr/0002-scheduled-commands.md) — фоновые обновления командами `refresh_*` по расписанию (supercronic), без Celery и Redis (уточнено на этапе 4: dev-`scheduler` в профиле compose, поля `core.SourceStatus`, идемпотентность прогноза через `content_hash`).
 - [0003](adr/0003-latin-by-transliteration.md) — латиница `/sr-latn/` генерируется транслитерацией ответа, не хранится; `.ics`, RSS и Google-ссылка транслитерируются при генерации (уточнено на этапе 3).
 - [0004](adr/0004-admin-theme.md) — штатный Django admin на этапе 0, тема Unfold — оценка на этапе 2. Заменён 0005.
 - [0005](adr/0005-admin-theme-evaluation-stage-3.md) — штатная тема админки до этапа 3; Unfold оценивается на этапе 3 вместе с редактором текста (2026-11-21, решение владельца). Заменён 0008.
 - [0006](adr/0006-photos-imagefield-media.md) — фото в моделях: `ImageField` + Pillow, файлы на томе media, без миниатюр (2026-11-21, решение владельца; уточнено на этапе 3: обложки `Event`/`Post`, общий `apps/core/images.py`).
 - [0007](adr/0007-rich-text-prose-editor-nh3.md) — текст статей: `django-prose-editor` в админке + санитизация `nh3` при сохранении и при выводе, HTML в `TextField`, без изображений в тексте (2026-11-21, решение владельца).
 - [0008](adr/0008-admin-theme-unfold.md) — тема админки Unfold по итогам спайка этапа 3; вводится отдельной задачей до этапа 7 с условиями внедрения (тесты, переводы, тёмная тема вкладок и редактора, 360 px, `next` на логине, mypy, CSP этапа 7) (2026-11-21, решение владельца). Введено 2026-11-21 (задача #15): условия 1–7 выполнены, инвентарь CSP — §9.
+- [0009](adr/0009-forecast-cache.md) — прогноз для наблюдений: кэш 7Timer и Open-Meteo в БД (`ForecastSnapshot` с сырым ответом и `content_hash`, `ForecastPoint` в UTC, `core.SourceStatus`), хранение 7 дней с очисткой только после успеха, вердикт при запросе страницы без кэша, деградация «ажурирано пре …», 7Timer по HTTPS (HTTP — запасной, только с сервера), Open-Meteo в UTC с указанием CC BY 4.0, dev-`scheduler` по профилю (2026-11-22, решение владельца; этап 4).

@@ -1,0 +1,15 @@
+{% load i18n %}<div class="card forecast-sources" data-testid="forecast-sources">
+  {% if forecast.has_stale %}<p class="forecast-stale" data-testid="forecast-stale">{% translate "Some forecast data is out of date; the latest received data is shown." %}</p>{% endif %}
+  <ul class="source-updates">
+    {% for source in forecast.sources %}<li data-testid="source-updated" data-source="{{ source.source }}" data-state="{{ source.state }}">{{ source.text }}</li>
+    {% endfor %}
+  </ul>
+  <p class="sources-label">{% translate "Forecast sources:" %}</p>
+  <ul class="source-links">
+    {% for source in forecast.sources %}<li><a href="{{ source.site_url }}" data-testid="source-link-{{ source.source }}">{{ source.attribution|default:source.name }}</a></li>
+    {% endfor %}
+    <li><a href="{{ forecast.license_url }}" data-testid="source-license-open-meteo">{% translate "CC BY 4.0" %}</a></li>
+  </ul>
+  <p class="note">{% translate "Open-Meteo.com data is licensed under CC BY 4.0." %} {% translate "The verdict uses values averaged over the observing window; 7Timer codes are converted to percent." %}</p>
+  <p class="forecast-disclaimer" data-testid="forecast-disclaimer">{% translate "This is an estimate based on weather forecasts; the decision to observe is made on the evening itself. Please check by phone." %}</p>
+</div>

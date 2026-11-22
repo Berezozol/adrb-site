@@ -13,6 +13,7 @@ Debug: add `--headed`; single file: `... pytest e2e/test_theme.py`.
 - `conftest.py` - `base_url` (live server), axe helpers `assert_no_serious_a11y_violations` and `run_axe`,
   failure artifacts, admin fixtures `admin_language`, `admin_content`, `new_user_password`.
 - `pages/` - Page Objects (selectors: public pages - `data-testid` and roles; admin - the selectors of the Admin conventions section):
+  `forecast_pages.py` (forecast page, home widget, `ForecastDay`),
   `society_pages.py` (stage 2 pages), `events_pages.py` (events, home feeds, `PublicPage` base,
   `belgrade_window`/`ics_utc` helpers), `blog_pages.py` (list, tag, post),
   `admin_pages.py` (Unfold admin: login, change forms, `fill_rich_text` for the prose editor,
@@ -23,6 +24,11 @@ Debug: add `--headed`; single file: `... pytest e2e/test_theme.py`.
 - 2 `test_event_calendar.py`: event from the home page, Google Calendar link (`href` only, no click),
   `.ics` download (`sr`, `en`) with UTC `DTSTART` computed via `zoneinfo`.
 - 3 `test_language_switch.py`: `sr` -> `sr-latn` -> `en` on home, telescopes, an event and a post.
+- 1 and 6 `test_forecast.py`: home widget and `/prognoza/` (verdicts Friday go / Saturday no_go with
+  reasons, hour tables, source links), a stale 7Timer (note, no error text), an empty cache,
+  and no browser requests outside the live server. Data: ORM fixtures `forecast_fresh`,
+  `forecast_stale`, `forecast_state` (indirect: `fresh`/`stale`/`empty`) with points for nine days
+  from today; time is not frozen, so days are read from `data-date` and matched by weekday.
 - 4 `test_events_blog_admin_to_site.py`: volunteer creates an event (1280 and 360 px) and a news post
   with bold text and a tag; draft stays hidden.
 - `test_admin_offline.py`: no external hosts in either theme (requests, `<script src>`, `<link href>`);

@@ -1,4 +1,4 @@
-"""360 px layout: no horizontal scrolling on any page; the menu lists eight items."""
+"""360 px layout: no horizontal scrolling on any page; the menu lists nine items."""
 
 import pytest
 from playwright.sync_api import expect
@@ -11,6 +11,7 @@ from pages.events_pages import (
     EventsListPage,
     HomeFeedsPage,
 )
+from pages.forecast_pages import ForecastPage, HomeForecastPage
 from pages.society_pages import NEW_PAGE_KEYS, SitePage
 
 MOBILE = {"width": 360, "height": 740}
@@ -49,11 +50,11 @@ def test_events_and_blog_pages_do_not_scroll_horizontally_at_360(
     assert site_page.scroll_width() <= 360
 
 
-def test_mobile_menu_opens_with_eight_items(page, events_blog_content):
+def test_mobile_menu_opens_with_nine_items(page, events_blog_content):
     page.set_viewport_size(MOBILE)
     site_page = EventsListPage(page).open("sr")
     site_page.open_menu()
-    assert len(FULL_NAV_TESTIDS) == 8
+    assert len(FULL_NAV_TESTIDS) == 9
     for testid in FULL_NAV_TESTIDS:
         expect(site_page.header.get_by_test_id(testid)).to_be_visible()
     expect(site_page.header.get_by_test_id("nav-events")).to_have_attribute("aria-current", "page")
@@ -64,3 +65,32 @@ def test_event_page_marks_no_menu_item_as_current(page, events_blog_content):
     site_page = EventDetailPage(page, events_blog_content.event_slug).open("sr")
     site_page.open_menu()
     expect(site_page.header.locator("[aria-current='page']")).to_have_count(0)
+
+
+@pytest.mark.parametrize("lang", ["sr", "en"])
+@pytest.mark.parametrize("page_class", [HomeForecastPage, ForecastPage], ids=["home", "forecast"])
+def test_forecast_pages_do_not_scroll_horizontally_at_360(page, forecast_fresh, page_class, lang):
+    page.set_viewport_size(MOBILE)
+    site_page = page_class(page).open(lang)
+    expect(site_page.day_cards).to_have_count(2)
+    assert page.evaluate("document.scrollingElement.scrollWidth") <= 360
+
+
+@pytest.mark.parametrize("lang", ["sr", "en"])
+def test_forecast_tables_scroll_inside_their_wrapper_at_360(page, forecast_fresh, lang):
+    page.set_viewport_size(MOBILE)
+    forecast = ForecastPage(page).open(lang)
+    expect(forecast.tables).not_to_have_count(0)
+    # Every table sits in a ``.table-wrap`` (own horizontal scroll), none sticks out of the page.
+    assert forecast.wrapped_tables.count() == forecast.tables.count()
+    assert page.evaluate("document.scrollingElement.scrollWidth") <= 360
+
+
+def test_mobile_menu_on_the_forecast_page_marks_only_the_forecast(page, forecast_fresh):
+    page.set_viewport_size(MOBILE)
+    forecast = ForecastPage(page).open("sr")
+    forecast.open_menu()
+    for testid in FULL_NAV_TESTIDS:
+        expect(forecast.header.get_by_test_id(testid)).to_be_visible()
+    expect(forecast.header.locator("[aria-current='page']")).to_have_count(1)
+    expect(forecast.header.get_by_test_id("nav-forecast")).to_have_attribute("aria-current", "page")

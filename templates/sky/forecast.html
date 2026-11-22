@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Observing forecast" %} — {{ site_settings.society_name }}{% endblock %}
+{% block description %}{{ meta_description }}{% endblock %}
+{% block og_title %}{% translate "Observing forecast" %} — {{ site_settings.society_name }}{% endblock %}
+{% block og_description %}{{ meta_description }}{% endblock %}
+{% block content %}
+<div class="container" data-testid="page-forecast">
+  <div class="page-head">
+    <h1>{% translate "Observing forecast" %}</h1>
+    <p class="lead">{{ meta_description }}</p>
+  </div>
+  <section class="block" aria-labelledby="days-title">
+    <h2 id="days-title">{% translate "Nearest observing evenings" %}</h2>
+    {% if forecast.is_empty %}
+    <div class="empty-state" data-testid="forecast-empty">
+      <p>{% translate "The forecast is not available right now." %}</p>
+    </div>
+    {% else %}
+    {% include "sky/_forecast_days.html" with show_tables=True %}
+    {% endif %}
+  </section>
+  <section class="block" aria-labelledby="src-title">
+    <h2 id="src-title">{% translate "Sources and freshness" %}</h2>
+    {% include "sky/_sources.html" %}
+  </section>
+</div>
+{% endblock %}

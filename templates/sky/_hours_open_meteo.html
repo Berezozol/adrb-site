@@ -1,0 +1,28 @@
+{% load i18n tz %}<div class="table-wrap" role="region" tabindex="0" aria-labelledby="cap-om-{{ day.date|date:'Y-m-d' }}">
+  <table class="forecast-table" data-testid="forecast-hours-open-meteo">
+    <caption id="cap-om-{{ day.date|date:'Y-m-d' }}">{% translate "Cloud cover by layer, hourly (Open-Meteo)" %}</caption>
+    <thead><tr>
+      <th scope="col">{% translate "Time" %}</th>
+      <th scope="col">{% translate "Total" context "cloud layer" %}</th>
+      <th scope="col">{% translate "Low" context "cloud layer" %}</th>
+      <th scope="col">{% translate "Middle" context "cloud layer" %}</th>
+      <th scope="col">{% translate "High" context "cloud layer" %}</th>
+      <th scope="col" class="num">{% translate "Wind, m/s" %}</th>
+      <th scope="col" class="num">{% translate "Precipitation, mm" %}</th>
+    </tr></thead>
+    <tbody>
+      {% for row in day.open_meteo_hours %}
+      <tr data-testid="forecast-hour" data-time="{{ row.time|utc|date:'Y-m-d\TH:i:s\Z' }}">
+        <th scope="row"><time datetime="{{ row.time|date:'c' }}">{{ row.time|date:'H:i' }}</time></th>
+        <td class="cloud-cell" data-testid="cloud-cell"{% if row.cloud_level is not None %} data-level="{{ row.cloud_level }}"{% endif %}>{% if row.cloud_cover is None %}&mdash;{% else %}{{ row.cloud_cover }}%{% endif %}</td>
+        <td class="cloud-cell" data-layer="low"{% if row.low_level is not None %} data-level="{{ row.low_level }}"{% endif %}>{% if row.cloud_low is None %}&mdash;{% else %}{{ row.cloud_low }}%{% endif %}</td>
+        <td class="cloud-cell" data-layer="mid"{% if row.mid_level is not None %} data-level="{{ row.mid_level }}"{% endif %}>{% if row.cloud_mid is None %}&mdash;{% else %}{{ row.cloud_mid }}%{% endif %}</td>
+        <td class="cloud-cell" data-layer="high"{% if row.high_level is not None %} data-level="{{ row.high_level }}"{% endif %}>{% if row.cloud_high is None %}&mdash;{% else %}{{ row.cloud_high }}%{% endif %}</td>
+        <td class="num">{% if row.wind_speed is None %}&mdash;{% else %}{{ row.wind_speed|floatformat:1 }}{% endif %}</td>
+        <td class="num">{% if row.precipitation_mm is None %}&mdash;{% else %}{{ row.precipitation_mm|floatformat:1 }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="scroll-hint">{% translate "Scroll the table sideways." %}</p>
+</div>

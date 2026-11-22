@@ -4,13 +4,14 @@ from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.models import Group, User
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from unfold.admin import ModelAdmin
 from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
 
 from apps.core.admin_base import TranslatedModelAdmin
 
-from .models import SiteSettings
+from .models import SiteSettings, SourceStatus
 
 
 @admin.register(SiteSettings)
@@ -36,6 +37,32 @@ class SiteSettingsAdmin(TranslatedModelAdmin):
         return not SiteSettings.objects.exists()
 
     def has_delete_permission(self, request: HttpRequest, obj: SiteSettings | None = None) -> bool:
+        return False
+
+
+@admin.register(SourceStatus)
+class SourceStatusAdmin(ModelAdmin):
+    """Read-only view: only the refresh commands write source statuses."""
+
+    list_display = (
+        "source",
+        "last_success_at",
+        "last_error_at",
+        "consecutive_failures",
+        "is_stale_now",
+    )
+
+    @admin.display(boolean=True, description=_("Stale"))
+    def is_stale_now(self, obj: SourceStatus) -> bool:
+        return obj.is_stale(timezone.now())
+
+    def has_add_permission(self, request: HttpRequest) -> bool:
+        return False
+
+    def has_change_permission(self, request: HttpRequest, obj: SourceStatus | None = None) -> bool:
+        return False
+
+    def has_delete_permission(self, request: HttpRequest, obj: SourceStatus | None = None) -> bool:
         return False
 
 

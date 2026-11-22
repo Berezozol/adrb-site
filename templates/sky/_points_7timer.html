@@ -1,0 +1,25 @@
+{% load i18n tz %}<div class="table-wrap" role="region" tabindex="0" aria-labelledby="cap-st-{{ day.date|date:'Y-m-d' }}">
+  <table class="forecast-table" data-testid="forecast-points-7timer">
+    <caption id="cap-st-{{ day.date|date:'Y-m-d' }}">{% translate "Seeing and transparency, every 3 hours (7Timer)" %}</caption>
+    <thead><tr>
+      <th scope="col">{% translate "Time" %}</th>
+      <th scope="col">{% translate "Clouds" %}</th>
+      <th scope="col">{% translate "Seeing" %}</th>
+      <th scope="col">{% translate "Transparency" %}</th>
+      <th scope="col">{% translate "Precipitation" %}</th>
+    </tr></thead>
+    <tbody>
+      {% for row in day.seventimer_points %}
+      <tr data-testid="forecast-point" data-time="{{ row.time|utc|date:'Y-m-d\TH:i:s\Z' }}">
+        <th scope="row"><time datetime="{{ row.time|date:'c' }}">{{ row.time|date:'H:i' }}</time></th>
+        <td class="cloud-cell" data-testid="cloud-cell"{% if row.cloud_level is not None %} data-level="{{ row.cloud_level }}"{% endif %}>{% if row.cloud_cover is None %}&mdash;{% else %}{{ row.cloud_cover }}%{% endif %}</td>
+        <td>{% if row.seeing is None %}&mdash;{% else %}{{ row.seeing }} &middot; {{ row.seeing_label }}{% endif %}</td>
+        <td>{% if row.transparency is None %}&mdash;{% else %}{{ row.transparency }} &middot; {{ row.transparency_label }}{% endif %}</td>
+        <td>{{ row.precipitation_label }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="scroll-hint">{% translate "Scroll the table sideways." %}</p>
+  <p class="scale-note">{% translate "Scale: 1 is best, 8 is worst." %} {% translate "Seeing: 1–2 excellent, 3–4 good, 5 average, 6–8 poor." %} {% translate "Transparency: 1–2 excellent, 3–4 good, 5 average, 6–8 poor." %} {% translate "Times are local (Belgrade); a 7Timer point covers ±1.5 hours." %}</p>
+</div>

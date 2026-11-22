@@ -6,7 +6,9 @@ This is an independent project and not an official site of the society yet.
 
 ## Status
 
-Stages 0 to 3 are done (skeleton, Mars API client, society pages, events and blog):
+Stages 0 to 4 are done (skeleton, Mars API client, society pages, events and blog, observing forecast):
+
+- Observing forecast page (`/<lang>/prognoza/`) and a widget on the home page: a verdict ("observe or not") for Friday and Saturday, cloud cover by layer (low, mid, high) from Open-Meteo, and seeing and transparency from 7Timer. Seeing is shown only; it does not affect the verdict. Links to both sources and the Open-Meteo license are always visible. Data comes from the database, filled by background commands (see "Forecast data" below); the pages never call the sources.
 
 - Three language versions: `/sr/` (Serbian, Cyrillic), `/sr-latn/` (Serbian, Latin; generated from the Cyrillic text by transliteration, not translated separately) and `/en/`.
 - Society pages in all three languages: About (`o-drustvu/`), Telescopes (`teleskopi/`), Prices (`cene/`), Schedule (`raspored/`) and Contact (`kontakt/`). Opening hours and prices are edited by volunteers in Django admin; the Schedule, Prices and home pages are built from the same records.
@@ -23,7 +25,6 @@ Planned, by stage (see [docs/PLAN.md](docs/PLAN.md)):
 
 | Feature | Stage |
 |---|---|
-| "Are we observing tonight?" forecast (7Timer, Open-Meteo) | 4 |
 | Mars today: rover photos from [Mars Rover API](https://github.com/Berezozol/mars-rover-api), a separate service by the same author | 5 |
 | Sky over Belgrade tonight (Skyfield) | 6 |
 
@@ -52,6 +53,30 @@ docker compose -f docker-compose.dev.yml exec web python manage.py createsuperus
 Port 8000 is intentionally not published: on the author's machine it is taken by the Mars API server. The dev site uses 8100, the database is not exposed to the host.
 
 Stop: `docker compose -f docker-compose.dev.yml down` (add `-v` to also delete the dev database).
+
+## Forecast data
+
+The forecast comes from two sources: [Open-Meteo](https://open-meteo.com/) (cloud cover by layer; data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) and [7Timer](https://www.7timer.info/) (seeing, transparency). They are fetched by management commands and stored in the database:
+
+```bash
+docker compose -f docker-compose.dev.yml exec web python manage.py refresh_openmeteo
+docker compose -f docker-compose.dev.yml exec web python manage.py refresh_7timer
+```
+
+Run by hand, these commands make live requests to the external APIs. Use them sparingly.
+
+In production the `scheduler` container runs them by `infra/crontab`: Open-Meteo hourly, 7Timer every 3 hours. In dev the `scheduler` does not start with a plain `up`, because it would query the sources on every start. To enable it:
+
+```bash
+docker compose -f docker-compose.dev.yml --profile scheduler up -d
+```
+
+Optional environment variables (defaults in `config/settings/base.py`, examples in `.env.example`):
+
+- `SEVENTIMER_BASE_URL`: default `https://www.7timer.info`.
+- `OPEN_METEO_BASE_URL`: default `https://api.open-meteo.com`.
+
+A failed update does not erase the previous data; success and error are recorded per source.
 
 ## Initial content
 

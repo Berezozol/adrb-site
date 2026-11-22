@@ -10,6 +10,7 @@ from pages.events_pages import (
     EventsListPage,
     HomeFeedsPage,
 )
+from pages.forecast_pages import ForecastPage, HomeForecastPage
 from pages.society_pages import PAGE_SPECS, SitePage
 
 WIDTHS = {"mobile-360": (360, 740), "desktop-1280": (1280, 800)}
@@ -97,4 +98,23 @@ def test_events_and_blog_empty_states_have_no_serious_a11y_violations(
     page_class, empty_attribute = STAGE3_EMPTY[key]
     site_page = page_class(page).open("sr")
     expect(getattr(site_page, empty_attribute)).to_be_visible()
+    assert_no_serious_a11y_violations()
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+@pytest.mark.parametrize("size", WIDTHS.values(), ids=WIDTHS.keys())
+@pytest.mark.parametrize("lang", ["sr", "en"])
+@pytest.mark.parametrize("page_class", [HomeForecastPage, ForecastPage], ids=["home", "forecast"])
+@pytest.mark.parametrize("forecast_state", ["fresh", "stale", "empty"], indirect=True)
+def test_forecast_pages_have_no_serious_a11y_violations(
+    page, forecast_state, assert_no_serious_a11y_violations, page_class, lang, size, scheme
+):
+    """Forecast page and home widget: with data, with a stale source, with an empty cache."""
+    page.set_viewport_size({"width": size[0], "height": size[1]})
+    page.emulate_media(color_scheme=scheme)
+    site_page = page_class(page).open(lang)
+    if forecast_state == "empty":
+        expect(site_page.empty).to_be_visible()
+    else:
+        expect(site_page.day_cards).to_have_count(2)
     assert_no_serious_a11y_violations()

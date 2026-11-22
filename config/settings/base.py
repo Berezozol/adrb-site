@@ -1,9 +1,11 @@
 """Common settings. All secrets and addresses come from environment variables (.env.example)."""
 
+import logging
 import os
 import re
 import tomllib
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import environ
 from django.core.exceptions import ImproperlyConfigured
@@ -42,6 +44,7 @@ INSTALLED_APPS = [
     "apps.society",
     "apps.events",
     "apps.blog",
+    "apps.sky",
 ]
 
 MIDDLEWARE = [
@@ -81,7 +84,8 @@ TEMPLATES = [
 DATABASES = {"default": env.db("DATABASE_URL")}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Cache: LocMem everywhere for now; the final choice is a stage 4 decision.
+# Cache: LocMem everywhere. Pages are not cached (the forecast verdict is computed per request
+# from the database, ADR 0009).
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -137,6 +141,31 @@ SITE_ALLOW_INDEXING = env.bool("SITE_ALLOW_INDEXING", default=False)
 
 # --- External sources --------------------------------------------------------
 MARS_API_BASE_URL = env("MARS_API_BASE_URL", default="")
+# Forecast sources (apps/sky). 7Timer: HTTPS verified, TLS check is on.
+SEVENTIMER_BASE_URL = env("SEVENTIMER_BASE_URL", default="https://www.7timer.info")
+OPEN_METEO_BASE_URL = env("OPEN_METEO_BASE_URL", default="https://api.open-meteo.com")
+
+
+def _checked_base_url(name: str, url: str) -> str:
+    """A source base URL: http(s), a host, no userinfo, query or fragment (like SITE_URL)."""
+    parts = urlsplit(url)
+    if (
+        parts.scheme not in ("http", "https")
+        or not parts.hostname
+        or "@" in parts.netloc
+        or parts.query
+        or parts.fragment
+    ):
+        raise ImproperlyConfigured(
+            f"{name} must be an http(s) URL without credentials, query or fragment; got {url!r}."
+        )
+    if parts.scheme == "http":
+        logging.getLogger(__name__).warning("%s uses plain http: %s", name, url)
+    return url
+
+
+SEVENTIMER_BASE_URL = _checked_base_url("SEVENTIMER_BASE_URL", SEVENTIMER_BASE_URL)
+OPEN_METEO_BASE_URL = _checked_base_url("OPEN_METEO_BASE_URL", OPEN_METEO_BASE_URL)
 
 # --- E-mail ------------------------------------------------------------------
 # Django 6.1+: MAILERS replaces the legacy EMAIL_* settings. Dev uses Mailpit on 1025.

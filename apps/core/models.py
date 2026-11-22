@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from datetime import datetime, timedelta
 from typing import Any
 
 from django.db import models
@@ -59,3 +60,64 @@ class SiteSettings(models.Model):
         if digits.startswith("0"):
             return f"tel:+381{digits[1:]}"
         return f"tel:+381{digits}"
+
+
+class SourceStatus(models.Model):
+    """Health of one external data source: written by the refresh commands, read by the admin."""
+
+    objects: models.Manager[SourceStatus] = models.Manager()
+
+    # Data is stale when the last success is older than this many expected intervals.
+    STALE_FACTOR = 3
+    MAX_ERROR_LENGTH = 500
+
+    source = models.CharField(_("Source"), max_length=40, unique=True)
+    expected_interval = models.DurationField(_("Expected update interval"))
+    last_attempt_at = models.DateTimeField(_("Last attempt"), null=True, blank=True)
+    last_success_at = models.DateTimeField(_("Last success"), null=True, blank=True)
+    last_error_at = models.DateTimeField(_("Last error"), null=True, blank=True)
+    last_error = models.CharField(_("Last error message"), max_length=500, blank=True)
+    consecutive_failures = models.PositiveIntegerField(_("Consecutive failures"), default=0)
+
+    class Meta:
+        verbose_name = _("Source status")
+        verbose_name_plural = _("Source statuses")
+        ordering = ["source"]
+
+    def __str__(self) -> str:
+        return self.source
+
+    def is_stale(self, now: datetime) -> bool:
+        """True if there was no success yet or the last one is older than 3 intervals."""
+        if self.last_success_at is None:
+            return True
+        return now - self.last_success_at > self.STALE_FACTOR * self.expected_interval
+
+    @classmethod
+    def record_success(cls, source: str, interval: timedelta, now: datetime) -> SourceStatus:
+        """Create or update the record after a successful refresh."""
+        status, _created = cls.objects.get_or_create(
+            source=source, defaults={"expected_interval": interval}
+        )
+        status.expected_interval = interval
+        status.last_attempt_at = now
+        status.last_success_at = now
+        status.consecutive_failures = 0
+        status.save()
+        return status
+
+    @classmethod
+    def record_failure(
+        cls, source: str, interval: timedelta, now: datetime, message: str
+    ) -> SourceStatus:
+        """Create or update the record after a failed refresh (the last success is kept)."""
+        status, _created = cls.objects.get_or_create(
+            source=source, defaults={"expected_interval": interval}
+        )
+        status.expected_interval = interval
+        status.last_attempt_at = now
+        status.last_error_at = now
+        status.last_error = message[: cls.MAX_ERROR_LENGTH]
+        status.consecutive_failures += 1
+        status.save()
+        return status

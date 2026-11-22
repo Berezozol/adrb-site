@@ -30,6 +30,7 @@ urlpatterns += i18n_patterns(
     path("", include("apps.society.urls")),
     path("", include("apps.events.urls")),
     path("", include("apps.blog.urls")),
+    path("", include("apps.sky.urls")),
     prefix_default_language=True,
 )
 

@@ -15,6 +15,7 @@ GOOGLE_CALENDAR_PREFIX = "https://calendar.google.com/calendar/render?action=TEM
 # Header menu in the order of the specification (6.6).
 FULL_NAV_TESTIDS = (
     "nav-home",
+    "nav-forecast",
     "nav-events",
     "nav-blog",
     "nav-schedule",

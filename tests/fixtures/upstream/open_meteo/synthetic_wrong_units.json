@@ -1,0 +1,62 @@
+{
+  "latitude": 44.83395,
+  "longitude": 20.445572,
+  "generationtime_ms": 0.1,
+  "utc_offset_seconds": 0,
+  "timezone": "GMT",
+  "timezone_abbreviation": "GMT",
+  "elevation": 123.0,
+  "hourly_units": {
+    "time": "iso8601",
+    "cloud_cover": "%",
+    "cloud_cover_low": "%",
+    "cloud_cover_mid": "%",
+    "cloud_cover_high": "%",
+    "precipitation": "mm",
+    "wind_speed_10m": "km/h"
+  },
+  "hourly": {
+    "time": [
+      "2026-11-26T19:00",
+      "2026-11-26T20:00",
+      "2026-11-26T21:00",
+      "2026-11-26T22:00"
+    ],
+    "cloud_cover": [
+      10,
+      10,
+      10,
+      10
+    ],
+    "cloud_cover_low": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "cloud_cover_mid": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "cloud_cover_high": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "precipitation": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "wind_speed_10m": [
+      10.8,
+      10.8,
+      10.8,
+      10.8
+    ]
+  }
+}

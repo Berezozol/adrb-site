@@ -71,6 +71,7 @@ PAGES = [
     ("telescopes", "/{lang}/teleskopi/", "Telescopes", "website"),
     ("about", "/{lang}/o-drustvu/", "About the society", "website"),
     ("contact", "/{lang}/kontakt/", "Contact", "website"),
+    ("forecast", "/{lang}/prognoza/", "Observing forecast", "website"),
     ("events", "/{lang}/dogadjaji/", "Events", "website"),
     ("archive", "/{lang}/dogadjaji/arhiva/", "Past events", "website"),
     ("event", "/{lang}/dogadjaji/" + REFERENCE_SLUG + "/", "Lecture: Mars", "website"),
@@ -487,7 +488,14 @@ def read_sitemap(client) -> dict[str, dict]:
 
 
 def expected_paths() -> list[str]:
-    static = ["", *[f"{s}/" for s in SOCIETY_SLUGS], "dogadjaji/", "dogadjaji/arhiva/", "blog/"]
+    static = [
+        "",
+        *[f"{s}/" for s in SOCIETY_SLUGS],
+        "prognoza/",
+        "dogadjaji/",
+        "dogadjaji/arhiva/",
+        "blog/",
+    ]
     dynamic = [
         f"dogadjaji/{REFERENCE_SLUG}/",
         f"dogadjaji/{CANCELLED_SLUG}/",

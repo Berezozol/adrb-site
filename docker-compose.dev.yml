@@ -3,6 +3,9 @@
 # URLs:     http://localhost:8100/sr/   http://localhost:8100/admin/
 # Tests:    docker compose -f docker-compose.dev.yml exec -T web python -m pytest -q tests
 #            docker compose -f docker-compose.dev.yml exec -T web python -m pytest e2e
+# Scheduler: NOT started by `up` (compose profile "scheduler"), because its crontab makes
+# live requests to 7Timer and Open-Meteo on every start. Enable updates in dev explicitly:
+#   docker compose -f docker-compose.dev.yml --profile scheduler up -d
 # Port 8000 is never published on the host (used by Mars API); the DB port is not exposed.
 name: adrb-dev
 
@@ -41,6 +44,7 @@ services:
       retries: 10
 
   scheduler:
+    profiles: ["scheduler"]
     build:
       context: .
       target: dev

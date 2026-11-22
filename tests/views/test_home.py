@@ -323,3 +323,31 @@ def test_home_coming_soon_list_no_longer_mentions_events_and_blog(client, lang, 
     soon = find_by_id(_stage3_home(client, lang), "soon")
     for word in forbidden:
         assert word not in soon.text
+
+
+# --- Stage 4: the forecast moved out of the coming-soon list (AC-24) ---------------------------
+
+
+@pytest.mark.parametrize(
+    ("lang", "forbidden", "kept"),
+    [
+        ("sr", ["Прогноза за посматрање", "Forecast for observing"], None),
+        ("en", ["Observing forecast", "Forecast for observing"], "Mars today"),
+    ],
+)
+def test_home_coming_soon_list_no_longer_mentions_the_forecast(client, lang, forbidden, kept):
+    from tests.html_helpers import find_by_id
+
+    soon = find_by_id(_stage3_home(client, lang), "soon")
+    for text in forbidden:
+        assert text not in soon.text
+    if kept:
+        assert kept in soon.text
+
+
+def test_home_without_forecast_data_shows_the_empty_notice_and_links_to_sources(client):
+    from tests.html_helpers import href_of
+
+    root = _stage3_home(client, "en")
+    assert root.one("forecast-empty").text == "The forecast is not available right now."
+    assert href_of(root.one("source-link-open-meteo")) == "https://open-meteo.com/"

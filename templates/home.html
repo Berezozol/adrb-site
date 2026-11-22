@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n society_tags events_tags blog_tags %}
+{% load i18n society_tags events_tags blog_tags sky_tags %}
 {% block content %}
 <section class="home-hero" data-testid="home-hero" aria-labelledby="hero-title">
   <div class="container">
@@ -10,6 +10,7 @@
   </div>
 </section>
 <div class="container">
+  {% forecast_block %}
   <section class="block" id="visit" aria-labelledby="visit-title" data-testid="home-visit">
     <h2 id="visit-title">{% translate "Visit us" %}</h2>
     <div class="grid cols-2">
@@ -35,7 +36,6 @@
   <section class="block" id="soon" aria-labelledby="soon-title">
     <h2 id="soon-title">{% translate "Coming soon" %}</h2>
     <ul class="soon-list">
-      <li>{% translate "Forecast for observing" %}</li>
       <li>{% translate "Mars today" %}</li>
       <li>{% translate "Sky over Belgrade tonight" %}</li>
     </ul>

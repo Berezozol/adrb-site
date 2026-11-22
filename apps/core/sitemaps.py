@@ -50,6 +50,7 @@ class StaticSitemap(SiteUrlSitemap):
         "society:prices",
         "society:schedule",
         "society:contact",
+        "sky:forecast",
         "events:list",
         "events:archive",
         "blog:list",

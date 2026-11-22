@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 
 from pages.events_pages import belgrade_window, ics_utc
+from pages.forecast_pages import FRIDAY, SATURDAY
 
 ARTIFACTS_DIR = Path(os.environ.get("E2E_ARTIFACTS_DIR", "test-results"))
 BLOCKING_IMPACTS = ("serious", "critical")
@@ -360,3 +361,120 @@ def run_axe(page):
         return Axe().run(page, context=context, options=options).response["violations"]
 
     return run
+
+
+# --- stage 4: forecast data (spec 6.8; real "now", tests never compute which days show) -------
+
+# Spec 6.4.1: 7Timer cloud code -> percent.
+SEVENTIMER_CLOUD_PERCENT = {2: 13, 5: 50, 7: 75}
+
+
+def _seed_forecast(*, seventimer_age_hours: float = 0.5, seventimer_failed: bool = False) -> None:
+    """Two snapshots covering nine days from the start of today (UTC).
+
+    Belgrade Friday: clear (10 % / code 2, seeing 3, transparency 3, wind 3.0 / code 2, dry);
+    Belgrade Saturday: overcast (85 % / code 7); other days: 50 % / code 5.
+    """
+    import hashlib
+    from datetime import UTC, time, timedelta
+    from decimal import Decimal
+    from zoneinfo import ZoneInfo
+
+    from apps.core.models import SourceStatus
+    from apps.sky.models import ForecastPoint, ForecastSnapshot
+    from apps.society.models import OpeningHours
+
+    belgrade = ZoneInfo("Europe/Belgrade")
+    now = datetime.now(UTC)
+    start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    end = start + timedelta(days=9)
+
+    OpeningHours.objects.create(
+        venue="observatory", weekdays=[5, 6], opens_at=time(20, 0), closes_at=None, season="all"
+    )
+
+    def snapshot(source: str, fetched_at: datetime, issued_at: datetime | None):
+        digest = hashlib.sha256(f"{source}{fetched_at.isoformat()}".encode()).hexdigest()
+        return ForecastSnapshot.objects.create(
+            source=source, fetched_at=fetched_at, issued_at=issued_at, content_hash=digest, raw={}
+        )
+
+    open_meteo = snapshot("open-meteo", now - timedelta(minutes=30), None)
+    points = []
+    moment = start
+    while moment < end:
+        weekday = moment.astimezone(belgrade).weekday()
+        cloud = {FRIDAY: 10, SATURDAY: 85}.get(weekday, 50)
+        points.append(
+            ForecastPoint(
+                snapshot=open_meteo,
+                time=moment,
+                cloud_cover=cloud,
+                cloud_low=cloud,
+                cloud_mid=0,
+                cloud_high=0,
+                precipitation_mm=Decimal("0.0"),
+                precipitation_type="",
+                wind_speed=Decimal("3.0"),
+            )
+        )
+        moment += timedelta(hours=1)
+    ForecastPoint.objects.bulk_create(points)
+
+    seventimer_fetched = now - timedelta(hours=seventimer_age_hours)
+    seventimer = snapshot("7timer", seventimer_fetched, start)
+    points = []
+    moment = start
+    while moment < end:
+        weekday = moment.astimezone(belgrade).weekday()
+        code = {FRIDAY: 2, SATURDAY: 7}.get(weekday, 5)
+        friday = weekday == FRIDAY
+        points.append(
+            ForecastPoint(
+                snapshot=seventimer,
+                time=moment,
+                cloud_cover=SEVENTIMER_CLOUD_PERCENT[code],
+                precipitation_type="none",
+                wind_speed=Decimal("0.3"),
+                seeing=3 if friday else 4,
+                transparency=3 if friday else 4,
+            )
+        )
+        moment += timedelta(hours=3)
+    ForecastPoint.objects.bulk_create(points)
+
+    if seventimer_failed:
+        SourceStatus.objects.create(
+            source="7timer",
+            expected_interval=timedelta(hours=3),
+            last_attempt_at=now - timedelta(minutes=5),
+            last_success_at=seventimer_fetched,
+            last_error_at=now - timedelta(minutes=5),
+            last_error="SourceUnavailable: 7Timer returned HTTP 503",
+            consecutive_failures=3,
+        )
+
+
+@pytest.fixture
+def forecast_fresh(site_settings) -> None:
+    """Scenario 1: both sources fetched 30 minutes ago."""
+    _seed_forecast()
+
+
+@pytest.fixture
+def forecast_stale(site_settings) -> None:
+    """Scenario 6, variant A: 7Timer fetched 10 hours ago, its latest attempt failed (503)."""
+    _seed_forecast(seventimer_age_hours=10, seventimer_failed=True)
+
+
+@pytest.fixture
+def forecast_state(request, site_settings) -> str:
+    """``fresh`` | ``stale`` | ``empty`` (no snapshots, scenario 6 variant B); use indirectly."""
+    state = request.param
+    if state == "fresh":
+        _seed_forecast()
+    elif state == "stale":
+        _seed_forecast(seventimer_age_hours=10, seventimer_failed=True)
+    else:
+        assert state == "empty", state
+    return state

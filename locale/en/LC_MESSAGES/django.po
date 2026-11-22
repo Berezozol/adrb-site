@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: adrb\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 22:52+0100\n"
+"POT-Creation-Date: 2026-11-22 01:49+0100\n"
 "PO-Revision-Date: 2026-11-21 00:30+0100\n"
 "Last-Translator: ADRB\n"
 "Language-Team: ADRB\n"
@@ -29,7 +29,7 @@ msgstr ""
 #: templates/base.html:18 templates/blog/detail.html:16
 #: templates/blog/list.html:3 templates/blog/list.html:5
 #: templates/blog/list.html:10 templates/blog/tag.html:11
-#: templates/components/site_header.html:13
+#: templates/components/site_header.html:14
 msgid "Blog"
 msgstr ""
 
@@ -44,8 +44,8 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: apps/blog/models.py:43 apps/blog/models.py:90 apps/core/models.py:16
-#: apps/events/models.py:78 templates/home.html:19
+#: apps/blog/models.py:43 apps/blog/models.py:90 apps/core/models.py:17
+#: apps/events/models.py:78 templates/home.html:20
 #: templates/society/contact.html:14
 msgid "Address"
 msgstr ""
@@ -149,20 +149,24 @@ msgstr ""
 msgid "News of the society and texts by our members about observing the sky."
 msgstr ""
 
-#: apps/core/admin.py:20
+#: apps/core/admin.py:21
 msgid "Contacts"
 msgstr ""
 
-#: apps/core/admin.py:21
+#: apps/core/admin.py:22
 msgid "Requisites"
 msgstr ""
 
-#: apps/core/admin.py:22
+#: apps/core/admin.py:23
 msgid "Social networks"
 msgstr ""
 
-#: apps/core/admin.py:23 apps/society/models.py:184
+#: apps/core/admin.py:24 apps/society/models.py:184
 msgid "Location"
+msgstr ""
+
+#: apps/core/admin.py:55
+msgid "Stale"
 msgstr ""
 
 #: apps/core/admin_strings.py:15
@@ -173,7 +177,8 @@ msgstr ""
 msgid "Date"
 msgstr ""
 
-#: apps/core/admin_strings.py:17 apps/society/admin.py:81
+#: apps/core/admin_strings.py:17 apps/sky/models.py:68 apps/society/admin.py:81
+#: templates/sky/_hours_open_meteo.html:5 templates/sky/_points_7timer.html:5
 msgid "Time"
 msgstr ""
 
@@ -439,50 +444,86 @@ msgstr ""
 msgid "The image format does not match the file extension."
 msgstr ""
 
-#: apps/core/models.py:15
+#: apps/core/models.py:16
 msgid "Society name"
 msgstr ""
 
-#: apps/core/models.py:17 templates/home.html:20
+#: apps/core/models.py:18 templates/home.html:21
 #: templates/society/contact.html:15
 msgid "Phone"
 msgstr ""
 
-#: apps/core/models.py:18 templates/home.html:21
+#: apps/core/models.py:19 templates/home.html:22
 #: templates/society/contact.html:16
 msgid "E-mail"
 msgstr ""
 
-#: apps/core/models.py:19 templates/society/contact.html:19
+#: apps/core/models.py:20 templates/society/contact.html:19
 msgid "Bank account"
 msgstr ""
 
-#: apps/core/models.py:20 templates/society/contact.html:18
+#: apps/core/models.py:21 templates/society/contact.html:18
 msgid "Tax ID (PIB)"
 msgstr ""
 
-#: apps/core/models.py:21 templates/society/contact.html:17
+#: apps/core/models.py:22 templates/society/contact.html:17
 msgid "Registration number"
 msgstr ""
 
-#: apps/core/models.py:22
+#: apps/core/models.py:23
 msgid "Facebook"
 msgstr ""
 
-#: apps/core/models.py:23
+#: apps/core/models.py:24
 msgid "Instagram"
 msgstr ""
 
-#: apps/core/models.py:25
+#: apps/core/models.py:26
 msgid "Observatory latitude"
 msgstr ""
 
-#: apps/core/models.py:28
+#: apps/core/models.py:29
 msgid "Observatory longitude"
 msgstr ""
 
-#: apps/core/models.py:32 apps/core/models.py:33 apps/core/models.py:36
+#: apps/core/models.py:33 apps/core/models.py:34 apps/core/models.py:37
 msgid "Site settings"
+msgstr ""
+
+#: apps/core/models.py:74 apps/sky/models.py:22
+msgid "Source"
+msgstr ""
+
+#: apps/core/models.py:75
+msgid "Expected update interval"
+msgstr ""
+
+#: apps/core/models.py:76
+msgid "Last attempt"
+msgstr ""
+
+#: apps/core/models.py:77
+msgid "Last success"
+msgstr ""
+
+#: apps/core/models.py:78
+msgid "Last error"
+msgstr ""
+
+#: apps/core/models.py:79
+msgid "Last error message"
+msgstr ""
+
+#: apps/core/models.py:80
+msgid "Consecutive failures"
+msgstr ""
+
+#: apps/core/models.py:83
+msgid "Source status"
+msgstr ""
+
+#: apps/core/models.py:84
+msgid "Source statuses"
 msgstr ""
 
 #: apps/events/admin.py:46
@@ -490,7 +531,7 @@ msgid "Service information"
 msgstr ""
 
 #: apps/events/apps.py:8 apps/events/models.py:143
-#: templates/components/site_header.html:12 templates/events/archive.html:11
+#: templates/components/site_header.html:13 templates/events/archive.html:11
 #: templates/events/detail.html:15 templates/events/list.html:3
 #: templates/events/list.html:5 templates/events/list.html:10
 msgid "Events"
@@ -612,6 +653,256 @@ msgstr ""
 
 #: apps/events/views.py:186
 msgid "ADRB events"
+msgstr ""
+
+#: apps/sky/admin.py:25
+msgid "Points"
+msgstr ""
+
+#: apps/sky/apps.py:8
+msgid "Sky"
+msgstr ""
+
+#: apps/sky/formatting.py:45
+msgid "Observing"
+msgstr ""
+
+#: apps/sky/formatting.py:46
+msgid "Uncertain"
+msgstr ""
+
+#: apps/sky/formatting.py:47
+msgid "Not observing"
+msgstr ""
+
+#: apps/sky/formatting.py:48
+msgid "No forecast yet"
+msgstr ""
+
+#: apps/sky/formatting.py:49
+msgid "No public observing"
+msgstr ""
+
+#: apps/sky/formatting.py:53
+#, python-format
+msgid "Clear sky: %(cloud)s%% cloud cover, no precipitation, little wind."
+msgstr ""
+
+#: apps/sky/formatting.py:54
+msgid "Precipitation is expected."
+msgstr ""
+
+#: apps/sky/formatting.py:55
+#, python-format
+msgid "Overcast: %(cloud)s%% cloud cover (%(source)s)."
+msgstr ""
+
+#: apps/sky/formatting.py:56
+#, python-format
+msgid "Strong wind: about %(wind)s m/s."
+msgstr ""
+
+#: apps/sky/formatting.py:57
+#, python-format
+msgid "Partly cloudy: %(cloud)s%% cloud cover (%(source)s)."
+msgstr ""
+
+#: apps/sky/formatting.py:58
+#, python-format
+msgid "Windy: about %(wind)s m/s."
+msgstr ""
+
+#: apps/sky/formatting.py:59
+msgid "Hazy sky (poor transparency)."
+msgstr ""
+
+#: apps/sky/formatting.py:60
+#, python-format
+msgid "Only one forecast source is available (%(source)s)."
+msgstr ""
+
+#: apps/sky/formatting.py:62
+msgid ""
+"The forecast for this evening is not available yet; it appears about three "
+"days ahead."
+msgstr ""
+
+#: apps/sky/formatting.py:64
+msgid "The observatory has no public observing on this day."
+msgstr ""
+
+#: apps/sky/formatting.py:86
+msgctxt "seeing"
+msgid "excellent"
+msgstr ""
+
+#: apps/sky/formatting.py:88
+msgctxt "seeing"
+msgid "good"
+msgstr ""
+
+#: apps/sky/formatting.py:90
+msgctxt "seeing"
+msgid "average"
+msgstr ""
+
+#: apps/sky/formatting.py:91
+msgctxt "seeing"
+msgid "poor"
+msgstr ""
+
+#: apps/sky/formatting.py:99
+msgctxt "transparency"
+msgid "excellent"
+msgstr ""
+
+#: apps/sky/formatting.py:101
+msgctxt "transparency"
+msgid "good"
+msgstr ""
+
+#: apps/sky/formatting.py:103
+msgctxt "transparency"
+msgid "average"
+msgstr ""
+
+#: apps/sky/formatting.py:104
+msgctxt "transparency"
+msgid "poor"
+msgstr ""
+
+#: apps/sky/models.py:24
+msgid "Fetched at"
+msgstr ""
+
+#: apps/sky/models.py:24
+msgid "Time of the last successful fetch or confirmation (UTC)."
+msgstr ""
+
+#: apps/sky/models.py:27
+msgid "Issued at"
+msgstr ""
+
+#: apps/sky/models.py:30
+msgid "Model run time reported by the source, if any."
+msgstr ""
+
+#: apps/sky/models.py:32
+msgid "Content hash"
+msgstr ""
+
+#: apps/sky/models.py:33
+msgid "Raw response"
+msgstr ""
+
+#: apps/sky/models.py:36
+msgid "Forecast snapshot"
+msgstr ""
+
+#: apps/sky/models.py:37
+msgid "Forecast snapshots"
+msgstr ""
+
+#: apps/sky/models.py:56
+msgid "none"
+msgstr ""
+
+#: apps/sky/models.py:57
+msgid "rain"
+msgstr ""
+
+#: apps/sky/models.py:58
+msgid "snow"
+msgstr ""
+
+#: apps/sky/models.py:59
+msgid "freezing rain"
+msgstr ""
+
+#: apps/sky/models.py:60
+msgid "ice pellets"
+msgstr ""
+
+#: apps/sky/models.py:66
+msgid "Snapshot"
+msgstr ""
+
+#: apps/sky/models.py:69
+msgid "Cloud cover, %"
+msgstr ""
+
+#: apps/sky/models.py:70
+msgid "Low clouds, %"
+msgstr ""
+
+#: apps/sky/models.py:71
+msgid "Middle clouds, %"
+msgstr ""
+
+#: apps/sky/models.py:72
+msgid "High clouds, %"
+msgstr ""
+
+#: apps/sky/models.py:74 templates/sky/_hours_open_meteo.html:11
+msgid "Precipitation, mm"
+msgstr ""
+
+#: apps/sky/models.py:77
+msgid "Precipitation type"
+msgstr ""
+
+#: apps/sky/models.py:80
+msgid "Wind speed, m/s"
+msgstr ""
+
+#: apps/sky/models.py:82
+msgid "Seeing (1 is best)"
+msgstr ""
+
+#: apps/sky/models.py:84
+msgid "Transparency (1 is best)"
+msgstr ""
+
+#: apps/sky/models.py:88
+msgid "Forecast point"
+msgstr ""
+
+#: apps/sky/models.py:89
+msgid "Forecast points"
+msgstr ""
+
+#: apps/sky/services.py:88
+msgid "7Timer! (NOAA/NCEP GFS)"
+msgstr ""
+
+#: apps/sky/services.py:89
+msgid "Weather data by Open-Meteo.com"
+msgstr ""
+
+#: apps/sky/services.py:237
+#, python-format
+msgid "%(source)s: no data yet"
+msgstr ""
+
+#: apps/sky/services.py:241
+#, python-format
+msgid "%(source)s: updated %(age)s ago"
+msgstr ""
+
+#: apps/sky/services.py:264
+#, python-format
+msgid "%(weekday)s, %(date)s"
+msgstr ""
+
+#: apps/sky/services.py:268
+#, python-format
+msgid "Forecast for %(start)s–%(end)s"
+msgstr ""
+
+#: apps/sky/views.py:11
+msgid ""
+"Will the sky be clear on Friday and Saturday? Observing forecast for the "
+"public observatory in Belgrade: clouds, wind, seeing and transparency."
 msgstr ""
 
 #: apps/society/admin.py:28 apps/society/models.py:53
@@ -770,7 +1061,7 @@ msgstr ""
 msgid "Telescope"
 msgstr ""
 
-#: apps/society/models.py:199 templates/components/site_header.html:16
+#: apps/society/models.py:199 templates/components/site_header.html:17
 #: templates/society/telescopes.html:3 templates/society/telescopes.html:5
 #: templates/society/telescopes.html:9
 msgid "Telescopes"
@@ -821,7 +1112,7 @@ msgstr ""
 msgid "Price"
 msgstr ""
 
-#: apps/society/models.py:245 templates/components/site_header.html:15
+#: apps/society/models.py:245 templates/components/site_header.html:16
 #: templates/society/prices.html:3 templates/society/prices.html:5
 #: templates/society/prices.html:9 templates/society/schedule.html:36
 msgid "Prices"
@@ -868,7 +1159,7 @@ msgid "Summer is the period when daylight saving time is in effect."
 msgstr ""
 
 #: apps/society/models.py:302 apps/society/models.py:303
-#: templates/components/site_footer.html:17 templates/home.html:26
+#: templates/components/site_footer.html:17 templates/home.html:27
 #: templates/society/contact.html:25 templates/society/schedule.html:12
 msgid "Opening hours"
 msgstr ""
@@ -933,7 +1224,7 @@ msgstr ""
 msgid "Sunday"
 msgstr ""
 
-#: config/settings/base.py:169 config/settings/base.py:170
+#: config/settings/base.py:198 config/settings/base.py:199
 msgid "ADRB administration"
 msgstr ""
 
@@ -1006,7 +1297,7 @@ msgid "Next"
 msgstr ""
 
 #: templates/components/site_footer.html:9
-#: templates/components/site_header.html:18 templates/home.html:17
+#: templates/components/site_header.html:19 templates/home.html:18
 #: templates/society/contact.html:3 templates/society/contact.html:5
 #: templates/society/contact.html:9
 msgid "Contact"
@@ -1036,12 +1327,16 @@ msgstr ""
 msgid "Home"
 msgstr ""
 
-#: templates/components/site_header.html:14 templates/society/schedule.html:3
+#: templates/components/site_header.html:12
+msgid "Forecast"
+msgstr ""
+
+#: templates/components/site_header.html:15 templates/society/schedule.html:3
 #: templates/society/schedule.html:5 templates/society/schedule.html:9
 msgid "Schedule"
 msgstr ""
 
-#: templates/components/site_header.html:17 templates/society/about.html:3
+#: templates/components/site_header.html:18 templates/society/about.html:3
 #: templates/society/about.html:5 templates/society/about.html:9
 msgid "About the society"
 msgstr ""
@@ -1139,24 +1434,20 @@ msgstr ""
 msgid "Download the calendar (.ics)"
 msgstr ""
 
-#: templates/home.html:9 templates/home.html:14
+#: templates/home.html:9 templates/home.html:15
 msgid "Visit us"
 msgstr ""
 
-#: templates/home.html:23
+#: templates/home.html:24
 msgid "Contact details and map"
 msgstr ""
 
-#: templates/home.html:28 templates/society/contact.html:27
+#: templates/home.html:29 templates/society/contact.html:27
 msgid "Full schedule"
 msgstr ""
 
-#: templates/home.html:36
+#: templates/home.html:37
 msgid "Coming soon"
-msgstr ""
-
-#: templates/home.html:38
-msgid "Forecast for observing"
 msgstr ""
 
 #: templates/home.html:39
@@ -1165,6 +1456,127 @@ msgstr ""
 
 #: templates/home.html:40
 msgid "Sky over Belgrade tonight"
+msgstr ""
+
+#: templates/sky/_home_forecast.html:2
+msgid "Are we observing?"
+msgstr ""
+
+#: templates/sky/_home_forecast.html:5 templates/sky/forecast.html:17
+msgid "The forecast is not available right now."
+msgstr ""
+
+#: templates/sky/_home_forecast.html:10
+msgid "Detailed forecast"
+msgstr ""
+
+#: templates/sky/_hours_open_meteo.html:3
+msgid "Cloud cover by layer, hourly (Open-Meteo)"
+msgstr ""
+
+#: templates/sky/_hours_open_meteo.html:6
+msgctxt "cloud layer"
+msgid "Total"
+msgstr ""
+
+#: templates/sky/_hours_open_meteo.html:7
+msgctxt "cloud layer"
+msgid "Low"
+msgstr ""
+
+#: templates/sky/_hours_open_meteo.html:8
+msgctxt "cloud layer"
+msgid "Middle"
+msgstr ""
+
+#: templates/sky/_hours_open_meteo.html:9
+msgctxt "cloud layer"
+msgid "High"
+msgstr ""
+
+#: templates/sky/_hours_open_meteo.html:10
+msgid "Wind, m/s"
+msgstr ""
+
+#: templates/sky/_hours_open_meteo.html:27 templates/sky/_points_7timer.html:23
+msgid "Scroll the table sideways."
+msgstr ""
+
+#: templates/sky/_points_7timer.html:3
+msgid "Seeing and transparency, every 3 hours (7Timer)"
+msgstr ""
+
+#: templates/sky/_points_7timer.html:6
+msgid "Clouds"
+msgstr ""
+
+#: templates/sky/_points_7timer.html:7
+msgid "Seeing"
+msgstr ""
+
+#: templates/sky/_points_7timer.html:8
+msgid "Transparency"
+msgstr ""
+
+#: templates/sky/_points_7timer.html:9
+msgid "Precipitation"
+msgstr ""
+
+#: templates/sky/_points_7timer.html:24
+msgid "Scale: 1 is best, 8 is worst."
+msgstr ""
+
+#: templates/sky/_points_7timer.html:24
+msgid "Seeing: 1–2 excellent, 3–4 good, 5 average, 6–8 poor."
+msgstr ""
+
+#: templates/sky/_points_7timer.html:24
+msgid "Transparency: 1–2 excellent, 3–4 good, 5 average, 6–8 poor."
+msgstr ""
+
+#: templates/sky/_points_7timer.html:24
+msgid "Times are local (Belgrade); a 7Timer point covers ±1.5 hours."
+msgstr ""
+
+#: templates/sky/_sources.html:2
+msgid "Some forecast data is out of date; the latest received data is shown."
+msgstr ""
+
+#: templates/sky/_sources.html:7
+msgid "Forecast sources:"
+msgstr ""
+
+#: templates/sky/_sources.html:11
+msgid "CC BY 4.0"
+msgstr ""
+
+#: templates/sky/_sources.html:13
+msgid "Open-Meteo.com data is licensed under CC BY 4.0."
+msgstr ""
+
+#: templates/sky/_sources.html:13
+msgid ""
+"The verdict uses values averaged over the observing window; 7Timer codes are "
+"converted to percent."
+msgstr ""
+
+#: templates/sky/_sources.html:14
+msgid ""
+"This is an estimate based on weather forecasts; the decision to observe is "
+"made on the evening itself. Please check by phone."
+msgstr ""
+
+#: templates/sky/forecast.html:3 templates/sky/forecast.html:5
+#: templates/sky/forecast.html:10
+msgid "Observing forecast"
+msgstr ""
+
+#: templates/sky/forecast.html:14
+msgid "Nearest observing evenings"
+msgstr ""
+
+#: templates/sky/forecast.html:24
+msgid "Sources and freshness"
 msgstr ""
 
 #: templates/society/_opening_hours_full.html:6

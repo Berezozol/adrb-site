@@ -1,0 +1,494 @@
+"""Forecast services: observing days and windows, page data, snapshot storage and refresh.
+
+Pages read only the database (``forecast_overview``); the ``refresh_*`` commands call
+``refresh_source``. Time is a parameter (``now``), never read from the clock here.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass
+from datetime import UTC, date, datetime, time, timedelta
+from decimal import Decimal
+from types import TracebackType
+from typing import Protocol
+
+from django.db import transaction
+from django.utils.text import capfirst
+from django.utils.timesince import timesince
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
+
+from apps.core.dates import BELGRADE, format_long_date
+from apps.core.models import SiteSettings, SourceStatus
+from apps.society.models import OpeningHours
+from apps.society.services import season_for
+from apps.society.weekdays import Weekday
+
+from .formatting import (
+    cloud_level,
+    precipitation_label,
+    reason_text,
+    seeing_label,
+    transparency_label,
+    verdict_label,
+)
+from .models import ForecastPoint, ForecastSnapshot
+from .sources import (
+    OPEN_METEO_LICENSE_URL,
+    OPEN_METEO_SITE_URL,
+    SEVENTIMER_SITE_URL,
+    NormalizedPoint,
+    SourceForecast,
+)
+from .verdict import NO_SESSION, OPEN_METEO, SEVENTIMER, Reason, evaluate
+from .windows import Window, expected_hours, expected_points
+
+__all__ = [
+    "DEFAULT_WINDOW_HOURS",
+    "OBSERVING_WEEKDAYS",
+    "REFRESH_INTERVALS",
+    "SNAPSHOT_RETENTION",
+    "DayForecast",
+    "ForecastOverview",
+    "HourRow",
+    "PointRow",
+    "ReasonView",
+    "RefreshResult",
+    "SourceFreshness",
+    "Window",
+    "expected_hours",
+    "expected_points",
+    "forecast_overview",
+    "observing_days",
+    "observing_window",
+    "refresh_source",
+    "source_freshness",
+    "store_snapshot",
+]
+
+logger = logging.getLogger(__name__)
+
+OBSERVING_WEEKDAYS = (5, 6)  # ISO: Friday, Saturday
+DEFAULT_WINDOW_HOURS = 3
+DAYS_SHOWN = 2
+SNAPSHOT_RETENTION = timedelta(days=7)
+REFRESH_INTERVALS: dict[str, timedelta] = {
+    ForecastSnapshot.Source.SEVENTIMER: timedelta(hours=3),
+    ForecastSnapshot.Source.OPEN_METEO: timedelta(hours=1),
+}
+_SOURCE_NAMES = {
+    ForecastSnapshot.Source.SEVENTIMER: SEVENTIMER,
+    ForecastSnapshot.Source.OPEN_METEO: OPEN_METEO,
+}
+_SOURCE_ATTRIBUTIONS = {
+    ForecastSnapshot.Source.SEVENTIMER: _("7Timer! (NOAA/NCEP GFS)"),
+    ForecastSnapshot.Source.OPEN_METEO: _("Weather data by Open-Meteo.com"),
+}
+_SOURCE_SITES = {
+    ForecastSnapshot.Source.SEVENTIMER: SEVENTIMER_SITE_URL,
+    ForecastSnapshot.Source.OPEN_METEO: OPEN_METEO_SITE_URL,
+}
+# Look this far ahead for observing days (more than enough for two of them).
+_SCAN_DAYS = 21
+
+
+# --- Observing days and windows ----------------------------------------------
+
+
+def _observatory_hours() -> list[OpeningHours]:
+    return list(OpeningHours.objects.filter(venue=OpeningHours.Venue.OBSERVATORY))
+
+
+def _window_from(hours: Sequence[OpeningHours], day: date) -> Window | None:
+    season = season_for(day)
+    matching = [
+        item
+        for item in hours
+        if day.isoweekday() in item.weekdays and item.season in ("all", season)
+    ]
+    if not matching:
+        return None
+    start = min(datetime.combine(day, item.opens_at, BELGRADE) for item in matching)
+    end = max(
+        datetime.combine(day, item.closes_at, BELGRADE)
+        if item.closes_at is not None
+        else datetime.combine(day, item.opens_at, BELGRADE) + timedelta(hours=DEFAULT_WINDOW_HOURS)
+        for item in matching
+    )
+    return Window(start=start.astimezone(UTC), end=end.astimezone(UTC))
+
+
+def observing_window(day: date) -> Window | None:
+    """Forecast window of the public observing on ``day``; None if there is none."""
+    return _window_from(_observatory_hours(), day)
+
+
+def observing_days(now: datetime) -> list[date]:
+    """The next two observing days (Friday/Saturday) whose window has not ended yet."""
+    return _days_for(_observatory_hours(), now)
+
+
+def _days_for(hours: Sequence[OpeningHours], now: datetime) -> list[date]:
+    """Rule of ``observing_days`` over already loaded opening hours."""
+    day = now.astimezone(BELGRADE).date()
+    found: list[date] = []
+    for _offset in range(_SCAN_DAYS):
+        if day.isoweekday() in OBSERVING_WEEKDAYS:
+            window = _window_from(hours, day)
+            # Without a window the day counts until its local midnight.
+            end = (
+                window.end
+                if window is not None
+                else datetime.combine(day + timedelta(days=1), time(0), BELGRADE)
+            )
+            if end > now:
+                found.append(day)
+                if len(found) == DAYS_SHOWN:
+                    break
+        day += timedelta(days=1)
+    return found
+
+
+# --- Page data ----------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class ReasonView:
+    code: str
+    text: str
+
+
+@dataclass(frozen=True, slots=True)
+class HourRow:
+    """One Open-Meteo hour; ``time`` is Belgrade time, missing values are None."""
+
+    time: datetime
+    cloud_cover: int | None
+    cloud_low: int | None
+    cloud_mid: int | None
+    cloud_high: int | None
+    cloud_level: int | None
+    low_level: int | None
+    mid_level: int | None
+    high_level: int | None
+    wind_speed: Decimal | None
+    precipitation_mm: Decimal | None
+
+
+@dataclass(frozen=True, slots=True)
+class PointRow:
+    """One 7Timer point; ``time`` is Belgrade time."""
+
+    time: datetime
+    cloud_cover: int | None
+    cloud_level: int | None
+    seeing: int | None
+    seeing_label: str
+    transparency: int | None
+    transparency_label: str
+    precipitation_label: str
+
+
+@dataclass(frozen=True, slots=True)
+class DayForecast:
+    date: date
+    name_label: str
+    window: Window | None
+    window_label: str
+    state: str
+    state_label: str
+    reasons: tuple[ReasonView, ...]
+    open_meteo_hours: tuple[HourRow, ...]
+    seventimer_points: tuple[PointRow, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class SourceFreshness:
+    source: str
+    name: str
+    site_url: str
+    fetched_at: datetime | None
+    state: str  # fresh | stale | missing
+    text: str
+    attribution: str
+
+
+@dataclass(frozen=True, slots=True)
+class ForecastOverview:
+    days: tuple[DayForecast, ...]
+    sources: tuple[SourceFreshness, ...]
+    is_empty: bool
+    has_stale: bool
+    license_url: str = OPEN_METEO_LICENSE_URL
+
+
+def source_freshness(
+    snapshot: ForecastSnapshot | None, source: str, now: datetime
+) -> SourceFreshness:
+    """Freshness of a source: stale if the snapshot is older than 3 refresh intervals."""
+    name = _SOURCE_NAMES[ForecastSnapshot.Source(source)]
+    site_url = _SOURCE_SITES[ForecastSnapshot.Source(source)]
+    attribution = str(_SOURCE_ATTRIBUTIONS[ForecastSnapshot.Source(source)])
+    if snapshot is None:
+        text = gettext("%(source)s: no data yet") % {"source": name}
+        return SourceFreshness(source, name, site_url, None, "missing", text, attribution)
+    limit = SourceStatus.STALE_FACTOR * REFRESH_INTERVALS[source]
+    state = "stale" if now - snapshot.fetched_at > limit else "fresh"
+    text = gettext("%(source)s: updated %(age)s ago") % {
+        "source": name,
+        "age": timesince(snapshot.fetched_at, now, depth=1),
+    }
+    return SourceFreshness(source, name, site_url, snapshot.fetched_at, state, text, attribution)
+
+
+def _latest_snapshot(source: str) -> ForecastSnapshot | None:
+    return ForecastSnapshot.objects.filter(source=source).order_by("-fetched_at", "-pk").first()
+
+
+def _points_in(snapshot: ForecastSnapshot | None, windows: Sequence[Window]) -> list[ForecastPoint]:
+    """Points of the snapshot that can matter for the given windows (one query)."""
+    if snapshot is None or not windows:
+        return []
+    # Margins cover the 7Timer grid (+-90 min) and the hour containing the window ends.
+    low = min(w.start for w in windows) - timedelta(hours=2)
+    high = max(w.end for w in windows) + timedelta(hours=2)
+    return list(snapshot.points.filter(time__gte=low, time__lte=high))
+
+
+def _name_label(day: date) -> str:
+    weekday = capfirst(str(Weekday(day.isoweekday()).label))
+    return gettext("%(weekday)s, %(date)s") % {"weekday": weekday, "date": format_long_date(day)}
+
+
+def _window_label(window: Window) -> str:
+    return gettext("Forecast for %(start)s–%(end)s") % {
+        "start": f"{window.start.astimezone(BELGRADE):%H:%M}",
+        "end": f"{window.end.astimezone(BELGRADE):%H:%M}",
+    }
+
+
+def _hour_rows(window: Window, points: Iterable[ForecastPoint]) -> tuple[HourRow, ...]:
+    by_time = {point.time: point for point in points}
+    wanted = expected_hours(window)
+    if not any(moment in by_time for moment in wanted):
+        return ()
+    rows: list[HourRow] = []
+    for moment in wanted:
+        point = by_time.get(moment)
+        rows.append(
+            HourRow(
+                time=moment.astimezone(BELGRADE),
+                cloud_cover=point.cloud_cover if point else None,
+                cloud_low=point.cloud_low if point else None,
+                cloud_mid=point.cloud_mid if point else None,
+                cloud_high=point.cloud_high if point else None,
+                cloud_level=cloud_level(point.cloud_cover) if point else None,
+                low_level=cloud_level(point.cloud_low) if point else None,
+                mid_level=cloud_level(point.cloud_mid) if point else None,
+                high_level=cloud_level(point.cloud_high) if point else None,
+                wind_speed=point.wind_speed if point else None,
+                precipitation_mm=point.precipitation_mm if point else None,
+            )
+        )
+    return tuple(rows)
+
+
+def _point_rows(window: Window, points: Iterable[ForecastPoint]) -> tuple[PointRow, ...]:
+    by_time = {point.time: point for point in points}
+    wanted = expected_points(window)
+    if not any(moment in by_time for moment in wanted):
+        return ()
+    rows: list[PointRow] = []
+    for moment in wanted:
+        point = by_time.get(moment)
+        rows.append(
+            PointRow(
+                time=moment.astimezone(BELGRADE),
+                cloud_cover=point.cloud_cover if point else None,
+                cloud_level=cloud_level(point.cloud_cover) if point else None,
+                seeing=point.seeing if point else None,
+                seeing_label=seeing_label(point.seeing if point else None),
+                transparency=point.transparency if point else None,
+                transparency_label=transparency_label(point.transparency if point else None),
+                precipitation_label=precipitation_label(
+                    point.precipitation_type if point else None
+                ),
+            )
+        )
+    return tuple(rows)
+
+
+def _day_forecast(
+    day: date,
+    window: Window | None,
+    open_meteo: list[ForecastPoint],
+    seventimer: list[ForecastPoint],
+) -> DayForecast:
+    if window is None:
+        reasons = (Reason(NO_SESSION),)
+        return DayForecast(
+            date=day,
+            name_label=_name_label(day),
+            window=None,
+            window_label="",
+            state=NO_SESSION,
+            state_label=verdict_label(NO_SESSION),
+            reasons=tuple(ReasonView(r.code, reason_text(r)) for r in reasons),
+            open_meteo_hours=(),
+            seventimer_points=(),
+        )
+    verdict = evaluate(window, open_meteo, seventimer)
+    return DayForecast(
+        date=day,
+        name_label=_name_label(day),
+        window=window,
+        window_label=_window_label(window),
+        state=verdict.code,
+        state_label=verdict_label(verdict.code),
+        reasons=tuple(ReasonView(r.code, reason_text(r)) for r in verdict.reasons),
+        open_meteo_hours=_hour_rows(window, open_meteo),
+        seventimer_points=_point_rows(window, seventimer),
+    )
+
+
+def forecast_overview(now: datetime) -> ForecastOverview:
+    """Everything the forecast page and the home widget show, read from the database only."""
+    om_snapshot = _latest_snapshot(ForecastSnapshot.Source.OPEN_METEO)
+    st_snapshot = _latest_snapshot(ForecastSnapshot.Source.SEVENTIMER)
+    sources = (
+        source_freshness(st_snapshot, ForecastSnapshot.Source.SEVENTIMER, now),
+        source_freshness(om_snapshot, ForecastSnapshot.Source.OPEN_METEO, now),
+    )
+    is_empty = om_snapshot is None and st_snapshot is None
+    has_stale = any(item.state == "stale" for item in sources)
+    if is_empty:
+        return ForecastOverview(days=(), sources=sources, is_empty=True, has_stale=False)
+
+    hours = _observatory_hours()
+    planned = [(day, _window_from(hours, day)) for day in _days_for(hours, now)]
+    windows = [window for _day, window in planned if window is not None]
+    om_points = _points_in(om_snapshot, windows)
+    st_points = _points_in(st_snapshot, windows)
+    days = tuple(_day_forecast(day, window, om_points, st_points) for day, window in planned)
+    return ForecastOverview(days=days, sources=sources, is_empty=False, has_stale=has_stale)
+
+
+# --- Storage and refresh ------------------------------------------------------
+
+
+def _point_data(point: NormalizedPoint) -> dict[str, object]:
+    return {
+        "time": point.time.isoformat(),
+        "cloud_cover": point.cloud_cover,
+        "cloud_low": point.cloud_low,
+        "cloud_mid": point.cloud_mid,
+        "cloud_high": point.cloud_high,
+        "precipitation_mm": None if point.precipitation_mm is None else str(point.precipitation_mm),
+        "precipitation_type": point.precipitation_type,
+        "wind_speed": None if point.wind_speed is None else str(point.wind_speed),
+        "seeing": point.seeing,
+        "transparency": point.transparency,
+    }
+
+
+def content_hash(forecast: SourceForecast) -> str:
+    """sha256 of the normalised points and ``issued_at`` (``raw`` has volatile fields)."""
+    payload = {
+        "issued_at": forecast.issued_at.isoformat() if forecast.issued_at else None,
+        "points": [_point_data(p) for p in sorted(forecast.points, key=lambda p: p.time)],
+    }
+    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+
+
+def store_snapshot(
+    source: str, forecast: SourceForecast, now: datetime
+) -> tuple[ForecastSnapshot, bool]:
+    """Save a parsed forecast; returns ``(snapshot, created)``.
+
+    If the points equal those of the source's latest snapshot, that snapshot is only confirmed
+    (``fetched_at`` = now) and no duplicate is created.
+    """
+    digest = content_hash(forecast)
+    last = ForecastSnapshot.objects.filter(source=source).order_by("-fetched_at", "-pk").first()
+    if last is not None and last.content_hash == digest:
+        last.fetched_at = now
+        last.raw = forecast.raw
+        last.save(update_fields=["fetched_at", "raw"])
+        return last, False
+    snapshot = ForecastSnapshot.objects.create(
+        source=source,
+        fetched_at=now,
+        issued_at=forecast.issued_at,
+        content_hash=digest,
+        raw=forecast.raw,
+    )
+    ForecastPoint.objects.bulk_create(
+        ForecastPoint(
+            snapshot=snapshot,
+            time=p.time,
+            cloud_cover=p.cloud_cover,
+            cloud_low=p.cloud_low,
+            cloud_mid=p.cloud_mid,
+            cloud_high=p.cloud_high,
+            precipitation_mm=p.precipitation_mm,
+            precipitation_type=p.precipitation_type,
+            wind_speed=p.wind_speed,
+            seeing=p.seeing,
+            transparency=p.transparency,
+        )
+        for p in forecast.points
+    )
+    return snapshot, True
+
+
+class ForecastClient(Protocol):
+    """What ``refresh_source`` needs from a source client (a context manager with ``fetch``)."""
+
+    def __enter__(self) -> ForecastClient: ...
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None: ...
+
+    def fetch(self, lat: Decimal, lon: Decimal) -> SourceForecast: ...
+
+
+@dataclass(frozen=True, slots=True)
+class RefreshResult:
+    snapshot: ForecastSnapshot
+    created: bool
+    point_count: int
+    issued_at: datetime | None
+
+
+def refresh_source(
+    source: str, client_factory: Callable[[], ForecastClient], now: datetime
+) -> RefreshResult:
+    """Fetch, store, prune old snapshots and record success; on any error record failure.
+
+    The success part is one transaction, so an error leaves the cache untouched. The original
+    exception is re-raised after ``SourceStatus.record_failure``.
+    """
+    interval = REFRESH_INTERVALS[source]
+    try:
+        site = SiteSettings.load()
+        with client_factory() as client:
+            forecast = client.fetch(site.observatory_lat, site.observatory_lon)
+        with transaction.atomic():
+            snapshot, created = store_snapshot(source, forecast, now)
+            ForecastSnapshot.objects.filter(
+                source=source, fetched_at__lt=now - SNAPSHOT_RETENTION
+            ).delete()
+            SourceStatus.record_success(source, interval, now)
+    except Exception as exc:
+        logger.warning("Refresh of %s failed: %s: %s", source, type(exc).__name__, exc)
+        SourceStatus.record_failure(source, interval, now, f"{type(exc).__name__}: {exc}")
+        raise
+    return RefreshResult(snapshot, created, len(forecast.points), forecast.issued_at)

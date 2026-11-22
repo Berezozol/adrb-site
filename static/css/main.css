@@ -296,3 +296,56 @@ table.price-table{width:100%;border-collapse:collapse;background:var(--surface);
   .event-list.cols-3,.post-list.cols-3{grid-template-columns:repeat(3,1fr)}
 }
 @media (min-width:960px){.main-nav a[aria-current="page"]{box-shadow:inset 0 -3px 0 var(--accent)}}
+
+/* ===== Stage 4: forecast ===== */
+/* verdict badge: icon + text + colour (colour is never the only cue) */
+.verdict-badge{display:inline-flex;align-items:center;gap:var(--s2);min-height:36px;padding:0 var(--s3);border-radius:999px;border:2px solid currentColor;font-weight:700;white-space:nowrap}
+.verdict-ok{color:var(--ok)}.verdict-maybe{color:var(--maybe)}.verdict-no{color:var(--no)}
+/* verdict badge: neutral variant (no_data / no_session): muted + dashed border, icon + text */
+.verdict-neutral{color:var(--muted);border-style:dashed}
+/* forecast-days: one list, shared by the home widget and the page */
+.forecast-days{list-style:none;margin:0;padding:0;display:grid;gap:var(--s4)}
+.forecast-day{border-left-width:6px}
+.forecast-day[data-verdict="go"]{border-left-color:var(--ok)}
+.forecast-day[data-verdict="maybe"]{border-left-color:var(--maybe)}
+.forecast-day[data-verdict="no_go"]{border-left-color:var(--no)}
+.forecast-day[data-verdict="no_data"],.forecast-day[data-verdict="no_session"]{border-left-color:var(--border);border-left-style:dashed}
+.forecast-day .day-head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3)}
+.forecast-day-name{font-size:1.15rem;margin:0}
+.forecast-window{margin:var(--s2) 0 0;color:var(--muted);font-size:.9rem}
+.verdict-reasons{list-style:none;margin:var(--s3) 0 0;padding:0;display:grid;gap:var(--s1)}
+.verdict-reasons li{position:relative;padding-left:var(--s4)}
+.verdict-reasons li::before{content:"";position:absolute;left:0;top:.7em;width:6px;height:6px;border-radius:50%;background:var(--muted)}
+/* forecast tables (no JS, no style="": the bar is a pseudo-element, its width comes from data-level) */
+.forecast-tables{display:grid;gap:var(--s5);margin-top:var(--s5)}
+.forecast-table{width:100%;min-width:36rem;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.forecast-table caption{text-align:left;font-weight:700;padding:0 0 var(--s2);position:sticky;left:0;width:min(calc(100vw - 5rem),100%)}
+.forecast-table th,.forecast-table td{padding:var(--s2) var(--s3);text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+.forecast-table thead th{background:var(--surface-2);font-size:.9rem}
+.forecast-table tbody th{position:sticky;left:0;background:var(--surface);box-shadow:1px 0 0 var(--border);font-weight:700}
+.forecast-table td.num,.forecast-table th.num{text-align:right;white-space:nowrap}
+.forecast-table td.cloud-cell{min-width:5.5rem;white-space:nowrap}
+.cloud-cell::after{content:"";display:block;height:6px;margin-top:var(--s1);border-radius:3px;background:linear-gradient(90deg,var(--muted) var(--fill,0%),var(--surface-2) 0);box-shadow:inset 0 0 0 1px var(--border)}
+.cloud-cell[data-level="0"]{--fill:0%}.cloud-cell[data-level="1"]{--fill:10%}.cloud-cell[data-level="2"]{--fill:20%}
+.cloud-cell[data-level="3"]{--fill:30%}.cloud-cell[data-level="4"]{--fill:40%}.cloud-cell[data-level="5"]{--fill:50%}
+.cloud-cell[data-level="6"]{--fill:60%}.cloud-cell[data-level="7"]{--fill:70%}.cloud-cell[data-level="8"]{--fill:80%}
+.cloud-cell[data-level="9"]{--fill:90%}.cloud-cell[data-level="10"]{--fill:100%}
+.scale-note,.scroll-hint{font-size:.85rem;color:var(--muted);margin:var(--s2) 0 0}
+@media (min-width:720px){.scroll-hint{display:none}}
+/* forecast-stale / forecast-sources */
+.forecast-stale{margin:0 0 var(--s4);padding:var(--s3) var(--s4);border:2px solid var(--maybe);border-left-width:6px;border-radius:var(--r-md);background:var(--surface)}
+.forecast-stale::before{content:"\26A0\FE0E\00a0";color:var(--maybe);font-weight:700}
+.forecast-sources{margin-top:var(--s4)}
+.forecast-sources h3{font-size:1rem;margin:0 0 var(--s2)}
+.source-updates{list-style:none;margin:0 0 var(--s3);padding:0;display:grid;gap:var(--s1)}
+.source-updates li::before{content:"\2713\00a0";color:var(--ok);font-weight:700}
+.source-updates li[data-state="stale"]{font-weight:600}
+.source-updates li[data-state="stale"]::before{content:"\26A0\FE0E\00a0";color:var(--maybe)}
+.source-updates li[data-state="missing"]{color:var(--muted)}
+.source-updates li[data-state="missing"]::before{content:"\2013\00a0";color:var(--muted)}
+.sources-label{margin:0;font-size:.9rem;color:var(--muted)}
+.source-links{display:flex;flex-wrap:wrap;gap:0 var(--s5);margin:0 0 var(--s2);padding:0;list-style:none}
+.source-links a{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:600}
+.forecast-disclaimer{margin:0;font-size:.9rem;color:var(--muted);max-width:42em}
+.forecast-more{margin:var(--s3) 0 0}
+.forecast-more a{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:600}
