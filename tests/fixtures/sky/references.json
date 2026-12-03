@@ -1,0 +1,1305 @@
+{
+  "observer": {
+    "latitude": 44.8233,
+    "longitude": 20.4503,
+    "elevation_m": 0
+  },
+  "sources": {
+    "horizons-mercury-altaz": {
+      "title": "JPL Horizons, Mercury (199), airless apparent azimuth and elevation",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='199'&EPHEM_TYPE='OBSERVER'&CENTER='coord@399'&COORD_TYPE='GEODETIC'&SITE_COORD='20.4503,44.8233,0'&TIME_TYPE='UT'&QUANTITIES='4'&APPARENT='AIRLESS'&ANG_FORMAT='DEG'&CSV_FORMAT='YES'&EXTRA_PREC='YES'&TLIST='<JD list>'",
+      "retrieved": "2026-11-30",
+      "raw": "raw/horizons_positions_mercury.json",
+      "notes": "Azimuth from north through east, elevation above the mathematical horizon, degrees; airless (no refraction), topocentric, observer at 0 m; time tags are UT (UTC); requested moments are whole minutes, Horizons tags differ by < 0.1 s."
+    },
+    "horizons-mercury-transit": {
+      "title": "JPL Horizons, Mercury, upper meridian transit (azimuth 180 deg crossing)",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='199'&EPHEM_TYPE='OBSERVER'&CENTER='coord@399'&COORD_TYPE='GEODETIC'&SITE_COORD='20.4503,44.8233,0'&TIME_TYPE='UT'&QUANTITIES='4'&APPARENT='AIRLESS'&ANG_FORMAT='DEG'&CSV_FORMAT='YES'&EXTRA_PREC='YES'&TLIST='<31 JD, 10 s apart>'",
+      "retrieved": "2026-11-30",
+      "raw": "raw/horizons_transits_mercury.json",
+      "notes": "Azimuth every 10 s for +-150 s around the transit; the transit is the linearly interpolated moment the airless azimuth crosses 180 deg (planets are south of the zenith at 44.8 N, so this is the meridian crossing). UTC, accurate to about 1 s."
+    },
+    "horizons-venus-altaz": {
+      "title": "JPL Horizons, Venus (299), airless apparent azimuth and elevation",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='299'&EPHEM_TYPE='OBSERVER'&CENTER='coord@399'&COORD_TYPE='GEODETIC'&SITE_COORD='20.4503,44.8233,0'&TIME_TYPE='UT'&QUANTITIES='4'&APPARENT='AIRLESS'&ANG_FORMAT='DEG'&CSV_FORMAT='YES'&EXTRA_PREC='YES'&TLIST='<JD list>'",
+      "retrieved": "2026-11-30",
+      "raw": "raw/horizons_positions_venus.json",
+      "notes": "Azimuth from north through east, elevation above the mathematical horizon, degrees; airless (no refraction), topocentric, observer at 0 m; time tags are UT (UTC); requested moments are whole minutes, Horizons tags differ by < 0.1 s."
+    },
+    "horizons-venus-transit": {
+      "title": "JPL Horizons, Venus, upper meridian transit (azimuth 180 deg crossing)",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='299'&EPHEM_TYPE='OBSERVER'&CENTER='coord@399'&COORD_TYPE='GEODETIC'&SITE_COORD='20.4503,44.8233,0'&TIME_TYPE='UT'&QUANTITIES='4'&APPARENT='AIRLESS'&ANG_FORMAT='DEG'&CSV_FORMAT='YES'&EXTRA_PREC='YES'&TLIST='<31 JD, 10 s apart>'",
+      "retrieved": "2026-11-30",
+      "raw": "raw/horizons_transits_venus.json",
+      "notes": "Azimuth every 10 s for +-150 s around the transit; the transit is the linearly interpolated moment the airless azimuth crosses 180 deg (planets are south of the zenith at 44.8 N, so this is the meridian crossing). UTC, accurate to about 1 s."
+    },
+    "horizons-mars-altaz": {
+      "title": "JPL Horizons, Mars (499), airless apparent azimuth and elevation",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='499'&EPHEM_TYPE='OBSERVER'&CENTER='coord@399'&COORD_TYPE='GEODETIC'&SITE_COORD='20.4503,44.8233,0'&TIME_TYPE='UT'&QUANTITIES='4'&APPARENT='AIRLESS'&ANG_FORMAT='DEG'&CSV_FORMAT='YES'&EXTRA_PREC='YES'&TLIST='<JD list>'",
+      "retrieved": "2026-11-30",
+      "raw": "raw/horizons_positions_mars.json",
+      "notes": "Azimuth from north through east, elevation above the mathematical horizon, degrees; airless (no refraction), topocentric, observer at 0 m; time tags are UT (UTC); requested moments are whole minutes, Horizons tags differ by < 0.1 s."
+    },
+    "horizons-mars-transit": {
+      "title": "JPL Horizons, Mars, upper meridian transit (azimuth 180 deg crossing)",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='499'&EPHEM_TYPE='OBSERVER'&CENTER='coord@399'&COORD_TYPE='GEODETIC'&SITE_COORD='20.4503,44.8233,0'&TIME_TYPE='UT'&QUANTITIES='4'&APPARENT='AIRLESS'&ANG_FORMAT='DEG'&CSV_FORMAT='YES'&EXTRA_PREC='YES'&TLIST='<31 JD, 10 s apart>'",
+      "retrieved": "2026-11-30",
+      "raw": "raw/horizons_transits_mars.json",
+      "notes": "Azimuth every 10 s for +-150 s around the transit; the transit is the linearly interpolated moment the airless azimuth crosses 180 deg (planets are south of the zenith at 44.8 N, so this is the meridian crossing). UTC, accurate to about 1 s."
+    },
+    "horizons-jupiter-altaz": {
+      "title": "JPL Horizons, Jupiter (599), airless apparent azimuth and elevation",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='599'&EPHEM_TYPE='OBSERVER'&CENTER='coord@399'&COORD_TYPE='GEODETIC'&SITE_COORD='20.4503,44.8233,0'&TIME_TYPE='UT'&QUANTITIES='4'&APPARENT='AIRLESS'&ANG_FORMAT='DEG'&CSV_FORMAT='YES'&EXTRA_PREC='YES'&TLIST='<JD list>'",
+      "retrieved": "2026-11-30",
+      "raw": "raw/horizons_positions_jupiter.json",
+      "notes": "Azimuth from north through east, elevation above the mathematical horizon, degrees; airless (no refraction), topocentric, observer at 0 m; time tags are UT (UTC); requested moments are whole minutes, Horizons tags differ by < 0.1 s."
+    },
+    "horizons-jupiter-transit": {
+      "title": "JPL Horizons, Jupiter, upper meridian transit (azimuth 180 deg crossing)",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='599'&EPHEM_TYPE='OBSERVER'&CENTER='coord@399'&COORD_TYPE='GEODETIC'&SITE_COORD='20.4503,44.8233,0'&TIME_TYPE='UT'&QUANTITIES='4'&APPARENT='AIRLESS'&ANG_FORMAT='DEG'&CSV_FORMAT='YES'&EXTRA_PREC='YES'&TLIST='<31 JD, 10 s apart>'",
+      "retrieved": "2026-11-30",
+      "raw": "raw/horizons_transits_jupiter.json",
+      "notes": "Azimuth every 10 s for +-150 s around the transit; the transit is the linearly interpolated moment the airless azimuth crosses 180 deg (planets are south of the zenith at 44.8 N, so this is the meridian crossing). UTC, accurate to about 1 s."
+    },
+    "horizons-saturn-altaz": {
+      "title": "JPL Horizons, Saturn (699), airless apparent azimuth and elevation",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='699'&EPHEM_TYPE='OBSERVER'&CENTER='coord@399'&COORD_TYPE='GEODETIC'&SITE_COORD='20.4503,44.8233,0'&TIME_TYPE='UT'&QUANTITIES='4'&APPARENT='AIRLESS'&ANG_FORMAT='DEG'&CSV_FORMAT='YES'&EXTRA_PREC='YES'&TLIST='<JD list>'",
+      "retrieved": "2026-11-30",
+      "raw": "raw/horizons_positions_saturn.json",
+      "notes": "Azimuth from north through east, elevation above the mathematical horizon, degrees; airless (no refraction), topocentric, observer at 0 m; time tags are UT (UTC); requested moments are whole minutes, Horizons tags differ by < 0.1 s."
+    },
+    "horizons-saturn-transit": {
+      "title": "JPL Horizons, Saturn, upper meridian transit (azimuth 180 deg crossing)",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='699'&EPHEM_TYPE='OBSERVER'&CENTER='coord@399'&COORD_TYPE='GEODETIC'&SITE_COORD='20.4503,44.8233,0'&TIME_TYPE='UT'&QUANTITIES='4'&APPARENT='AIRLESS'&ANG_FORMAT='DEG'&CSV_FORMAT='YES'&EXTRA_PREC='YES'&TLIST='<31 JD, 10 s apart>'",
+      "retrieved": "2026-11-30",
+      "raw": "raw/horizons_transits_saturn.json",
+      "notes": "Azimuth every 10 s for +-150 s around the transit; the transit is the linearly interpolated moment the airless azimuth crosses 180 deg (planets are south of the zenith at 44.8 N, so this is the meridian crossing). UTC, accurate to about 1 s."
+    },
+    "horizons-venus-rts": {
+      "title": "JPL Horizons, Venus, rise/transit/set search (cross-check of the Venus transit, 1-minute resolution)",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='299'&EPHEM_TYPE='OBSERVER'&CENTER='coord@399'&COORD_TYPE='GEODETIC'&SITE_COORD='20.4503,44.8233,0'&TIME_TYPE='UT'&START_TIME='2026-05-15 12:00'&STOP_TIME='2026-05-16 12:00'&STEP_SIZE='1 minute'&QUANTITIES='4'&APPARENT='AIRLESS'&R_T_S_ONLY='YES'&TIME_DIGITS='SECONDS'",
+      "retrieved": "2026-11-30",
+      "raw": "raw/horizons_rts_venus.json",
+      "notes": "Not used by tests; shows the minute-level Horizons RTS value (12:47:00 transit) against the 10-second interpolation (12:46:36)."
+    },
+    "horizons-sun-r1r2": {
+      "title": "JPL Horizons, Sun, topocentric airless apparent elevation every minute",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='10'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='coord@399'&COORD_TYPE='GEODETIC'&SITE_COORD='20.4503,44.8233,0'&TIME_TYPE='UT'&START_TIME='2026-03-20 10:00'&STOP_TIME='2026-03-29 12:00'&STEP_SIZE='1 min'&QUANTITIES='4'&APPARENT='AIRLESS'&ANG_FORMAT='DEG'&CSV_FORMAT='YES'",
+      "retrieved": "2026-11-30",
+      "raw": "raw/horizons_series_sun_r1r2.json",
+      "notes": "Event = the minute table crosses the altitude of the Sun's centre (airless apparent, no refraction) of -0.8333 deg (sunrise/sunset: 50' = 34' refraction + 16' radius), -6, -12, -18 deg (twilights); linear interpolation between minute rows (error < 1 s). UTC, not rounded. Horizons does not apply the 34' constant itself: the definition is applied by the build script."
+    },
+    "horizons-sun-r3": {
+      "title": "JPL Horizons, Sun, topocentric airless apparent elevation every minute",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='10'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='coord@399'&COORD_TYPE='GEODETIC'&SITE_COORD='20.4503,44.8233,0'&TIME_TYPE='UT'&START_TIME='2026-06-21 09:00'&STOP_TIME='2026-06-22 11:00'&STEP_SIZE='1 min'&QUANTITIES='4'&APPARENT='AIRLESS'&ANG_FORMAT='DEG'&CSV_FORMAT='YES'",
+      "retrieved": "2026-11-30",
+      "raw": "raw/horizons_series_sun_r3.json",
+      "notes": "Event = the minute table crosses the altitude of the Sun's centre (airless apparent, no refraction) of -0.8333 deg (sunrise/sunset: 50' = 34' refraction + 16' radius), -6, -12, -18 deg (twilights); linear interpolation between minute rows (error < 1 s). UTC, not rounded. Horizons does not apply the 34' constant itself: the definition is applied by the build script."
+    },
+    "horizons-sun-r4": {
+      "title": "JPL Horizons, Sun, topocentric airless apparent elevation every minute",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='10'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='coord@399'&COORD_TYPE='GEODETIC'&SITE_COORD='20.4503,44.8233,0'&TIME_TYPE='UT'&START_TIME='2026-10-24 09:00'&STOP_TIME='2026-10-25 12:00'&STEP_SIZE='1 min'&QUANTITIES='4'&APPARENT='AIRLESS'&ANG_FORMAT='DEG'&CSV_FORMAT='YES'",
+      "retrieved": "2026-11-30",
+      "raw": "raw/horizons_series_sun_r4.json",
+      "notes": "Event = the minute table crosses the altitude of the Sun's centre (airless apparent, no refraction) of -0.8333 deg (sunrise/sunset: 50' = 34' refraction + 16' radius), -6, -12, -18 deg (twilights); linear interpolation between minute rows (error < 1 s). UTC, not rounded. Horizons does not apply the 34' constant itself: the definition is applied by the build script."
+    },
+    "horizons-sun-r5": {
+      "title": "JPL Horizons, Sun, topocentric airless apparent elevation every minute",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='10'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='coord@399'&COORD_TYPE='GEODETIC'&SITE_COORD='20.4503,44.8233,0'&TIME_TYPE='UT'&START_TIME='2026-12-21 10:00'&STOP_TIME='2026-12-22 12:00'&STEP_SIZE='1 min'&QUANTITIES='4'&APPARENT='AIRLESS'&ANG_FORMAT='DEG'&CSV_FORMAT='YES'",
+      "retrieved": "2026-11-30",
+      "raw": "raw/horizons_series_sun_r5.json",
+      "notes": "Event = the minute table crosses the altitude of the Sun's centre (airless apparent, no refraction) of -0.8333 deg (sunrise/sunset: 50' = 34' refraction + 16' radius), -6, -12, -18 deg (twilights); linear interpolation between minute rows (error < 1 s). UTC, not rounded. Horizons does not apply the 34' constant itself: the definition is applied by the build script."
+    },
+    "horizons-moon-r1r2": {
+      "title": "JPL Horizons, Moon, topocentric airless apparent azimuth, elevation and angular diameter every minute",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='301'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='coord@399'&COORD_TYPE='GEODETIC'&SITE_COORD='20.4503,44.8233,0'&TIME_TYPE='UT'&START_TIME='2026-03-20 00:00'&STOP_TIME='2026-03-30 00:00'&STEP_SIZE='1 min'&QUANTITIES='4,13'&APPARENT='AIRLESS'&ANG_FORMAT='DEG'&CSV_FORMAT='YES'",
+      "retrieved": "2026-11-30",
+      "raw": "raw/horizons_series_moon_r1r2.json",
+      "notes": "Moonrise/moonset = the minute table crosses the altitude of the Moon's centre of -(34' + semi-diameter) (upper limb on the horizon with 34' refraction; semi-diameter = Ang-diam/2 of the same row, topocentric); transit = azimuth crossing 180 deg upward (the Moon culminates south of the zenith at 44.8 N). Interval = the UTC day; linear interpolation between minute rows (error about 1 s); UTC, not rounded."
+    },
+    "horizons-moon-r3": {
+      "title": "JPL Horizons, Moon, topocentric airless apparent azimuth, elevation and angular diameter every minute",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='301'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='coord@399'&COORD_TYPE='GEODETIC'&SITE_COORD='20.4503,44.8233,0'&TIME_TYPE='UT'&START_TIME='2026-06-21 00:00'&STOP_TIME='2026-06-22 00:00'&STEP_SIZE='1 min'&QUANTITIES='4,13'&APPARENT='AIRLESS'&ANG_FORMAT='DEG'&CSV_FORMAT='YES'",
+      "retrieved": "2026-11-30",
+      "raw": "raw/horizons_series_moon_r3.json",
+      "notes": "Moonrise/moonset = the minute table crosses the altitude of the Moon's centre of -(34' + semi-diameter) (upper limb on the horizon with 34' refraction; semi-diameter = Ang-diam/2 of the same row, topocentric); transit = azimuth crossing 180 deg upward (the Moon culminates south of the zenith at 44.8 N). Interval = the UTC day; linear interpolation between minute rows (error about 1 s); UTC, not rounded."
+    },
+    "horizons-moon-r4r7r8": {
+      "title": "JPL Horizons, Moon, topocentric airless apparent azimuth, elevation and angular diameter every minute",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='301'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='coord@399'&COORD_TYPE='GEODETIC'&SITE_COORD='20.4503,44.8233,0'&TIME_TYPE='UT'&START_TIME='2026-10-24 00:00'&STOP_TIME='2026-11-09 00:00'&STEP_SIZE='1 min'&QUANTITIES='4,13'&APPARENT='AIRLESS'&ANG_FORMAT='DEG'&CSV_FORMAT='YES'",
+      "retrieved": "2026-11-30",
+      "raw": "raw/horizons_series_moon_r4r7r8.json",
+      "notes": "Moonrise/moonset = the minute table crosses the altitude of the Moon's centre of -(34' + semi-diameter) (upper limb on the horizon with 34' refraction; semi-diameter = Ang-diam/2 of the same row, topocentric); transit = azimuth crossing 180 deg upward (the Moon culminates south of the zenith at 44.8 N). Interval = the UTC day; linear interpolation between minute rows (error about 1 s); UTC, not rounded."
+    },
+    "horizons-moon-r5r6": {
+      "title": "JPL Horizons, Moon, topocentric airless apparent azimuth, elevation and angular diameter every minute",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='301'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='coord@399'&COORD_TYPE='GEODETIC'&SITE_COORD='20.4503,44.8233,0'&TIME_TYPE='UT'&START_TIME='2026-12-21 00:00'&STOP_TIME='2026-12-24 00:00'&STEP_SIZE='1 min'&QUANTITIES='4,13'&APPARENT='AIRLESS'&ANG_FORMAT='DEG'&CSV_FORMAT='YES'",
+      "retrieved": "2026-11-30",
+      "raw": "raw/horizons_series_moon_r5r6.json",
+      "notes": "Moonrise/moonset = the minute table crosses the altitude of the Moon's centre of -(34' + semi-diameter) (upper limb on the horizon with 34' refraction; semi-diameter = Ang-diam/2 of the same row, topocentric); transit = azimuth crossing 180 deg upward (the Moon culminates south of the zenith at 44.8 N). Interval = the UTC day; linear interpolation between minute rows (error about 1 s); UTC, not rounded."
+    },
+    "horizons-moon-r8b": {
+      "title": "JPL Horizons, Moon, topocentric airless apparent azimuth, elevation and angular diameter every minute",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='301'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='coord@399'&COORD_TYPE='GEODETIC'&SITE_COORD='20.4503,44.8233,0'&TIME_TYPE='UT'&START_TIME='2026-11-19 00:00'&STOP_TIME='2026-11-20 00:00'&STEP_SIZE='1 min'&QUANTITIES='4,13'&APPARENT='AIRLESS'&ANG_FORMAT='DEG'&CSV_FORMAT='YES'",
+      "retrieved": "2026-11-30",
+      "raw": "raw/horizons_series_moon_r8b.json",
+      "notes": "Moonrise/moonset = the minute table crosses the altitude of the Moon's centre of -(34' + semi-diameter) (upper limb on the horizon with 34' refraction; semi-diameter = Ang-diam/2 of the same row, topocentric); transit = azimuth crossing 180 deg upward (the Moon culminates south of the zenith at 44.8 N). Interval = the UTC day; linear interpolation between minute rows (error about 1 s); UTC, not rounded."
+    },
+    "horizons-sun-ecliptic-hourly": {
+      "title": "JPL Horizons, Sun, geocentric apparent ecliptic longitude (ObsEcLon), hourly, 2025-12-31 .. 2027-01-02",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='10'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='500@399'&COORD_TYPE='GEODETIC'&SITE_COORD='20.4503,44.8233,0'&TIME_TYPE='UT'&START_TIME='2025-12-31 00:00'&STOP_TIME='2027-01-02 00:00'&STEP_SIZE='1 h'&QUANTITIES='31'&APPARENT='AIRLESS'&ANG_FORMAT='DEG'&CSV_FORMAT='YES'",
+      "retrieved": "2026-11-30",
+      "raw": "raw/horizons_series_hourly_sun.json",
+      "notes": "Used with the Moon table for the moments of the principal phases."
+    },
+    "horizons-moon-phases": {
+      "title": "JPL Horizons, Moon and Sun, geocentric apparent ecliptic longitudes, hourly (principal phases 2026)",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='301'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='500@399'&COORD_TYPE='GEODETIC'&SITE_COORD='20.4503,44.8233,0'&TIME_TYPE='UT'&START_TIME='2025-12-31 00:00'&STOP_TIME='2027-01-02 00:00'&STEP_SIZE='1 h'&QUANTITIES='10,31'&APPARENT='AIRLESS'&ANG_FORMAT='DEG'&CSV_FORMAT='YES'  +  https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='10'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='500@399'&COORD_TYPE='GEODETIC'&SITE_COORD='20.4503,44.8233,0'&TIME_TYPE='UT'&START_TIME='2025-12-31 00:00'&STOP_TIME='2027-01-02 00:00'&STEP_SIZE='1 h'&QUANTITIES='31'&APPARENT='AIRLESS'&ANG_FORMAT='DEG'&CSV_FORMAT='YES'",
+      "retrieved": "2026-11-30",
+      "raw": "raw/horizons_series_hourly_moon.json",
+      "notes": "Second raw file: raw/horizons_series_hourly_sun.json. Principal phase = the Moon-Sun difference of apparent geocentric ecliptic longitudes crosses 0, 90, 180, 270 deg (the Astronomical Almanac / USNO definition), cubic interpolation of four hourly rows (error < 1 s); UTC. Fifty phases in 2026."
+    },
+    "horizons-moon-ecliptic-hourly": {
+      "title": "JPL Horizons, Moon, geocentric apparent ecliptic longitude (ObsEcLon) and illuminated fraction (Illu%), hourly",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='301'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='500@399'&COORD_TYPE='GEODETIC'&SITE_COORD='20.4503,44.8233,0'&TIME_TYPE='UT'&START_TIME='2025-12-31 00:00'&STOP_TIME='2027-01-02 00:00'&STEP_SIZE='1 h'&QUANTITIES='10,31'&APPARENT='AIRLESS'&ANG_FORMAT='DEG'&CSV_FORMAT='YES'",
+      "retrieved": "2026-11-30",
+      "raw": "raw/horizons_series_hourly_moon.json",
+      "notes": "Illumination = Horizons Illu% (geocentric, percent of the lit disc) at whole hours, UTC."
+    }
+  },
+  "events": [
+    {
+      "night": "R1",
+      "kind": "sunset",
+      "interval": [
+        "2026-03-20T11:00Z",
+        "2026-03-21T11:00Z"
+      ],
+      "utc": "2026-03-20T16:50:24Z",
+      "source": "horizons-sun-r1r2"
+    },
+    {
+      "night": "R1",
+      "kind": "civil_dusk",
+      "interval": [
+        "2026-03-20T11:00Z",
+        "2026-03-21T11:00Z"
+      ],
+      "utc": "2026-03-20T17:19:37Z",
+      "source": "horizons-sun-r1r2"
+    },
+    {
+      "night": "R1",
+      "kind": "nautical_dusk",
+      "interval": [
+        "2026-03-20T11:00Z",
+        "2026-03-21T11:00Z"
+      ],
+      "utc": "2026-03-20T17:53:57Z",
+      "source": "horizons-sun-r1r2"
+    },
+    {
+      "night": "R1",
+      "kind": "astronomical_dusk",
+      "interval": [
+        "2026-03-20T11:00Z",
+        "2026-03-21T11:00Z"
+      ],
+      "utc": "2026-03-20T18:29:07Z",
+      "source": "horizons-sun-r1r2"
+    },
+    {
+      "night": "R1",
+      "kind": "astronomical_dawn",
+      "interval": [
+        "2026-03-20T11:00Z",
+        "2026-03-21T11:00Z"
+      ],
+      "utc": "2026-03-21T03:01:15Z",
+      "source": "horizons-sun-r1r2"
+    },
+    {
+      "night": "R1",
+      "kind": "nautical_dawn",
+      "interval": [
+        "2026-03-20T11:00Z",
+        "2026-03-21T11:00Z"
+      ],
+      "utc": "2026-03-21T03:36:24Z",
+      "source": "horizons-sun-r1r2"
+    },
+    {
+      "night": "R1",
+      "kind": "civil_dawn",
+      "interval": [
+        "2026-03-20T11:00Z",
+        "2026-03-21T11:00Z"
+      ],
+      "utc": "2026-03-21T04:10:40Z",
+      "source": "horizons-sun-r1r2"
+    },
+    {
+      "night": "R1",
+      "kind": "sunrise",
+      "interval": [
+        "2026-03-20T11:00Z",
+        "2026-03-21T11:00Z"
+      ],
+      "utc": "2026-03-21T04:39:50Z",
+      "source": "horizons-sun-r1r2"
+    },
+    {
+      "night": "R2",
+      "kind": "sunset",
+      "interval": [
+        "2026-03-28T11:00Z",
+        "2026-03-29T10:00Z"
+      ],
+      "utc": "2026-03-28T17:00:33Z",
+      "source": "horizons-sun-r1r2"
+    },
+    {
+      "night": "R2",
+      "kind": "civil_dusk",
+      "interval": [
+        "2026-03-28T11:00Z",
+        "2026-03-29T10:00Z"
+      ],
+      "utc": "2026-03-28T17:30:00Z",
+      "source": "horizons-sun-r1r2"
+    },
+    {
+      "night": "R2",
+      "kind": "nautical_dusk",
+      "interval": [
+        "2026-03-28T11:00Z",
+        "2026-03-29T10:00Z"
+      ],
+      "utc": "2026-03-28T18:04:53Z",
+      "source": "horizons-sun-r1r2"
+    },
+    {
+      "night": "R2",
+      "kind": "astronomical_dusk",
+      "interval": [
+        "2026-03-28T11:00Z",
+        "2026-03-29T10:00Z"
+      ],
+      "utc": "2026-03-28T18:41:03Z",
+      "source": "horizons-sun-r1r2"
+    },
+    {
+      "night": "R2",
+      "kind": "astronomical_dawn",
+      "interval": [
+        "2026-03-28T11:00Z",
+        "2026-03-29T10:00Z"
+      ],
+      "utc": "2026-03-29T02:44:32Z",
+      "source": "horizons-sun-r1r2"
+    },
+    {
+      "night": "R2",
+      "kind": "nautical_dawn",
+      "interval": [
+        "2026-03-28T11:00Z",
+        "2026-03-29T10:00Z"
+      ],
+      "utc": "2026-03-29T03:20:40Z",
+      "source": "horizons-sun-r1r2"
+    },
+    {
+      "night": "R2",
+      "kind": "civil_dawn",
+      "interval": [
+        "2026-03-28T11:00Z",
+        "2026-03-29T10:00Z"
+      ],
+      "utc": "2026-03-29T03:55:30Z",
+      "source": "horizons-sun-r1r2"
+    },
+    {
+      "night": "R2",
+      "kind": "sunrise",
+      "interval": [
+        "2026-03-28T11:00Z",
+        "2026-03-29T10:00Z"
+      ],
+      "utc": "2026-03-29T04:24:55Z",
+      "source": "horizons-sun-r1r2"
+    },
+    {
+      "night": "R3",
+      "kind": "sunset",
+      "interval": [
+        "2026-06-21T10:00Z",
+        "2026-06-22T10:00Z"
+      ],
+      "utc": "2026-06-21T18:27:51Z",
+      "source": "horizons-sun-r3"
+    },
+    {
+      "night": "R3",
+      "kind": "civil_dusk",
+      "interval": [
+        "2026-06-21T10:00Z",
+        "2026-06-22T10:00Z"
+      ],
+      "utc": "2026-06-21T19:05:06Z",
+      "source": "horizons-sun-r3"
+    },
+    {
+      "night": "R3",
+      "kind": "nautical_dusk",
+      "interval": [
+        "2026-06-21T10:00Z",
+        "2026-06-22T10:00Z"
+      ],
+      "utc": "2026-06-21T19:54:33Z",
+      "source": "horizons-sun-r3"
+    },
+    {
+      "night": "R3",
+      "kind": "astronomical_dusk",
+      "interval": [
+        "2026-06-21T10:00Z",
+        "2026-06-22T10:00Z"
+      ],
+      "utc": "2026-06-21T20:59:44Z",
+      "source": "horizons-sun-r3"
+    },
+    {
+      "night": "R3",
+      "kind": "astronomical_dawn",
+      "interval": [
+        "2026-06-21T10:00Z",
+        "2026-06-22T10:00Z"
+      ],
+      "utc": "2026-06-22T00:20:30Z",
+      "source": "horizons-sun-r3"
+    },
+    {
+      "night": "R3",
+      "kind": "nautical_dawn",
+      "interval": [
+        "2026-06-21T10:00Z",
+        "2026-06-22T10:00Z"
+      ],
+      "utc": "2026-06-22T01:25:41Z",
+      "source": "horizons-sun-r3"
+    },
+    {
+      "night": "R3",
+      "kind": "civil_dawn",
+      "interval": [
+        "2026-06-21T10:00Z",
+        "2026-06-22T10:00Z"
+      ],
+      "utc": "2026-06-22T02:15:08Z",
+      "source": "horizons-sun-r3"
+    },
+    {
+      "night": "R3",
+      "kind": "sunrise",
+      "interval": [
+        "2026-06-21T10:00Z",
+        "2026-06-22T10:00Z"
+      ],
+      "utc": "2026-06-22T02:52:23Z",
+      "source": "horizons-sun-r3"
+    },
+    {
+      "night": "R4",
+      "kind": "sunset",
+      "interval": [
+        "2026-10-24T10:00Z",
+        "2026-10-25T11:00Z"
+      ],
+      "utc": "2026-10-24T15:38:53Z",
+      "source": "horizons-sun-r4"
+    },
+    {
+      "night": "R4",
+      "kind": "civil_dusk",
+      "interval": [
+        "2026-10-24T10:00Z",
+        "2026-10-25T11:00Z"
+      ],
+      "utc": "2026-10-24T16:08:49Z",
+      "source": "horizons-sun-r4"
+    },
+    {
+      "night": "R4",
+      "kind": "nautical_dusk",
+      "interval": [
+        "2026-10-24T10:00Z",
+        "2026-10-25T11:00Z"
+      ],
+      "utc": "2026-10-24T16:42:57Z",
+      "source": "horizons-sun-r4"
+    },
+    {
+      "night": "R4",
+      "kind": "astronomical_dusk",
+      "interval": [
+        "2026-10-24T10:00Z",
+        "2026-10-25T11:00Z"
+      ],
+      "utc": "2026-10-24T17:16:48Z",
+      "source": "horizons-sun-r4"
+    },
+    {
+      "night": "R4",
+      "kind": "astronomical_dawn",
+      "interval": [
+        "2026-10-24T10:00Z",
+        "2026-10-25T11:00Z"
+      ],
+      "utc": "2026-10-25T03:28:28Z",
+      "source": "horizons-sun-r4"
+    },
+    {
+      "night": "R4",
+      "kind": "nautical_dawn",
+      "interval": [
+        "2026-10-24T10:00Z",
+        "2026-10-25T11:00Z"
+      ],
+      "utc": "2026-10-25T04:02:22Z",
+      "source": "horizons-sun-r4"
+    },
+    {
+      "night": "R4",
+      "kind": "civil_dawn",
+      "interval": [
+        "2026-10-24T10:00Z",
+        "2026-10-25T11:00Z"
+      ],
+      "utc": "2026-10-25T04:36:36Z",
+      "source": "horizons-sun-r4"
+    },
+    {
+      "night": "R4",
+      "kind": "sunrise",
+      "interval": [
+        "2026-10-24T10:00Z",
+        "2026-10-25T11:00Z"
+      ],
+      "utc": "2026-10-25T05:06:37Z",
+      "source": "horizons-sun-r4"
+    },
+    {
+      "night": "R5",
+      "kind": "sunset",
+      "interval": [
+        "2026-12-21T11:00Z",
+        "2026-12-22T11:00Z"
+      ],
+      "utc": "2026-12-21T14:59:52Z",
+      "source": "horizons-sun-r5"
+    },
+    {
+      "night": "R5",
+      "kind": "civil_dusk",
+      "interval": [
+        "2026-12-21T11:00Z",
+        "2026-12-22T11:00Z"
+      ],
+      "utc": "2026-12-21T15:33:37Z",
+      "source": "horizons-sun-r5"
+    },
+    {
+      "night": "R5",
+      "kind": "nautical_dusk",
+      "interval": [
+        "2026-12-21T11:00Z",
+        "2026-12-22T11:00Z"
+      ],
+      "utc": "2026-12-21T16:10:46Z",
+      "source": "horizons-sun-r5"
+    },
+    {
+      "night": "R5",
+      "kind": "astronomical_dusk",
+      "interval": [
+        "2026-12-21T11:00Z",
+        "2026-12-22T11:00Z"
+      ],
+      "utc": "2026-12-21T16:46:26Z",
+      "source": "horizons-sun-r5"
+    },
+    {
+      "night": "R5",
+      "kind": "astronomical_dawn",
+      "interval": [
+        "2026-12-21T11:00Z",
+        "2026-12-22T11:00Z"
+      ],
+      "utc": "2026-12-22T04:26:32Z",
+      "source": "horizons-sun-r5"
+    },
+    {
+      "night": "R5",
+      "kind": "nautical_dawn",
+      "interval": [
+        "2026-12-21T11:00Z",
+        "2026-12-22T11:00Z"
+      ],
+      "utc": "2026-12-22T05:02:12Z",
+      "source": "horizons-sun-r5"
+    },
+    {
+      "night": "R5",
+      "kind": "civil_dawn",
+      "interval": [
+        "2026-12-21T11:00Z",
+        "2026-12-22T11:00Z"
+      ],
+      "utc": "2026-12-22T05:39:21Z",
+      "source": "horizons-sun-r5"
+    },
+    {
+      "night": "R5",
+      "kind": "sunrise",
+      "interval": [
+        "2026-12-21T11:00Z",
+        "2026-12-22T11:00Z"
+      ],
+      "utc": "2026-12-22T06:13:06Z",
+      "source": "horizons-sun-r5"
+    },
+    {
+      "night": "R1",
+      "kind": "moonrise",
+      "interval": [
+        "2026-03-20T00:00Z",
+        "2026-03-21T00:00Z"
+      ],
+      "utc": "2026-03-20T05:02:47Z",
+      "source": "horizons-moon-r1r2"
+    },
+    {
+      "night": "R1",
+      "kind": "moonset",
+      "interval": [
+        "2026-03-20T00:00Z",
+        "2026-03-21T00:00Z"
+      ],
+      "utc": "2026-03-20T18:53:41Z",
+      "source": "horizons-moon-r1r2"
+    },
+    {
+      "night": "R1",
+      "kind": "moon_transit",
+      "interval": [
+        "2026-03-20T00:00Z",
+        "2026-03-21T00:00Z"
+      ],
+      "utc": "2026-03-20T11:50:09Z",
+      "source": "horizons-moon-r1r2"
+    },
+    {
+      "night": "R2",
+      "kind": "moonrise",
+      "interval": [
+        "2026-03-28T00:00Z",
+        "2026-03-29T00:00Z"
+      ],
+      "utc": "2026-03-28T11:55:48Z",
+      "source": "horizons-moon-r1r2"
+    },
+    {
+      "night": "R2",
+      "kind": "moonset",
+      "interval": [
+        "2026-03-28T00:00Z",
+        "2026-03-29T00:00Z"
+      ],
+      "utc": "2026-03-28T02:26:22Z",
+      "source": "horizons-moon-r1r2"
+    },
+    {
+      "night": "R2",
+      "kind": "moon_transit",
+      "interval": [
+        "2026-03-28T00:00Z",
+        "2026-03-29T00:00Z"
+      ],
+      "utc": "2026-03-28T19:32:06Z",
+      "source": "horizons-moon-r1r2"
+    },
+    {
+      "night": "R3",
+      "kind": "moonrise",
+      "interval": [
+        "2026-06-21T00:00Z",
+        "2026-06-22T00:00Z"
+      ],
+      "utc": "2026-06-21T10:14:16Z",
+      "source": "horizons-moon-r3"
+    },
+    {
+      "night": "R3",
+      "kind": "moonset",
+      "interval": [
+        "2026-06-21T00:00Z",
+        "2026-06-22T00:00Z"
+      ],
+      "utc": "2026-06-21T22:25:48Z",
+      "source": "horizons-moon-r3"
+    },
+    {
+      "night": "R3",
+      "kind": "moon_transit",
+      "interval": [
+        "2026-06-21T00:00Z",
+        "2026-06-22T00:00Z"
+      ],
+      "utc": "2026-06-21T16:26:22Z",
+      "source": "horizons-moon-r3"
+    },
+    {
+      "night": "R4",
+      "kind": "moonrise",
+      "interval": [
+        "2026-10-24T00:00Z",
+        "2026-10-25T00:00Z"
+      ],
+      "utc": "2026-10-24T14:31:01Z",
+      "source": "horizons-moon-r4r7r8"
+    },
+    {
+      "night": "R4",
+      "kind": "moonset",
+      "interval": [
+        "2026-10-24T00:00Z",
+        "2026-10-25T00:00Z"
+      ],
+      "utc": "2026-10-24T02:54:17Z",
+      "source": "horizons-moon-r4r7r8"
+    },
+    {
+      "night": "R4",
+      "kind": "moon_transit",
+      "interval": [
+        "2026-10-24T00:00Z",
+        "2026-10-25T00:00Z"
+      ],
+      "utc": "2026-10-24T21:12:34Z",
+      "source": "horizons-moon-r4r7r8"
+    },
+    {
+      "night": "R5",
+      "kind": "moonrise",
+      "interval": [
+        "2026-12-21T00:00Z",
+        "2026-12-22T00:00Z"
+      ],
+      "utc": "2026-12-21T12:15:37Z",
+      "source": "horizons-moon-r5r6"
+    },
+    {
+      "night": "R5",
+      "kind": "moonset",
+      "interval": [
+        "2026-12-21T00:00Z",
+        "2026-12-22T00:00Z"
+      ],
+      "utc": "2026-12-21T03:10:29Z",
+      "source": "horizons-moon-r5r6"
+    },
+    {
+      "night": "R5",
+      "kind": "moon_transit",
+      "interval": [
+        "2026-12-21T00:00Z",
+        "2026-12-22T00:00Z"
+      ],
+      "utc": "2026-12-21T20:17:20Z",
+      "source": "horizons-moon-r5r6"
+    },
+    {
+      "night": "R6",
+      "kind": "moonrise",
+      "interval": [
+        "2026-12-23T00:00Z",
+        "2026-12-24T00:00Z"
+      ],
+      "utc": "2026-12-23T14:02:54Z",
+      "source": "horizons-moon-r5r6"
+    },
+    {
+      "night": "R6",
+      "kind": "moonset",
+      "interval": [
+        "2026-12-23T00:00Z",
+        "2026-12-24T00:00Z"
+      ],
+      "utc": "2026-12-23T05:48:14Z",
+      "source": "horizons-moon-r5r6"
+    },
+    {
+      "night": "R6",
+      "kind": "moon_transit",
+      "interval": [
+        "2026-12-23T00:00Z",
+        "2026-12-24T00:00Z"
+      ],
+      "utc": "2026-12-23T22:29:48Z",
+      "source": "horizons-moon-r5r6"
+    },
+    {
+      "night": "R7",
+      "kind": "moonrise",
+      "interval": [
+        "2026-11-08T00:00Z",
+        "2026-11-09T00:00Z"
+      ],
+      "utc": "2026-11-08T04:36:32Z",
+      "source": "horizons-moon-r4r7r8"
+    },
+    {
+      "night": "R7",
+      "kind": "moonset",
+      "interval": [
+        "2026-11-08T00:00Z",
+        "2026-11-09T00:00Z"
+      ],
+      "utc": "2026-11-08T14:24:35Z",
+      "source": "horizons-moon-r4r7r8"
+    },
+    {
+      "night": "R7",
+      "kind": "moon_transit",
+      "interval": [
+        "2026-11-08T00:00Z",
+        "2026-11-09T00:00Z"
+      ],
+      "utc": "2026-11-08T09:35:01Z",
+      "source": "horizons-moon-r4r7r8"
+    },
+    {
+      "night": "R8",
+      "kind": "moonset",
+      "interval": [
+        "2026-11-04T00:00Z",
+        "2026-11-05T00:00Z"
+      ],
+      "utc": "2026-11-04T13:04:05Z",
+      "source": "horizons-moon-r4r7r8"
+    },
+    {
+      "night": "R8",
+      "kind": "moon_transit",
+      "interval": [
+        "2026-11-04T00:00Z",
+        "2026-11-05T00:00Z"
+      ],
+      "utc": "2026-11-04T06:37:06Z",
+      "source": "horizons-moon-r4r7r8"
+    },
+    {
+      "night": "R8",
+      "kind": "moonrise",
+      "interval": [
+        "2026-11-19T00:00Z",
+        "2026-11-20T00:00Z"
+      ],
+      "utc": "2026-11-19T12:13:15Z",
+      "source": "horizons-moon-r8b"
+    },
+    {
+      "night": "R8",
+      "kind": "moon_transit",
+      "interval": [
+        "2026-11-19T00:00Z",
+        "2026-11-20T00:00Z"
+      ],
+      "utc": "2026-11-19T18:15:55Z",
+      "source": "horizons-moon-r8b"
+    }
+  ],
+  "absent": [
+    {
+      "night": "R8",
+      "kind": "moonrise",
+      "interval": [
+        "2026-11-04T00:00Z",
+        "2026-11-05T00:00Z"
+      ],
+      "source": "horizons-moon-r4r7r8"
+    },
+    {
+      "night": "R8",
+      "kind": "moonset",
+      "interval": [
+        "2026-11-19T00:00Z",
+        "2026-11-20T00:00Z"
+      ],
+      "source": "horizons-moon-r8b"
+    }
+  ],
+  "moon_phases": [
+    {
+      "kind": "full_moon",
+      "utc": "2026-01-03T10:02:55Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "last_quarter",
+      "utc": "2026-01-10T15:48:24Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "new_moon",
+      "utc": "2026-01-18T19:51:59Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "first_quarter",
+      "utc": "2026-01-26T04:47:23Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "full_moon",
+      "utc": "2026-02-01T22:09:15Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "last_quarter",
+      "utc": "2026-02-09T12:43:06Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "new_moon",
+      "utc": "2026-02-17T12:01:09Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "first_quarter",
+      "utc": "2026-02-24T12:27:37Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "full_moon",
+      "utc": "2026-03-03T11:37:54Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "last_quarter",
+      "utc": "2026-03-11T09:38:31Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "new_moon",
+      "utc": "2026-03-19T01:23:29Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "first_quarter",
+      "utc": "2026-03-25T19:17:43Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "full_moon",
+      "utc": "2026-04-02T02:11:58Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "last_quarter",
+      "utc": "2026-04-10T04:51:39Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "new_moon",
+      "utc": "2026-04-17T11:51:48Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "first_quarter",
+      "utc": "2026-04-24T02:31:45Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "full_moon",
+      "utc": "2026-05-01T17:23:11Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "last_quarter",
+      "utc": "2026-05-09T21:10:28Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "new_moon",
+      "utc": "2026-05-16T20:01:03Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "first_quarter",
+      "utc": "2026-05-23T11:10:57Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "full_moon",
+      "utc": "2026-05-31T08:45:12Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "last_quarter",
+      "utc": "2026-06-08T10:00:31Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "new_moon",
+      "utc": "2026-06-15T02:54:10Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "first_quarter",
+      "utc": "2026-06-21T21:55:25Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "full_moon",
+      "utc": "2026-06-29T23:56:41Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "last_quarter",
+      "utc": "2026-07-07T19:29:00Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "new_moon",
+      "utc": "2026-07-14T09:43:37Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "first_quarter",
+      "utc": "2026-07-21T11:05:36Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "full_moon",
+      "utc": "2026-07-29T14:35:43Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "last_quarter",
+      "utc": "2026-08-06T02:21:29Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "new_moon",
+      "utc": "2026-08-12T17:36:45Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "first_quarter",
+      "utc": "2026-08-20T02:46:21Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "full_moon",
+      "utc": "2026-08-28T04:18:32Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "last_quarter",
+      "utc": "2026-09-04T07:51:14Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "new_moon",
+      "utc": "2026-09-11T03:27:00Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "first_quarter",
+      "utc": "2026-09-18T20:43:47Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "full_moon",
+      "utc": "2026-09-26T16:49:02Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "last_quarter",
+      "utc": "2026-10-03T13:25:04Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "new_moon",
+      "utc": "2026-10-10T15:50:05Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "first_quarter",
+      "utc": "2026-10-18T16:12:41Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "full_moon",
+      "utc": "2026-10-26T04:11:49Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "last_quarter",
+      "utc": "2026-11-01T20:28:27Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "new_moon",
+      "utc": "2026-11-09T07:02:07Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "first_quarter",
+      "utc": "2026-11-17T11:47:50Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "full_moon",
+      "utc": "2026-11-24T14:53:34Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "last_quarter",
+      "utc": "2026-12-01T06:08:40Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "new_moon",
+      "utc": "2026-12-09T00:51:51Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "first_quarter",
+      "utc": "2026-12-17T05:42:40Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "full_moon",
+      "utc": "2026-12-24T01:28:14Z",
+      "source": "horizons-moon-phases"
+    },
+    {
+      "kind": "last_quarter",
+      "utc": "2026-12-30T18:59:30Z",
+      "source": "horizons-moon-phases"
+    }
+  ],
+  "moon_illumination": [
+    {
+      "utc": "2026-03-20T23:00:00Z",
+      "percent": 4.847,
+      "source": "horizons-moon-ecliptic-hourly"
+    },
+    {
+      "utc": "2026-03-28T23:00:00Z",
+      "percent": 82.395,
+      "source": "horizons-moon-ecliptic-hourly"
+    },
+    {
+      "utc": "2026-06-21T22:00:00Z",
+      "percent": 50.161,
+      "source": "horizons-moon-ecliptic-hourly"
+    },
+    {
+      "utc": "2026-10-24T22:00:00Z",
+      "percent": 97.83,
+      "source": "horizons-moon-ecliptic-hourly"
+    },
+    {
+      "utc": "2026-12-21T23:00:00Z",
+      "percent": 93.269,
+      "source": "horizons-moon-ecliptic-hourly"
+    },
+    {
+      "utc": "2026-12-23T23:00:00Z",
+      "percent": 99.863,
+      "source": "horizons-moon-ecliptic-hourly"
+    },
+    {
+      "utc": "2026-11-08T23:00:00Z",
+      "percent": 0.292,
+      "source": "horizons-moon-ecliptic-hourly"
+    },
+    {
+      "utc": "2026-11-04T23:00:00Z",
+      "percent": 18.694,
+      "source": "horizons-moon-ecliptic-hourly"
+    },
+    {
+      "utc": "2026-11-19T23:00:00Z",
+      "percent": 74.009,
+      "source": "horizons-moon-ecliptic-hourly"
+    },
+    {
+      "utc": "2026-12-24T01:00:00Z",
+      "percent": 99.884,
+      "source": "horizons-moon-ecliptic-hourly"
+    },
+    {
+      "utc": "2026-11-09T07:00:00Z",
+      "percent": 0.186,
+      "source": "horizons-moon-ecliptic-hourly"
+    }
+  ],
+  "positions": [
+    {
+      "body": "mercury",
+      "utc": "2026-11-22T04:30:00Z",
+      "altitude": 4.876,
+      "azimuth": 113.4,
+      "source": "horizons-mercury-altaz"
+    },
+    {
+      "body": "mercury",
+      "utc": "2026-11-22T04:50:00Z",
+      "altitude": 8.079,
+      "azimuth": 117.101,
+      "source": "horizons-mercury-altaz"
+    },
+    {
+      "body": "mercury",
+      "utc": "2026-11-22T05:05:00Z",
+      "altitude": 10.412,
+      "azimuth": 119.954,
+      "source": "horizons-mercury-altaz"
+    },
+    {
+      "body": "venus",
+      "utc": "2026-05-15T18:40:00Z",
+      "altitude": 18.415,
+      "azimuth": 287.097,
+      "source": "horizons-venus-altaz"
+    },
+    {
+      "body": "venus",
+      "utc": "2026-05-15T19:00:00Z",
+      "altitude": 15.059,
+      "azimuth": 290.279,
+      "source": "horizons-venus-altaz"
+    },
+    {
+      "body": "venus",
+      "utc": "2026-05-15T19:20:00Z",
+      "altitude": 11.773,
+      "azimuth": 293.487,
+      "source": "horizons-venus-altaz"
+    },
+    {
+      "body": "mars",
+      "utc": "2026-10-15T23:40:00Z",
+      "altitude": 11.14,
+      "azimuth": 74.314,
+      "source": "horizons-mars-altaz"
+    },
+    {
+      "body": "mars",
+      "utc": "2026-10-16T02:00:00Z",
+      "altitude": 35.747,
+      "azimuth": 98.76,
+      "source": "horizons-mars-altaz"
+    },
+    {
+      "body": "mars",
+      "utc": "2026-10-16T04:20:00Z",
+      "altitude": 57.812,
+      "azimuth": 136.184,
+      "source": "horizons-mars-altaz"
+    },
+    {
+      "body": "jupiter",
+      "utc": "2026-12-01T22:30:00Z",
+      "altitude": 15.989,
+      "azimuth": 86.942,
+      "source": "horizons-jupiter-altaz"
+    },
+    {
+      "body": "jupiter",
+      "utc": "2026-12-02T01:00:00Z",
+      "altitude": 41.867,
+      "azimuth": 117.018,
+      "source": "horizons-jupiter-altaz"
+    },
+    {
+      "body": "jupiter",
+      "utc": "2026-12-02T03:50:00Z",
+      "altitude": 58.502,
+      "azimuth": 179.309,
+      "source": "horizons-jupiter-altaz"
+    },
+    {
+      "body": "saturn",
+      "utc": "2026-10-15T17:00:00Z",
+      "altitude": 14.562,
+      "azimuth": 102.509,
+      "source": "horizons-saturn-altaz"
+    },
+    {
+      "body": "saturn",
+      "utc": "2026-10-15T21:45:00Z",
+      "altitude": 46.804,
+      "azimuth": 180.731,
+      "source": "horizons-saturn-altaz"
+    },
+    {
+      "body": "saturn",
+      "utc": "2026-10-16T02:30:00Z",
+      "altitude": 13.86,
+      "azimuth": 258.226,
+      "source": "horizons-saturn-altaz"
+    }
+  ],
+  "transits": [
+    {
+      "body": "mercury",
+      "interval": [
+        "2026-11-21T12:00Z",
+        "2026-11-22T12:00Z"
+      ],
+      "utc": "2026-11-22T09:08:38Z",
+      "source": "horizons-mercury-transit"
+    },
+    {
+      "body": "venus",
+      "interval": [
+        "2026-05-15T12:00Z",
+        "2026-05-16T12:00Z"
+      ],
+      "utc": "2026-05-15T12:46:37Z",
+      "source": "horizons-venus-transit"
+    },
+    {
+      "body": "mars",
+      "interval": [
+        "2026-10-15T12:00Z",
+        "2026-10-16T12:00Z"
+      ],
+      "utc": "2026-10-16T05:51:40Z",
+      "source": "horizons-mars-transit"
+    },
+    {
+      "body": "jupiter",
+      "interval": [
+        "2026-12-01T12:00Z",
+        "2026-12-02T12:00Z"
+      ],
+      "utc": "2026-12-02T03:51:29Z",
+      "source": "horizons-jupiter-transit"
+    },
+    {
+      "body": "saturn",
+      "interval": [
+        "2026-10-15T12:00Z",
+        "2026-10-16T12:00Z"
+      ],
+      "utc": "2026-10-15T21:43:00Z",
+      "source": "horizons-saturn-transit"
+    }
+  ]
+}

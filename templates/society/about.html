@@ -5,9 +5,11 @@
 {% block og_title %}{% translate "About the society" %} — {{ site_settings.society_name }}{% endblock %}
 {% block og_description %}{% translate "History of the society, its founders, presidents and board members." %}{% endblock %}
 {% block content %}
-<div class="container" data-testid="page-about">
-  <h1>{% translate "About the society" %}</h1>
-  <p class="lead">{% translate "The oldest astronomical society in the Balkans" %}</p>
+<div class="wrap page" data-testid="page-about">
+  <div class="page-head">
+    <h1>{% translate "About the society" %}</h1>
+    <p class="lead">{% translate "The oldest astronomical society in the Balkans" %}</p>
+  </div>
   {% for section in history_sections %}
   <section class="block history-section" data-testid="history-section" aria-labelledby="hs-{{ forloop.counter }}">
     <h2 id="hs-{{ forloop.counter }}">{{ section.title }}</h2>

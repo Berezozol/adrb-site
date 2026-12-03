@@ -23,7 +23,9 @@ __all__ = [
     "PointLike",
     "Reason",
     "Verdict",
+    "WindowSummary",
     "evaluate",
+    "window_summary",
 ]
 
 # Verdict codes.
@@ -100,6 +102,7 @@ class _Summary:
     wind: Decimal | None
     wet: bool
     transparency: int | None = None
+    seeing: int | None = None
 
 
 def _round(value: Decimal) -> int:
@@ -108,6 +111,11 @@ def _round(value: Decimal) -> int:
 
 def _mean(values: list[int]) -> int:
     return _round(Decimal(sum(values)) / Decimal(len(values)))
+
+
+def _mean_known(values: Iterable[int | None]) -> int | None:
+    known = [int(value) for value in values if value is not None]
+    return _mean(known) if known else None
 
 
 def _select(
@@ -159,6 +167,7 @@ def _summarize_seventimer(points: Iterable[PointLike], window: Window) -> _Summa
         wind=_max_wind(values),
         wet=any(p.precipitation_type in _WET_TYPES for p in values),
         transparency=_mean([int(p.transparency) for p in values if p.transparency is not None]),
+        seeing=_mean_known([getattr(p, "seeing", None) for p in values]),
     )
 
 
@@ -216,3 +225,35 @@ def evaluate(
     if maybe:
         return Verdict(MAYBE, tuple(maybe))
     return Verdict(GO, (Reason(CLEAR, cloud=cloud),))
+
+
+@dataclass(frozen=True, slots=True)
+class WindowSummary:
+    """Forecast figures of a window, as ``evaluate`` sees them; None where a source is missing."""
+
+    cloud_open_meteo: int | None
+    cloud_seventimer: int | None
+    seeing: int | None
+    transparency: int | None
+    wind_max: Decimal | None
+    precipitation: bool
+
+
+def window_summary(
+    window: Window,
+    open_meteo_points: Iterable[PointLike],
+    seventimer_points: Iterable[PointLike],
+) -> WindowSummary:
+    """Reduce the forecast points over the window with the same rules as ``evaluate``."""
+    open_meteo = _summarize_open_meteo(open_meteo_points, window)
+    seventimer = _summarize_seventimer(seventimer_points, window)
+    covering = [item for item in (open_meteo, seventimer) if item is not None]
+    winds = [item.wind for item in covering if item.wind is not None]
+    return WindowSummary(
+        cloud_open_meteo=open_meteo.cloud if open_meteo else None,
+        cloud_seventimer=seventimer.cloud if seventimer else None,
+        seeing=seventimer.seeing if seventimer else None,
+        transparency=seventimer.transparency if seventimer else None,
+        wind_max=max(winds) if winds else None,
+        precipitation=any(item.wet for item in covering),
+    )

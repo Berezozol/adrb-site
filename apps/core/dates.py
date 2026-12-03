@@ -26,6 +26,14 @@ MONTHS = (
 )
 
 
+def format_day_month(day: date) -> str:
+    """Format a date without the year: "4 December" / "4. децембар"."""
+    return gettext("%(day)s %(month)s") % {
+        "day": day.day,
+        "month": str(MONTHS[day.month - 1]),
+    }
+
+
 def format_long_date(day: date) -> str:
     """Format a date as "28 November 2026" / "28. новембар 2026" (the year is always shown)."""
     return gettext("%(day)s %(month)s %(year)s") % {

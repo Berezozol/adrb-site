@@ -17,26 +17,27 @@ from types import TracebackType
 from typing import Protocol
 
 from django.db import transaction
-from django.utils.text import capfirst
 from django.utils.timesince import timesince
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
-from apps.core.dates import BELGRADE, format_long_date
+from apps.core.dates import BELGRADE
 from apps.core.models import SiteSettings, SourceStatus
 from apps.society.models import OpeningHours
 from apps.society.services import season_for
-from apps.society.weekdays import Weekday
 
 from .formatting import (
     cloud_level,
+    darkness_text,
+    day_label,
     precipitation_label,
     reason_text,
     seeing_label,
     transparency_label,
     verdict_label,
 )
-from .models import ForecastPoint, ForecastSnapshot
+from .models import ForecastPoint, ForecastRecord, ForecastSnapshot, SkyTonight
+from .night import moon_note, round_to_minute
 from .sources import (
     OPEN_METEO_LICENSE_URL,
     OPEN_METEO_SITE_URL,
@@ -44,7 +45,19 @@ from .sources import (
     NormalizedPoint,
     SourceForecast,
 )
-from .verdict import NO_SESSION, OPEN_METEO, SEVENTIMER, Reason, evaluate
+from .tonight import MoonNoteView, moon_note_view
+from .verdict import (
+    GO,
+    MAYBE,
+    NO_DATA,
+    NO_GO,
+    NO_SESSION,
+    OPEN_METEO,
+    SEVENTIMER,
+    Reason,
+    evaluate,
+    window_summary,
+)
 from .windows import Window, expected_hours, expected_points
 
 __all__ = [
@@ -52,6 +65,7 @@ __all__ = [
     "OBSERVING_WEEKDAYS",
     "REFRESH_INTERVALS",
     "SNAPSHOT_RETENTION",
+    "ArchiveError",
     "DayForecast",
     "ForecastOverview",
     "HourRow",
@@ -65,6 +79,7 @@ __all__ = [
     "forecast_overview",
     "observing_days",
     "observing_window",
+    "record_forecasts",
     "refresh_source",
     "source_freshness",
     "store_snapshot",
@@ -204,6 +219,8 @@ class DayForecast:
     reasons: tuple[ReasonView, ...]
     open_meteo_hours: tuple[HourRow, ...]
     seventimer_points: tuple[PointRow, ...]
+    moon_note: MoonNoteView | None = None
+    darkness_label: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -260,8 +277,7 @@ def _points_in(snapshot: ForecastSnapshot | None, windows: Sequence[Window]) -> 
 
 
 def _name_label(day: date) -> str:
-    weekday = capfirst(str(Weekday(day.isoweekday()).label))
-    return gettext("%(weekday)s, %(date)s") % {"weekday": weekday, "date": format_long_date(day)}
+    return day_label(day)
 
 
 def _window_label(window: Window) -> str:
@@ -327,6 +343,7 @@ def _day_forecast(
     window: Window | None,
     open_meteo: list[ForecastPoint],
     seventimer: list[ForecastPoint],
+    night: SkyTonight | None = None,
 ) -> DayForecast:
     if window is None:
         reasons = (Reason(NO_SESSION),)
@@ -352,7 +369,24 @@ def _day_forecast(
         reasons=tuple(ReasonView(r.code, reason_text(r)) for r in verdict.reasons),
         open_meteo_hours=_hour_rows(window, open_meteo),
         seventimer_points=_point_rows(window, seventimer),
+        moon_note=_moon_note_view(window, verdict.code, night),
+        darkness_label=_darkness_label(night),
     )
+
+
+def _moon_note_view(window: Window, state: str, night: SkyTonight | None) -> MoonNoteView | None:
+    """Moon note of a day with a window; not shown when the verdict is ``no_go``."""
+    if state not in (GO, MAYBE, NO_DATA):
+        return None
+    note = moon_note(window, night)
+    return None if note is None else moon_note_view(note.code, note.illumination)
+
+
+def _darkness_label(night: SkyTonight | None) -> str:
+    if night is None or night.astronomical_dusk is None:
+        return ""
+    local = round_to_minute(night.astronomical_dusk).astimezone(BELGRADE)
+    return darkness_text(f"{local:%H:%M}")
 
 
 def forecast_overview(now: datetime) -> ForecastOverview:
@@ -373,7 +407,13 @@ def forecast_overview(now: datetime) -> ForecastOverview:
     windows = [window for _day, window in planned if window is not None]
     om_points = _points_in(om_snapshot, windows)
     st_points = _points_in(st_snapshot, windows)
-    days = tuple(_day_forecast(day, window, om_points, st_points) for day, window in planned)
+    nights = {
+        night.date: night
+        for night in SkyTonight.objects.filter(date__in=[day for day, _window in planned])
+    }
+    days = tuple(
+        _day_forecast(day, window, om_points, st_points, nights.get(day)) for day, window in planned
+    )
     return ForecastOverview(days=days, sources=sources, is_empty=False, has_stale=has_stale)
 
 
@@ -445,6 +485,72 @@ def store_snapshot(
     return snapshot, True
 
 
+def _reason_data(reason: Reason) -> dict[str, object]:
+    return {
+        "code": reason.code,
+        "cloud": reason.cloud,
+        "wind": reason.wind,
+        "source": reason.source,
+    }
+
+
+def record_forecasts(now: datetime) -> int:
+    """Save the forecast of the coming observing days whose window has not started yet.
+
+    The record of a day is updated by every refresh until its window starts, then it stays as the
+    last forecast before the observing (the archive of what the forecast promised). ``no_data``
+    days and days without a window are skipped. Returns the number of records written.
+    """
+    om_snapshot = _latest_snapshot(ForecastSnapshot.Source.OPEN_METEO)
+    st_snapshot = _latest_snapshot(ForecastSnapshot.Source.SEVENTIMER)
+    hours = _observatory_hours()
+    planned = [
+        (day, window)
+        for day in _days_for(hours, now)
+        if (window := _window_from(hours, day)) is not None and now < window.start
+    ]
+    if not planned:
+        return 0
+    windows = [window for _day, window in planned]
+    om_points = _points_in(om_snapshot, windows)
+    st_points = _points_in(st_snapshot, windows)
+    nights = {
+        night.date: night for night in SkyTonight.objects.filter(date__in=[d for d, _w in planned])
+    }
+    written = 0
+    for day, window in planned:
+        verdict = evaluate(window, om_points, st_points)
+        if verdict.code == NO_DATA:
+            continue
+        summary = window_summary(window, om_points, st_points)
+        note = None if verdict.code == NO_GO else moon_note(window, nights.get(day))
+        ForecastRecord.objects.update_or_create(
+            night=day,
+            defaults={
+                "window_start": window.start,
+                "window_end": window.end,
+                "verdict": verdict.code,
+                "reasons": [_reason_data(reason) for reason in verdict.reasons],
+                "cloud_open_meteo": summary.cloud_open_meteo,
+                "cloud_seventimer": summary.cloud_seventimer,
+                "seeing": summary.seeing,
+                "transparency": summary.transparency,
+                "wind_max": summary.wind_max,
+                "precipitation": summary.precipitation,
+                "moon_note": note.code if note else "",
+                "open_meteo_fetched_at": om_snapshot.fetched_at if om_snapshot else None,
+                "seventimer_fetched_at": st_snapshot.fetched_at if st_snapshot else None,
+                "computed_at": now,
+            },
+        )
+        written += 1
+    return written
+
+
+class ArchiveError(Exception):
+    """The snapshot was saved, but the forecast archive could not be written."""
+
+
 class ForecastClient(Protocol):
     """What ``refresh_source`` needs from a source client (a context manager with ``fetch``)."""
 
@@ -491,4 +597,15 @@ def refresh_source(
         logger.warning("Refresh of %s failed: %s: %s", source, type(exc).__name__, exc)
         SourceStatus.record_failure(source, interval, now, f"{type(exc).__name__}: {exc}")
         raise
+    # The archive is a separate transaction: its failure must not undo the fresh snapshot.
+    try:
+        with transaction.atomic():
+            record_forecasts(now)
+    except Exception as exc:
+        logger.warning(
+            "Forecast archive after %s refresh failed: %s: %s", source, type(exc).__name__, exc
+        )
+        raise ArchiveError(
+            f"snapshot saved, forecast archive failed: {type(exc).__name__}: {exc}"
+        ) from exc
     return RefreshResult(snapshot, created, len(forecast.points), forecast.issued_at)

@@ -175,6 +175,7 @@ def test_opening_hours_add_valid_post_creates_record(admin_client):
 def test_price_change_through_admin_form_is_visible_on_prices_page_and_home(
     admin_client, client, freeze_summer
 ):
+    make_hours()  # the home page shows the price only inside the "visit-facts" card
     item = make_price(price_rsd=100, unit_sr="по особи", unit_en="per person")
     payload = {
         "category": "observatory",
@@ -193,10 +194,12 @@ def test_price_change_through_admin_form_is_visible_on_prices_page_and_home(
     assert r.status_code == 302
     item.refresh_from_db()
     assert item.price_rsd == 150
-    for url in ("/sr/cene/", "/sr/"):
-        text = parse(client.get(url).content.decode()).text
-        assert "150 дин." in text, url
-        assert "100 дин." not in text, url
+    prices = parse(client.get("/sr/cene/").content.decode()).text
+    assert "150 дин." in prices
+    assert "100 дин." not in prices
+    facts = parse(client.get("/sr/").content.decode()).one("visit-facts").text
+    assert "150 дин." in facts
+    assert "100 дин." not in facts
 
 
 # --- AC-20: photo upload ----------------------------------------------------------------------

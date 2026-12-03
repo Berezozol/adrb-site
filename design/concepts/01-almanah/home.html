@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Вечерас, понедељак 30. новембар — АДРБ</title>
+<script>try{var t=localStorage.getItem('adrb-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+/* ==== tokens: paper and ink ==== */
+:root{
+  --paper:#f6f1e3;--paper-2:#ebe3cc;--ink:#14213a;--ink-2:#3d4863;
+  --blue:#1b3f7c;--on-blue:#f6f1e3;--red:#8a2a24;
+  --ok:#1b5e35;--maybe:#7a4300;--no:#8a2a24;
+  --rule:#6f6650;--hair:#cdc2a3;
+  --text:"Sitka Text",Cambria,"Iowan Old Style",Georgia,ui-serif,serif;
+  --head:"Sitka Heading","Sitka Display",Cambria,"Iowan Old Style",Georgia,ui-serif,serif;
+  --tap:44px;--page:68rem;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#101a33;--paper-2:#172447;--ink:#efe9d8;--ink-2:#b6bfd3;
+  --blue:#a6c3f3;--on-blue:#101a33;--red:#f2a79f;
+  --ok:#93dcaa;--maybe:#f2c074;--no:#f2a79f;--rule:#8190b5;--hair:#2f3f6e}}
+:root[data-theme="dark"]{
+  --paper:#101a33;--paper-2:#172447;--ink:#efe9d8;--ink-2:#b6bfd3;
+  --blue:#a6c3f3;--on-blue:#101a33;--red:#f2a79f;
+  --ok:#93dcaa;--maybe:#f2c074;--no:#f2a79f;--rule:#8190b5;--hair:#2f3f6e}
+
+/* ==== base ==== */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;color-scheme:light dark;scrollbar-color:var(--rule) var(--paper)}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.0625rem/1.55 var(--text);font-variant-numeric:lining-nums tabular-nums;overflow-wrap:break-word}
+::selection{background:var(--blue);color:var(--on-blue)}
+a{color:var(--blue);text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0;text-wrap:balance}
+p{margin:0 0 .9em;text-wrap:pretty;max-width:66ch}
+em{font-style:italic}
+.page{max-width:var(--page);margin:0 auto;padding:0 1rem}
+.skip{position:absolute;left:.5rem;top:-120px;background:var(--blue);color:var(--on-blue);padding:.75rem 1rem;z-index:20}
+.skip:focus{top:.5rem}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ==== sketch plate ==== */
+.sketch-plate{background:var(--paper-2);border-bottom:1px solid var(--hair);font-size:.8rem;line-height:1.4;padding:.5rem 0}
+.sketch-plate p{margin:0;max-width:none}
+
+/* ==== site-header: running head, brand, tools, menu ==== */
+.site-header{border-bottom:3px double var(--rule)}
+.running{display:none;justify-content:space-between;gap:1rem;font-size:.8rem;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2);padding:.6rem 0 .3rem}
+.brand small{display:none}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;padding:.25rem 0 .6rem}
+.brand{display:block;margin-right:auto;color:var(--ink);text-decoration:none;line-height:1.1;min-height:var(--tap);padding:.15rem 0}
+.brand b{display:block;font:700 1.9rem/1 var(--head);letter-spacing:.03em}
+.brand small{font-size:.82rem;color:var(--ink-2);margin-top:.15rem}
+.tools{display:flex;align-items:center;gap:.5rem}
+.language-switcher{display:flex}
+.language-switcher a{display:flex;align-items:center;justify-content:center;min-width:var(--tap);min-height:var(--tap);color:var(--ink);text-decoration:none;font-size:.95rem}
+.language-switcher a+a{border-left:1px solid var(--hair)}
+.language-switcher a[aria-current="true"]{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.3em}
+.theme-toggle{width:var(--tap);height:var(--tap);display:grid;place-items:center;padding:0;background:transparent;color:var(--ink);border:1px solid var(--rule);cursor:pointer}
+.theme-toggle[aria-pressed="true"]{background:var(--paper-2)}
+.theme-toggle svg{width:22px;height:22px}
+.menu{flex-basis:100%}
+.menu summary{display:flex;align-items:center;justify-content:space-between;min-height:var(--tap);padding:0 .25rem;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);cursor:pointer;list-style:none;font-size:.95rem;letter-spacing:.07em;text-transform:uppercase}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary::after{content:"";width:.6rem;height:.6rem;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translate(-2px,-2px)}
+.menu[open] summary::after{transform:rotate(-135deg)}
+.menu ul{list-style:none;margin:0;padding:0}
+.menu li a,.menu li span{display:flex;align-items:center;min-height:var(--tap);padding:0 .25rem;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--hair)}
+.menu li span{color:var(--ink-2)}
+.menu a[aria-current="page"]{font-weight:700;color:var(--blue)}
+@media (min-width:60rem){
+  .running{display:flex}
+  .running span:last-child{display:block}
+  .brand small{display:block}
+  @supports selector(::details-content){
+    .menu summary{display:none}
+    .menu::details-content{content-visibility:visible;display:block}
+  }
+  .menu ul{display:flex;flex-wrap:wrap}
+  .menu li a,.menu li span{padding:0 .55rem 0 0;border:0;margin-right:.55rem;position:relative}
+  .menu li+li a::before,.menu li+li span::before{content:"";position:absolute;left:-.55rem;top:30%;bottom:30%;border-left:1px solid var(--rule)}
+  .menu a[aria-current="page"]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.3em}
+  .menu{border-top:1px solid var(--hair)}
+}
+
+/* ==== today: page title ==== */
+.today{padding:1rem 0 .25rem}
+.today h1{font-size:clamp(1.8rem,7vw,3.6rem);font-weight:700;letter-spacing:-.01em;max-width:18ch}
+.nearest{font-size:1rem;line-height:1.35;margin:.3rem 0 0}
+.nearest .more{margin:-.55rem 0}
+.standfirst{font-size:1.1rem;line-height:1.45;margin:.8rem 0 0;max-width:40ch}
+
+/* ==== sections: § numbered, double rule above ==== */
+.sect{margin-top:1.5rem;padding-top:.8rem;border-top:3px double var(--rule)}
+.sect>h2{font-size:1.5rem;display:flex;gap:.6rem;align-items:baseline;margin-bottom:1rem}
+.sn{font:700 1.5rem/1 var(--head);color:var(--blue);white-space:nowrap}
+.marg{font-size:.9rem;line-height:1.45;color:var(--ink-2);border-top:1px solid var(--hair);margin-top:1.25rem;padding-top:.6rem}
+.marg p{margin:0 0 .5em;max-width:none}
+.marg strong{color:var(--ink)}
+@media (min-width:60rem){
+  .sect{display:grid;grid-template-columns:minmax(0,1fr) 15rem;column-gap:2.5rem;align-items:start}
+  .sect>h2{grid-column:1/-1}
+  .marg{margin-top:0;border-top:1px solid var(--rule)}
+}
+.note-red{color:var(--red)}
+.tag{display:inline-block;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);border:1px dashed var(--rule);padding:.05rem .4rem;line-height:1.4;vertical-align:.1em;white-space:nowrap}
+
+/* ==== forecast-verdict ==== */
+.entry{border:1px solid var(--rule);background:var(--paper-2);padding:1rem}
+.entry-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.2rem 1rem;border-bottom:1px solid var(--rule);padding-bottom:.5rem;margin-bottom:.75rem}
+.entry-head h3{font-size:1.25rem}
+.entry-head .when{margin:0;font-size:.9rem;color:var(--ink-2)}
+.verdict{display:flex;align-items:center;gap:.5rem;font:700 1.45rem/1.2 var(--head);margin:0 0 .35rem}
+.verdict svg{width:1.7rem;height:1.7rem;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.verdict-ok{color:var(--ok)}.verdict-maybe{color:var(--maybe)}.verdict-no{color:var(--no)}
+.reason{margin:0 0 .75rem}
+.figures{display:grid;grid-template-columns:1fr 1fr;margin:0;border-top:1px solid var(--hair)}
+.figures div{padding:.45rem 0;border-bottom:1px solid var(--hair)}
+.figures div:nth-child(odd){padding-right:.5rem}
+.figures div:nth-child(even){padding-left:.75rem;border-left:1px solid var(--hair)}
+.figures dt{font-size:.82rem;color:var(--ink-2)}
+.figures dd{margin:0;font-size:1.2rem;font-weight:700}
+@media (min-width:40rem){
+  .figures{grid-template-columns:repeat(4,1fr)}
+  .figures div,.figures div:nth-child(odd),.figures div:nth-child(even){padding:.45rem .75rem;border-left:1px solid var(--hair)}
+  .figures div:first-child{padding-left:0;border-left:0}
+}
+.next-day{display:flex;flex-wrap:wrap;gap:.1rem .75rem;align-items:baseline;border-bottom:1px solid var(--hair);padding:.7rem 0}
+.next-day h3{font-size:1.05rem}
+.next-day .verdict{display:inline-flex;font-size:1.05rem;margin:0}
+.next-day .verdict svg{width:1.3rem;height:1.3rem}
+.next-day p:not(.verdict){margin:0;flex-basis:100%;font-size:.95rem;color:var(--ink-2)}
+.more{display:inline-flex;align-items:center;min-height:var(--tap)}
+
+/* ==== tables ==== */
+.tablewrap{overflow-x:auto;max-width:100%;background:linear-gradient(to right,var(--paper) 30%,transparent) 0 0/40px 100% local no-repeat,linear-gradient(to left,var(--paper) 30%,transparent) 100% 0/40px 100% local no-repeat,linear-gradient(to right,var(--rule),transparent) 0 0/10px 100% scroll no-repeat,linear-gradient(to left,var(--rule),transparent) 100% 0/10px 100% scroll no-repeat}
+table{border-collapse:collapse;width:100%;font-size:1rem}
+caption{text-align:left;font-size:.9rem;color:var(--ink-2);padding-bottom:.4rem}
+th,td{text-align:left;vertical-align:top;padding:.55rem .6rem .55rem 0;border-bottom:1px solid var(--hair)}
+thead th{border-bottom:1px solid var(--rule);border-top:1px solid var(--rule);font-size:.82rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2);font-weight:400}
+tbody th{font-weight:700}
+td.num,th.num{text-align:right;padding-right:.9rem}
+.small{font-size:.9rem;color:var(--ink-2)}
+
+/* ==== event-card ==== */
+.event-card{border:1px solid var(--rule);padding:1rem}
+.event-card h3{font-size:1.35rem;margin:.15rem 0 .6rem}
+.badge{display:inline-block;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--ink);padding:.05rem .45rem;line-height:1.4}
+.event-card dl{margin:0 0 .8rem;display:grid;grid-template-columns:auto 1fr;gap:.2rem .9rem}
+.event-card dt{color:var(--ink-2);font-size:.9rem}
+.event-card dd{margin:0}
+.actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--tap);padding:.25rem 1rem;border:1.5px solid var(--blue);color:var(--blue);text-decoration:none;font-weight:700;font-size:.98rem;text-align:center}
+.btn:hover{background:var(--paper-2)}
+.btn.primary{background:var(--blue);color:var(--on-blue)}
+.btn.primary:hover{filter:brightness(1.12)}
+
+/* ==== sky-tonight ==== */
+.sky-tonight{margin:0;border-top:1px solid var(--rule)}
+.sky-tonight div{display:grid;grid-template-columns:5.5rem 1fr;gap:.2rem .75rem;padding:.5rem 0;border-bottom:1px solid var(--hair)}
+.sky-tonight dt{color:var(--ink-2);font-size:.9rem;padding-top:.1rem}
+.sky-tonight dd{margin:0}
+
+/* ==== mars-strip ==== */
+.mars-strip{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.mars-strip figure{margin:0}
+.mars-strip img{display:block;width:100%;aspect-ratio:1/1;height:auto;object-fit:cover;background:var(--paper-2);border:1px solid var(--rule)}
+.mars-strip figcaption{font-size:.84rem;line-height:1.4;padding-top:.45rem}
+.mars-strip .credit{display:block;color:var(--ink-2)}
+@media (min-width:36rem){.mars-strip{gap:1.25rem}}
+
+/* ==== lists, states, footer ==== */
+.dispatch{margin:0;border-top:1px solid var(--rule)}
+.dispatch h3{font-size:1.2rem;margin:.7rem 0 .15rem}
+.dispatch time{color:var(--ink-2);font-size:.9rem}
+.states details{border-top:1px solid var(--hair)}
+.states summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer}
+.state{border:1px dashed var(--rule);padding:.75rem 1rem;margin:0 0 .75rem}
+.state h4{margin:0 0 .3rem;font-size:.82rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2);font-weight:400}
+.state p{margin:0}
+.colophon{margin-top:3rem;border-top:3px double var(--rule);padding:1rem 0 2.5rem;font-size:.95rem}
+.colophon .cols{display:grid;gap:1rem}
+.colophon h2{font-size:1.05rem;margin-bottom:.3rem}
+.colophon p{margin:0 0 .3em}
+.colophon a{display:inline-flex;align-items:center;min-height:var(--tap)}
+@media (min-width:48rem){.colophon .cols{grid-template-columns:repeat(3,1fr);gap:2rem}}
+.en-block{margin-top:3rem;padding-top:1rem;border-top:3px double var(--rule)}
+.en-block>h2{font-size:1.1rem;color:var(--ink-2);font-weight:400;margin-bottom:1rem}
+.en-block .en-title{font-family:var(--head);line-height:1.15;font-size:clamp(2rem,7vw,3.6rem);font-weight:700;letter-spacing:-.01em;max-width:18ch;margin-bottom:.8rem}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.2 12.6l3.1 3.1 6.5-6.9"/></symbol>
+  <symbol id="i-maybe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.4 9.4a2.7 2.7 0 1 1 3.9 2.4c-.9.5-1.3 1-1.3 2"/><path d="M12 16.9v.1"/></symbol>
+  <symbol id="i-no" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8.6 8.6l6.8 6.8M15.4 8.6l-6.8 6.8"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></symbol>
+</svg>
+<a class="skip" href="#sadrzaj">Пређи на садржај</a>
+
+<div class="sketch-plate"><div class="page"><p><strong>Скица правца 1 „Алманах“</strong> — подаци су пример, није повезано са сајтом. Вердикти, датуми и догађај у овом наброску су условни.</p></div></div>
+
+<header class="site-header">
+  <div class="page">
+    <div class="running"><span>Од 1934. · Годишњак посматрања</span><span>Београд · Калемегдан · 2026</span></div>
+    <div class="bar">
+      <a class="brand" href="#"><b>АДРБ</b><small>Астрономско друштво „Руђер Бошковић“</small></a>
+      <div class="tools">
+        <nav class="language-switcher" aria-label="Језик"><a href="#" lang="sr" aria-current="true">Ћир</a><a href="#" lang="sr-Latn">Lat</a><a href="#" lang="en">EN</a></nav>
+        <button class="theme-toggle" type="button" aria-label="Тамна тема" aria-pressed="false"><svg aria-hidden="true"><use href="#i-theme"/></svg></button>
+      </div>
+      <details class="menu">
+        <summary>Мени</summary>
+        <nav aria-label="Главна навигација">
+          <ul>
+            <li><a href="#" aria-current="page">Почетна</a></li>
+            <li><a href="#">Догађаји</a></li>
+            <li><a href="#">Прогноза</a></li>
+            <li><a href="#">Марс</a></li>
+            <li><span>Небо · скоро</span></li>
+            <li><a href="#">О друштву</a></li>
+            <li><a href="#">Телескопи</a></li>
+            <li><a href="#">Цене</a></li>
+            <li><a href="#">Распоред</a></li>
+            <li><a href="#">Блог</a></li>
+            <li><a href="#">Контакт</a></li>
+          </ul>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+<main id="sadrzaj" class="page">
+  <div class="today">
+    <h1>Вечерас, понедељак 30. новембар</h1>
+    <p class="standfirst">Опсерваторија вечерас не ради: отворена је петком и суботом, од 20:00, када је ведро.</p>
+    <p class="nearest"><strong>Најближе:</strong> Школа астрономије, 110. курс — у току, до 4. децембра. <a class="more" href="#s2">→ § 2</a></p>
+    <p class="nearest"><strong>Улаз:</strong> опсерваторија 400 дин. †, планетаријум 300 дин. <a class="more" href="#s3">→ § 3</a></p>
+  </div>
+
+  <section class="sect" aria-labelledby="s1">
+    <h2 id="s1"><span class="sn">§ 1</span> Следеће посматрање</h2>
+    <div>
+      <article class="entry forecast-verdict" data-verdict="ok">
+        <div class="entry-head"><h3>Петак, 4. децембар 2026.</h3><p class="when">Прогноза за 20:00–23:00 <span class="tag">пример</span></p></div>
+        <p class="verdict verdict-ok"><svg aria-hidden="true"><use href="#i-ok"/></svg>Посматрамо</p>
+        <p class="reason">Ведро: облачност 12%, без падавина, слаб ветар.</p>
+        <dl class="figures">
+          <div><dt>Облачност</dt><dd>12 %</dd></div>
+          <div><dt>Ветар</dt><dd>3 m/s</dd></div>
+          <div><dt>Потпуни мрак</dt><dd>од 17:58</dd></div>
+          <div><dt>Месец</dt><dd>35 %</dd></div>
+        </dl>
+      </article>
+      <div class="next-day forecast-verdict" data-verdict="maybe">
+        <h3>Субота, 5. децембар</h3>
+        <p class="verdict verdict-maybe"><svg aria-hidden="true"><use href="#i-maybe"/></svg>Под знаком питања</p>
+        <p>Делимично облачно: 40% неба (Open-Meteo).</p>
+      </div>
+      <a class="more" href="forecast.html">Оба вечера, по сатима, са разлозима →</a>
+    </div>
+    <aside class="marg" aria-label="Напомена о извору">
+      <p><strong>Извори:</strong> <a href="https://www.7timer.info/">7Timer!</a>, <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
+      <p>7Timer: ажурирано пре 2 сата · Open-Meteo: ажурирано пре 2 сата.</p>
+      <p><em>Ово је процена на основу прогнозе; о посматрању се одлучује истог вечера. Проверите телефоном.</em></p>
+      <p>Пример: у понедељак прогноза за петак обично још не постоји (види „Стања“ на страници Прогноза).</p>
+    </aside>
+  </section>
+
+  <section class="sect" aria-labelledby="s2">
+    <h2 id="s2"><span class="sn">§ 2</span> Најближи догађај</h2>
+    <div>
+      <article class="event-card">
+        <span class="badge">Курс</span> <span class="badge">у току</span> <span class="tag">пример</span>
+        <h3>Школа астрономије за почетнике, јесен 2026 – 110. курс</h3>
+        <dl>
+          <dt>Када</dt><dd>10. октобар – 4. децембар 2026</dd>
+          <dt>Где</dt><dd>Београдски планетаријум, Калемегдан (Доњи град)</dd>
+          <dt>Цена</dt><dd>бесплатно</dd>
+        </dl>
+        <p>Теоријски део 110. курса у Београдском планетаријуму, од 10. октобра до 4. децембра 2026: 32 предавања, предавач проф. Слободан Нинковић. Курс је бесплатан.</p>
+        <div class="actions"><a class="btn primary" href="#">Додај у Google Календар</a><a class="btn" href="#">Преузми .ics</a></div>
+      </article>
+      <p><a class="more" href="#">Сви догађаји и архива →</a></p>
+    </div>
+    <aside class="marg" aria-label="Напомена">
+      <p>Пример: на живом сајту сада нема будућих догађаја (види „Стања блокова“ испод).</p>
+    </aside>
+  </section>
+
+  <section class="sect" aria-labelledby="s3">
+    <h2 id="s3"><span class="sn">§ 3</span> Када и колико</h2>
+    <div>
+      <div class="tablewrap" tabindex="0" role="region" aria-label="Када и колико — табела">
+        <table>
+          <thead><tr><th scope="col">Где</th><th scope="col">Када</th><th scope="col" class="num">Улаз</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Опсерваторија</th><td>петак и субота, од 20:00 †</td><td class="num">400 дин. †</td></tr>
+            <tr><th scope="row">Планетаријум</th><td>субота, од 19:00; око сат времена</td><td class="num">300 дин.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small" style="margin-top:.7rem">Чланови — бесплатно. Планетаријум: резервације нису потребне; дођите 15 минута раније да купите карте.</p>
+      <p class="small note-red">† Време и цена нису потврђени — проверите телефоном.</p>
+      <p><a class="more" href="#">Цео распоред</a> &nbsp; <a class="more" href="#">Све цене</a></p>
+    </div>
+    <aside class="marg" aria-label="Напомена">
+      <p>Опсерваторија ради само када је ведро и не дува ветар. Адреса и телефон — у дну странице.</p>
+    </aside>
+  </section>
+
+  <section class="sect" aria-labelledby="s4">
+    <h2 id="s4"><span class="sn">§ 4</span> Небо и Марс</h2>
+    <div>
+      <h3 style="font-size:1.15rem;margin-bottom:.5rem">Небо вечерас <span class="tag">пример</span></h3>
+      <dl class="sky-tonight">
+        <div><dt>Месец</dt><dd>35%, залази у 01:12</dd></div>
+        <div><dt>Јупитер</dt><dd>високо на истоку</dd></div>
+        <div><dt>Сатурн</dt><dd>на југозападу до 23:40</dd></div>
+        <div><dt>Мрак</dt><dd>потпуни од 17:58</dd></div>
+      </dl>
+      <h3 style="font-size:1.15rem;margin:1.5rem 0 .6rem">Марс данас</h3>
+      <ul class="mars-strip">
+        <li><figure>
+          <img src="../_assets/mars/perseverance-1.jpg" alt="Снимак камере MEDA Skycam са марсохода Персеверанс" width="800" height="776" loading="lazy">
+          <figcaption>Персеверанс · Сол 2032 · 7. новембар 2026<br>MEDA Skycam<span class="credit">Аутор снимка: NASA/JPL-Caltech/CAB</span></figcaption>
+        </figure></li>
+        <li><figure>
+          <img src="../_assets/mars/curiosity-1.jpg" alt="Снимак Navigation Camera са марсохода Кјуриосити" width="800" height="800" loading="lazy">
+          <figcaption>Кјуриосити · Сол 5089 · 30. новембар 2026<br>Navigation Camera – Right B<span class="credit">Аутор снимка: NASA/JPL-Caltech</span></figcaption>
+        </figure></li>
+      </ul>
+      <p class="small" style="margin-top:.8rem">Персеверанс: ажурирано пре 2 сата. <a href="#">Сви снимци →</a></p>
+    </div>
+    <aside class="marg" aria-label="Напомена">
+      <p><strong>Небо:</strong> прорачун за Београд (Skyfield). Страница „Небо вечерас“ је у припреми.</p>
+      <p><strong>Сол</strong> — марсовски дан. Бројеви сола су пример.</p>
+    </aside>
+  </section>
+
+  <section class="sect" aria-labelledby="s5">
+    <h2 id="s5"><span class="sn">§ 5</span> Вести</h2>
+    <div>
+      <article class="dispatch">
+        <h3>Почетак лета 2026. године</h3>
+        <time datetime="2026-06-21">21. јун 2026.</time>
+        <p>Лето почиње у недељу, 21. јуна 2026, у 10:24 и траје до 23. септембра, када почиње јесен.</p>
+      </article>
+      <p><a class="more" href="#">Блог и вести →</a></p>
+    </div>
+  </section>
+
+  <section class="sect states" aria-labelledby="st">
+    <h2 id="st"><span class="sn">§ 6</span> Стања блокова <span class="tag">само за наброске</span></h2>
+    <div>
+      <details>
+        <summary>Показати стања (прогноза, догађаји, Марс)</summary>
+        <div style="padding-top:.75rem">
+          <div class="state"><h4>Догађаји — празан списак</h4><p>Тренутно нема најављених догађаја. Редовно посматрање — петком и суботом од 20:00. <a href="#">Архива догађаја</a> · <a href="#">Претплата на календар</a></p></div>
+          <div class="state"><h4>Прогноза — нема (радни дани)</h4><p><strong>Прогноза за петак, 4. децембар, појављује се у уторак.</strong> Још нема прогнозе.</p></div>
+          <div class="state"><h4>Марс — подаци застарели</h4><p>Персеверанс: ажурирано пре 5 сати. Приказани су последњи сачувани снимци.</p></div>
+          <div class="state"><h4>Марс — кеш празан</h4><p>Снимци још нису преузети. Појавиће се чим се подаци учитају.</p></div>
+          <div class="state"><h4>Марс — извор недоступан</h4><p>Извор снимака тренутно није доступан. Последњи успешан приказ: пре 2 дана.</p></div>
+          <p class="small">Провера курзива: <em>бгдпт — Ово је процена на основу прогнозе</em></p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="en-block" lang="en" aria-labelledby="en-h">
+    <h2 id="en-h">English — first screen (same page, EN)</h2>
+    <p class="en-title">Tonight, Monday 30 November</p>
+    <p class="standfirst">The observatory is closed tonight: it opens on Fridays and Saturdays from 8 pm, when the sky is clear.</p>
+    <div class="sect" style="display:block;margin-top:1.5rem">
+      <h2><span class="sn">§ 1</span> Next observing night</h2>
+      <article class="entry forecast-verdict" data-verdict="ok">
+        <div class="entry-head"><h3>Friday, 4 December 2026</h3><p class="when">Forecast for 8–11 pm <span class="tag">example</span></p></div>
+        <p class="verdict verdict-ok"><svg aria-hidden="true"><use href="#i-ok"/></svg>We observe</p>
+        <p class="reason">Clear: 12% cloud cover, no precipitation, light wind.</p>
+        <dl class="figures">
+          <div><dt>Cloud cover</dt><dd>12 %</dd></div>
+          <div><dt>Wind</dt><dd>3 m/s</dd></div>
+          <div><dt>Full darkness</dt><dd>from 17:58</dd></div>
+          <div><dt>Moon</dt><dd>35 %</dd></div>
+        </dl>
+      </article>
+      <div class="next-day forecast-verdict" data-verdict="maybe">
+        <h3>Saturday, 5 December</h3>
+        <p class="verdict verdict-maybe"><svg aria-hidden="true"><use href="#i-maybe"/></svg>Uncertain</p>
+        <p>Partly cloudy: 40% of the sky (Open-Meteo).</p>
+      </div>
+      <p class="small" style="margin-top:.8rem"><strong>Sources:</strong> <a href="https://www.7timer.info/">7Timer!</a>, <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). Updated 2 hours ago.</p>
+    </div>
+    <div class="sect" style="display:block">
+      <h2><span class="sn">§ 2</span> When and how much</h2>
+      <div class="tablewrap" tabindex="0" role="region" aria-label="When and how much — table">
+        <table>
+          <thead><tr><th scope="col">Where</th><th scope="col">When</th><th scope="col" class="num">Entry</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Observatory</th><td>Friday and Saturday, from 8 pm †</td><td class="num">400 RSD †</td></tr>
+            <tr><th scope="row">Planetarium</th><td>Saturday, from 7 pm; about an hour</td><td class="num">300 RSD</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small note-red" style="margin-top:.7rem">† Time and price not confirmed — please call to check.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="colophon">
+  <div class="page">
+    <div class="cols">
+      <div><h2>Астрономско друштво „Руђер Бошковић“</h2><p>Најстарије астрономско друштво на Балкану. Од 1934. године.</p></div>
+      <div><h2>Контакт</h2><p>Горњи град 16, Калемегдан, Београд</p><p><a href="tel:+381113032133">011 303-2133</a><br><a href="mailto:adrb@adrb.org">adrb@adrb.org</a></p></div>
+      <div><h2>Телескопи</h2><p>Цајс 110/2030 · ТАЛ 200 K · Отвеј 100/1600</p><p class="small">Фотографија — по одобрењу Друштва.</p></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){try{var b=document.querySelector('.theme-toggle');if(!b)return;var r=document.documentElement;
+function cur(){return r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
+function sync(){b.setAttribute('aria-pressed',cur()==='dark'?'true':'false')}
+b.addEventListener('click',function(){var n=cur()==='dark'?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('adrb-theme',n)}catch(e){}sync()});sync()}catch(e){}})();
+</script>
+</body>
+</html>

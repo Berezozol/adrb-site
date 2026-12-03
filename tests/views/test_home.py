@@ -1,6 +1,8 @@
 import re
+from datetime import UTC, datetime
 
 import pytest
+import time_machine
 from django.urls import reverse
 from django.utils import translation
 
@@ -313,36 +315,8 @@ def test_home_without_visible_posts_shows_empty_state_and_no_cards(client, freez
     assert root.find_all("post-card") == []
 
 
-@pytest.mark.parametrize(
-    ("lang", "forbidden"),
-    [("sr", ["Догађаји", "Блог"]), ("en", ["Events", "Blog"])],
-)
-def test_home_coming_soon_list_no_longer_mentions_events_and_blog(client, lang, forbidden):
-    from tests.html_helpers import find_by_id
-
-    soon = find_by_id(_stage3_home(client, lang), "soon")
-    for word in forbidden:
-        assert word not in soon.text
-
-
-# --- Stage 4: the forecast and stage 5: Mars moved out of the coming-soon list -----------------
-
-
-@pytest.mark.parametrize(
-    ("lang", "forbidden", "kept"),
-    [
-        ("sr", ["Прогноза за посматрање", "Forecast for observing"], "Небо над Београдом вечерас"),
-        ("en", ["Observing forecast", "Forecast for observing"], "Sky over Belgrade tonight"),
-    ],
-)
-def test_home_coming_soon_list_no_longer_mentions_the_forecast(client, lang, forbidden, kept):
-    from tests.html_helpers import find_by_id
-
-    soon = find_by_id(_stage3_home(client, lang), "soon")
-    for text in forbidden:
-        assert text not in soon.text
-    if kept:
-        assert kept in soon.text
+# Stage 6: the "coming soon" list is gone; its tests (events, blog, forecast, Mars, sky) are
+# replaced by `test_home_has_no_coming_soon_block` below.
 
 
 def test_home_without_forecast_data_shows_the_empty_notice_and_links_to_sources(client):
@@ -353,22 +327,369 @@ def test_home_without_forecast_data_shows_the_empty_notice_and_links_to_sources(
     assert href_of(root.one("source-link-open-meteo")) == "https://open-meteo.com/"
 
 
-@pytest.mark.parametrize(
-    ("lang", "mars", "kept"),
-    [
-        ("sr", "Марс данас", "Небо над Београдом вечерас"),
-        ("en", "Mars today", "Sky over Belgrade tonight"),
-    ],
-)
-def test_home_coming_soon_list_no_longer_mentions_mars_today(client, lang, mars, kept):
-    from tests.html_helpers import find_by_id
-
-    soon = find_by_id(_stage3_home(client, lang), "soon")
-    assert mars not in soon.text
-    assert kept in soon.text
-
-
 def test_home_without_mars_photos_shows_the_empty_notice_and_no_photo_cards(client):
     root = _stage3_home(client, "en")
     assert root.one("mars-empty").text == "Mars photos are not available at the moment."
     assert root.find_all("mars-photo") == []
+
+
+# --- Stage 6: the sky block replaces "coming soon" (AC-33, AC-29) ------------------------------
+# Time: 2026-12-04 15:00Z; the data is the set N1.
+
+
+def _sky_home(client, lang="sr"):
+    from datetime import UTC, datetime
+
+    import time_machine
+
+    with time_machine.travel(datetime(2026, 12, 4, 15, 0, tzinfo=UTC), tick=False):
+        return _stage3_home(client, lang)
+
+
+def _make_n1():
+    from datetime import date
+
+    from tests.sky_factories import make_night
+
+    return make_night(date(2026, 12, 4))
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_home_has_no_coming_soon_block(client, lang):
+    _make_n1()
+    html = client.get(f"/{lang}/").content.decode()
+    root = _sky_home(client, lang)
+    assert [n for n in root.descendants() if n.get("id") in {"soon", "soon-title"}] == []
+    assert "Coming soon" not in html
+    assert "Небо над Београдом вечерас" not in html  # the old line of the list
+
+
+def test_home_sections_follow_the_order_of_the_design(client):
+    """Hero, first visit, forecast, events, membership, sky, Mars, news, telescopes (D3.2)."""
+    from tests.society_factories import make_hours, make_price, make_telescope
+
+    _make_n1()
+    make_hours()
+    make_price(category="membership", price_rsd=1400)
+    make_telescope()
+    wanted = [
+        "home-hero",
+        "home-first-visit",
+        "forecast-verdict",
+        "home-events",
+        "home-membership",
+        "sky-tonight",
+        "mars-strip",
+        "home-posts",
+        "home-telescopes",
+    ]
+    root = _sky_home(client)
+    order = [n.get("data-testid") for n in root.descendants() if n.get("data-testid") in wanted]
+    assert order == wanted
+
+
+def test_home_sky_block_n1_shows_moon_planets_and_darkness_in_serbian(client):
+    from tests.html_helpers import href_of
+
+    _make_n1()
+    root = _sky_home(client)
+    block = root.one("sky-tonight")
+    assert "Небо изнад Београда вечерас" in block.text
+    assert root.one("sky-tonight-moon").text.endswith("Растући Месец, 78%")
+    assert "Венера, Сатурн, Јупитер" in root.one("sky-tonight-planets").text
+    assert "18:23" in root.one("sky-tonight-darkness").text
+    assert root.find_all("sky-tonight-empty") == []
+    assert href_of(root.one("sky-link")).removeprefix("http://testserver") == "/sr/nebo/"
+
+
+def test_home_sky_block_n1_in_english_and_latin(client):
+    _make_n1()
+    en = _sky_home(client, "en")
+    assert "Waxing gibbous, 78%" in en.one("sky-tonight-moon").text
+    assert "Venus, Saturn, Jupiter" in en.one("sky-tonight-planets").text
+    assert "Sky over Belgrade tonight" in en.one("sky-tonight").text
+    latn = _sky_home(client, "sr-latn")
+    assert "Rastući Mesec, 78%" in latn.one("sky-tonight-moon").text
+    assert "Venera, Saturn, Jupiter" in latn.one("sky-tonight-planets").text
+
+
+def test_home_sky_block_without_visible_planets_says_so(client):
+    from datetime import date
+
+    from tests.sky_factories import NO_PLANETS_VISIBLE, make_night
+
+    make_night(date(2026, 12, 4), planets=NO_PLANETS_VISIBLE)
+    root = _sky_home(client)
+    assert "Вечерас се не виде планете." in root.one("sky-tonight-planets").text
+
+
+def test_home_sky_block_without_a_row_shows_the_empty_notice_and_the_link(client):
+    from tests.html_helpers import href_of
+
+    root = _sky_home(client)
+    assert root.one("sky-tonight-empty") is not None
+    assert href_of(root.one("sky-link")).removeprefix("http://testserver") == "/sr/nebo/"
+    assert root.find_all("sky-tonight-moon") == []
+
+
+def test_home_sky_block_follows_the_night_rollover_at_six_in_the_morning(client):
+    from datetime import UTC, date, datetime
+
+    import time_machine
+
+    from tests.sky_factories import make_night
+
+    make_night(date(2026, 12, 4))
+    make_night(date(2026, 12, 5), moon_illumination=66, moon_phase="full_moon")
+    with time_machine.travel(datetime(2026, 12, 5, 4, 59, tzinfo=UTC), tick=False):
+        before = _stage3_home(client)
+    with time_machine.travel(datetime(2026, 12, 5, 5, 0, tzinfo=UTC), tick=False):
+        after = _stage3_home(client)
+    assert "78%" in before.one("sky-tonight-moon").text
+    assert "66%" in after.one("sky-tonight-moon").text
+    assert "Пун Месец" in after.one("sky-tonight-moon").text
+
+
+# --- Stage D3: the answer card of the hero (AC-6, AC-7, AC-8, AC-9) ----------------------------
+# The card is rendered by `components/visit_answer.html` (frontend-dev). The texts follow the
+# spec; the formats are fixed: `date_label` "4. децембар" / "4 December" (no year), the sr weekday
+# in lower case ("петак"), the en weekday capitalised ("Friday").
+
+# Friday 2026-11-27 12:00 Belgrade: the session of the day (20:00) has not started yet.
+D3_FRIDAY_NOON = datetime(2026, 11, 27, 11, 0, tzinfo=UTC)
+# Saturday 2026-11-28 12:00 Belgrade: the next session is on Friday 2026-12-04.
+D3_SATURDAY_NOON = datetime(2026, 11, 28, 11, 0, tzinfo=UTC)
+# Thursday 2026-11-26 12:00 Belgrade: the next session is tomorrow.
+D3_THURSDAY_NOON = datetime(2026, 11, 26, 11, 0, tzinfo=UTC)
+
+
+def _d3_home(client, moment, lang="sr"):
+    with time_machine.travel(moment, tick=False):
+        return _stage3_home(client, lang)
+
+
+def _d3_hours(**kwargs):
+    from datetime import time
+
+    from tests.society_factories import make_hours
+
+    defaults = {"weekdays": [5], "opens_at": time(20, 0), "closes_at": time(22, 0)}
+    return make_hours(**{**defaults, **kwargs})
+
+
+@pytest.mark.parametrize(
+    ("lang", "expected"),
+    [
+        ("sr", "Вечерас посматрамо од 20:00"),
+        ("sr-latn", "Večeras posmatramo od 20:00"),
+        ("en", "Tonight: from 20:00"),
+    ],
+)
+def test_home_answer_card_when_the_observatory_works_today_says_tonight(client, lang, expected):
+    _d3_hours()
+    root = _d3_home(client, D3_FRIDAY_NOON, lang)
+    assert root.one("visit-today").text == expected
+    assert "Данас нема посматрања" not in root.one("visit-answer").text
+
+
+@pytest.mark.parametrize(
+    ("lang", "pattern"),
+    [
+        ("sr", r"Данас нема посматрања\. Следеће: петак, 4\. децембар, од 20:00"),
+        ("sr-latn", r"Danas nema posmatranja\. Sledeće: petak, 4\. decembar, od 20:00"),
+        ("en", r"No observing today\. Next: Friday, 4 December, from 20:00"),
+    ],
+)
+def test_home_answer_card_without_a_session_today_names_the_next_one(client, lang, pattern):
+    _d3_hours()
+    root = _d3_home(client, D3_SATURDAY_NOON, lang)
+    assert re.fullmatch(pattern, root.one("visit-today").text)
+    assert "Вечерас посматрамо" not in root.one("visit-answer").text
+
+
+def test_home_answer_card_after_closing_time_switches_to_the_next_session(client):
+    _d3_hours()
+    root = _d3_home(client, datetime(2026, 11, 27, 21, 30, tzinfo=UTC), "en")  # 22:30 local
+    assert re.fullmatch(
+        r"No observing today\. Next: Friday, 4 December, from 20:00",
+        root.one("visit-today").text,
+    )
+
+
+@pytest.mark.parametrize(
+    ("moment", "expected"),
+    [
+        (datetime(2026, 11, 27, 21, 59, tzinfo=UTC), "Tonight: from 20:00"),  # 22:59 local
+        (
+            datetime(2026, 11, 27, 22, 0, tzinfo=UTC),  # 23:00 local, opening + 3 hours
+            "No observing today. Next: Friday, 4 December, from 20:00",
+        ),
+    ],
+    ids=["one-minute-before-the-window-ends", "window-ended"],
+)
+def test_home_answer_card_without_closing_time_keeps_tonight_for_three_hours(
+    client, moment, expected
+):
+    _d3_hours(closes_at=None)
+    assert _d3_home(client, moment, "en").one("visit-today").text == expected
+
+
+@pytest.mark.parametrize(
+    ("lang", "expected"),
+    [
+        ("sr", "Прогноза за суботу још није стигла — појављује се око три дана унапред"),
+        ("en", "The forecast for Saturday has not arrived yet — it appears about three days ahead"),
+    ],
+)
+def test_home_answer_card_forecast_line_names_the_day_in_the_accusative(client, lang, expected):
+    _d3_hours(weekdays=[6])  # Saturday 2026-11-28; no forecast data
+    root = _d3_home(client, D3_THURSDAY_NOON, lang)
+    assert root.one("visit-verdict").text == expected
+
+
+def test_home_answer_card_nearest_event_title_with_markup_is_escaped(client):
+    from tests.events_factories import bg, make_event
+
+    _d3_hours()
+    make_event(
+        title_sr="<b>Важно</b> <script>alert(1)</script>",
+        starts_at=bg(2026, 12, 3, 19),
+        ends_at=bg(2026, 12, 3, 21),
+    )
+    nearest = _d3_home(client, D3_FRIDAY_NOON).one("visit-nearest")
+    assert "<b>Важно</b> <script>alert(1)</script>" in nearest.text
+    assert nearest.find_all(tag="b") == []
+    assert nearest.find_all(tag="script") == []
+
+
+def test_home_answer_card_phone_line_links_the_number(client):
+    from apps.core.models import SiteSettings
+
+    _d3_hours()
+    settings = SiteSettings.load()
+    root = _d3_home(client, D3_FRIDAY_NOON)
+    (link,) = [
+        a
+        for a in root.one("visit-answer").find_all(tag="a")
+        if (a.get("href") or "").startswith("tel:")
+    ]
+    assert settings.phone in link.text
+    assert link.get("href") == settings.phone_href
+
+
+def test_home_answer_card_without_opening_hours_has_no_today_line_and_no_facts(client):
+    root = _d3_home(client, D3_FRIDAY_NOON)
+    assert root.find_all("visit-today") == []
+    assert root.find_all("visit-facts") == []
+
+
+@pytest.mark.parametrize(
+    ("lang", "pattern"),
+    [
+        (
+            "sr",
+            r"Прогноза за петак још није стигла — појављује се око три дана унапред",
+        ),
+        (
+            "en",
+            r"The forecast for Friday has not arrived yet — it appears about three days "
+            r"ahead",
+        ),
+    ],
+)
+def test_home_answer_card_without_a_forecast_says_it_has_not_arrived(client, lang, pattern):
+    _d3_hours()
+    root = _d3_home(client, D3_SATURDAY_NOON, lang)  # no forecast data at all
+    assert re.fullmatch(pattern, root.one("visit-verdict").text)
+
+
+@pytest.mark.parametrize(
+    ("lang", "label"),
+    [("sr", "Посматрамо"), ("sr-latn", "Posmatramo"), ("en", "Observing")],
+)
+def test_home_answer_card_with_a_forecast_shows_the_verdict_label_and_the_day(client, lang, label):
+    from tests.sky_factories import make_s1
+
+    make_s1()  # hours Fri+Sat 20:00; Friday 2026-11-27 -> "go"
+    root = _d3_home(client, D3_THURSDAY_NOON, lang)
+    text = root.one("visit-verdict").text
+    assert label in text
+    assert "not arrived" not in text
+    assert "још није стигла" not in text
+    assert root.one("visit-answer").get("data-testid") == "visit-answer"
+
+
+def test_home_answer_card_facts_list_a_row_per_venue_with_days_time_and_price(client):
+    from datetime import time
+
+    from tests.society_factories import make_hours, make_price
+
+    _d3_hours(weekdays=[5, 6], closes_at=time(22, 0))
+    make_hours(venue="planetarium", weekdays=[1, 2, 3, 4, 5], opens_at=time(11, 0), closes_at=None)
+    make_price(category="observatory", price_rsd=200)
+    make_price(category="planetarium", price_rsd=0)
+    text = _d3_home(client, D3_THURSDAY_NOON, "en").one("visit-facts").text
+    assert text.index("Observatory") < text.index("Planetarium")
+    assert "Friday and Saturday" in text
+    assert "20:00–22:00" in text
+    assert "200 RSD" in text
+    assert "Monday–Friday" in text
+    assert "from 11:00" in text
+
+
+def test_home_answer_card_nearest_event_future_shows_title_and_start_date(client):
+    from tests.events_factories import bg, make_event
+
+    _d3_hours()
+    make_event(
+        title_sr="Предавање о Марсу", starts_at=bg(2026, 12, 3, 19), ends_at=bg(2026, 12, 3, 21)
+    )
+    text = _d3_home(client, D3_FRIDAY_NOON).one("visit-nearest").text
+    assert "Предавање о Марсу" in text
+    assert "3. децембар" in text
+    assert "у току" not in text
+
+
+@pytest.mark.parametrize(
+    ("lang", "expected"),
+    [
+        ("sr", "Најближе: Изложба — у току, крај: 6. децембар"),
+        ("sr-latn", "Najbliže: Izložba — u toku, kraj: 6. decembar"),
+        ("en", "Nearest: Exhibition — ongoing, until 6 December"),
+    ],
+)
+def test_home_answer_card_nearest_event_running_says_in_progress_until_the_end_date(
+    client, lang, expected
+):
+    from tests.events_factories import bg, make_event
+
+    _d3_hours()
+    make_event(
+        title_sr="Изложба",
+        title_en="Exhibition",
+        kind="weekend",
+        starts_at=bg(2026, 11, 25, 10),
+        ends_at=bg(2026, 12, 6, 18),
+    )
+    text = _d3_home(client, D3_FRIDAY_NOON, lang).one("visit-nearest").text
+    assert text == expected
+
+
+def test_home_answer_card_without_events_has_no_nearest_line(client):
+    _d3_hours()
+    assert _d3_home(client, D3_FRIDAY_NOON).find_all("visit-nearest") == []
+
+
+def test_home_answer_card_keeps_no_break_spaces_in_times_and_prices_in_the_raw_html(client):
+    """`parse().text` folds U+00A0 into a plain space, so the raw markup is checked here."""
+    from tests.society_factories import make_price
+
+    _d3_hours()
+    make_price(category="observatory", price_rsd=200)
+    with time_machine.travel(D3_FRIDAY_NOON, tick=False):
+        sr = client.get("/sr/").content.decode()
+        en = client.get("/en/").content.decode()
+    assert "Вечерас посматрамо од\xa020:00" in sr
+    assert "20:00–22:00 · 200\xa0дин." in sr
+    assert "Tonight: from 20:00" in en  # the en msgid has no no-break space
+    assert "· 200\xa0RSD" in en

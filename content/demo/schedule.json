@@ -1,0 +1,42 @@
+[
+  {
+    "model": "society.meeting",
+    "pk": 101,
+    "fields": {
+      "name": "Састанак чланова (пример)",
+      "name_sr": "Састанак чланова (пример)",
+      "name_en": "Members' meeting (example)",
+      "recurrence": "Сваког првог понедељка у месецу (пример, није потврђено)",
+      "recurrence_sr": "Сваког првог понедељка у месецу (пример, није потврђено)",
+      "recurrence_en": "Every first Monday of the month (example, not confirmed)",
+      "starts_at": "18:00:00",
+      "location": "Београдски планетаријум, Калемегдан (Доњи град)",
+      "location_sr": "Београдски планетаријум, Калемегдан (Доњи град)",
+      "location_en": "Belgrade Planetarium, Kalemegdan (Lower Town)",
+      "description": "Пример за демонстрацију сајта: термин, време и место нису потврђени. Редовни састанак чланова Друштва: договор о активностима и разговор о предстојећим догађајима.",
+      "description_sr": "Пример за демонстрацију сајта: термин, време и место нису потврђени. Редовни састанак чланова Друштва: договор о активностима и разговор о предстојећим догађајима.",
+      "description_en": "Demo example: the day, time and place are not confirmed. A regular meeting of the Society's members: planning activities and discussing upcoming events.",
+      "order": 101
+    }
+  },
+  {
+    "model": "society.meeting",
+    "pk": 102,
+    "fields": {
+      "name": "Посматрачко вече за чланове (пример)",
+      "name_sr": "Посматрачко вече за чланове (пример)",
+      "name_en": "Members' observing evening (example)",
+      "recurrence": "Сваког другог петка у месецу, ако је ведро (пример, није потврђено)",
+      "recurrence_sr": "Сваког другог петка у месецу, ако је ведро (пример, није потврђено)",
+      "recurrence_en": "Every second Friday of the month, weather permitting (example, not confirmed)",
+      "starts_at": "19:00:00",
+      "location": "Тераса Народне опсерваторије, Калемегдан",
+      "location_sr": "Тераса Народне опсерваторије, Калемегдан",
+      "location_en": "Terrace of the National Observatory, Kalemegdan",
+      "description": "Пример за демонстрацију сајта: термин, време и место нису потврђени. Чланови заједно посматрају небо телескопима и размењују искуства.",
+      "description_sr": "Пример за демонстрацију сајта: термин, време и место нису потврђени. Чланови заједно посматрају небо телескопима и размењују искуства.",
+      "description_en": "Demo example: the day, time and place are not confirmed. Members observe the sky together with telescopes and share their experience.",
+      "order": 102
+    }
+  }
+]

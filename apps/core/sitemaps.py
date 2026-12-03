@@ -51,6 +51,7 @@ class StaticSitemap(SiteUrlSitemap):
         "society:schedule",
         "society:contact",
         "sky:forecast",
+        "sky:tonight",
         "mars:today",
         "events:list",
         "events:archive",

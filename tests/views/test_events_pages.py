@@ -565,8 +565,10 @@ def test_detail_description_in_the_response_has_no_raw_script_or_javascript_url(
 def test_detail_title_with_markup_is_escaped(client):
     make_reference_event(title_sr="<b>Нагласак</b> & <script>1</script>")
     root = detail(client)
-    assert root.find_all(tag="h1")[0].text == "<b>Нагласак</b> & <script>1</script>"
-    assert root.find_all(tag="b") == []
+    (h1,) = root.find_all(tag="h1")
+    assert h1.text == "<b>Нагласак</b> & <script>1</script>"
+    assert h1.find_all(tag="b") == []
+    assert h1.find_all(tag="script") == []
 
 
 # --- AC-27: navigation on the new pages -------------------------------------------------------

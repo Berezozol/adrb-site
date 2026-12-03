@@ -1,5 +1,8 @@
 {% load i18n %}<section class="block forecast-verdict" aria-labelledby="fv-title" data-testid="forecast-verdict">
-  <h2 id="fv-title">{% translate "Are we observing?" %}</h2>
+  <div class="section-head">
+    <h2 id="fv-title">{% translate "Are we observing?" %}</h2>
+    <a class="link" href="{{ forecast_url }}" data-testid="forecast-link">{% translate "Detailed forecast" %}<svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+  </div>
   {% if forecast.is_empty %}
   <div class="empty-state" data-testid="forecast-empty">
     <p>{% translate "The forecast is not available right now." %}</p>
@@ -7,6 +10,5 @@
   {% else %}
   {% include "sky/_forecast_days.html" %}
   {% endif %}
-  <p class="forecast-more"><a href="{{ forecast_url }}" data-testid="forecast-link">{% translate "Detailed forecast" %}</a></p>
-  {% include "sky/_sources.html" %}
+  {% include "sky/_sources.html" with compact=True %}
 </section>

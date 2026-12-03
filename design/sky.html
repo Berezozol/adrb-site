@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Небо изнад Београда вечерас — АДРБ</title>
+<style>
+:root{
+  --bg:#f6f4ef;--surface:#ffffff;--surface-2:#ece9e1;--text:#1b2230;--muted:#4a5466;
+  --border:#cfcabd;--accent:#1d4f91;--on-accent:#ffffff;--gold:#7a5a14;
+  --ok:#1b6a3b;--maybe:#9a5400;--no:#a3322a;--focus:#1d4f91;
+  --hero-bg:#e4e9f1;--thumb:#d9dde5;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-serif:Georgia,"Times New Roman","Noto Serif",serif;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;
+  --r-sm:6px;--r-md:10px;--r-lg:16px;--container:1100px;--tap:44px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1520;--surface:#18212f;--surface-2:#202b3c;--text:#e8ecf3;--muted:#a9b4c6;
+  --border:#33415a;--accent:#8db9f2;--on-accent:#0f1520;--gold:#e3bf6e;
+  --ok:#7fd69b;--maybe:#f0b35c;--no:#ff9a92;--focus:#8db9f2;--hero-bg:#141d2c;--thumb:#26324a;}}
+:root[data-theme="dark"]{
+  --bg:#0f1520;--surface:#18212f;--surface-2:#202b3c;--text:#e8ecf3;--muted:#a9b4c6;
+  --border:#33415a;--accent:#8db9f2;--on-accent:#0f1520;--gold:#e3bf6e;
+  --ok:#7fd69b;--maybe:#f0b35c;--no:#ff9a92;--focus:#8db9f2;--hero-bg:#141d2c;--thumb:#26324a;}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.6 var(--font);overflow-wrap:break-word;hyphens:auto}
+h1,h2,h3{font-family:var(--font-serif);line-height:1.2;margin:0 0 var(--s3);overflow-wrap:anywhere}
+h1{font-size:1.75rem}h2{font-size:1.4rem}h3{font-size:1.1rem}
+p{margin:0 0 var(--s4)}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:var(--r-sm)}
+.container{max-width:var(--container);margin:0 auto;padding:0 var(--s4)}
+.skip{position:absolute;left:var(--s2);top:-100px;background:var(--accent);color:var(--on-accent);padding:var(--s3) var(--s4);z-index:10;border-radius:var(--r-sm)}
+.skip:focus{top:var(--s2)}
+section.block{padding:var(--s6) 0 0}
+.eyebrow{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 var(--s2)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:var(--s4)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--tap);padding:0 var(--s5);background:var(--accent);color:var(--on-accent);font-weight:600;text-decoration:none;border-radius:var(--r-md);border:2px solid var(--accent)}
+.btn:hover{filter:brightness(1.08)}
+.btn.secondary{background:transparent;color:var(--accent)}
+/* site-header */
+.site-header{background:var(--surface);border-bottom:1px solid var(--border)}
+.site-header .bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);padding:var(--s2) var(--s4);max-width:var(--container);margin:0 auto}
+.brand{display:flex;align-items:center;gap:var(--s2);min-height:var(--tap);color:var(--text);text-decoration:none;font-family:var(--font-serif);font-weight:700;font-size:1.5rem;letter-spacing:.04em;margin-right:auto}
+.brand small{font:400 .7rem/1.2 var(--font);color:var(--muted);letter-spacing:0;max-width:11em;display:none}
+.tools{display:flex;align-items:center;gap:var(--s2)}
+.language-switcher{display:flex;border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden}
+.language-switcher a{display:flex;align-items:center;justify-content:center;min-width:var(--tap);min-height:var(--tap);padding:0 var(--s2);color:var(--text);text-decoration:none;font-size:.9rem}
+.language-switcher a[aria-current="true"]{background:var(--accent);color:var(--on-accent);font-weight:700}
+.theme-toggle,.menu-toggle{min-width:var(--tap);min-height:var(--tap);padding:0 var(--s3);background:transparent;color:var(--text);border:1px solid var(--border);border-radius:var(--r-md);font:inherit;font-size:.9rem;cursor:pointer}
+.menu-toggle{display:none}
+.js .menu-toggle{display:inline-flex;align-items:center}
+.main-nav{flex-basis:100%}
+.main-nav ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.main-nav a{display:flex;align-items:center;min-height:var(--tap);padding:0 var(--s2);color:var(--text);text-decoration:none;border-top:1px solid var(--border)}
+.main-nav a[aria-current="page"]{color:var(--accent);font-weight:700;box-shadow:inset 3px 0 0 var(--accent)}
+.js .main-nav[data-open="false"]{display:none}
+/* home-hero */
+.home-hero{background:var(--hero-bg);border-bottom:1px solid var(--border);padding:var(--s7) 0 var(--s6)}
+.home-hero .est{color:var(--gold);font-weight:700;letter-spacing:.06em;margin:0 0 var(--s2)}
+.home-hero h1{font-size:1.9rem}
+.home-hero .lead{font-size:1.1rem;max-width:36em}
+.home-hero .cta{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s5)}
+.grid{display:grid;gap:var(--s4)}
+/* forecast-verdict */
+.verdict-badge{display:inline-flex;align-items:center;gap:var(--s2);min-height:32px;padding:0 var(--s3);border-radius:999px;border:2px solid currentColor;font-weight:700;white-space:nowrap}
+.verdict-ok{color:var(--ok)}.verdict-maybe{color:var(--maybe)}.verdict-no{color:var(--no)}
+.updated{font-size:.85rem;color:var(--muted);margin:var(--s3) 0 0}
+/* event-card */
+.event-card{display:flex;flex-direction:column;gap:var(--s2)}
+.event-card time{font-weight:700;color:var(--gold)}
+.event-card h3{margin:0}
+.event-card p{margin:0;color:var(--muted)}
+.event-card a.more{display:inline-flex;align-items:center;min-height:var(--tap)}
+/* mars-strip */
+/* mars-strip: see "Stage 5 additions" below (replaces the stage 1 .thumb placeholder) */
+/* sky-tonight */
+.sky-tonight dl{margin:0;display:grid;gap:var(--s3)}
+.sky-tonight dt{font-size:.85rem;color:var(--muted)}
+.sky-tonight dd{margin:0;font-weight:600}
+/* price-table / opening-hours */
+.table-wrap{overflow-x:auto}
+table.price-table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border)}
+.price-table caption{text-align:left;font-weight:700;padding:var(--s3) 0}
+.price-table th,.price-table td{padding:var(--s3) var(--s4);text-align:left;border-bottom:1px solid var(--border)}
+.price-table thead th{background:var(--surface-2)}
+.price-table td.amount{text-align:right;font-weight:700;white-space:nowrap}
+.opening-hours dl{margin:0;display:grid;gap:var(--s2)}
+.opening-hours .row{display:flex;justify-content:space-between;gap:var(--s4);border-bottom:1px solid var(--border);padding:var(--s2) 0}
+.opening-hours dt{font-weight:600}.opening-hours dd{margin:0;text-align:right}
+.note{font-size:.9rem;color:var(--muted)}
+/* site-footer */
+.site-footer{background:var(--surface);border-top:1px solid var(--border);padding:var(--s6) 0;margin-top:var(--s7)}
+.site-footer .cols{display:grid;gap:var(--s5)}
+.site-footer h2{font-size:1rem}
+.site-footer address{font-style:normal}
+.site-footer ul{list-style:none;margin:0;padding:0}
+.site-footer a{display:inline-flex;align-items:center;min-height:var(--tap)}
+.site-footer .since{color:var(--gold);font-weight:700;margin:var(--s5) 0 0}
+.breadcrumbs{font-size:.9rem;padding:var(--s2) 0}
+.breadcrumbs a{display:inline-flex;align-items:center;min-height:var(--tap)}
+.prose{max-width:42em}
+.two-col{display:grid;gap:var(--s5)}
+@media (min-width:720px){
+  h1{font-size:2.4rem}h2{font-size:1.7rem}
+  .brand small{display:block}
+  .home-hero{padding:var(--s8) 0}.home-hero h1{font-size:2.8rem}
+  .grid.cols-2{grid-template-columns:1fr 1fr}
+  .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+  .sky-tonight dl{grid-template-columns:repeat(3,1fr)}
+  .site-footer .cols{grid-template-columns:repeat(3,1fr)}
+  .two-col{grid-template-columns:1fr 1fr}
+}
+@media (min-width:960px){
+  .menu-toggle,.js .menu-toggle{display:none}
+  .main-nav,.js .main-nav[data-open="false"]{display:block;flex-basis:100%}
+  .main-nav ul{flex-direction:row;flex-wrap:wrap;gap:var(--s1)}
+  .main-nav a{border-top:0;padding:0 var(--s3);border-radius:var(--r-sm)}
+  .main-nav a[aria-current="page"]{box-shadow:inset 0 -3px 0 var(--accent)}
+  .main-nav a:hover{background:var(--surface-2)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ===== Stage 2 shared (already in main.css) ===== */
+.mock-banner{background:var(--surface-2);border-bottom:1px dashed var(--border);color:var(--text);font-size:.85rem;padding:var(--s2) var(--s4);text-align:center}
+.mock-only{margin-top:var(--s7);padding:var(--s4);border:2px dashed var(--border);border-radius:var(--r-md)}
+.mock-only>h2{font-size:1.1rem}
+.mock-only .mock-label{font-size:.85rem;color:var(--muted);margin:var(--s5) 0 var(--s2)}
+.lead{font-size:1.1rem;max-width:42em}
+.note{font-size:.9rem;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:var(--s1);min-height:28px;padding:0 var(--s3);border:1px solid var(--border);border-radius:999px;font-size:.85rem;font-weight:600;color:var(--text);background:transparent}
+.badges{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0;padding:0;list-style:none}
+.empty-state{border:2px dashed var(--border);border-radius:var(--r-md);padding:var(--s5) var(--s4);background:var(--surface)}
+.empty-state p{margin:0 0 var(--s2)}
+.empty-state p:last-child{margin:0}
+.empty-state a{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:600}
+.hours-summary{list-style:none;margin:0 0 var(--s3);padding:0}.hours-summary li{padding:var(--s1) 0}
+main>.container{padding-top:var(--s5)}
+#posetite .card a{display:inline-flex;align-items:center;min-height:var(--tap)}
+
+/* ===== Stage 3 additions (events / blog) ===== */
+/* menu with 8 items: tighter padding between 960 and 1100 px */
+@media (min-width:960px){.main-nav a{padding:0 var(--s2)}}
+@media (min-width:1100px){.main-nav a{padding:0 var(--s3)}}
+/* long button labels wrap instead of overflowing */
+.btn{text-align:center;line-height:1.3;padding:var(--s2) var(--s5)}
+.page-head{margin-bottom:var(--s5)}
+.page-head h1{margin-bottom:var(--s2)}
+.page-head .lead{margin:0}
+.section-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s1) var(--s4);margin-bottom:var(--s3)}
+.section-head h2{margin:0}
+.section-head a,.link-row a{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:600}
+.link-row{display:flex;flex-wrap:wrap;gap:0 var(--s5);margin-top:var(--s3)}
+/* badges: kind / cancelled */
+.badge-cancelled{color:var(--no);border-color:currentColor;border-width:2px}
+.badge-kind{background:var(--surface-2)}
+/* event-filter */
+.event-filter ul{list-style:none;margin:0 0 var(--s5);padding:0;display:flex;flex-wrap:wrap;gap:var(--s2)}
+.event-filter a{display:inline-flex;align-items:center;min-height:var(--tap);padding:0 var(--s4);border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);text-decoration:none;font-size:.95rem}
+.event-filter a:hover{background:var(--surface-2)}
+.event-filter a[aria-current="page"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+/* cover (img in the real template; placeholder only in the mock) */
+.cover{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.cover-placeholder{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.85rem;background-image:repeating-linear-gradient(135deg,transparent 0 12px,var(--border) 12px 13px)}
+/* event-card / post-card (shared card pattern, one stretched link per card) */
+.event-list,.post-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--s4)}
+.event-card,.post-card{position:relative;display:flex;flex-direction:column;gap:0;padding:0;overflow:hidden;height:100%}
+.event-card .body,.post-card .body{padding:var(--s4);display:flex;flex-direction:column;gap:var(--s2);flex:1}
+.event-card h3,.post-card h3{margin:0}
+.event-card h3 a,.post-card h3 a{color:var(--text);text-decoration:none}
+.event-card h3 a:hover,.post-card h3 a:hover{text-decoration:underline}
+.event-card h3 a::after,.post-card h3 a::after{content:"";position:absolute;inset:0}
+.event-card:has(a:focus-visible),.post-card:has(a:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.event-card .when{margin:0;font-weight:700;color:var(--gold)}
+.event-card .where{margin:0;color:var(--muted);font-size:.95rem}
+.event-card .summary,.post-card .excerpt{margin:0;color:var(--muted);font-size:.95rem}
+.event-card[data-status="cancelled"] .when{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
+.post-card .meta{margin:0;color:var(--gold);font-weight:700;font-size:.95rem}
+/* calendar-subscribe */
+.calendar-subscribe{margin-top:var(--s6)}
+.calendar-subscribe h2{font-size:1.2rem}
+.calendar-subscribe p{max-width:42em}
+.btn-row{display:flex;flex-direction:column;gap:var(--s3)}
+/* tag-list, rss */
+.tag-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--s2)}
+.tag-list a{display:inline-flex;align-items:center;min-height:var(--tap);padding:0 var(--s4);border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--accent);text-decoration:none;font-weight:600}
+.tag-list a:hover{background:var(--surface-2)}
+.blog-tools{display:grid;gap:var(--s3);margin-bottom:var(--s5)}
+.blog-tools h2{font-size:1rem;margin:0 0 var(--s2)}
+.blog-tools .rss a{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:600}
+/* pagination */
+.pagination{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2) var(--s3);margin-top:var(--s6)}
+.pagination a,.pagination .disabled{display:inline-flex;align-items:center;min-height:var(--tap);padding:0 var(--s4);border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);text-decoration:none;font-weight:600}
+.pagination a:hover{background:var(--surface-2)}
+.pagination .disabled{color:var(--muted);border-style:dashed;font-weight:400}
+.pagination .status{order:-1;flex-basis:100%;text-align:center;color:var(--muted);font-size:.9rem}
+.pagination .next{margin-left:auto}
+/* event detail */
+.breadcrumbs ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 var(--s2)}
+.breadcrumbs li+li::before{content:"›";margin-right:var(--s2);color:var(--muted)}
+.event-detail .cover-figure{margin:0 0 var(--s5);border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden}
+.event-detail .cover-figure .cover{border-bottom:0}
+.event-detail h1{margin-bottom:var(--s3)}
+.event-facts{margin:var(--s4) 0 var(--s5);display:grid;gap:0}
+.event-facts .row{display:grid;gap:var(--s1);padding:var(--s3) 0;border-bottom:1px solid var(--border)}
+.event-facts .row:last-child{border-bottom:0}
+.event-facts dt{font-size:.85rem;color:var(--muted)}
+.event-facts dd{margin:0;font-weight:600}
+.event-facts .when{color:var(--gold)}
+.event-facts .note{font-weight:400;display:block}
+.event-detail[data-status="cancelled"] .event-facts .when{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
+.event-actions{display:grid;gap:var(--s4);margin-bottom:var(--s6)}
+.event-actions h2{font-size:1.1rem;margin:0 0 var(--s2)}
+.event-description{max-width:42em}
+.event-actions>div>a.btn{display:flex}
+/* rich-text: sanitized HTML from the admin (p, br, strong, em, a, ul, ol, li, h2, h3, blockquote) */
+.rich-text{max-width:42em;line-height:1.7}
+.rich-text>*:first-child{margin-top:0}
+.rich-text h2{font-size:1.4rem;margin:var(--s6) 0 var(--s3)}
+.rich-text h3{font-size:1.15rem;margin:var(--s5) 0 var(--s2)}
+.rich-text p{margin:0 0 var(--s4)}
+.rich-text ul,.rich-text ol{margin:0 0 var(--s4);padding-left:var(--s5)}
+.rich-text li{margin-bottom:var(--s2)}
+.rich-text li>ul,.rich-text li>ol{margin:var(--s2) 0 0}
+.rich-text blockquote{margin:var(--s5) 0;padding:var(--s2) 0 var(--s2) var(--s4);border-left:4px solid var(--accent);font-family:var(--font-serif);font-size:1.1rem;font-style:italic;color:var(--text)}
+.rich-text blockquote p:last-child{margin-bottom:0}
+.rich-text a{overflow-wrap:anywhere}
+/* post detail */
+.post-detail h1{margin-bottom:var(--s3)}
+.post-meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);margin:0 0 var(--s5);color:var(--muted)}
+.post-meta time{color:var(--gold);font-weight:700}
+.post-detail .cover-figure{margin:0 0 var(--s5);border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden}
+.post-detail .cover-figure .cover{border-bottom:0}
+.post-tags{margin-top:var(--s6);padding-top:var(--s4);border-top:1px solid var(--border)}
+.post-tags h2{font-size:1rem;margin:0 0 var(--s2)}
+.back-link{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:600;margin-top:var(--s4)}
+@media (min-width:720px){
+  .event-list,.post-list{grid-template-columns:1fr 1fr}
+  .btn-row{flex-direction:row;flex-wrap:wrap}
+  .event-actions>div>a.btn{display:inline-flex;min-width:16em}
+  .event-facts .row{grid-template-columns:10em 1fr;gap:var(--s4)}
+  .event-actions .btn-row .btn{min-width:16em}
+  .pagination .status{order:0;flex-basis:auto}
+  .pagination .next{margin-left:0}
+  .blog-tools{grid-template-columns:1fr auto;align-items:start}
+}
+@media (min-width:960px){
+  .home-events .event-list,.home-posts .post-list{grid-template-columns:repeat(3,1fr)}
+  .event-list.cols-3,.post-list.cols-3{grid-template-columns:repeat(3,1fr)}
+}
+
+/* ===== Stage 4 additions (forecast) ===== */
+/* menu with 9 items: tight padding 960-1100 px (checked: one row at 960 px) */
+@media (min-width:960px){.main-nav a{padding:0 var(--s2)}}
+@media (min-width:1100px){.main-nav a{padding:0 var(--s3)}}
+/* verdict badge: neutral variant (no_data / no_session): muted + dashed border, icon + text */
+.verdict-neutral{color:var(--muted);border-style:dashed}
+.verdict-badge{min-height:36px}
+/* forecast-days: one list, shared by the home widget and the page */
+.forecast-days{list-style:none;margin:0;padding:0;display:grid;gap:var(--s4)}
+.forecast-day{border-left-width:6px}
+.forecast-day[data-verdict="go"]{border-left-color:var(--ok)}
+.forecast-day[data-verdict="maybe"]{border-left-color:var(--maybe)}
+.forecast-day[data-verdict="no_go"]{border-left-color:var(--no)}
+.forecast-day[data-verdict="no_data"],.forecast-day[data-verdict="no_session"]{border-left-color:var(--border);border-left-style:dashed}
+.forecast-day .day-head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3)}
+.forecast-day-name{font-size:1.15rem;margin:0}
+.forecast-window{margin:var(--s2) 0 0;color:var(--muted);font-size:.9rem}
+.verdict-reasons{list-style:none;margin:var(--s3) 0 0;padding:0;display:grid;gap:var(--s1)}
+.verdict-reasons li{position:relative;padding-left:var(--s4)}
+.verdict-reasons li::before{content:"";position:absolute;left:0;top:.7em;width:6px;height:6px;border-radius:50%;background:var(--muted)}
+/* forecast tables (no JS, no style="": the bar is a pseudo-element, its width comes from data-level) */
+.forecast-tables{display:grid;gap:var(--s5);margin-top:var(--s5)}
+.forecast-table{width:100%;min-width:36rem;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.forecast-table caption{text-align:left;font-weight:700;padding:0 0 var(--s2);position:sticky;left:0;width:min(calc(100vw - 5rem),100%)}
+.forecast-table th,.forecast-table td{padding:var(--s2) var(--s3);text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+.forecast-table thead th{background:var(--surface-2);font-size:.9rem}
+.forecast-table tbody th{position:sticky;left:0;background:var(--surface);box-shadow:1px 0 0 var(--border);font-weight:700}
+.forecast-table td.num,.forecast-table th.num{text-align:right;white-space:nowrap}
+.forecast-table td.cloud-cell{min-width:5.5rem;white-space:nowrap}
+.cloud-cell::after{content:"";display:block;height:6px;margin-top:var(--s1);border-radius:3px;background:linear-gradient(90deg,var(--muted) var(--fill,0%),var(--surface-2) 0);box-shadow:inset 0 0 0 1px var(--border)}
+.cloud-cell[data-level="0"]{--fill:0%}.cloud-cell[data-level="1"]{--fill:10%}.cloud-cell[data-level="2"]{--fill:20%}
+.cloud-cell[data-level="3"]{--fill:30%}.cloud-cell[data-level="4"]{--fill:40%}.cloud-cell[data-level="5"]{--fill:50%}
+.cloud-cell[data-level="6"]{--fill:60%}.cloud-cell[data-level="7"]{--fill:70%}.cloud-cell[data-level="8"]{--fill:80%}
+.cloud-cell[data-level="9"]{--fill:90%}.cloud-cell[data-level="10"]{--fill:100%}
+.table-wrap:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.scale-note,.scroll-hint{font-size:.85rem;color:var(--muted);margin:var(--s2) 0 0}
+@media (min-width:720px){.scroll-hint{display:none}}
+/* forecast-stale / forecast-sources */
+.forecast-stale{margin:0 0 var(--s4);padding:var(--s3) var(--s4);border:2px solid var(--maybe);border-left-width:6px;border-radius:var(--r-md);background:var(--surface)}
+.forecast-stale::before{content:"\26A0\FE0E\00a0";color:var(--maybe);font-weight:700}
+.forecast-sources{margin-top:var(--s4)}
+.forecast-sources h3{font-size:1rem;margin:0 0 var(--s2)}
+.source-updates{list-style:none;margin:0 0 var(--s3);padding:0;display:grid;gap:var(--s1)}
+.source-updates li::before{content:"\2713\00a0";color:var(--ok);font-weight:700}
+.source-updates li[data-state="stale"]{font-weight:600}
+.source-updates li[data-state="stale"]::before{content:"\26A0\FE0E\00a0";color:var(--maybe)}
+.source-updates li[data-state="missing"]{color:var(--muted)}
+.source-updates li[data-state="missing"]::before{content:"\2013\00a0";color:var(--muted)}
+.sources-label{margin:0;font-size:.9rem;color:var(--muted)}
+.source-links{display:flex;flex-wrap:wrap;gap:0 var(--s5);margin:0 0 var(--s2);padding:0;list-style:none}
+.source-links a{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:600}
+.forecast-disclaimer{margin:0;font-size:.9rem;color:var(--muted);max-width:42em}
+.forecast-more{margin:var(--s3) 0 0}
+.forecast-more a{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:600}
+
+
+/* ===== Stage 6 additions (sky) ===== */
+/* menu with 11 items: same padding steps as stages 4-5 (s2 from 960 px, s3 from 1100 px); one row at 960 px, measured -- see README */
+/* moon-glyph: decorative inline SVG (sprite of 8 symbols); lit side = accent, dark side = surface-2, rim = text.
+   aria-hidden: the phase is always written as text next to it. No new colour tokens. */
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.moon-glyph{display:block;flex:none;width:56px;height:56px}
+.moon-glyph--sm{width:32px;height:32px}
+.moon-disc{fill:var(--surface-2)}
+.moon-lit{fill:var(--accent)}
+.moon-rim{fill:none;stroke:var(--text);stroke-width:1.5}
+.badge-now{border-color:var(--accent);border-width:2px;color:var(--accent)}
+
+/* home block sky-tonight (the stage 1 .sky-tonight dl rules above stay) */
+.sky-tonight .moon-line{display:flex;align-items:center;gap:var(--s3)}
+.sky-tonight dd time{font-variant-numeric:tabular-nums}
+.sky-link{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:600}
+
+/* forecast-day: Moon note and full-darkness line. A filled panel (surface-2), no bullet, no verdict colour:
+   it is context, not a reason for the verdict. */
+.forecast-sky{margin-top:var(--s3);padding:var(--s3);background:var(--surface-2);border-radius:var(--r-sm);display:grid;gap:var(--s2);font-size:.95rem}
+.forecast-sky p{margin:0}
+.forecast-darkness{font-weight:600}
+.forecast-darkness time{font-variant-numeric:tabular-nums}
+
+/* sky page */
+.sky-date{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);margin:var(--s2) 0 0;font-family:var(--font-serif);font-size:1.25rem;font-weight:700;color:var(--gold)}
+.sky-date .badge{font-family:var(--font)}
+.sky-past-note{margin:var(--s2) 0 0;max-width:42em}
+.sky-notice{margin:var(--s4) 0 0;padding:var(--s3) var(--s4);border:2px solid var(--maybe);border-left-width:6px;border-radius:var(--r-md);background:var(--surface)}
+.sky-notice::before{content:"\26A0\FE0E\00a0";color:var(--maybe);font-weight:700}
+.sky-controls{margin-top:var(--s5)}
+.sky-date-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s3)}
+.sky-date-form .field{display:flex;flex-direction:column;gap:var(--s1);flex:1 1 11rem}
+.sky-date-form label{font-weight:600;font-size:.9rem}
+.sky-date-form input{width:100%;min-height:var(--tap);padding:0 var(--s3);font:inherit;color:var(--text);background:var(--bg);border:2px solid var(--muted);border-radius:var(--r-md)}
+.sky-date-form input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sky-date-form button.btn{font:inherit;font-weight:600;line-height:1.3;cursor:pointer}
+.sky-nav{list-style:none;margin:var(--s4) 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.sky-nav a{display:flex;align-items:center;justify-content:center;min-height:var(--tap);padding:var(--s2) var(--s3);border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);font-weight:600;line-height:1.3;text-align:center;text-decoration:none}
+.sky-nav a:hover{background:var(--surface-2)}
+.sky-nav .prev{grid-column:1}
+.sky-nav .next{grid-column:2}
+.sky-nav .today{grid-column:1/-1;order:3}
+/* twilight and moon events: one row per event, label left, time right */
+.sky-events{margin:0;display:grid}
+.sky-events .row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 var(--s4);padding:var(--s3) 0;border-bottom:1px solid var(--border)}
+.sky-events .row:last-child{border-bottom:0;padding-bottom:0}
+.sky-events .row:first-child{padding-top:0}
+.sky-events dt{min-width:0}
+.sky-events dd{margin:0 0 0 auto;font-weight:700;text-align:right}
+.sky-events time{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sky-events [data-kind="astronomical_dusk"] dt{font-weight:700}
+.sky-block h3{font-size:1.05rem}
+/* moon */
+.moon-head{display:flex;align-items:center;gap:var(--s4);margin-bottom:var(--s4)}
+.moon-facts{margin:0;display:flex;flex-wrap:wrap;gap:var(--s2) var(--s6)}
+.moon-facts dt{font-size:.85rem;color:var(--muted)}
+.moon-facts dd{margin:0;font-weight:700;font-size:1.15rem}
+.moon-phase-at{margin:calc(var(--s2) * -1) 0 var(--s4);color:var(--gold);font-weight:700}
+/* planets: cards, not a table (4 columns do not fit 360 px) */
+.sky-planets{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3)}
+.planet .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2)}
+.planet h3{margin:0}
+.planet dl{margin:var(--s3) 0 0;display:grid;gap:var(--s2)}
+.planet .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 var(--s4);border-top:1px solid var(--border);padding-top:var(--s2)}
+.planet dt{color:var(--muted);font-size:.9rem}
+.planet dd{margin:0;font-weight:600;text-align:right}
+.sky-subhead{font-size:1.05rem;margin:var(--s5) 0 var(--s2)}
+.sky-planets-off{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--s2)}
+.sky-planets-off li{display:inline-flex;align-items:center;min-height:36px;padding:0 var(--s4);border:2px dashed var(--border);border-radius:999px}
+.sky-about{margin-top:var(--s6);max-width:42em}
+.sky-about p{margin:0 0 var(--s2)}
+.sky-source a{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:600}
+@media (min-width:720px){
+  .sky-nav{display:flex;flex-wrap:wrap}
+  .sky-nav a{min-width:12rem}
+  .sky-nav .prev{order:1}
+  .sky-nav .today{order:2}
+  .sky-nav .next{order:3}
+  .sky-planets{grid-template-columns:1fr 1fr}
+  .moon-glyph{width:64px;height:64px}
+}
+@media (min-width:960px){
+  .sky-planets{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+<script>
+/* Макет: тема из localStorage до первой отрисовки. В шаблоне — в base.html. */
+(function(){var t=localStorage.getItem('adrb-theme');var d=document.documentElement;if(t==='dark'||t==='light')d.dataset.theme=t;else d.removeAttribute('data-theme');d.classList.add('js')})();
+</script>
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<symbol id="moon-new_moon" viewBox="0 0 48 48"><circle class="moon-disc" cx="24" cy="24" r="21"/><circle class="moon-rim" cx="24" cy="24" r="21"/></symbol>
+<symbol id="moon-waxing_crescent" viewBox="0 0 48 48"><circle class="moon-disc" cx="24" cy="24" r="21"/><path class="moon-lit" d="M24 3A21 21 0 0 1 24 45A10 21 0 0 0 24 3Z"/><circle class="moon-rim" cx="24" cy="24" r="21"/></symbol>
+<symbol id="moon-first_quarter" viewBox="0 0 48 48"><circle class="moon-disc" cx="24" cy="24" r="21"/><path class="moon-lit" d="M24 3A21 21 0 0 1 24 45Z"/><circle class="moon-rim" cx="24" cy="24" r="21"/></symbol>
+<symbol id="moon-waxing_gibbous" viewBox="0 0 48 48"><circle class="moon-disc" cx="24" cy="24" r="21"/><path class="moon-lit" d="M24 3A21 21 0 0 1 24 45A10 21 0 0 1 24 3Z"/><circle class="moon-rim" cx="24" cy="24" r="21"/></symbol>
+<symbol id="moon-full_moon" viewBox="0 0 48 48"><circle class="moon-disc" cx="24" cy="24" r="21"/><circle class="moon-lit" cx="24" cy="24" r="21"/><circle class="moon-rim" cx="24" cy="24" r="21"/></symbol>
+<symbol id="moon-waning_gibbous" viewBox="0 0 48 48"><circle class="moon-disc" cx="24" cy="24" r="21"/><path class="moon-lit" d="M24 3A21 21 0 0 0 24 45A10 21 0 0 0 24 3Z"/><circle class="moon-rim" cx="24" cy="24" r="21"/></symbol>
+<symbol id="moon-last_quarter" viewBox="0 0 48 48"><circle class="moon-disc" cx="24" cy="24" r="21"/><path class="moon-lit" d="M24 3A21 21 0 0 0 24 45Z"/><circle class="moon-rim" cx="24" cy="24" r="21"/></symbol>
+<symbol id="moon-waning_crescent" viewBox="0 0 48 48"><circle class="moon-disc" cx="24" cy="24" r="21"/><path class="moon-lit" d="M24 3A21 21 0 0 0 24 45A10 21 0 0 1 24 3Z"/><circle class="moon-rim" cx="24" cy="24" r="21"/></symbol>
+</svg>
+<a class="skip" href="#main">Пређи на садржај</a>
+<div class="mock-banner" role="note">Макет: подаци су зашивени, није повезано са сајтом. Времена, фазе Месеца, планете и датуми на овој страни су условни пример (ноћ 4. децембра 2026), а не прорачун; имена и текстови нису сверени са друштвом.</div>
+<header class="site-header" data-testid="site-header">
+  <div class="bar">
+    <a class="brand" href="home.html" aria-label="АДРБ — почетна страна">АДРБ <small>Астрономско друштво „Руђер Бошковић“</small></a>
+    <div class="tools">
+      <nav class="language-switcher" data-testid="language-switcher" aria-label="Језик / Language">
+        <a href="#" lang="sr" hreflang="sr" data-testid="lang-sr" aria-current="true">Ћир</a>
+        <a href="#" lang="sr-Latn" hreflang="sr-Latn" data-testid="lang-sr-latn">Lat</a>
+        <a href="#" lang="en" hreflang="en" data-testid="lang-en">EN</a>
+      </nav>
+      <button type="button" class="theme-toggle" data-testid="theme-toggle" aria-label="Промени тему (светла / тамна)"><span aria-hidden="true">◐</span> Тема</button>
+      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav">Мени</button>
+    </div>
+    <nav class="main-nav" id="main-nav" data-open="false" aria-label="Главна навигација">
+      <ul>
+        <li><a href="home.html" data-testid="nav-home">Почетна</a></li>
+        <li><a href="forecast.html" data-testid="nav-forecast">Прогноза</a></li>
+        <li><a href="sky.html" data-testid="nav-sky" aria-current="page">Небо</a></li>
+        <li><a href="mars.html" data-testid="nav-mars">Марс</a></li>
+        <li><a href="events.html" data-testid="nav-events">Догађаји</a></li>
+        <li><a href="blog.html" data-testid="nav-blog">Блог</a></li>
+        <li><a href="schedule.html" data-testid="nav-schedule">Распоред</a></li>
+        <li><a href="#" data-testid="nav-prices">Цене</a></li>
+        <li><a href="telescopes.html" data-testid="nav-telescopes">Телескопи</a></li>
+        <li><a href="about.html" data-testid="nav-about">О друштву</a></li>
+        <li><a href="#" data-testid="nav-contact">Контакт</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main" data-testid="page-sky">
+  <div class="container">
+    <div class="page-head">
+      <h1>Небо изнад Београда вечерас</h1>
+      <p class="sky-date"><time datetime="2026-12-04" data-testid="sky-date-label">Петак, 4. децембар 2026</time> <span class="badge badge-now" data-testid="sky-tonight-badge">Вечерас</span></p>
+    </div>
+    <div class="card sky-controls">
+      <form class="sky-date-form" method="get" action="sky.html" data-testid="sky-date-form">
+        <div class="field">
+          <label for="datum-main">Датум</label>
+          <input id="datum-main" name="datum" type="date" value="2026-12-04" min="2025-01-01" max="2027-02-02" required data-testid="sky-date-input">
+        </div>
+        <button type="submit" class="btn" data-testid="sky-date-submit">Прикажи</button>
+      </form>
+      <nav aria-label="Ноћи"><ul class="sky-nav">
+        <li class="prev"><a href="sky.html?datum=2026-12-03" rel="prev" data-testid="sky-prev"><span aria-hidden="true">←</span>&nbsp;Претходна ноћ</a></li>
+        <li class="next"><a href="sky.html?datum=2026-12-05" rel="next" data-testid="sky-next">Следећа ноћ&nbsp;<span aria-hidden="true">→</span></a></li>
+      </ul></nav>
+    </div>
+
+    <section class="block sky-block" aria-labelledby="tw-title" data-testid="sky-twilight">
+      <h2 id="tw-title">Сунце и сумрак</h2>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Вече</h3>
+          <dl class="sky-events">
+            <div class="row" data-testid="sky-event" data-kind="sunset" data-time="2026-12-04T15:58:10Z"><dt>Залазак Сунца</dt><dd><time datetime="2026-12-04T16:58:00+01:00">16:58</time></dd></div>
+            <div class="row" data-testid="sky-event" data-kind="civil_dusk" data-time="2026-12-04T16:30:40Z"><dt>Крај грађанског сумрака</dt><dd><time datetime="2026-12-04T17:31:00+01:00">17:31</time></dd></div>
+            <div class="row" data-testid="sky-event" data-kind="nautical_dusk" data-time="2026-12-04T17:06:20Z"><dt>Крај наутичког сумрака</dt><dd><time datetime="2026-12-04T18:06:00+01:00">18:06</time></dd></div>
+            <div class="row" data-testid="sky-event" data-kind="astronomical_dusk" data-time="2026-12-04T17:22:40Z"><dt>Крај астрономског сумрака</dt><dd><time datetime="2026-12-04T18:23:00+01:00">18:23</time></dd></div>
+          </dl>
+        </div>
+        <div class="card">
+          <h3>Јутро</h3>
+          <dl class="sky-events">
+            <div class="row" data-testid="sky-event" data-kind="astronomical_dawn" data-time="2026-12-05T04:58:00Z"><dt>Почетак астрономског сумрака</dt><dd><time datetime="2026-12-05T05:58:00+01:00">05:58</time></dd></div>
+            <div class="row" data-testid="sky-event" data-kind="nautical_dawn" data-time="2026-12-05T05:30:00Z"><dt>Почетак наутичког сумрака</dt><dd><time datetime="2026-12-05T06:30:00+01:00">06:30</time></dd></div>
+            <div class="row" data-testid="sky-event" data-kind="civil_dawn" data-time="2026-12-05T06:06:00Z"><dt>Почетак грађанског сумрака</dt><dd><time datetime="2026-12-05T07:06:00+01:00">07:06</time></dd></div>
+            <div class="row" data-testid="sky-event" data-kind="sunrise" data-time="2026-12-05T06:38:00Z"><dt>Излазак Сунца</dt><dd><time datetime="2026-12-05T07:38:00+01:00">07:38</time></dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="block sky-block" aria-labelledby="mn-title" data-testid="sky-moon">
+      <h2 id="mn-title">Месец</h2>
+      <div class="card">
+        <div class="moon-head">
+          <svg class="moon-glyph" aria-hidden="true" focusable="false"><use href="#moon-waxing_gibbous"/></svg>
+          <dl class="moon-facts">
+            <div><dt>Фаза</dt><dd data-testid="moon-phase" data-phase="waxing_gibbous">Растући Месец</dd></div>
+            <div><dt>Осветљеност</dt><dd data-testid="moon-illumination" data-value="78">78%</dd></div>
+          </dl>
+        </div>
+        <dl class="sky-events">
+            <div class="row" data-testid="sky-moon-event" data-kind="moonrise" data-time="2026-12-04T13:40:00Z"><dt>Излазак Месеца</dt><dd><time datetime="2026-12-04T14:40:00+01:00">14:40</time></dd></div>
+            <div class="row" data-testid="sky-moon-event" data-kind="moon_transit" data-time="2026-12-04T20:25:00Z"><dt>Највиши положај</dt><dd><time datetime="2026-12-04T21:25:00+01:00">21:25</time></dd></div>
+            <div class="row" data-testid="sky-moon-event" data-kind="moonset" data-time="2026-12-05T03:10:00Z"><dt>Залазак Месеца</dt><dd><time datetime="2026-12-05T04:10:00+01:00">04:10</time> (сутрадан)</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="block sky-block" aria-labelledby="pl-title" data-testid="sky-planets">
+      <h2 id="pl-title">Планете</h2>
+        <ul class="sky-planets">
+          <li class="card planet" data-testid="sky-planet" data-body="venus" data-visible="true" data-period="evening" data-direction="SW">
+            <div class="head"><h3>Венера</h3><span class="badge">Увече</span></div>
+            <dl>
+              <div class="row"><dt>Када</dt><dd data-testid="planet-when">од сумрака до 18:40</dd></div>
+              <div class="row"><dt>Највише</dt><dd data-testid="planet-altitude">18° у 17:31</dd></div>
+              <div class="row"><dt>Правац</dt><dd data-testid="planet-direction">југозапад</dd></div>
+            </dl>
+          </li>
+          <li class="card planet" data-testid="sky-planet" data-body="saturn" data-visible="true" data-period="evening" data-direction="S">
+            <div class="head"><h3>Сатурн</h3><span class="badge">Увече</span></div>
+            <dl>
+              <div class="row"><dt>Када</dt><dd data-testid="planet-when">17:45–22:50</dd></div>
+              <div class="row"><dt>Највише</dt><dd data-testid="planet-altitude">32° у 18:55</dd></div>
+              <div class="row"><dt>Правац</dt><dd data-testid="planet-direction">југ</dd></div>
+            </dl>
+          </li>
+          <li class="card planet" data-testid="sky-planet" data-body="jupiter" data-visible="true" data-period="evening" data-direction="S">
+            <div class="head"><h3>Јупитер</h3><span class="badge">Увече</span></div>
+            <dl>
+              <div class="row"><dt>Када</dt><dd data-testid="planet-when">20:30 – до свитања</dd></div>
+              <div class="row"><dt>Највише</dt><dd data-testid="planet-altitude">64° у 03:10</dd></div>
+              <div class="row"><dt>Правац</dt><dd data-testid="planet-direction">југ</dd></div>
+            </dl>
+          </li>
+        </ul>
+        <h3 class="sky-subhead">Вечерас се не виде</h3>
+        <ul class="sky-planets-off">
+          <li data-testid="sky-planet" data-body="mercury" data-visible="false" data-period="">Меркур</li>
+          <li data-testid="sky-planet" data-body="mars" data-visible="false" data-period="">Марс</li>
+        </ul>
+    </section>
+
+    <div class="sky-about">
+      <p class="note" data-testid="sky-note">Времена су локална (Београд), за опсерваторију на Калемегдану и раван хоризонт. Планета се сматра видљивом када је бар 10° изнад хоризонта после краја грађанског сумрака.</p>
+      <p class="note sky-source">Прорачун: <a href="https://rhodesmill.org/skyfield/" rel="noopener noreferrer" data-testid="sky-source-link">Skyfield</a>, ефемериде JPL DE440s.</p>
+    </div>
+
+    <aside class="mock-only" aria-label="Само за макет">
+      <h2>Само за макет: стања</h2>
+      <p class="mock-label">Неисправан датум (<code>?datum=2026-02-30</code>): <code>sky-date-invalid</code> изнад обрасца, приказана је ноћ по подразумеваној вредности; остатак странице као изнад</p>
+      <div class="page-head">
+      <h1>Небо изнад Београда вечерас</h1>
+      <p class="sky-date"><time datetime="2026-12-04" data-testid="sky-date-label">Петак, 4. децембар 2026</time> <span class="badge badge-now" data-testid="sky-tonight-badge">Вечерас</span></p>
+    </div>
+      <p class="sky-notice" data-testid="sky-date-invalid">Изабрани датум није доступан, па је приказано вечерашње небо. Може се изабрати датум од 1. јануар 2025 до 2. фебруар 2027.</p>
+      <div class="card sky-controls">
+      <form class="sky-date-form" method="get" action="sky.html" data-testid="sky-date-form">
+        <div class="field">
+          <label for="datum-inv">Датум</label>
+          <input id="datum-inv" name="datum" type="date" value="2026-12-04" min="2025-01-01" max="2027-02-02" required data-testid="sky-date-input">
+        </div>
+        <button type="submit" class="btn" data-testid="sky-date-submit">Прикажи</button>
+      </form>
+      <nav aria-label="Ноћи"><ul class="sky-nav">
+        <li class="prev"><a href="sky.html?datum=2026-12-03" rel="prev" data-testid="sky-prev"><span aria-hidden="true">←</span>&nbsp;Претходна ноћ</a></li>
+        <li class="next"><a href="sky.html?datum=2026-12-05" rel="next" data-testid="sky-next">Следећа ноћ&nbsp;<span aria-hidden="true">→</span></a></li>
+      </ul></nav>
+    </div>
+
+      <p class="mock-label">Нема података за ноћ (нема реда у бази, нпр. 10. децембар): <code>sky-empty</code>; образац и везе на суседне ноћи остају, одељака нема. Исто за протеклу ноћ без реда</p>
+      <div class="page-head">
+      <h1>Небо изнад Београда: Четвртак, 10. децембар 2026</h1>
+      <p class="sky-date"><time datetime="2026-12-10" data-testid="sky-date-label">Четвртак, 10. децембар 2026</time></p>
+    </div>
+      <div class="card sky-controls">
+      <form class="sky-date-form" method="get" action="sky.html" data-testid="sky-date-form">
+        <div class="field">
+          <label for="datum-emp">Датум</label>
+          <input id="datum-emp" name="datum" type="date" value="2026-12-10" min="2025-01-01" max="2027-02-02" required data-testid="sky-date-input">
+        </div>
+        <button type="submit" class="btn" data-testid="sky-date-submit">Прикажи</button>
+      </form>
+      <nav aria-label="Ноћи"><ul class="sky-nav">
+        <li class="prev"><a href="sky.html?datum=2026-12-09" rel="prev" data-testid="sky-prev"><span aria-hidden="true">←</span>&nbsp;Претходна ноћ</a></li>
+        <li class="next"><a href="sky.html?datum=2026-12-11" rel="next" data-testid="sky-next">Следећа ноћ&nbsp;<span aria-hidden="true">→</span></a></li>
+        <li class="today"><a href="sky.html" data-testid="sky-tonight-link">Вечерас</a></li>
+      </ul></nav>
+    </div>
+      <div style="margin-top:var(--s5)"><div class="empty-state" data-testid="sky-empty"><p>Подаци о небу за овај датум тренутно нису доступни.</p></div></div>
+
+      <p class="mock-label">Протекла ноћ (<code>is_past</code>, нпр. 1. новембар): значка <code>sky-past</code>, напомена <code>sky-past-note</code>, веза <code>sky-tonight-link</code> «Вечерас»; одељци као изнад</p>
+      <div class="page-head">
+      <h1>Небо изнад Београда: Недеља, 1. новембар 2026</h1>
+      <p class="sky-date"><time datetime="2026-11-01" data-testid="sky-date-label">Недеља, 1. новембар 2026</time> <span class="badge" data-testid="sky-past">Протекла ноћ</span></p>
+      <p class="note sky-past-note" data-testid="sky-past-note">Прорачун за протеклу ноћ; он не показује да ли је небо заиста било ведро.</p>
+    </div>
+      <div class="card sky-controls">
+      <form class="sky-date-form" method="get" action="sky.html" data-testid="sky-date-form">
+        <div class="field">
+          <label for="datum-past">Датум</label>
+          <input id="datum-past" name="datum" type="date" value="2026-11-01" min="2025-01-01" max="2027-02-02" required data-testid="sky-date-input">
+        </div>
+        <button type="submit" class="btn" data-testid="sky-date-submit">Прикажи</button>
+      </form>
+      <nav aria-label="Ноћи"><ul class="sky-nav">
+        <li class="prev"><a href="sky.html?datum=2026-10-31" rel="prev" data-testid="sky-prev"><span aria-hidden="true">←</span>&nbsp;Претходна ноћ</a></li>
+        <li class="next"><a href="sky.html?datum=2026-11-02" rel="next" data-testid="sky-next">Следећа ноћ&nbsp;<span aria-hidden="true">→</span></a></li>
+        <li class="today"><a href="sky.html" data-testid="sky-tonight-link">Вечерас</a></li>
+      </ul></nav>
+    </div>
+
+      <p class="mock-label">Доња граница (1. јануар 2025): нема <code>sky-prev</code>; горња граница (2. фебруар 2027): нема <code>sky-next</code>; на оба ивична датума остаје веза «Вечерас»</p>
+      <div class="page-head">
+      <h1>Небо изнад Београда: Среда, 1. јануар 2025</h1>
+      <p class="sky-date"><time datetime="2025-01-01" data-testid="sky-date-label">Среда, 1. јануар 2025</time> <span class="badge" data-testid="sky-past">Протекла ноћ</span></p>
+      <p class="note sky-past-note" data-testid="sky-past-note">Прорачун за протеклу ноћ; он не показује да ли је небо заиста било ведро.</p>
+    </div>
+      <div class="card sky-controls">
+      <form class="sky-date-form" method="get" action="sky.html" data-testid="sky-date-form">
+        <div class="field">
+          <label for="datum-min">Датум</label>
+          <input id="datum-min" name="datum" type="date" value="2025-01-01" min="2025-01-01" max="2027-02-02" required data-testid="sky-date-input">
+        </div>
+        <button type="submit" class="btn" data-testid="sky-date-submit">Прикажи</button>
+      </form>
+      <nav aria-label="Ноћи"><ul class="sky-nav">
+        <li class="next"><a href="sky.html?datum=2025-01-02" rel="next" data-testid="sky-next">Следећа ноћ&nbsp;<span aria-hidden="true">→</span></a></li>
+        <li class="today"><a href="sky.html" data-testid="sky-tonight-link">Вечерас</a></li>
+      </ul></nav>
+    </div>
+      <div class="page-head">
+      <h1>Небо изнад Београда: Уторак, 2. фебруар 2027</h1>
+      <p class="sky-date"><time datetime="2027-02-02" data-testid="sky-date-label">Уторак, 2. фебруар 2027</time></p>
+    </div>
+      <div class="card sky-controls">
+      <form class="sky-date-form" method="get" action="sky.html" data-testid="sky-date-form">
+        <div class="field">
+          <label for="datum-max">Датум</label>
+          <input id="datum-max" name="datum" type="date" value="2027-02-02" min="2025-01-01" max="2027-02-02" required data-testid="sky-date-input">
+        </div>
+        <button type="submit" class="btn" data-testid="sky-date-submit">Прикажи</button>
+      </form>
+      <nav aria-label="Ноћи"><ul class="sky-nav">
+        <li class="prev"><a href="sky.html?datum=2027-02-01" rel="prev" data-testid="sky-prev"><span aria-hidden="true">←</span>&nbsp;Претходна ноћ</a></li>
+        <li class="today"><a href="sky.html" data-testid="sky-tonight-link">Вечерас</a></li>
+      </ul></nav>
+    </div>
+
+      <p class="mock-label">Месец: ноћ са главном фазом (<code>moon-phase-at</code>, залазак сутрадан); Месец који излази и достиже највиши положај после поноћи, а ове ноћи не залази — «Ове ноћи не залази» уместо времена, без <code>data-time</code></p>
+      <section class="block sky-block" aria-labelledby="mn2-title" data-testid="sky-moon">
+      <h2 id="mn2-title">Месец</h2>
+      <div class="card">
+        <div class="moon-head">
+          <svg class="moon-glyph" aria-hidden="true" focusable="false"><use href="#moon-full_moon"/></svg>
+          <dl class="moon-facts">
+            <div><dt>Фаза</dt><dd data-testid="moon-phase" data-phase="full_moon">Пун Месец</dd></div>
+            <div><dt>Осветљеност</dt><dd data-testid="moon-illumination" data-value="100">100%</dd></div>
+          </dl>
+        </div>
+          <p class="moon-phase-at" data-testid="moon-phase-at">Пун Месец у 02:28</p>
+        <dl class="sky-events">
+            <div class="row" data-testid="sky-moon-event" data-kind="moonrise" data-time="2026-12-24T15:52:00Z"><dt>Излазак Месеца</dt><dd><time datetime="2026-12-24T16:52:00+01:00">16:52</time></dd></div>
+            <div class="row" data-testid="sky-moon-event" data-kind="moon_transit" data-time="2026-12-24T22:30:00Z"><dt>Највиши положај</dt><dd><time datetime="2026-12-24T23:30:00+01:00">23:30</time></dd></div>
+            <div class="row" data-testid="sky-moon-event" data-kind="moonset" data-time="2026-12-25T06:12:00Z"><dt>Залазак Месеца</dt><dd><time datetime="2026-12-25T07:12:00+01:00">07:12</time> (сутрадан)</dd></div>
+        </dl>
+      </div>
+    </section>
+      <section class="block sky-block" aria-labelledby="mn3-title" data-testid="sky-moon">
+      <h2 id="mn3-title">Месец</h2>
+      <div class="card">
+        <div class="moon-head">
+          <svg class="moon-glyph" aria-hidden="true" focusable="false"><use href="#moon-waning_crescent"/></svg>
+          <dl class="moon-facts">
+            <div><dt>Фаза</dt><dd data-testid="moon-phase" data-phase="waning_crescent">Опадајући срп</dd></div>
+            <div><dt>Осветљеност</dt><dd data-testid="moon-illumination" data-value="12">12%</dd></div>
+          </dl>
+        </div>
+        <dl class="sky-events">
+            <div class="row" data-testid="sky-moon-event" data-kind="moonrise" data-time="2026-12-12T02:40:00Z"><dt>Излазак Месеца</dt><dd><time datetime="2026-12-12T03:40:00+01:00">03:40</time> (сутрадан)</dd></div>
+            <div class="row" data-testid="sky-moon-event" data-kind="moon_transit" data-time="2026-12-12T07:55:00Z"><dt>Највиши положај</dt><dd><time datetime="2026-12-12T08:55:00+01:00">08:55</time> (сутрадан)</dd></div>
+            <div class="row" data-testid="sky-moon-event" data-kind="moonset"><dt>Залазак Месеца</dt><dd>Ове ноћи не залази</dd></div>
+        </dl>
+      </div>
+    </section>
+
+      <p class="mock-label">Планете: ниједна није видљива (<code>sky-planets</code> остаје; само група «Вечерас се не виде»); јутарња планета са значком «Пред зору»</p>
+      <section class="block sky-block" aria-labelledby="pl2-title" data-testid="sky-planets">
+      <h2 id="pl2-title">Планете</h2>
+        
+        <h3 class="sky-subhead">Вечерас се не виде</h3>
+        <ul class="sky-planets-off">
+          <li data-testid="sky-planet" data-body="mercury" data-visible="false" data-period="">Меркур</li>
+          <li data-testid="sky-planet" data-body="venus" data-visible="false" data-period="">Венера</li>
+          <li data-testid="sky-planet" data-body="mars" data-visible="false" data-period="">Марс</li>
+          <li data-testid="sky-planet" data-body="jupiter" data-visible="false" data-period="">Јупитер</li>
+          <li data-testid="sky-planet" data-body="saturn" data-visible="false" data-period="">Сатурн</li>
+        </ul>
+    </section>
+      <section class="block sky-block" aria-labelledby="pl3-title" data-testid="sky-planets">
+      <h2 id="pl3-title">Планете</h2>
+        <ul class="sky-planets">
+          <li class="card planet" data-testid="sky-planet" data-body="mars" data-visible="true" data-period="morning" data-direction="SE">
+            <div class="head"><h3>Марс</h3><span class="badge">Пред зору</span></div>
+            <dl>
+              <div class="row"><dt>Када</dt><dd data-testid="planet-when">05:10 – до свитања</dd></div>
+              <div class="row"><dt>Највише</dt><dd data-testid="planet-altitude">21° у 06:20</dd></div>
+              <div class="row"><dt>Правац</dt><dd data-testid="planet-direction">југоисток</dd></div>
+            </dl>
+          </li>
+        </ul>
+        <h3 class="sky-subhead">Вечерас се не виде</h3>
+        <ul class="sky-planets-off">
+          <li data-testid="sky-planet" data-body="mercury" data-visible="false" data-period="">Меркур</li>
+          <li data-testid="sky-planet" data-body="venus" data-visible="false" data-period="">Венера</li>
+          <li data-testid="sky-planet" data-body="jupiter" data-visible="false" data-period="">Јупитер</li>
+          <li data-testid="sky-planet" data-body="saturn" data-visible="false" data-period="">Сатурн</li>
+        </ul>
+    </section>
+
+      <p class="mock-label">Осам фаза (глиф је украс, <code>aria-hidden</code>; фаза и проценат су увек написани текстом)</p>
+      <ul class="sky-planets-off" style="gap:var(--s4)">
+        <li style="border:0;padding:0;flex-direction:column;gap:6px;min-height:0;font-size:.85rem"><svg class="moon-glyph" aria-hidden="true" focusable="false"><use href="#moon-new_moon"/></svg><span>Млад Месец</span></li><li style="border:0;padding:0;flex-direction:column;gap:6px;min-height:0;font-size:.85rem"><svg class="moon-glyph" aria-hidden="true" focusable="false"><use href="#moon-waxing_crescent"/></svg><span>Растући срп</span></li><li style="border:0;padding:0;flex-direction:column;gap:6px;min-height:0;font-size:.85rem"><svg class="moon-glyph" aria-hidden="true" focusable="false"><use href="#moon-first_quarter"/></svg><span>Прва четврт</span></li><li style="border:0;padding:0;flex-direction:column;gap:6px;min-height:0;font-size:.85rem"><svg class="moon-glyph" aria-hidden="true" focusable="false"><use href="#moon-waxing_gibbous"/></svg><span>Растући Месец</span></li><li style="border:0;padding:0;flex-direction:column;gap:6px;min-height:0;font-size:.85rem"><svg class="moon-glyph" aria-hidden="true" focusable="false"><use href="#moon-full_moon"/></svg><span>Пун Месец</span></li><li style="border:0;padding:0;flex-direction:column;gap:6px;min-height:0;font-size:.85rem"><svg class="moon-glyph" aria-hidden="true" focusable="false"><use href="#moon-waning_gibbous"/></svg><span>Опадајући Месец</span></li><li style="border:0;padding:0;flex-direction:column;gap:6px;min-height:0;font-size:.85rem"><svg class="moon-glyph" aria-hidden="true" focusable="false"><use href="#moon-last_quarter"/></svg><span>Последња четврт</span></li><li style="border:0;padding:0;flex-direction:column;gap:6px;min-height:0;font-size:.85rem"><svg class="moon-glyph" aria-hidden="true" focusable="false"><use href="#moon-waning_crescent"/></svg><span>Опадајући срп</span></li>
+      </ul>
+
+      <p class="mock-label">Енглески, дуги низови (<code>lang="en"</code>): «Waxing gibbous», «Start of astronomical twilight», «Does not set tonight», «north-west»; ред се преламa, ништа не излази из карте</p>
+      <div lang="en">
+        <div class="card">
+          <dl class="sky-events">
+            <div class="row" data-kind="astronomical_dawn"><dt>Start of astronomical twilight</dt><dd><time datetime="2026-07-18T03:12:00+02:00">03:12</time></dd></div>
+            <div class="row" data-kind="moonset"><dt>Moonset</dt><dd>Does not set tonight</dd></div>
+            <div class="row" data-kind="moon_transit"><dt>Highest in the sky</dt><dd>Not at its highest tonight</dd></div>
+          </dl>
+        </div>
+        <ul class="sky-planets" style="margin-top:var(--s3)">
+          <li class="card planet" data-visible="true"><div class="head"><h3>Mercury</h3><span class="badge">Before dawn</span></div><dl>
+            <div class="row"><dt>When</dt><dd>04:05 – until dawn</dd></div>
+            <div class="row"><dt>Highest</dt><dd>12° at 04:40</dd></div>
+            <div class="row"><dt>Direction</dt><dd>north-east</dd></div></dl></li>
+          <li class="card planet" data-visible="true"><div class="head"><h3>Jupiter</h3><span class="badge">Evening</span></div><dl>
+            <div class="row"><dt>When</dt><dd>from dusk until dawn</dd></div>
+            <div class="row"><dt>Highest</dt><dd>58° at 01:15</dd></div>
+            <div class="row"><dt>Direction</dt><dd>south-west</dd></div></dl></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</main>
+<footer class="site-footer" data-testid="site-footer">
+  <div class="container">
+    <div class="cols">
+      <section aria-labelledby="f-name">
+        <h2 id="f-name">Астрономско друштво „Руђер Бошковић“</h2>
+        <p>Најстарије астрономско друштво на Балкану.</p>
+      </section>
+      <section aria-labelledby="f-contact">
+        <h2 id="f-contact">Контакт</h2>
+        <address>
+          Горњи град 16, Калемегдан, Београд<br>
+          <a href="tel:+381113032133">011 303-2133</a><br>
+          <a href="mailto:adrb@adrb.org">adrb@adrb.org</a>
+        </address>
+      </section>
+      <section aria-labelledby="f-hours">
+        <h2 id="f-hours">Посматрање</h2>
+        <ul class="hours-summary" data-testid="opening-hours-summary">
+          <li><strong>Опсерваторија:</strong> Петак и субота, од 21:00</li>
+          <li><strong>Планетаријум:</strong> Субота, од 19:00</li>
+        </ul>
+        <ul aria-label="Друштвене мреже">
+          <li><a href="#">Facebook</a></li>
+          <li><a href="#">Instagram</a></li>
+          <li><a href="#">YouTube</a></li>
+        </ul>
+      </section>
+    </div>
+    <p class="since">Од 1934.</p>
+  </div>
+</footer>
+<script>
+/* Макет: прекидачи теме и менија. */
+(function(){
+  var d=document.documentElement;
+  document.querySelector('[data-testid=theme-toggle]').addEventListener('click',function(){
+    var dark=d.dataset.theme==='dark'||(d.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+    var n=dark?'light':'dark';d.dataset.theme=n;localStorage.setItem('adrb-theme',n);
+  });
+  var b=document.querySelector('.menu-toggle'),n=document.getElementById('main-nav');
+  b.addEventListener('click',function(){var o=n.dataset.open==='true';n.dataset.open=String(!o);b.setAttribute('aria-expanded',String(!o))});
+})();
+</script>
+</body>
+</html>

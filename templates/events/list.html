@@ -5,7 +5,7 @@
 {% block og_title %}{% translate "Events" %} — {{ site_settings.society_name }}{% endblock %}
 {% block og_description %}{% translate "Lectures, courses, public observing and meetings of the Astronomical Society “Rudjer Bošković”." %}{% endblock %}
 {% block content %}
-<div class="container" data-testid="page-events">
+<div class="wrap page" data-testid="page-events">
   <div class="page-head">
     <h1>{% translate "Events" %}</h1>
     <p class="lead">{% translate "Lectures, courses, public observing and meetings of the Astronomical Society “Rudjer Bošković”." %}</p>
@@ -24,7 +24,7 @@
     <p><a href="{% url 'events:archive' %}" data-testid="events-archive-link">{% translate "See the archive of past events" %}</a></p>
   </div>
   {% endif %}
-  <section class="card calendar-subscribe" aria-labelledby="cal-title">
+  <section class="card calendar-subscribe" id="calendar" aria-labelledby="cal-title">
     <h2 id="cal-title">{% translate "Events calendar" %}</h2>
     <p>{% translate "Add all our upcoming events to your calendar: new dates appear automatically." %}</p>
     <div class="btn-row">

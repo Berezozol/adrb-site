@@ -118,6 +118,42 @@ class AdminLoginPage:
         self.page.wait_for_url(re.compile(rf"{re.escape(landing)}$"))
 
 
+# The sidebar of the admin is hidden below this width (Unfold's own breakpoint, 2xl).
+ADMIN_SIDEBAR_MIN_WIDTH = 1536
+
+
+class AdminShell:
+    """The admin frame: sidebar menu (visible from ``ADMIN_SIDEBAR_MIN_WIDTH``) and user menu."""
+
+    def __init__(self, page: Page):
+        self.page = page
+        self.sidebar = page.locator("#nav-sidebar-apps")
+        self.logout_button = page.locator("form#logout-form button[type=submit]")
+
+    def menu_link(self, name: str) -> Locator:
+        """A model link of the sidebar by its exact text (``id=link-<app>-<model>``).
+
+        Section titles (*Догађаји*, *Блог*) are links too, to the app index; they are skipped.
+        """
+        return self.sidebar.locator("a[id^='link-']").get_by_text(name, exact=True)
+
+    def open_menu_item(self, name: str) -> None:
+        """Click a sidebar link and wait for the change list it leads to."""
+        self.menu_link(name).click()
+        self.page.wait_for_url(re.compile(r"/admin/\w+/\w+/$"))
+
+    def click_add(self) -> None:
+        """Click the add link of the change list (its text starts with *Додај* / *Add*)."""
+        link = self.page.locator("a[href$='/add/']").filter(has_text=re.compile(r"Додај|Add"))
+        link.first.click()
+        self.page.wait_for_url(re.compile(r"/add/$"))
+
+    def log_out(self, username: str) -> None:
+        """Open the user menu (the user's name at the bottom of the sidebar), press log-out."""
+        self.page.locator("#nav-sidebar").get_by_text(username, exact=True).click()
+        self.logout_button.click()
+
+
 class AdminChangeForm:
     """A model add/change form: fields by ``#id_<field>``, translation tabs by language."""
 

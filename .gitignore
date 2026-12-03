@@ -24,3 +24,15 @@ Thumbs.db
 
 # отдельный проект в той же папке, не часть ADRB
 tasteshift/
+
+# Impeccable: local engine binary and per-machine config
+.claude/skills/impeccable/scripts/bin/
+.impeccable/config.local.json
+
+# local-only volunteer credentials (create_volunteer --password-file)
+.local/
+
+# Generated test reports (scripts/test-report.sh)
+/reports/
+# Raw JPL Horizons responses: rebuilt by scripts/sky_horizons.py; tests use references.json
+tests/fixtures/sky/raw/

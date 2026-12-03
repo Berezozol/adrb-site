@@ -10,7 +10,7 @@
 <meta property="og:image:height" content="{{ post.cover_height }}">
 {% endif %}{% endif %}{% endblock %}
 {% block content %}
-<div class="container" data-testid="page-post">
+<div class="wrap page" data-testid="page-post">
   <nav class="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}">
     <ol>
       <li><a href="{% url 'blog:list' %}">{% translate "Blog" %}</a></li>

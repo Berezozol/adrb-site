@@ -14,7 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Iterable, Sequence
-from datetime import UTC, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -281,3 +281,243 @@ def make_s1(
         issued_at=utc(2026, 11, 26, 0),
     )
     return {"open-meteo": om, "7timer": st}
+
+
+# --- wire payloads of the S1 set (so that refresh_* can be run over it, stage 6 AC-49/50) --------
+
+_CODE_BY_PERCENT = {percent: code for code, percent in CLOUD_PERCENT.items()}
+_CODE_BY_WIND = {bound: code for code, bound in WIND_LOWER_BOUND.items()}
+
+
+def om_payload(points: Iterable[ForecastPoint]) -> dict[str, Any]:
+    """An Open-Meteo response body (the wire format of the fixture) carrying the given points."""
+    batch = sorted(points, key=lambda p: p.time)
+    return {
+        "latitude": 44.83,
+        "longitude": 20.44,
+        "utc_offset_seconds": 0,
+        "hourly_units": {"time": "iso8601", "wind_speed_10m": "m/s"},
+        "hourly": {
+            "time": [p.time.strftime("%Y-%m-%dT%H:%M") for p in batch],
+            "cloud_cover": [p.cloud_cover for p in batch],
+            "cloud_cover_low": [p.cloud_low for p in batch],
+            "cloud_cover_mid": [p.cloud_mid for p in batch],
+            "cloud_cover_high": [p.cloud_high for p in batch],
+            "precipitation": [
+                None if p.precipitation_mm is None else float(p.precipitation_mm) for p in batch
+            ],
+            "wind_speed_10m": [
+                None if p.wind_speed is None else float(p.wind_speed) for p in batch
+            ],
+        },
+    }
+
+
+def st_payload(points: Iterable[ForecastPoint], init: datetime) -> dict[str, Any]:
+    """A 7Timer ASTRO response body carrying the given points (built from raw scale codes)."""
+    series = []
+    for point in sorted(points, key=lambda p: p.time):
+        assert point.cloud_cover is not None and point.wind_speed is not None
+        series.append(
+            {
+                "timepoint": int((point.time - init).total_seconds() // 3600),
+                "cloudcover": _CODE_BY_PERCENT[point.cloud_cover],
+                "seeing": -9999 if point.seeing is None else point.seeing,
+                "transparency": -9999 if point.transparency is None else point.transparency,
+                "wind10m": {"direction": "N", "speed": _CODE_BY_WIND[Decimal(point.wind_speed)]},
+                "prec_type": point.precipitation_type or "none",
+            }
+        )
+    return {"product": "astro", "init": init.strftime("%Y%m%d%H"), "dataseries": series}
+
+
+def s1_open_meteo_payload(cloud_by_day: dict[date, int] | None = None) -> dict[str, Any]:
+    """The S1 Open-Meteo hours as a response; `cloud_by_day` sets the cloud cover of 19-22Z."""
+    points = s1_open_meteo_points()
+    for point in points:
+        if cloud_by_day and point.time.date() in cloud_by_day and 19 <= point.time.hour <= 22:
+            point.cloud_cover = cloud_by_day[point.time.date()]
+    return om_payload(points)
+
+
+def s1_seventimer_payload(code_by_day: dict[date, int] | None = None) -> dict[str, Any]:
+    """The S1 7Timer points as a response; `code_by_day` sets the cloud code of 18Z and 21Z."""
+    points = s1_seventimer_points()
+    for point in points:
+        if code_by_day and point.time.date() in code_by_day and point.time.hour in (18, 21):
+            point.cloud_cover = CLOUD_PERCENT[code_by_day[point.time.date()]]
+    return st_payload(points, utc(2026, 11, 26, 0))
+
+
+# --- stage 6: sky nights (spec 6.3.8) ------------------------------------------------------------
+
+PLANET_BODIES = ("mercury", "venus", "mars", "jupiter", "saturn")  # the order of `PLANETS`
+N1_DATE = date(2026, 12, 4)
+N1_COMPUTED_AT = datetime(2026, 12, 4, 1, 17, tzinfo=UTC)
+# Spec 6.3.8, set N1: synthetic values that check the display, not the astronomy.
+N1_FIELDS: dict[str, Any] = {
+    "latitude": Decimal("44.8233"),
+    "longitude": Decimal("20.4503"),
+    "computed_at": N1_COMPUTED_AT,
+    "sunset": datetime(2026, 12, 4, 15, 58, 10, tzinfo=UTC),
+    "civil_dusk": datetime(2026, 12, 4, 16, 30, 40, tzinfo=UTC),
+    "nautical_dusk": datetime(2026, 12, 4, 17, 6, 20, tzinfo=UTC),
+    "astronomical_dusk": datetime(2026, 12, 4, 17, 22, 40, tzinfo=UTC),
+    "astronomical_dawn": datetime(2026, 12, 5, 4, 58, 0, tzinfo=UTC),
+    "nautical_dawn": datetime(2026, 12, 5, 5, 30, 0, tzinfo=UTC),
+    "civil_dawn": datetime(2026, 12, 5, 6, 6, 0, tzinfo=UTC),
+    "sunrise": datetime(2026, 12, 5, 6, 38, 0, tzinfo=UTC),
+    "moonrise": datetime(2026, 12, 4, 13, 40, 0, tzinfo=UTC),
+    "moonset": datetime(2026, 12, 5, 3, 10, 0, tzinfo=UTC),
+    "moon_transit": datetime(2026, 12, 4, 20, 25, 0, tzinfo=UTC),
+    "moon_up_at_start": False,
+    "moon_phase": "waxing_gibbous",
+    "moon_phase_at": None,
+    "moon_illumination": 78,
+}
+_DATETIME_FIELDS = [
+    k for k, v in N1_FIELDS.items() if isinstance(v, datetime) and k != "computed_at"
+]
+
+
+def _n1_visible(body: str) -> dict[str, Any] | None:
+    """The N1 values of a planet, or None if it is not visible in N1."""
+    d4, d5 = (2026, 12, 4), (2026, 12, 5)
+    return {
+        "venus": {
+            "visible_from": utc(*d4, 16, 30) + timedelta(seconds=40),
+            "visible_until": utc(*d4, 17, 40),
+            "best_time": utc(*d4, 16, 30) + timedelta(seconds=40),
+            "best_altitude": Decimal("18.0"),
+            "best_azimuth": Decimal("225.0"),
+        },
+        "saturn": {
+            "visible_from": utc(*d4, 16, 45),
+            "visible_until": utc(*d4, 21, 50),
+            "best_time": utc(*d4, 17, 55),
+            "best_altitude": Decimal("32.4"),
+            "best_azimuth": Decimal("180.4"),
+        },
+        "jupiter": {
+            "visible_from": utc(*d4, 19, 30),
+            "visible_until": utc(*d5, 6, 6),
+            "best_time": utc(*d5, 2, 10),
+            "best_altitude": Decimal("64.0"),
+            "best_azimuth": Decimal("181.0"),
+        },
+    }.get(body)
+
+
+def _spare_visible(body: str) -> dict[str, Any]:
+    """Visible-planet values for the planets that N1 shows as invisible (variant 'all five')."""
+    index = PLANET_BODIES.index(body)
+    start = utc(2026, 12, 4, 18 + index % 2, 0)
+    return {
+        "visible_from": start,
+        "visible_until": start + timedelta(hours=2),
+        "best_time": start + timedelta(hours=1),
+        "best_altitude": Decimal("20.0") + index,
+        "best_azimuth": Decimal("100.0") + 10 * index,
+    }
+
+
+ALL_PLANETS_VISIBLE: dict[str, dict[str, Any] | None] = {
+    body: (_n1_visible(body) or _spare_visible(body)) for body in PLANET_BODIES
+}
+NO_PLANETS_VISIBLE: dict[str, dict[str, Any] | None] = dict.fromkeys(PLANET_BODIES)
+
+
+def make_night(
+    day: date,
+    *,
+    planets: dict[str, dict[str, Any] | None] | None = None,
+    **overrides: Any,
+):
+    """A `SkyTonight` row with five `SkyPlanet` rows: the set N1 shifted to `day`.
+
+    `overrides` are fields of `SkyTonight` (absolute values, applied after the shift);
+    `planets` maps a body to `None` (not visible) or to a dict of `SkyPlanet` fields (merged over
+    the N1 values of that planet; a planet that is invisible in N1 needs all five visibility
+    fields; datetimes are written for N1 and shifted with the night). Bodies not mentioned keep
+    their N1 state, moved to `day`.
+    """
+    from apps.sky.models import SkyPlanet, SkyTonight
+
+    shift = timedelta(days=(day - N1_DATE).days)
+    fields = dict(N1_FIELDS)
+    for name in _DATETIME_FIELDS:
+        if fields[name] is not None:
+            fields[name] = fields[name] + shift
+    fields.update(overrides)
+    night = SkyTonight.objects.create(date=day, **fields)
+
+    rows = []
+    for order, body in enumerate(PLANET_BODIES, start=1):
+        if planets is not None and body in planets:
+            wanted = planets[body]
+            values = None if wanted is None else {**(_n1_visible(body) or {}), **wanted}
+        else:
+            values = _n1_visible(body)
+        base: dict[str, Any] = dict.fromkeys(
+            ("visible_from", "visible_until", "best_time", "best_altitude", "best_azimuth")
+        )
+        if values is not None:  # planet datetimes are written for N1 and move with the night
+            base.update({k: v + shift if isinstance(v, datetime) else v for k, v in values.items()})
+        rows.append(
+            SkyPlanet(
+                night=night, body=body, sort_order=order, is_visible=values is not None, **base
+            )
+        )
+    SkyPlanet.objects.bulk_create(rows)
+    return night
+
+
+def make_n1_range() -> list:
+    """N1-range (6.3.8): 2025-01-01, 2026-11-01, 2026-12-04 .. 2026-12-11 and 2027-02-02."""
+    days = [date(2025, 1, 1), date(2026, 11, 1)]
+    days += [date(2026, 12, 4) + timedelta(days=n) for n in range(8)]
+    days.append(date(2027, 2, 2))
+    return [make_night(day) for day in days]
+
+
+def make_n2() -> list:
+    """N2 (6.3.8): the nights of Fri 2026-11-27 and Sat 2026-11-28, Moon up in the window."""
+    nights = []
+    for day in (date(2026, 11, 27), date(2026, 11, 28)):
+        nights.append(
+            make_night(
+                day,
+                moonrise=utc(day.year, day.month, day.day, 15),
+                moonset=utc(day.year, day.month, day.day, 4) + timedelta(days=1),
+                moon_up_at_start=False,
+                moon_illumination=80,
+                astronomical_dusk=utc(day.year, day.month, day.day, 17, 22) + timedelta(seconds=40),
+            )
+        )
+    return nights
+
+
+def make_record(night: date = date(2026, 11, 27), **overrides: Any):
+    """A valid `ForecastRecord` of an observing night (window 19-22Z, computed a day before)."""
+    from apps.sky.models import ForecastRecord
+
+    start = utc(night.year, night.month, night.day, 19)
+    fields: dict[str, Any] = {
+        "night": night,
+        "window_start": start,
+        "window_end": start + timedelta(hours=3),
+        "verdict": "go",
+        "reasons": [{"code": "clear", "cloud": 15, "wind": None, "source": None}],
+        "cloud_open_meteo": 15,
+        "cloud_seventimer": 13,
+        "seeing": 4,
+        "transparency": 3,
+        "wind_max": Decimal("3.5"),
+        "precipitation": False,
+        "moon_note": "",
+        "open_meteo_fetched_at": start - timedelta(hours=30),
+        "seventimer_fetched_at": start - timedelta(hours=32),
+        "computed_at": start - timedelta(hours=20),
+    }
+    fields.update(overrides)
+    return ForecastRecord.objects.create(**fields)

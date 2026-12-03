@@ -382,12 +382,12 @@ def test_price_groups_row_has_translated_amount_unit_and_note(summer_day):
     with translation.override("en"):
         (group,) = price_groups(summer_day)
     adults, children = group.rows
-    assert (adults.name, adults.unit, adults.amount_label) == ("Adults", "per person", "100 RSD")
+    assert (adults.name, adults.unit, adults.amount_label) == ("Adults", "per person", "100 RSD")
     assert adults.note == "under 7: 50 RSD"
     assert (children.name, children.amount_label) == ("Children", "free")
     with translation.override("sr"):
         (group,) = price_groups(summer_day)
-    assert group.rows[0].amount_label == "100 дин."
+    assert group.rows[0].amount_label == "100 дин."
 
 
 def test_price_groups_without_records_returns_empty_list(summer_day):

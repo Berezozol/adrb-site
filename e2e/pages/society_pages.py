@@ -5,6 +5,8 @@ from dataclasses import dataclass
 
 from playwright.sync_api import Locator, Page, expect
 
+from pages.events_pages import nav_link, open_mobile_menu
+
 LANGUAGES = ("sr", "sr-latn", "en")
 
 
@@ -42,7 +44,9 @@ class SitePage:
         self.footer = page.get_by_test_id("site-footer")
         self.footer_hours = self.footer.get_by_test_id("opening-hours-summary")
         self.html = page.locator("html")
-        self.menu_toggle = self.header.locator("button[aria-controls='main-nav']")
+        self.nav_desktop = self.header.get_by_test_id("nav-desktop")
+        self.nav_mobile = self.header.get_by_test_id("nav-mobile")
+        self.menu_toggle = self.nav_mobile.locator("summary")
 
     def path(self, lang: str) -> str:
         return f"/{lang}/{self.spec.slug}"
@@ -64,8 +68,10 @@ class SitePage:
         return self.page.locator("body").inner_text()
 
     def open_menu(self) -> None:
-        self.menu_toggle.click()
-        expect(self.menu_toggle).to_have_attribute("aria-expanded", "true")
+        open_mobile_menu(self.page, self.nav_mobile)
+
+    def nav_link(self, testid: str) -> Locator:
+        return nav_link(self.page, self.header, testid)
 
     def scroll_width(self) -> int:
         return self.page.evaluate("document.documentElement.scrollWidth")
@@ -74,7 +80,8 @@ class SitePage:
 class HomeVisitPage(SitePage):
     def __init__(self, page: Page):
         super().__init__(page, "home")
-        self.visit = page.get_by_test_id("home-visit")
+        self.visit = page.get_by_test_id("visit-facts")
+        self.answer = page.get_by_test_id("visit-answer")
 
 
 class PricesPage(SitePage):

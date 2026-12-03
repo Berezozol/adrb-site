@@ -1,0 +1,19 @@
+{% load i18n %}<section class="block sky-block" aria-labelledby="sky-tw-title" data-testid="sky-twilight">
+  <h2 id="sky-tw-title">{% translate "Sun and twilight" %}</h2>
+  <div class="grid cols-2">
+    <div class="card">
+      <h3>{% translate "Evening" context "sky section" %}</h3>
+      <dl class="sky-events">
+        {% for row in night.evening %}{% include "sky/_sky_event_row.html" with testid="sky-event" %}
+        {% endfor %}
+      </dl>
+    </div>
+    <div class="card">
+      <h3>{% translate "Morning" context "sky section" %}</h3>
+      <dl class="sky-events">
+        {% for row in night.morning %}{% include "sky/_sky_event_row.html" with testid="sky-event" %}
+        {% endfor %}
+      </dl>
+    </div>
+  </div>
+</section>

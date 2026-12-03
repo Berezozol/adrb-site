@@ -193,3 +193,31 @@ None downloaded, none referenced in the fixtures. Permission of the society is n
 20. **Author name** under news ("Бранко Миловановић" signs the summer post): show it, or show the Society as the author?
 21. **Images.** May the event posters (list above) be used as covers? Who owns them (the weekend posters may be a designer's work; the eclipse diagram sits on another host)?
 22. **Event kinds.** "Сусрети" are loaded as `other` and "Школа" as `course` (decision of the specification). Does the society want separate kinds?
+
+---
+
+# Demo content (`content/demo/`)
+
+Example data for showing the site before the society supplies its real content: `schedule.json` (2 `Meeting`), `events.json` (6 `Event`), `blog.json` (4 `Tag`, 4 `Post`). Same format as the main fixtures (`loaddata` JSON, translatable fields as a triple, explicit `slug`, `uid` of events is a random UUID4, times in UTC with `Z`, `cover` empty), but with `pk` from 101 in each model, so they do not clash with the main fixtures.
+
+**Everything here is an example, not a fact about the society.** Dates, times, places and programmes are invented to fill the pages; they are marked in the data itself:
+
+- events and posts: "(пример)" / "(example)" at the end of the title; events also start `summary` and `description` with "Пример за демонстрацију сајта: датум и програм нису потврђени." / "Demo example: the date and programme are not confirmed."; posts start `excerpt` and `body` with "Пример текста за демонстрацију сајта." / "Demo text for showing the site.";
+- meetings: "(пример)" in the name and "(пример, није потврђено)" / "(example, not confirmed)" in `recurrence`.
+
+Only the astronomy is real: Moon phases, the Geminids, the solstice, perihelion, the Mars and Jupiter oppositions and planet positions for December 2026 - February 2027 were calculated with Skyfield (`docs/proposals/stage-r2.md`, section 1; Belgrade time) or are common knowledge (the Geminid parent body is the asteroid 3200 Phaethon, radiant near Castor in Gemini). No people, prices, course numbers or images are named. The events are in the future relative to 2026-12-02 (12 Dec 2026 - 30 Jan 2027) and will pass; the demo is for the demo site only.
+
+Load (on a database that already has the main content; it refuses if any `pk` or `slug` is taken):
+
+```
+python manage.py load_content --demo
+```
+
+Remove: in the admin, delete the events, posts and meetings whose title or name contains "(пример)". The four tags (Небо месеца, Метеорски потоци, Марс, Планете) are not marked; they are harmless and can be kept or deleted too.
+
+## Questions to the society (what to confirm to drop the marks)
+
+1. Real dates, times and programme of public observing evenings and lectures for December 2026 - February 2027; may the example kinds (Geminids, Moon, Mars before the opposition) be used as real announcements?
+2. Is there a regular members' meeting and a members' observing evening? On which days, at what time and where? (The `Meeting` table has no real data; the two examples are invented.)
+3. Is an information meeting about the spring course for beginners held, and when?
+4. Who writes the blog, and under whose name (`author_name` is empty in the demo posts)?

@@ -5,8 +5,8 @@
 {% block og_title %}{% translate "Contact" %} — {{ site_settings.society_name }}{% endblock %}
 {% block og_description %}{% translate "Address, phone, e-mail and opening hours of the society." %}{% endblock %}
 {% block content %}
-<div class="container" data-testid="page-contact">
-  <h1>{% translate "Contact" %}</h1>
+<div class="wrap page" data-testid="page-contact">
+  <div class="page-head"><h1>{% translate "Contact" %}</h1></div>
   <section class="block" aria-labelledby="h-details">
     <h2 id="h-details">{{ site_settings.society_name }}</h2>
     <div class="card" data-testid="contact-details">

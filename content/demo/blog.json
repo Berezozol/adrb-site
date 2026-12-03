@@ -1,0 +1,158 @@
+[
+  {
+    "model": "blog.tag",
+    "pk": 101,
+    "fields": {
+      "name": "Небо месеца",
+      "name_sr": "Небо месеца",
+      "name_en": "Sky of the month",
+      "slug": "nebo-meseca"
+    }
+  },
+  {
+    "model": "blog.tag",
+    "pk": 102,
+    "fields": {
+      "name": "Метеорски потоци",
+      "name_sr": "Метеорски потоци",
+      "name_en": "Meteor showers",
+      "slug": "meteorski-potoci"
+    }
+  },
+  {
+    "model": "blog.tag",
+    "pk": 103,
+    "fields": {
+      "name": "Марс",
+      "name_sr": "Марс",
+      "name_en": "Mars",
+      "slug": "mars"
+    }
+  },
+  {
+    "model": "blog.tag",
+    "pk": 104,
+    "fields": {
+      "name": "Планете",
+      "name_sr": "Планете",
+      "name_en": "Planets",
+      "slug": "planete"
+    }
+  },
+  {
+    "model": "blog.post",
+    "pk": 101,
+    "fields": {
+      "title": "Небо у децембру 2026. (пример)",
+      "title_sr": "Небо у децембру 2026. (пример)",
+      "title_en": "The sky in December 2026 (example)",
+      "slug": "primer-nebo-u-decembru-2026",
+      "kind": "blog",
+      "status": "published",
+      "published_at": "2026-12-01T08:00:00Z",
+      "author_name": "",
+      "author_name_sr": "",
+      "author_name_en": "",
+      "excerpt": "Пример текста за демонстрацију сајта. Фазе Месеца, Геминиди, зимски солстициј и планете на децембарском небу.",
+      "excerpt_sr": "Пример текста за демонстрацију сајта. Фазе Месеца, Геминиди, зимски солстициј и планете на децембарском небу.",
+      "excerpt_en": "Demo text for showing the site. Moon phases, the Geminids, the winter solstice and the planets in the December sky.",
+      "body": "<p><strong>Пример текста за демонстрацију сајта.</strong></p><p>Сва времена су по београдском времену.</p><h2>Месец</h2><ul><li>млад Месец: 9. децембра у 01:52;</li><li>прва четврт: 17. децембра;</li><li>пун Месец: 24. децембра;</li><li>последња четврт: 30. децембра.</li></ul><h2>Догађаји</h2><p>Геминиди достижу врхунац у ноћи 13/14. децембра. Зимски солстициј је 21. децембра у 21:50 и то је најкраћи дан у години на северној хемисфери.</p><h2>Планете</h2><ul><li>Сатурн се увече види у сазвежђу Кит; опозиција му је била 4. октобра 2026;</li><li>Венера је јутарња звезда; њена угаона удаљеност од Сунца расте од око 41° почетком месеца до око 47° крајем децембра;</li><li>Марс и Јупитер налазе се у сазвежђу Лав и приближавају се опозицији у фебруару 2027.</li></ul>",
+      "body_sr": "<p><strong>Пример текста за демонстрацију сајта.</strong></p><p>Сва времена су по београдском времену.</p><h2>Месец</h2><ul><li>млад Месец: 9. децембра у 01:52;</li><li>прва четврт: 17. децембра;</li><li>пун Месец: 24. децембра;</li><li>последња четврт: 30. децембра.</li></ul><h2>Догађаји</h2><p>Геминиди достижу врхунац у ноћи 13/14. децембра. Зимски солстициј је 21. децембра у 21:50 и то је најкраћи дан у години на северној хемисфери.</p><h2>Планете</h2><ul><li>Сатурн се увече види у сазвежђу Кит; опозиција му је била 4. октобра 2026;</li><li>Венера је јутарња звезда; њена угаона удаљеност од Сунца расте од око 41° почетком месеца до око 47° крајем децембра;</li><li>Марс и Јупитер налазе се у сазвежђу Лав и приближавају се опозицији у фебруару 2027.</li></ul>",
+      "body_en": "<p><strong>Demo text for showing the site.</strong></p><p>All times are Belgrade time.</p><h2>The Moon</h2><ul><li>new Moon: 9 December at 01:52;</li><li>first quarter: 17 December;</li><li>full Moon: 24 December;</li><li>last quarter: 30 December.</li></ul><h2>Events</h2><p>The Geminids peak on the night of 13/14 December. The winter solstice is on 21 December at 21:50, the shortest day of the year in the Northern Hemisphere.</p><h2>Planets</h2><ul><li>Saturn is visible in the evening in Cetus; its opposition was on 4 October 2026;</li><li>Venus is a morning star; its angular distance from the Sun grows from about 41° at the start of the month to about 47° at the end of December;</li><li>Mars and Jupiter are in Leo and approaching their oppositions in February 2027.</li></ul>",
+      "cover": "",
+      "cover_alt": "",
+      "cover_alt_sr": "",
+      "cover_alt_en": "",
+      "tags": [101, 104],
+      "created_at": "2026-12-02T09:00:00Z",
+      "updated_at": "2026-12-02T09:00:00Z"
+    }
+  },
+  {
+    "model": "blog.post",
+    "pk": 102,
+    "fields": {
+      "title": "Геминиди 2026. (пример)",
+      "title_sr": "Геминиди 2026. (пример)",
+      "title_en": "The Geminids 2026 (example)",
+      "slug": "primer-geminidi-2026",
+      "kind": "blog",
+      "status": "published",
+      "published_at": "2026-11-28T08:00:00Z",
+      "author_name": "",
+      "author_name_sr": "",
+      "author_name_en": "",
+      "excerpt": "Пример текста за демонстрацију сајта. Када и како посматрати Геминиде у ноћи 13/14. децембра, уз танак млад Месец.",
+      "excerpt_sr": "Пример текста за демонстрацију сајта. Када и како посматрати Геминиде у ноћи 13/14. децембра, уз танак млад Месец.",
+      "excerpt_en": "Demo text for showing the site. When and how to watch the Geminids on the night of 13/14 December, with a thin young Moon.",
+      "body": "<p><strong>Пример текста за демонстрацију сајта.</strong></p><p>Геминиди су један од најпознатијих метеорских потока. Њихов родитељ је астероид 3200 Фаетон, а радијант се налази у Близанцима, недалеко од звезде Кастор.</p><p>Ове године врхунац се очекује у ноћи 13/14. децембра. Месец је тада осветљен око 20 % и рано залази, па ће небо бити тамно. Најбоље је посматрати после поноћи, када је радијант високо на небу.</p><ul><li>изаберите место далеко од јаких светиљки;</li><li>обуците се топло и понесите нешто за седење;</li><li>није потребан телескоп: гледајте широко, голим оком.</li></ul><p>Сва времена су по београдском времену.</p>",
+      "body_sr": "<p><strong>Пример текста за демонстрацију сајта.</strong></p><p>Геминиди су један од најпознатијих метеорских потока. Њихов родитељ је астероид 3200 Фаетон, а радијант се налази у Близанцима, недалеко од звезде Кастор.</p><p>Ове године врхунац се очекује у ноћи 13/14. децембра. Месец је тада осветљен око 20 % и рано залази, па ће небо бити тамно. Најбоље је посматрати после поноћи, када је радијант високо на небу.</p><ul><li>изаберите место далеко од јаких светиљки;</li><li>обуците се топло и понесите нешто за седење;</li><li>није потребан телескоп: гледајте широко, голим оком.</li></ul><p>Сва времена су по београдском времену.</p>",
+      "body_en": "<p><strong>Demo text for showing the site.</strong></p><p>The Geminids are one of the best-known meteor showers. Their parent body is the asteroid 3200 Phaethon, and the radiant lies in Gemini, not far from the star Castor.</p><p>This year the peak is expected on the night of 13/14 December. The Moon is then about 20% illuminated and sets early, so the sky will be dark. It is best to watch after midnight, when the radiant is high in the sky.</p><ul><li>choose a place away from bright lights;</li><li>dress warmly and bring something to sit on;</li><li>no telescope is needed: look wide, with the naked eye.</li></ul><p>All times are Belgrade time.</p>",
+      "cover": "",
+      "cover_alt": "",
+      "cover_alt_sr": "",
+      "cover_alt_en": "",
+      "tags": [101, 102],
+      "created_at": "2026-12-02T09:00:00Z",
+      "updated_at": "2026-12-02T09:00:00Z"
+    }
+  },
+  {
+    "model": "blog.post",
+    "pk": 103,
+    "fields": {
+      "title": "Марс се приближава: опозиција 19. фебруара 2027. (пример)",
+      "title_sr": "Марс се приближава: опозиција 19. фебруара 2027. (пример)",
+      "title_en": "Mars is approaching: opposition on 19 February 2027 (example)",
+      "slug": "primer-mars-se-priblizava-opozicija-2027",
+      "kind": "blog",
+      "status": "published",
+      "published_at": "2026-11-24T08:00:00Z",
+      "author_name": "",
+      "author_name_sr": "",
+      "author_name_en": "",
+      "excerpt": "Пример текста за демонстрацију сајта. Марс је у опозицији 19. фебруара 2027, а Земљи је најближи дан касније, на око 101 милион километара.",
+      "excerpt_sr": "Пример текста за демонстрацију сајта. Марс је у опозицији 19. фебруара 2027, а Земљи је најближи дан касније, на око 101 милион километара.",
+      "excerpt_en": "Demo text for showing the site. Mars is at opposition on 19 February 2027 and closest to Earth a day later, at about 101 million kilometres.",
+      "body": "<p><strong>Пример текста за демонстрацију сајта.</strong></p><p>Опозиција је тренутак када је Земља на правој линији између Сунца и Марса: планета је тада на небу насупрот Сунцу, излази при залазу, а залази при изласку Сунца и целу ноћ је на небу. Овога пута опозиција је 19. фебруара 2027, а највећа близина Земљи је 20. фебруара, на око 101 милион километара.</p><p>У децембру и јануару Марс је у сазвежђу Лав. Јупитер је у истом сазвежђу, а његова опозиција је 11. фебруара 2027. Растојање од 101 милион километара је веће него код најповољнијих опозиција, па Марс неће изгледати као највећи могући диск, али ће бити међу најсјајнијим тачкама ноћног неба.</p><p>У међувремену можете погледати одељак „Марс данас“ на нашем сајту: у њему су снимци марсохода са површине планете.</p>",
+      "body_sr": "<p><strong>Пример текста за демонстрацију сајта.</strong></p><p>Опозиција је тренутак када је Земља на правој линији између Сунца и Марса: планета је тада на небу насупрот Сунцу, излази при залазу, а залази при изласку Сунца и целу ноћ је на небу. Овога пута опозиција је 19. фебруара 2027, а највећа близина Земљи је 20. фебруара, на око 101 милион километара.</p><p>У децембру и јануару Марс је у сазвежђу Лав. Јупитер је у истом сазвежђу, а његова опозиција је 11. фебруара 2027. Растојање од 101 милион километара је веће него код најповољнијих опозиција, па Марс неће изгледати као највећи могући диск, али ће бити међу најсјајнијим тачкама ноћног неба.</p><p>У међувремену можете погледати одељак „Марс данас“ на нашем сајту: у њему су снимци марсохода са површине планете.</p>",
+      "body_en": "<p><strong>Demo text for showing the site.</strong></p><p>Opposition is the moment when Earth lies on a straight line between the Sun and Mars: the planet is then opposite the Sun in the sky, rises at sunset, sets at sunrise and is up all night. This time the opposition is on 19 February 2027, and the closest approach to Earth is on 20 February, at about 101 million kilometres.</p><p>In December and January Mars is in Leo. Jupiter is in the same constellation, and its opposition is on 11 February 2027. A distance of 101 million kilometres is greater than at the most favourable oppositions, so Mars will not show the largest possible disc, but it will be among the brightest points in the night sky.</p><p>Meanwhile, you can visit the “Mars today” section of this site, which shows rover images from the surface of the planet.</p>",
+      "cover": "",
+      "cover_alt": "",
+      "cover_alt_sr": "",
+      "cover_alt_en": "",
+      "tags": [103, 104],
+      "created_at": "2026-12-02T09:00:00Z",
+      "updated_at": "2026-12-02T09:00:00Z"
+    }
+  },
+  {
+    "model": "blog.post",
+    "pk": 104,
+    "fields": {
+      "title": "Краткодневица и перихел (пример)",
+      "title_sr": "Краткодневица и перихел (пример)",
+      "title_en": "The shortest day and perihelion (example)",
+      "slug": "primer-kratkodnevica-i-perihel",
+      "kind": "blog",
+      "status": "published",
+      "published_at": "2026-11-20T08:00:00Z",
+      "author_name": "",
+      "author_name_sr": "",
+      "author_name_en": "",
+      "excerpt": "Пример текста за демонстрацију сајта. Зашто је Земља најближа Сунцу усред зиме и колико траје дан у Београду 21. децембра.",
+      "excerpt_sr": "Пример текста за демонстрацију сајта. Зашто је Земља најближа Сунцу усред зиме и колико траје дан у Београду 21. децембра.",
+      "excerpt_en": "Demo text for showing the site. Why Earth is closest to the Sun in midwinter, and how long the day lasts in Belgrade on 21 December.",
+      "body": "<p><strong>Пример текста за демонстрацију сајта.</strong></p><p>Зимски солстициј је 21. децембра 2026. у 21:50. Тог дана Сунце у Београду излази у 07:13, а залази у 16:00, па дан траје око 8 сати и 47 минута. Сва времена су по београдском времену.</p><p>Мање од две недеље касније, 3. јануара 2027. око 03:33, Земља пролази кроз перихел, тачку своје путање најближу Сунцу, на око 147,1 милион километара. Зато зима на северној хемисфери не настаје због удаљености од Сунца: она долази од нагиба Земљине осе. Ближи смо Сунцу управо када је код нас најхладније.</p><p>У ноћи 3/4. јануара достижу врхунац Квадрантиди. Месец је тада осветљен око 13 %, па су услови за посматрање добри.</p>",
+      "body_sr": "<p><strong>Пример текста за демонстрацију сајта.</strong></p><p>Зимски солстициј је 21. децембра 2026. у 21:50. Тог дана Сунце у Београду излази у 07:13, а залази у 16:00, па дан траје око 8 сати и 47 минута. Сва времена су по београдском времену.</p><p>Мање од две недеље касније, 3. јануара 2027. око 03:33, Земља пролази кроз перихел, тачку своје путање најближу Сунцу, на око 147,1 милион километара. Зато зима на северној хемисфери не настаје због удаљености од Сунца: она долази од нагиба Земљине осе. Ближи смо Сунцу управо када је код нас најхладније.</p><p>У ноћи 3/4. јануара достижу врхунац Квадрантиди. Месец је тада осветљен око 13 %, па су услови за посматрање добри.</p>",
+      "body_en": "<p><strong>Demo text for showing the site.</strong></p><p>The winter solstice is on 21 December 2026 at 21:50. That day the Sun in Belgrade rises at 07:13 and sets at 16:00, so the day lasts about 8 hours and 47 minutes. All times are Belgrade time.</p><p>Less than two weeks later, on 3 January 2027 at about 03:33, Earth passes perihelion, the point of its orbit closest to the Sun, at about 147.1 million kilometres. So winter in the Northern Hemisphere is not caused by distance from the Sun: it comes from the tilt of Earth's axis. We are closest to the Sun just when it is coldest here.</p><p>On the night of 3/4 January the Quadrantids peak. The Moon is then about 13% illuminated, so observing conditions are good.</p>",
+      "cover": "",
+      "cover_alt": "",
+      "cover_alt_sr": "",
+      "cover_alt_en": "",
+      "tags": [101],
+      "created_at": "2026-12-02T09:00:00Z",
+      "updated_at": "2026-12-02T09:00:00Z"
+    }
+  }
+]

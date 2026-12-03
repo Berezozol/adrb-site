@@ -5,10 +5,12 @@
 {% block og_title %}{% translate "Telescopes" %} — {{ site_settings.society_name }}{% endblock %}
 {% block og_description %}{% translate "Telescopes of the society: in the observatory and portable, with their specifications." %}{% endblock %}
 {% block content %}
-<div class="container" data-testid="page-telescopes">
-  <h1>{% translate "Telescopes" %}</h1>
+<div class="wrap page" data-testid="page-telescopes">
+  <div class="page-head">
+    <h1>{% translate "Telescopes" %}</h1>
+    {% if telescopes %}<p class="lead">{% translate "Instruments of the society, in the observatory and portable. The mark “Used at public observing” means that visitors look through that telescope too." %}</p>{% endif %}
+  </div>
   {% if telescopes %}
-  <p class="lead">{% translate "Instruments of the society, in the observatory and portable. The mark “Used at public observing” means that visitors look through that telescope too." %}</p>
   <section class="block" aria-labelledby="h-list">
     <h2 id="h-list">{% translate "Our instruments" %}</h2>
     <ul class="telescope-list">

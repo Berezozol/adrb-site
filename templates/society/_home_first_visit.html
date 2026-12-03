@@ -1,0 +1,14 @@
+{% load i18n %}{% if observatory %}<section class="block home-first-visit" aria-labelledby="fv1-title" data-testid="home-first-visit">
+  <h2 id="fv1-title">{% translate "First time with us?" %}</h2>
+  <div class="two">
+    <ol class="steps">
+      <li class="step" data-testid="first-visit-step"><b>{% translate "Check the evening" %}</b><a href="{{ forecast_url }}">{% translate "See the forecast" %}</a>{% if observatory.note %}. {{ observatory.note }}{% endif %}</li>
+      <li class="step" data-testid="first-visit-step"><b>{% if address %}{% blocktranslate %}Come to {{ address }}{% endblocktranslate %}{% else %}{% translate "Come to the observatory" %}{% endif %}</b>{{ observatory.days_label }}, {{ observatory.time_label }}</li>
+      {% if planetarium %}<li class="step" data-testid="first-visit-step"><b>{% translate "Planetarium" %}</b>{{ planetarium.days_label }}, {{ planetarium.time_label }}{% if planetarium.note %}. {{ planetarium.note }}{% endif %}{% if planetarium_price_note %}{% if planetarium.note %}{% if planetarium.note|last != "." %}.{% endif %}{% else %}.{% endif %} {{ planetarium_price_note }}{% endif %}</li>{% endif %}
+    </ol>
+    <figure class="slot" data-testid="first-visit-photo-slot">
+      <svg class="art" viewBox="0 0 300 150" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 138h272"/><path d="M40 138V92h40v46M80 138V70h30v68"/><path d="M130 138v-30a45 45 0 0 1 90 0v30"/><path d="M175 63v30"/><circle cx="262" cy="34" r="7"/></svg>
+      <figcaption>{% translate "Photo — with the society's permission" %}</figcaption>
+    </figure>
+  </div>
+</section>{% endif %}

@@ -310,6 +310,25 @@ main>.container{padding-top:var(--s5)}
 .forecast-disclaimer{margin:0;font-size:.9rem;color:var(--muted);max-width:42em}
 .forecast-more{margin:var(--s3) 0 0}
 .forecast-more a{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:600}
+
+/* ===== Stage 6 additions (sky) ===== */
+/* menu with 11 items: same padding steps as stages 4-5 (s2 from 960 px, s3 from 1100 px); one row at 960 px, measured -- see README */
+/* moon-glyph: decorative inline SVG (sprite of 8 symbols); lit side = accent, dark side = surface-2, rim = text.
+   aria-hidden: the phase is always written as text next to it. No new colour tokens. */
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.moon-glyph{display:block;flex:none;width:56px;height:56px}
+.moon-glyph--sm{width:32px;height:32px}
+.moon-disc{fill:var(--surface-2)}
+.moon-lit{fill:var(--accent)}
+.moon-rim{fill:none;stroke:var(--text);stroke-width:1.5}
+.badge-now{border-color:var(--accent);border-width:2px;color:var(--accent)}
+
+/* forecast-day: Moon note and full-darkness line. A filled panel (surface-2), no bullet, no verdict colour:
+   it is context, not a reason for the verdict. */
+.forecast-sky{margin-top:var(--s3);padding:var(--s3);background:var(--surface-2);border-radius:var(--r-sm);display:grid;gap:var(--s2);font-size:.95rem}
+.forecast-sky p{margin:0}
+.forecast-darkness{font-weight:600}
+.forecast-darkness time{font-variant-numeric:tabular-nums}
 </style>
 <script>
 /* Макет: тема из localStorage до первой отрисовки. В шаблоне — в base.html. */
@@ -318,7 +337,7 @@ main>.container{padding-top:var(--s5)}
 </head>
 <body>
 <a class="skip" href="#main">Пређи на садржај</a>
-<div class="mock-banner" role="note">Макет: подаци су зашивени, није повезано са сајтом. Имена, датуми, цене и текстови су пример (нису сверени са друштвом). Вердикти, облачност, ветар и време ажурирања су условни пример (петак 27. и субота 28. новембар 2026).</div>
+<div class="mock-banner" role="note">Макет: подаци су зашивени, није повезано са сајтом. Имена, датуми, цене и текстови су пример (нису сверени са друштвом). Вердикти, облачност, ветар и време ажурирања су условни пример (петак 27. и субота 28. новембар 2026). Месец и време потпуног мрака су условни пример (осветљеност 80%).</div>
 <header class="site-header" data-testid="site-header">
   <div class="bar">
     <a class="brand" href="home.html" aria-label="АДРБ — почетна страна">АДРБ <small>Астрономско друштво „Руђер Бошковић“</small></a>
@@ -335,6 +354,8 @@ main>.container{padding-top:var(--s5)}
       <ul>
         <li><a href="home.html" data-testid="nav-home">Почетна</a></li>
         <li><a href="forecast.html" data-testid="nav-forecast" aria-current="page">Прогноза</a></li>
+        <li><a href="sky.html" data-testid="nav-sky">Небо</a></li>
+        <li><a href="mars.html" data-testid="nav-mars">Марс</a></li>
         <li><a href="events.html" data-testid="nav-events">Догађаји</a></li>
         <li><a href="blog.html" data-testid="nav-blog">Блог</a></li>
         <li><a href="schedule.html" data-testid="nav-schedule">Распоред</a></li>
@@ -365,6 +386,10 @@ main>.container{padding-top:var(--s5)}
           <ul class="verdict-reasons" data-testid="verdict-reasons">
             <li data-testid="verdict-reason" data-reason="clear">Ведро: облачност 15%, без падавина, слаб ветар.</li>
           </ul>
+          <div class="forecast-sky">
+            <p class="forecast-darkness" data-testid="forecast-darkness">Потпуни мрак од <time datetime="2026-11-27T18:23:00+01:00">18:23</time>.</p>
+            <p class="verdict-moon" data-testid="verdict-moon" data-moon="moon_bright">Месец је на небу у време посматрања (осветљен 80%): леп циљ за телескоп, али се слабији објекти теже виде.</p>
+          </div>
           <div class="forecast-tables">
             <div class="table-wrap" role="region" tabindex="0" aria-labelledby="cap-om-fri">
               <table class="forecast-table" data-testid="forecast-hours-open-meteo">
@@ -632,6 +657,68 @@ main>.container{padding-top:var(--s5)}
           </ul>
         </li>
       </ul>
+      <p class="mock-label">Месец и потпуни мрак у дану (<code>verdict-moon</code>, <code>forecast-darkness</code>): светла плоча без тачке и без боје вердикта, да не личи на разлог; вердикт и разлози се не мењају. Три шифре: <code>moon_bright</code> (изнад, петак), <code>moon_up</code>, <code>moon_absent</code>; код <code>no_data</code> такође; код <code>no_go</code> и <code>no_session</code> нема пометке</p>
+      <ul class="forecast-days">
+        <li class="card forecast-day" data-testid="forecast-day" data-date="2026-12-04" data-verdict="go">
+          <div class="day-head">
+            <h3 class="forecast-day-name" data-testid="forecast-day-name">Петак, 4. децембар 2026</h3>
+            <span class="verdict-badge verdict-ok" data-testid="verdict-badge"><span aria-hidden="true">✓</span> Посматрамо</span>
+          </div>
+          <p class="forecast-window" data-testid="forecast-window">Прогноза за 20:00–23:00</p>
+          <ul class="verdict-reasons" data-testid="verdict-reasons">
+            <li data-testid="verdict-reason" data-reason="clear">Ведро: облачност 12%, без падавина, слаб ветар.</li>
+          </ul>
+          <div class="forecast-sky">
+            <p class="forecast-darkness" data-testid="forecast-darkness">Потпуни мрак од <time datetime="2026-12-04T18:23:00+01:00">18:23</time>.</p>
+            <p class="verdict-moon" data-testid="verdict-moon" data-moon="moon_up">Месец је на небу у време посматрања (осветљен 49%).</p>
+          </div>
+        </li>
+        <li class="card forecast-day" data-testid="forecast-day" data-date="2026-12-05" data-verdict="maybe">
+          <div class="day-head">
+            <h3 class="forecast-day-name" data-testid="forecast-day-name">Субота, 5. децембар 2026</h3>
+            <span class="verdict-badge verdict-maybe" data-testid="verdict-badge"><span aria-hidden="true">?</span> Под знаком питања</span>
+          </div>
+          <p class="forecast-window" data-testid="forecast-window">Прогноза за 20:00–23:00</p>
+          <ul class="verdict-reasons" data-testid="verdict-reasons">
+            <li data-testid="verdict-reason" data-reason="partly_cloudy">Делимично облачно: 40% неба (Open-Meteo).</li>
+            <li data-testid="verdict-reason" data-reason="wind">Ветровито: око 9 m/s.</li>
+            <li data-testid="verdict-reason" data-reason="seeing_poor">Немирна атмосфера (лош seeing): планете ће треперети.</li>
+            <li data-testid="verdict-reason" data-reason="transparency_poor">Измаглица (слаба прозрачност неба).</li>
+          </ul>
+          <div class="forecast-sky">
+            <p class="forecast-darkness" data-testid="forecast-darkness">Потпуни мрак од <time datetime="2026-12-05T18:22:00+01:00">18:22</time>.</p>
+            <p class="verdict-moon" data-testid="verdict-moon" data-moon="moon_bright">Месец је на небу у време посматрања (осветљен 85%): леп циљ за телескоп, али се слабији објекти теже виде.</p>
+          </div>
+        </li>
+        <li class="card forecast-day" data-testid="forecast-day" data-date="2026-12-11" data-verdict="no_data">
+          <div class="day-head">
+            <h3 class="forecast-day-name" data-testid="forecast-day-name">Петак, 11. децембар 2026</h3>
+            <span class="verdict-badge verdict-neutral" data-testid="verdict-badge"><span aria-hidden="true">…</span> Још нема прогнозе</span>
+          </div>
+          <p class="forecast-window" data-testid="forecast-window">Прогноза за 20:00–23:00</p>
+          <ul class="verdict-reasons" data-testid="verdict-reasons">
+            <li data-testid="verdict-reason" data-reason="not_yet">Прогноза за ово вече још није доступна — појављује се око три дана унапред.</li>
+          </ul>
+          <div class="forecast-sky">
+            <p class="forecast-darkness" data-testid="forecast-darkness">Потпуни мрак од <time datetime="2026-12-11T18:21:00+01:00">18:21</time>.</p>
+            <p class="verdict-moon" data-testid="verdict-moon" data-moon="moon_absent">Месец није на небу у време посматрања.</p>
+          </div>
+        </li>
+        <li class="card forecast-day" data-testid="forecast-day" data-date="2026-12-18" data-verdict="go">
+          <div class="day-head">
+            <h3 class="forecast-day-name" data-testid="forecast-day-name">Петак, 18. децембар 2026</h3>
+            <span class="verdict-badge verdict-ok" data-testid="verdict-badge"><span aria-hidden="true">✓</span> Посматрамо</span>
+          </div>
+          <p class="forecast-window" data-testid="forecast-window">Прогноза за 20:00–23:00</p>
+          <ul class="verdict-reasons" data-testid="verdict-reasons">
+            <li data-testid="verdict-reason" data-reason="clear">Ведро: облачност 8%, без падавина, слаб ветар.</li>
+          </ul>
+          <div class="forecast-sky">
+            <p class="forecast-darkness" data-testid="forecast-darkness">Потпуни мрак од <time datetime="2026-12-18T18:22:00+01:00">18:22</time>.</p>
+          </div>
+        </li>
+      </ul>
+      <p class="mock-label">Последњи пример: ред <code>SkyTonight</code> постоји, а Месец под прагом пресека није пријављен (само <code>forecast-darkness</code>). Без реда <code>SkyTonight</code> нема ни једног ни другог (као код пет стања изнад)</p>
       <p class="mock-label">Један извор (7Timer нема података): вердикт не изнад «Под знаком питања», разлог <code>single_source</code>; <code>source-updated</code> 7Timer — <code>data-state="missing"</code></p>
       <ul class="forecast-days">
         <li class="card forecast-day" data-testid="forecast-day" data-date="2026-11-27" data-verdict="maybe">

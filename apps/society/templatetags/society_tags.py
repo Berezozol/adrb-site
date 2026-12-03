@@ -12,6 +12,7 @@ from django.utils import timezone
 from apps.core.models import SiteSettings
 
 from .. import services
+from ..models import Telescope
 
 register = template.Library()
 
@@ -40,12 +41,47 @@ def opening_hours_full(context: Context) -> dict[str, Any]:
 
 
 @register.inclusion_tag("society/_price_list.html", takes_context=True)
-def price_list(context: Context, categories: str = "") -> dict[str, Any]:
-    """Prices valid today; ``"observatory,planetarium"`` limits the categories (summary mode)."""
-    wanted = [part.strip() for part in categories.split(",") if part.strip()]
+def price_list(context: Context) -> dict[str, Any]:
+    """Prices valid today, all categories."""
     return {
-        "price_groups": services.price_groups(timezone.localdate(), wanted or None),
-        "is_summary": bool(wanted),
+        "price_groups": services.price_groups(timezone.localdate()),
+        "is_summary": False,
         "prices_url": reverse("society:prices"),
         "site_settings": _site_settings(context),
+    }
+
+
+@register.inclusion_tag("society/_home_first_visit.html", takes_context=True)
+def first_visit_block(context: Context) -> dict[str, Any]:
+    """ "First visit" steps of the home page."""
+    visit = services.first_visit(timezone.localdate())
+    return {
+        "address": _site_settings(context).address,
+        "observatory": visit.observatory,
+        "planetarium": visit.planetarium,
+        "planetarium_price_note": visit.planetarium_price_note,
+        "forecast_url": reverse("sky:forecast"),
+    }
+
+
+@register.inclusion_tag("society/_home_membership.html", takes_context=True)
+def membership_block(context: Context) -> dict[str, Any]:
+    """ "Become a member" block of the home page."""
+    offer = services.membership_offer(timezone.localdate())
+    site_settings = _site_settings(context)
+    return {
+        "membership": offer.membership,
+        "phone": site_settings.phone,
+        "phone_href": site_settings.phone_href,
+        "email": site_settings.email,
+        "prices_url": reverse("society:prices"),
+    }
+
+
+@register.inclusion_tag("society/_home_telescopes.html")
+def home_telescopes_block() -> dict[str, Any]:
+    """Telescope names of the home page, in the order of the telescopes page."""
+    return {
+        "telescopes": list(Telescope.objects.all()),
+        "telescopes_url": reverse("society:telescopes"),
     }

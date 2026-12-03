@@ -1,0 +1,15 @@
+{% load i18n %}{% if answer %}<div class="answer" data-testid="visit-answer">
+  {% with opening=answer.opening forecast=answer.forecast %}
+  {% if opening %}
+  <p class="today" data-testid="visit-today"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg><span>{% if opening.is_today %}{% blocktranslate with time=opening.time_label %}Tonight: from {{ time }}{% endblocktranslate %}{% else %}{% blocktranslate with day=opening.weekday_label date=opening.date_label time=opening.time_label %}No observing today. Next: {{ day }}, {{ date }}, from {{ time }}{% endblocktranslate %}{% endif %}</span></p>
+  <p class="next-line" data-testid="visit-verdict">{% if forecast and forecast.state != "no_data" %}{% include "components/verdict_badge.html" with day=forecast %} <span class="when-sub">{% if opening.is_today %}{% translate "for tonight" %}{% else %}{% blocktranslate with day=opening.weekday_for_label %}for {{ day }}{% endblocktranslate %}{% endif %}</span>{% else %}<span class="when-sub">{% blocktranslate with day=opening.weekday_for_label %}The forecast for {{ day }} has not arrived yet — it appears about three days ahead{% endblocktranslate %}</span>{% endif %}</p>
+  {% endif %}
+  {% endwith %}
+  {% if answer.facts %}<dl class="facts" data-testid="visit-facts">
+    {% for fact in answer.facts %}<div data-venue="{{ fact.venue }}"><dt>{{ fact.venue_label }}</dt><dd>{{ fact.days_label }}, {{ fact.time_label }}{% if fact.price_label %} · {{ fact.price_label }}{% endif %}</dd></div>
+    {% endfor %}
+  </dl>{% endif %}
+  <p class="sub">{% if phone %}{% blocktranslate trimmed with href=phone_href %}Check the time and prices by phone before you come: <a href="{{ href }}">{{ phone }}</a>{% endblocktranslate %}{% else %}<a href="{{ contact_url }}">{% translate "Check the time and prices by phone before you come" %}</a>{% endif %}</p>
+  <a class="btn" href="{{ contact_url }}">{% translate "How to get there" %}</a>
+</div>
+{% if answer.nearest %}<a class="nearest" href="{{ answer.nearest.get_absolute_url }}" data-testid="visit-nearest"><span>{% if answer.nearest_ongoing %}{% blocktranslate with title=answer.nearest.title date=answer.nearest.ends_at|date:_("j F") %}Nearest: {{ title }} — ongoing, until {{ date }}{% endblocktranslate %}{% else %}{% blocktranslate with title=answer.nearest.title date=answer.nearest.starts_at|date:_("j F") %}Nearest: {{ title }} — {{ date }}{% endblocktranslate %}{% endif %}</span><svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>{% endif %}{% endif %}

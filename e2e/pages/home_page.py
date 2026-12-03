@@ -9,6 +9,8 @@ class HomePage:
     def __init__(self, page: Page):
         self.page = page
         self.hero = page.get_by_test_id("home-hero")
+        self.heading = page.get_by_role("heading", level=1)
+        self.footer = page.get_by_test_id("site-footer")
         self.theme_toggle = page.get_by_test_id("theme-toggle")
         self.html = page.locator("html")
 

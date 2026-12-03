@@ -1,0 +1,16 @@
+{% load i18n %}<div class="card sky-controls">
+  <form class="sky-date-form" method="get" action="{% url 'sky:tonight' %}" data-testid="sky-date-form">
+    <div class="field">
+      <label for="sky-datum">{% translate "Date" %}</label>
+      <input id="sky-datum" name="datum" type="date" value="{{ sky.date|date:'Y-m-d' }}" min="{{ sky.date_min|date:'Y-m-d' }}" max="{{ sky.date_max|date:'Y-m-d' }}" required data-testid="sky-date-input">
+    </div>
+    <button type="submit" class="btn" data-testid="sky-date-submit">{% translate "Show" %}</button>
+  </form>
+  <nav aria-label="{% translate 'Nights' %}">
+    <ul class="sky-nav">
+      {% if sky.prev_date %}<li class="prev"><a href="?datum={{ sky.prev_date|date:'Y-m-d' }}" rel="prev" data-testid="sky-prev"><span aria-hidden="true">&larr;</span>&nbsp;{% translate "Previous night" %}</a></li>{% endif %}
+      {% if sky.next_date %}<li class="next"><a href="?datum={{ sky.next_date|date:'Y-m-d' }}" rel="next" data-testid="sky-next">{% translate "Next night" %}&nbsp;<span aria-hidden="true">&rarr;</span></a></li>{% endif %}
+      {% if not sky.is_tonight %}<li class="today"><a href="{% url 'sky:tonight' %}" data-testid="sky-tonight-link">{% translate "Tonight" %}</a></li>{% endif %}
+    </ul>
+  </nav>
+</div>

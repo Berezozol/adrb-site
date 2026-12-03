@@ -36,7 +36,8 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends gettext \
     && rm -rf /var/lib/apt/lists/*
 
-# Skyfield ephemeris (de440s.bsp) is downloaded in stage 6, not here.
+# Skyfield ephemeris: an excerpt of JPL DE440s ships in apps/sky/data (ADR 0011);
+# nothing is downloaded at build time or at runtime.
 
 # ---------- dev ----------
 FROM base AS dev

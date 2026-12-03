@@ -5,8 +5,8 @@
 {% block og_title %}{% translate "Prices" %} — {{ site_settings.society_name }}{% endblock %}
 {% block og_description %}{% translate "Admission prices for the observatory and planetarium, group visits and membership." %}{% endblock %}
 {% block content %}
-<div class="container" data-testid="page-prices">
-  <h1>{% translate "Prices" %}</h1>
+<div class="wrap page" data-testid="page-prices">
+  <div class="page-head"><h1>{% translate "Prices" %}</h1></div>
   {% price_list %}
 </div>
 {% endblock %}

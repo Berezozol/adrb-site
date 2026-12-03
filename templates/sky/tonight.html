@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% if sky.is_tonight %}{% translate "Sky over Belgrade tonight" %}{% else %}{% blocktranslate with date=sky.date_label %}Sky over Belgrade: {{ date }}{% endblocktranslate %}{% endif %} — {{ site_settings.society_name }}{% endblock %}
+{% block description %}{{ meta_description }}{% endblock %}
+{% block og_title %}{% if sky.is_tonight %}{% translate "Sky over Belgrade tonight" %}{% else %}{% blocktranslate with date=sky.date_label %}Sky over Belgrade: {{ date }}{% endblocktranslate %}{% endif %} — {{ site_settings.society_name }}{% endblock %}
+{% block og_description %}{{ meta_description }}{% endblock %}
+{% block content %}
+<div class="wrap page" data-testid="page-sky">
+  <div class="page-head">
+    <h1>{% if sky.is_tonight %}{% translate "Sky over Belgrade tonight" %}{% else %}{% translate "Sky over Belgrade" %}{% endif %}</h1>
+    <p class="sky-date"><time datetime="{{ sky.date|date:'Y-m-d' }}" data-testid="sky-date-label">{{ sky.date_label }}</time>{% if sky.is_tonight %} <span class="badge badge-now" data-testid="sky-tonight-badge">{% translate "Tonight" %}</span>{% elif sky.is_past %} <span class="badge" data-testid="sky-past">{% translate "Past night" %}</span>{% endif %}</p>
+    {% if sky.is_past %}<p class="note sky-past-note" data-testid="sky-past-note">{% translate "This is a calculation for a past night; it does not show whether the sky was actually clear." %}</p>{% endif %}
+  </div>
+  {% if sky.date_invalid %}<p class="sky-notice" data-testid="sky-date-invalid">{% blocktranslate with min=sky.date_min_label max=sky.date_max_label %}The selected date is not available, so tonight's sky is shown. You can choose a date from {{ min }} to {{ max }}.{% endblocktranslate %}</p>{% endif %}
+  {% include "sky/_sky_date_form.html" %}
+  {% if sky.night %}
+  {% include "sky/_moon_sprite.html" %}
+  {% include "sky/_sky_twilight.html" with night=sky.night %}
+  {% include "sky/_sky_moon.html" with night=sky.night %}
+  {% include "sky/_sky_planets.html" with night=sky.night %}
+  <div class="sky-about">
+    <p class="note" data-testid="sky-note">{% translate "Times are local (Belgrade) for the observatory at Kalemegdan, for a flat horizon. A planet counts as visible when it is at least 10° above the horizon after the end of civil twilight." %}</p>
+    <p class="note sky-source">{% translate "Calculated with" %} <a href="https://rhodesmill.org/skyfield/" rel="noopener noreferrer" data-testid="sky-source-link">Skyfield</a> {% translate "using the JPL DE440s ephemeris." %}</p>
+  </div>
+  {% else %}
+  <div class="empty-state" data-testid="sky-empty">
+    <p>{% translate "Sky data for this date is not available right now." %}</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

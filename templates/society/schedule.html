@@ -5,9 +5,11 @@
 {% block og_title %}{% translate "Schedule" %} — {{ site_settings.society_name }}{% endblock %}
 {% block og_description %}{% translate "When you can visit the observatory and planetarium, and when the society meets." %}{% endblock %}
 {% block content %}
-<div class="container" data-testid="page-schedule">
-  <h1>{% translate "Schedule" %}</h1>
-  <p class="lead">{% translate "When you can visit the observatory and planetarium. Observing depends on the weather." %}</p>
+<div class="wrap page" data-testid="page-schedule">
+  <div class="page-head">
+    <h1>{% translate "Schedule" %}</h1>
+    <p class="lead">{% translate "When you can visit the observatory and planetarium. Observing depends on the weather." %}</p>
+  </div>
   <section class="block" aria-labelledby="h-hours">
     <h2 id="h-hours">{% translate "Opening hours" %}</h2>
     {% opening_hours_full %}

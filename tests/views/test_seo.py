@@ -72,6 +72,7 @@ PAGES = [
     ("about", "/{lang}/o-drustvu/", "About the society", "website"),
     ("contact", "/{lang}/kontakt/", "Contact", "website"),
     ("forecast", "/{lang}/prognoza/", "Observing forecast", "website"),
+    ("sky", "/{lang}/nebo/", "Sky over Belgrade tonight", "website"),
     ("mars", "/{lang}/mars/", "Mars today", "website"),
     ("events", "/{lang}/dogadjaji/", "Events", "website"),
     ("archive", "/{lang}/dogadjaji/arhiva/", "Past events", "website"),
@@ -493,6 +494,7 @@ def expected_paths() -> list[str]:
         "",
         *[f"{s}/" for s in SOCIETY_SLUGS],
         "prognoza/",
+        "nebo/",
         "mars/",
         "dogadjaji/",
         "dogadjaji/arhiva/",
@@ -779,3 +781,51 @@ def test_event_jsonld_with_unsafe_registration_url_has_no_javascript_url(client)
     offers = data.get("offers") or {}
     offers = offers[0] if isinstance(offers, list) else offers
     assert offers.get("url", "").startswith("http")
+
+
+# --- Stage 6: the sky page (AC-31) ------------------------------------------------------------
+
+SKY_DESCRIPTION_EN = (
+    "What can be seen tonight from the observatory in Belgrade: the Moon and its phase, the "
+    "planets with their height and direction, and twilight times."
+)
+
+
+def test_sky_page_description_in_english_is_the_text_of_the_specification(client):
+    descriptions = meta_content(page(client, "/en/nebo/"), "description")
+    assert descriptions == [SKY_DESCRIPTION_EN]
+
+
+@pytest.mark.parametrize("lang", ["sr", "sr-latn"])
+def test_sky_page_description_in_serbian_is_translated_and_not_empty(client, lang):
+    (text,) = meta_content(page(client, f"/{lang}/nebo/"), "description")
+    assert text and text != SKY_DESCRIPTION_EN
+    assert bool(CYRILLIC.search(text)) is (lang == "sr")
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_sky_page_canonical_ignores_the_date_parameter(client, lang):
+    root = page(client, f"/{lang}/nebo/?datum=2026-12-10")
+    (canonical,) = [n.get("href") for n in link_tags(root, "canonical")]
+    assert canonical == f"{ORIGIN}/{lang}/nebo/"
+
+
+def test_sky_page_alternates_do_not_carry_the_date_parameter(client):
+    root = page(client, "/sr/nebo/?datum=2026-12-10")
+    hrefs = [n.get("href") for n in link_tags(root, "alternate") if n.get("hreflang")]
+    assert hrefs
+    assert not any("datum" in h for h in hrefs)
+
+
+def test_sitemap_lists_the_sky_page_in_three_languages_with_alternates(client):
+    entries = read_sitemap(client)
+    for lang in LANGS:
+        loc = f"{ORIGIN}/{lang}/nebo/"
+        assert loc in entries
+        assert entries[loc]["alts"] == {
+            "sr": f"{ORIGIN}/sr/nebo/",
+            "sr-latn": f"{ORIGIN}/sr-latn/nebo/",
+            "en": f"{ORIGIN}/en/nebo/",
+            "x-default": f"{ORIGIN}/sr/nebo/",
+        }
+    assert not any("datum" in loc for loc in entries)

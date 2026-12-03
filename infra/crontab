@@ -4,4 +4,5 @@
 7 * * * *     python /app/manage.py refresh_openmeteo
 23 */3 * * *  python /app/manage.py refresh_7timer
 41 */3 * * *  python /app/manage.py refresh_mars
-# Later stages add: refresh_sky (stage 6).
+# Sky over Belgrade: local Skyfield calculation, no network (ADR 0011).
+17 1 * * *    python /app/manage.py refresh_sky

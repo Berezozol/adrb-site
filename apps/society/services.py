@@ -7,27 +7,53 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
+
+from django.utils.translation import pgettext_lazy
+
+from apps.core.dates import format_day_month
 
 from .formatting import format_rsd, format_time_range, format_weekdays
 from .models import OpeningHours, PriceItem
+from .weekdays import Weekday
 
 __all__ = [
+    "FirstVisit",
     "HoursRow",
+    "MembershipOffer",
+    "NextOpening",
     "PriceGroup",
     "PriceRow",
     "VenueHours",
+    "VisitFact",
+    "first_visit",
     "format_rsd",
     "format_time_range",
     "format_weekdays",
     "hours_by_venue",
     "hours_for_day",
+    "membership_offer",
+    "next_opening",
     "price_groups",
     "season_for",
+    "visit_facts",
 ]
 
 BELGRADE = ZoneInfo("Europe/Belgrade")
+NEXT_OPENING_DAYS = 14
+# An opening without a closing time counts as open for the evening forecast window (20:00-23:00).
+OPEN_ENDED_SESSION = timedelta(hours=3)
+# Accusative weekday names for "for Saturday" (literal calls, so makemessages extracts them).
+_WEEKDAY_ACCUSATIVE = {
+    1: pgettext_lazy("weekday, accusative", "Monday"),
+    2: pgettext_lazy("weekday, accusative", "Tuesday"),
+    3: pgettext_lazy("weekday, accusative", "Wednesday"),
+    4: pgettext_lazy("weekday, accusative", "Thursday"),
+    5: pgettext_lazy("weekday, accusative", "Friday"),
+    6: pgettext_lazy("weekday, accusative", "Saturday"),
+    7: pgettext_lazy("weekday, accusative", "Sunday"),
+}
 _VENUE_ORDER = [value for value, _label in OpeningHours.Venue.choices]
 _SEASON_ORDER = [
     OpeningHours.Season.ALL_YEAR,
@@ -69,6 +95,29 @@ class PriceGroup:
     category: str
     label: str
     rows: tuple[PriceRow, ...]
+
+
+@dataclass(frozen=True)
+class NextOpening:
+    """The nearest observatory opening: today (not yet closed) or the next day with hours."""
+
+    date: date
+    is_today: bool
+    weekday_label: str
+    date_label: str
+    time_label: str
+    weekday_for_label: str = ""  # accusative, for "for Saturday" (sr: "за суботу")
+
+
+@dataclass(frozen=True)
+class VisitFact:
+    """One venue in the "when and how much" block of the visit card."""
+
+    venue: str
+    venue_label: str
+    days_label: str
+    time_label: str
+    price_label: str
 
 
 def season_for(day: date) -> str:
@@ -124,6 +173,145 @@ def hours_by_venue(day: date) -> list[VenueHours]:
                 )
             )
     return groups
+
+
+def _day_hours(items: Sequence[OpeningHours], day: date) -> list[OpeningHours]:
+    """Rows of ``items`` that apply on ``day`` (weekday and season), earliest opening first."""
+    current = season_for(day)
+    return sorted(
+        (
+            item
+            for item in items
+            if item.season in ("all", current) and day.isoweekday() in item.weekdays
+        ),
+        key=lambda item: (item.opens_at, item.order, item.pk),
+    )
+
+
+def _is_over(item: OpeningHours, local: datetime) -> bool:
+    """True if today's session of ``item`` has ended at ``local`` (Belgrade time).
+
+    Without a closing time the session is assumed to last ``OPEN_ENDED_SESSION``.
+    """
+    if item.closes_at is not None:
+        return local.time() >= item.closes_at
+    started = datetime.combine(local.date(), item.opens_at, BELGRADE)
+    return local >= started + OPEN_ENDED_SESSION
+
+
+def next_opening(now: datetime, horizon_days: int = NEXT_OPENING_DAYS) -> NextOpening | None:
+    """Return the nearest observatory opening, or ``None`` if there is none in the horizon.
+
+    Today counts until the closing time (or opening + ``OPEN_ENDED_SESSION`` when the closing
+    time is unknown); otherwise the nearest following day within ``horizon_days`` is taken.
+    Hours are read with one query.
+    """
+    local = now.astimezone(BELGRADE)
+    items = list(OpeningHours.objects.filter(venue=OpeningHours.Venue.OBSERVATORY))
+    for offset in range(horizon_days + 1):
+        day = local.date() + timedelta(days=offset)
+        rows = _day_hours(items, day)
+        if offset == 0:
+            rows = [r for r in rows if not _is_over(r, local)]
+        if not rows:
+            continue
+        first = rows[0]
+        weekday = Weekday(day.isoweekday())
+        return NextOpening(
+            date=day,
+            is_today=offset == 0,
+            weekday_label=str(weekday.label),
+            weekday_for_label=str(_WEEKDAY_ACCUSATIVE[weekday.value]),
+            date_label=format_day_month(day),
+            time_label=f"{first.opens_at:%H:%M}",
+        )
+    return None
+
+
+def visit_facts(day: date) -> tuple[VisitFact, ...]:
+    """Hours and the first valid price per venue (observatory, planetarium) for ``day``."""
+    current = season_for(day)
+    items = sorted(
+        OpeningHours.objects.filter(season__in=["all", current]),
+        key=lambda item: (item.order, item.pk),
+    )
+    prices = [item for item in PriceItem.objects.all() if item.is_active_on(day)]
+    facts: list[VisitFact] = []
+    for venue in _VENUE_ORDER:
+        rows = [item for item in items if item.venue == venue]
+        if not rows:
+            continue
+        row = _row(rows[0], current)
+        price = next(
+            (p for p in prices if p.category == venue and p.price_rsd > 0),
+            None,
+        )
+        facts.append(
+            VisitFact(
+                venue=venue,
+                venue_label=row.venue_label,
+                days_label=row.days_label,
+                time_label=row.time_label,
+                price_label=format_rsd(price.price_rsd) if price else "",
+            )
+        )
+    return tuple(facts)
+
+
+@dataclass(frozen=True)
+class FirstVisit:
+    """Data for the "first visit" steps of the home page."""
+
+    observatory: HoursRow | None
+    planetarium: HoursRow | None
+    planetarium_price_note: str
+
+
+@dataclass(frozen=True)
+class MembershipOffer:
+    """The membership price shown on the home page."""
+
+    membership: PriceRow | None
+
+
+def _price_row(item: PriceItem) -> PriceRow:
+    return PriceRow(
+        name=item.name,
+        unit=item.unit,
+        note=item.note,
+        amount_label=format_rsd(item.price_rsd),
+    )
+
+
+def first_visit(day: date) -> FirstVisit:
+    """First current-season hours row of the observatory and planetarium, planetarium price note."""
+    rows = hours_for_day(day)
+    observatory = next((r for r in rows if r.venue == OpeningHours.Venue.OBSERVATORY), None)
+    planetarium = next((r for r in rows if r.venue == OpeningHours.Venue.PLANETARIUM), None)
+    note = next(
+        (
+            item.note
+            for item in PriceItem.objects.all()
+            if item.category == PriceItem.Category.PLANETARIUM
+            and item.price_rsd > 0
+            and item.is_active_on(day)
+        ),
+        "",
+    )
+    return FirstVisit(observatory=observatory, planetarium=planetarium, planetarium_price_note=note)
+
+
+def membership_offer(day: date) -> MembershipOffer:
+    """First valid membership price (``None`` if there is none)."""
+    membership = next(
+        (
+            item
+            for item in PriceItem.objects.all()
+            if item.category == PriceItem.Category.MEMBERSHIP and item.is_active_on(day)
+        ),
+        None,
+    )
+    return MembershipOffer(membership=_price_row(membership) if membership else None)
 
 
 def price_groups(day: date, categories: Sequence[str] | None = None) -> list[PriceGroup]:

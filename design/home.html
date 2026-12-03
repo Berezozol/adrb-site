@@ -347,6 +347,30 @@ main>.container{padding-top:var(--s5)}
 @media (min-width:960px){
   .mars-rover .mars-photos{grid-template-columns:repeat(3,1fr)}
 }
+
+/* ===== Stage 6 additions (sky) ===== */
+/* menu with 11 items: same padding steps as stages 4-5 (s2 from 960 px, s3 from 1100 px); one row at 960 px, measured -- see README */
+/* moon-glyph: decorative inline SVG (sprite of 8 symbols); lit side = accent, dark side = surface-2, rim = text.
+   aria-hidden: the phase is always written as text next to it. No new colour tokens. */
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.moon-glyph{display:block;flex:none;width:56px;height:56px}
+.moon-glyph--sm{width:32px;height:32px}
+.moon-disc{fill:var(--surface-2)}
+.moon-lit{fill:var(--accent)}
+.moon-rim{fill:none;stroke:var(--text);stroke-width:1.5}
+.badge-now{border-color:var(--accent);border-width:2px;color:var(--accent)}
+
+/* home block sky-tonight (the stage 1 .sky-tonight dl rules above stay) */
+.sky-tonight .moon-line{display:flex;align-items:center;gap:var(--s3)}
+.sky-tonight dd time{font-variant-numeric:tabular-nums}
+.sky-link{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:600}
+
+/* forecast-day: Moon note and full-darkness line. A filled panel (surface-2), no bullet, no verdict colour:
+   it is context, not a reason for the verdict. */
+.forecast-sky{margin-top:var(--s3);padding:var(--s3);background:var(--surface-2);border-radius:var(--r-sm);display:grid;gap:var(--s2);font-size:.95rem}
+.forecast-sky p{margin:0}
+.forecast-darkness{font-weight:600}
+.forecast-darkness time{font-variant-numeric:tabular-nums}
 </style>
 <script>
 /* Макет: тема из localStorage до первой отрисовки. В шаблоне — в base.html. */
@@ -354,8 +378,18 @@ main>.container{padding-top:var(--s5)}
 </script>
 </head>
 <body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<symbol id="moon-new_moon" viewBox="0 0 48 48"><circle class="moon-disc" cx="24" cy="24" r="21"/><circle class="moon-rim" cx="24" cy="24" r="21"/></symbol>
+<symbol id="moon-waxing_crescent" viewBox="0 0 48 48"><circle class="moon-disc" cx="24" cy="24" r="21"/><path class="moon-lit" d="M24 3A21 21 0 0 1 24 45A10 21 0 0 0 24 3Z"/><circle class="moon-rim" cx="24" cy="24" r="21"/></symbol>
+<symbol id="moon-first_quarter" viewBox="0 0 48 48"><circle class="moon-disc" cx="24" cy="24" r="21"/><path class="moon-lit" d="M24 3A21 21 0 0 1 24 45Z"/><circle class="moon-rim" cx="24" cy="24" r="21"/></symbol>
+<symbol id="moon-waxing_gibbous" viewBox="0 0 48 48"><circle class="moon-disc" cx="24" cy="24" r="21"/><path class="moon-lit" d="M24 3A21 21 0 0 1 24 45A10 21 0 0 1 24 3Z"/><circle class="moon-rim" cx="24" cy="24" r="21"/></symbol>
+<symbol id="moon-full_moon" viewBox="0 0 48 48"><circle class="moon-disc" cx="24" cy="24" r="21"/><circle class="moon-lit" cx="24" cy="24" r="21"/><circle class="moon-rim" cx="24" cy="24" r="21"/></symbol>
+<symbol id="moon-waning_gibbous" viewBox="0 0 48 48"><circle class="moon-disc" cx="24" cy="24" r="21"/><path class="moon-lit" d="M24 3A21 21 0 0 0 24 45A10 21 0 0 0 24 3Z"/><circle class="moon-rim" cx="24" cy="24" r="21"/></symbol>
+<symbol id="moon-last_quarter" viewBox="0 0 48 48"><circle class="moon-disc" cx="24" cy="24" r="21"/><path class="moon-lit" d="M24 3A21 21 0 0 0 24 45Z"/><circle class="moon-rim" cx="24" cy="24" r="21"/></symbol>
+<symbol id="moon-waning_crescent" viewBox="0 0 48 48"><circle class="moon-disc" cx="24" cy="24" r="21"/><path class="moon-lit" d="M24 3A21 21 0 0 0 24 45A10 21 0 0 1 24 3Z"/><circle class="moon-rim" cx="24" cy="24" r="21"/></symbol>
+</svg>
 <a class="skip" href="#main">Пређи на садржај</a>
-<div class="mock-banner" role="note">Макет: подаци су зашивени, није повезано са сајтом. Имена, датуми, цене и текстови су пример (нису сверени са друштвом). Вердикти, облачност, ветар и време ажурирања су условни пример (петак 27. и субота 28. новембар 2026). Снимци Марса су графичке заменице, а солови, датуми и камере су примери.</div>
+<div class="mock-banner" role="note">Макет: подаци су зашивени, није повезано са сајтом. Имена, датуми, цене и текстови су пример (нису сверени са друштвом). Вердикти, облачност, ветар и време ажурирања су условни пример (петак 27. и субота 28. новембар 2026). Снимци Марса су графичке заменице, а солови, датуми и камере су примери. Небо: фазе Месеца, планете и времена су условни пример (ноћ 4. децембра 2026), а не прорачун; Месец уз вердикт је пример за петак 27. новембар.</div>
 <header class="site-header" data-testid="site-header">
   <div class="bar">
     <a class="brand" href="home.html" aria-label="АДРБ — почетна страна">АДРБ <small>Астрономско друштво „Руђер Бошковић“</small></a>
@@ -372,6 +406,7 @@ main>.container{padding-top:var(--s5)}
       <ul>
         <li><a href="home.html" data-testid="nav-home" aria-current="page">Почетна</a></li>
         <li><a href="forecast.html" data-testid="nav-forecast">Прогноза</a></li>
+        <li><a href="sky.html" data-testid="nav-sky">Небо</a></li>
         <li><a href="mars.html" data-testid="nav-mars">Марс</a></li>
         <li><a href="events.html" data-testid="nav-events">Догађаји</a></li>
         <li><a href="blog.html" data-testid="nav-blog">Блог</a></li>
@@ -410,6 +445,10 @@ main>.container{padding-top:var(--s5)}
           <ul class="verdict-reasons" data-testid="verdict-reasons">
             <li data-testid="verdict-reason" data-reason="clear">Ведро: облачност 15%, без падавина, слаб ветар.</li>
           </ul>
+          <div class="forecast-sky">
+            <p class="forecast-darkness" data-testid="forecast-darkness">Потпуни мрак од <time datetime="2026-11-27T18:23:00+01:00">18:23</time>.</p>
+            <p class="verdict-moon" data-testid="verdict-moon" data-moon="moon_bright">Месец је на небу у време посматрања (осветљен 80%): леп циљ за телескоп, али се слабији објекти теже виде.</p>
+          </div>
         </li>
         <li class="card forecast-day" data-testid="forecast-day" data-date="2026-11-28" data-verdict="no_go">
           <div class="day-head">
@@ -539,12 +578,15 @@ main>.container{padding-top:var(--s5)}
 
 
     <section class="block sky-tonight" aria-labelledby="sky-title" data-testid="sky-tonight">
-      <h2 id="sky-title">Небо изнад Београда вечерас</h2>
+      <div class="section-head">
+        <h2 id="sky-title">Небо изнад Београда вечерас</h2>
+        <a class="sky-link" href="sky.html" data-testid="sky-link">Више о вечерашњем небу</a>
+      </div>
       <div class="card">
         <dl>
-          <div><dt>Месец</dt><dd>Прва четврт, 48% осветљен</dd></div>
-          <div><dt>Видљиве планете</dt><dd>Венера, Јупитер, Сатурн</dd></div>
-          <div><dt>Крај астрономског сумрака</dt><dd>18:42</dd></div>
+          <div><dt>Месец</dt><dd data-testid="sky-tonight-moon"><span class="moon-line"><svg class="moon-glyph moon-glyph--sm" aria-hidden="true" focusable="false"><use href="#moon-waxing_gibbous"/></svg><span>Растући Месец, 78%</span></span></dd></div>
+          <div><dt>Видљиве планете</dt><dd data-testid="sky-tonight-planets">Венера, Сатурн, Јупитер</dd></div>
+          <div><dt>Крај астрономског сумрака</dt><dd data-testid="sky-tonight-darkness"><time datetime="2026-12-04T18:23:00+01:00">18:23</time></dd></div>
         </dl>
       </div>
     </section>
@@ -669,6 +711,30 @@ main>.container{padding-top:var(--s5)}
         </div>
         <div class="empty-state" data-testid="home-posts-empty">
           <p>Још нема записа.</p>
+        </div>
+      </section>
+      <p class="mock-label">Небо: нема реда за ову ноћ (кеш празан): <code>sky-tonight-empty</code>; наслов и веза <code>sky-link</code> остају</p>
+      <section class="sky-tonight" aria-labelledby="sky-title-e" data-testid="sky-tonight">
+        <div class="section-head">
+          <h2 id="sky-title-e">Небо изнад Београда вечерас</h2>
+          <a class="sky-link" href="sky.html" data-testid="sky-link">Више о вечерашњем небу</a>
+        </div>
+        <div class="empty-state" data-testid="sky-tonight-empty">
+          <p>Подаци о небу за овај датум тренутно нису доступни.</p>
+        </div>
+      </section>
+      <p class="mock-label">Небо: ниједна планета није видљива, Месец млад (дуги низови остају у картици)</p>
+      <section class="sky-tonight" aria-labelledby="sky-title-n" data-testid="sky-tonight">
+        <div class="section-head">
+          <h2 id="sky-title-n">Небо изнад Београда вечерас</h2>
+          <a class="sky-link" href="sky.html" data-testid="sky-link">Више о вечерашњем небу</a>
+        </div>
+        <div class="card">
+          <dl>
+            <div><dt>Месец</dt><dd data-testid="sky-tonight-moon"><span class="moon-line"><svg class="moon-glyph moon-glyph--sm" aria-hidden="true" focusable="false"><use href="#moon-new_moon"/></svg><span>Млад Месец, 0%</span></span></dd></div>
+            <div><dt>Видљиве планете</dt><dd data-testid="sky-tonight-planets">Вечерас се не виде планете.</dd></div>
+            <div><dt>Крај астрономског сумрака</dt><dd data-testid="sky-tonight-darkness"><time datetime="2026-12-04T18:23:00+01:00">18:23</time></dd></div>
+          </dl>
         </div>
       </section>
       <p class="mock-label">Снимци застарели (Персеверанс старији од 9 сати): <code>mars-stale</code> и <code>data-state="stale"</code>; снимци остају (овде скраћено на 2 од 4)</p>

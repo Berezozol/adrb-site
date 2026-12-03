@@ -45,6 +45,29 @@ def ics_utc(moment: datetime) -> str:
     return moment.astimezone(UTC).strftime("%Y%m%dT%H%M%SZ")
 
 
+DESKTOP_MENU_MIN_WIDTH = 1000  # px, design/README.md
+
+
+def is_desktop_menu(page: Page) -> bool:
+    size = page.viewport_size
+    assert size is not None
+    return size["width"] >= DESKTOP_MENU_MIN_WIDTH
+
+
+def open_mobile_menu(page: Page, nav_mobile: Locator) -> None:
+    if is_desktop_menu(page):
+        return
+    nav_mobile.locator("summary").click()
+    expect(nav_mobile).to_have_attribute("open", "")
+
+
+def nav_link(page: Page, header: Locator, testid: str) -> Locator:
+    """``nav-x`` at >= 1000 px, ``nav-mobile-x`` below (the two menus use different test ids)."""
+    if is_desktop_menu(page):
+        return header.get_by_test_id(testid)
+    return header.get_by_test_id(testid.replace("nav-", "nav-mobile-", 1))
+
+
 class PublicPage:
     """A public page addressed by ``path_template`` (``{lang}`` placeholder) and a root test id."""
 
@@ -56,7 +79,9 @@ class PublicPage:
         self.root = page.get_by_test_id(self.root_testid)
         self.header = page.get_by_test_id("site-header")
         self.html = page.locator("html")
-        self.menu_toggle = self.header.locator("button[aria-controls='main-nav']")
+        self.nav_desktop = self.header.get_by_test_id("nav-desktop")
+        self.nav_mobile = self.header.get_by_test_id("nav-mobile")
+        self.menu_toggle = self.nav_mobile.locator("summary")
         self.heading = page.get_by_role("heading", level=1)
 
     def path(self, lang: str) -> str:
@@ -79,8 +104,12 @@ class PublicPage:
         return self.page.locator("body").inner_text()
 
     def open_menu(self) -> None:
-        self.menu_toggle.click()
-        expect(self.menu_toggle).to_have_attribute("aria-expanded", "true")
+        """Open the ``<details>`` menu (below 1000 px); a no-op when the desktop menu shows."""
+        open_mobile_menu(self.page, self.nav_mobile)
+
+    def nav_link(self, testid: str) -> Locator:
+        """The menu link ``nav-<x>`` of whichever menu is visible at the current width."""
+        return nav_link(self.page, self.header, testid)
 
     def scroll_width(self) -> int:
         return self.page.evaluate("document.documentElement.scrollWidth")

@@ -154,6 +154,17 @@ MARS_IMAGE_HOSTS: list[str] = [
 SEVENTIMER_BASE_URL = env("SEVENTIMER_BASE_URL", default="https://www.7timer.info")
 OPEN_METEO_BASE_URL = env("OPEN_METEO_BASE_URL", default="https://api.open-meteo.com")
 
+# Sky over Belgrade (apps/sky, ADR 0011). The ephemeris excerpt ships with the repository;
+# a full DE440s file can be used instead through the environment variable.
+SKYFIELD_EPHEMERIS_PATH = env.str(
+    "SKYFIELD_EPHEMERIS_PATH",
+    default=str(BASE_DIR / "apps" / "sky" / "data" / "de440s-excerpt.bsp"),
+)
+# Constants, not environment variables: tests override them.
+SKY_DAYS_AHEAD = 60  # nights after the default one that can be chosen on the page
+SKY_BACKFILL_PER_RUN = 14  # missing past nights filled by one daily refresh_sky run
+SKY_BATCH_NIGHTS = 31  # nights per transaction in "refresh_sky --from"
+
 
 def _checked_base_url(name: str, url: str) -> str:
     """A source base URL: http(s), a host, no userinfo, query or fragment (like SITE_URL)."""

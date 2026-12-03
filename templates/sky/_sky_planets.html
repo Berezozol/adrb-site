@@ -1,0 +1,23 @@
+{% load i18n %}<section class="block sky-block" aria-labelledby="sky-pl-title" data-testid="sky-planets">
+  <h2 id="sky-pl-title">{% translate "Planets" %}</h2>
+  {% if night.visible_planets %}
+  <ul class="sky-planets">
+    {% for planet in night.visible_planets %}<li class="card planet" data-testid="sky-planet" data-body="{{ planet.body }}" data-visible="true" data-period="{{ planet.period }}" data-direction="{{ planet.direction }}">
+      <div class="head"><h3>{{ planet.name }}</h3><span class="badge">{{ planet.period_label }}</span></div>
+      <dl>
+        <div class="row"><dt>{% translate "When" %}</dt><dd data-testid="planet-when">{{ planet.when_label }}</dd></div>
+        <div class="row"><dt>{% translate "Highest" %}</dt><dd data-testid="planet-altitude">{{ planet.best_time_label }}</dd></div>
+        <div class="row"><dt>{% translate "Direction" %}</dt><dd data-testid="planet-direction">{{ planet.direction_label }}</dd></div>
+      </dl>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if night.visible_planets|length < night.planets|length %}
+  <h3 class="sky-subhead">{% translate "Not visible this night" %}</h3>
+  <ul class="sky-planets-off">
+    {% for planet in night.planets %}{% if not planet.is_visible %}<li data-testid="sky-planet" data-body="{{ planet.body }}" data-visible="false" data-period="">{{ planet.name }}</li>
+    {% endif %}{% endfor %}
+  </ul>
+  {% endif %}
+</section>

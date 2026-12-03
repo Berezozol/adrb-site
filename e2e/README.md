@@ -12,17 +12,32 @@ Debug: add `--headed`; single file: `... pytest e2e/test_theme.py`.
 ## Structure
 - `conftest.py` - `base_url` (live server), axe helpers `assert_no_serious_a11y_violations` and `run_axe`,
   failure artifacts, admin fixtures `admin_language`, `admin_content`, `new_user_password`.
-- `scenario_data/` - data sets for scenarios (`mars_set.py`: the Mars photo set M1).
+- `scenario_data/` - data sets for scenarios (`mars_set.py`: the Mars photo set M1; `sky.py`: sky nights N1 shifted to any date, label helpers computed with `zoneinfo`).
 - `pages/` - Page Objects (selectors: public pages - `data-testid` and roles; admin - the selectors of the Admin conventions section):
   `forecast_pages.py` (forecast page, home widget, `ForecastDay`),
+  `sky_pages.py` ("Sky over Belgrade tonight", home `sky-tonight` block, `SKY_NAV_TESTIDS` - the 11-item menu),
   `mars_pages.py` ("Mars today" page, home `mars-strip`, `MarsPhotoCard`),
   `society_pages.py` (stage 2 pages), `events_pages.py` (events, home feeds, `PublicPage` base,
   `belgrade_window`/`ics_utc` helpers), `blog_pages.py` (list, tag, post),
   `admin_pages.py` (Unfold admin: login, change forms, `fill_rich_text` for the prose editor,
   select2 helper, `use_admin_theme`, `admin_success_text`, computed-style probe).
+- `design_checks.py` - the design tables of `design/README.md` (colour tokens, contrast pairs) and the
+  browser-side helpers (computed token colours, WCAG ratios, font faces, small touch targets).
 - `test_*.py` - scenarios.
 
 ## Scenarios
+- Menu (stage D3): `nav-desktop` (>= 1000 px, links `nav-<x>`) and `details.nav-mobile` (below, links
+  `nav-mobile-<x>`, no JS). Page objects expose `open_menu()` (a no-op at >= 1000 px) and
+  `nav_link("nav-<x>")`, which picks the visible menu by the viewport width.
+- `test_design_system.py` (D3 "Club"): AC-1 token values on `:root` for both themes (system scheme and
+  the manual switch); AC-2 contrast of every text pair of the design table plus real elements (answer
+  card, verdict badges, footer on `--hero`, `.btn`); AC-3 fonts (loaded faces, computed `font-family`,
+  same-host files, no foreign request on any public page x 3 languages); AC-5 the answer card above the
+  fold at 360 x 780; AC-10 verdict = SVG + text; AC-11 a held event; AC-12 menu breakpoints, menu without
+  JS, 44 px theme button; AC-14 touch targets of every public page at 360 px; AC-15 one "no forecast" line.
+  AC-13 (no date in the sky `h1`, one `sky-date-label`) is in `test_sky.py`.
+- `test_accessibility.py` / `test_mobile_layout.py` run every public page in `sr`, `sr-latn` and `en`
+  (axe in both themes at 360 and 1280 px; no horizontal scroll at 360 px).
 - 2 `test_event_calendar.py`: event from the home page, Google Calendar link (`href` only, no click),
   `.ics` download (`sr`, `en`) with UTC `DTSTART` computed via `zoneinfo`.
 - 3 `test_language_switch.py`: `sr` -> `sr-latn` -> `en` on home, telescopes, an event and a post.
@@ -40,7 +55,20 @@ Debug: add `--headed`; single file: `... pytest e2e/test_theme.py`.
   the set M1 of the spec (`scenario_data/mars_set.py`, no frame 106); `fetched_at` counts back from the real
   now. `live_server` does not serve media (and tests use an in-memory storage), so the fixtures
   answer `**/media/mars/**` with a generated 800x600 JPEG through `page.route`.
-- `test_accessibility.py` / `test_mobile_layout.py` also cover `/mars/` and the home strip (fresh, stale, empty x `sr`/`en` x 360/1280 px x light/dark; 360 px without horizontal scroll); the menu has ten items (`nav-mars` third).
+- `test_accessibility.py` / `test_mobile_layout.py` also cover `/mars/` and the home strip (fresh, stale, empty x `sr`/`en` x 360/1280 px x light/dark; 360 px without horizontal scroll); the menu has eleven items (`nav-sky` third, `nav-mars` fourth).
+- 9 and 10 `test_sky.py`: home `sky-tonight` -> `sky-link` -> `/nebo/` (8 `sky-event`, 3 `sky-moon-event`,
+  Moon phase and illumination, planets in order, Venus `југозапад` and `18°`), date form, `sky-next`
+  to an empty night, a past night (D0-30) and `sky-prev` to an empty one, the 2025-01-01 and
+  D0+60 bounds, invalid `datum` (no echo of the raw value), `en`/`sr-latn`, the 11-item menu, no
+  foreign requests; scenario 10: `verdict-moon` (`moon_bright`, 80 %) and `forecast-darkness` on
+  Friday of the home widget and `/prognoza/`, verdict stays `go`, Saturday `no_go` has no note.
+  Data: ORM fixtures `sky_nights` (D0, D0+1, D0+2, D0-30), `sky_state` (indirect: `night`/`empty`),
+  `forecast_with_moon` (scenario 1 + a night with the Moon up all night for every day around
+  today). D0 is the real tonight (06:00 Belgrade rollover); expected times come from `zoneinfo`.
+  `data-time` of `sky-event` is the minute-rounded moment, like the shown label.
+- `test_accessibility.py` / `test_mobile_layout.py` also cover `/nebo/` (tonight, past, empty, invalid date;
+  `sr`/`en` x 360/1280 px x light/dark), the home sky block (with data and empty), the forecast
+  with the Moon note; at 360 px no horizontal scroll and 44 px touch targets of the date form and links.
 - 4 `test_events_blog_admin_to_site.py`: volunteer creates an event (1280 and 360 px) and a news post
   with bold text and a tag; draft stays hidden.
 - `test_admin_offline.py`: no external hosts in either theme (requests, `<script src>`, `<link href>`);

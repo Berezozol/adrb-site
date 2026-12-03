@@ -1,0 +1,17 @@
+{% load i18n %}<section class="block sky-block" aria-labelledby="sky-mn-title" data-testid="sky-moon">
+  <h2 id="sky-mn-title">{% translate "The Moon" %}</h2>
+  <div class="card">
+    <div class="moon-head">
+      <svg class="moon-glyph" aria-hidden="true" focusable="false"><use href="#moon-{{ night.moon.phase }}"/></svg>
+      <dl class="moon-facts">
+        <div><dt>{% translate "Phase" %}</dt><dd data-testid="moon-phase" data-phase="{{ night.moon.phase }}">{{ night.moon.phase_label }}</dd></div>
+        <div><dt>{% translate "Illuminated" %}</dt><dd data-testid="moon-illumination" data-value="{{ night.moon.illumination }}">{{ night.moon.illumination_label }}</dd></div>
+      </dl>
+    </div>
+    {% if night.moon.phase_at_label %}<p class="moon-phase-at" data-testid="moon-phase-at">{{ night.moon.phase_at_label }}</p>{% endif %}
+    <dl class="sky-events">
+      {% for row in night.moon.events %}{% include "sky/_sky_event_row.html" with testid="sky-moon-event" %}
+      {% endfor %}
+    </dl>
+  </div>
+</section>

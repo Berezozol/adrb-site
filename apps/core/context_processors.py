@@ -41,7 +41,8 @@ def site_settings_for(request: HttpRequest) -> SiteSettings:
 def site(request: HttpRequest) -> dict[str, Any]:
     """Expose site settings and language-switcher data to every template."""
     current = getattr(request, "LANGUAGE_CODE", None) or translation.get_language()
-    full_path = request.get_full_path()
+    # A view may set a normalised path so that raw query values are not reflected in links.
+    full_path = getattr(request, "language_switch_path", None) or request.get_full_path()
     language_urls = [
         {
             "code": code,

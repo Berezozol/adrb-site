@@ -93,7 +93,7 @@ def test_format_weekdays_does_not_mutate_input(lang):
     ("opens", "closes", "sr", "en"),
     [
         (time(20, 0), time(22, 0), "20:00–22:00", "20:00–22:00"),
-        (time(19, 0), None, "од 19:00", "from 19:00"),
+        (time(19, 0), None, "од 19:00", "from 19:00"),
         (time(9, 5), time(10, 0), "09:05–10:00", "09:05–10:00"),
     ],
     ids=["range", "open-ended", "zero-padded"],
@@ -108,8 +108,8 @@ def test_format_time_range_returns_24h_label(opens, closes, sr, en):
 @pytest.mark.parametrize(
     ("amount", "sr", "en"),
     [
-        (100, "100 дин.", "100 RSD"),
-        (1400, "1400 дин.", "1400 RSD"),
+        (100, "100 дин.", "100 RSD"),
+        (1400, "1400 дин.", "1400 RSD"),
         (0, "бесплатно", "free"),
     ],
     ids=["hundred", "no-thousands-separator", "free"],

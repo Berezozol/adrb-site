@@ -1,44 +1,26 @@
 {% extends "base.html" %}
-{% load i18n society_tags events_tags blog_tags sky_tags mars_tags %}
+{% load i18n core_tags events_tags blog_tags sky_tags mars_tags society_tags %}
 {% block content %}
 <section class="home-hero" data-testid="home-hero" aria-labelledby="hero-title">
-  <div class="container">
-    <p class="est">{% translate "Since 1934" %}</p>
-    <h1 id="hero-title">{{ site_settings.society_name }}</h1>
-    <p class="lead">{% translate "The oldest astronomical society in the Balkans" %}</p>
-    <div class="cta"><a class="btn" href="#visit">{% translate "Visit us" %}</a></div>
-  </div>
-</section>
-<div class="container">
-  {% forecast_block %}
-  <section class="block" id="visit" aria-labelledby="visit-title" data-testid="home-visit">
-    <h2 id="visit-title">{% translate "Visit us" %}</h2>
-    <div class="grid cols-2">
-      <div class="card">
-        <h3>{% translate "Contact" %}</h3>
-        <dl class="contact-list">
-          {% if site_settings.address %}<div class="row"><dt>{% translate "Address" %}</dt><dd>{{ site_settings.address }}</dd></div>{% endif %}
-          {% if site_settings.phone %}<div class="row"><dt>{% translate "Phone" %}</dt><dd><a href="{{ site_settings.phone_href }}">{{ site_settings.phone }}</a></dd></div>{% endif %}
-          {% if site_settings.email %}<div class="row"><dt>{% translate "E-mail" %}</dt><dd><a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a></dd></div>{% endif %}
-        </dl>
-        <a href="{% url 'society:contact' %}">{% translate "Contact details and map" %}</a>
-      </div>
-      <div class="card opening-hours">
-        <h3>{% translate "Opening hours" %}</h3>
-        {% opening_hours_summary %}
-        <a href="{% url 'society:schedule' %}">{% translate "Full schedule" %}</a>
-      </div>
-      {% price_list "observatory,planetarium" %}
+  <div class="wrap hero-grid">
+    <div>
+      <h1 id="hero-title">{% translate "Fridays and Saturdays, when the sky is clear, we open the telescope for everyone" %}</h1>
+      <p class="lead">{% if site_settings.address %}{{ site_settings.address }}{% if site_settings.address|last != "." %}.{% endif %} {% endif %}{% translate "The oldest astronomical society in the Balkans, since 1934." %}</p>
     </div>
-  </section>
+    <div>
+      {% visit_answer %}
+    </div>
+  </div>
+  {% include "components/_skyline.html" %}
+</section>
+<div class="wrap">
+  {% first_visit_block %}
+  {% forecast_block %}
   {% upcoming_events_block %}
-  {% latest_posts_block %}
+  {% membership_block %}
+  {% sky_block %}
   {% mars_block %}
-  <section class="block" id="soon" aria-labelledby="soon-title">
-    <h2 id="soon-title">{% translate "Coming soon" %}</h2>
-    <ul class="soon-list">
-      <li>{% translate "Sky over Belgrade tonight" %}</li>
-    </ul>
-  </section>
+  {% latest_posts_block %}
+  {% home_telescopes_block %}
 </div>
 {% endblock %}

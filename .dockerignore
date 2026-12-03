@@ -2,6 +2,8 @@
 .gitignore
 .env
 .env.*
+# Local-only volunteer credentials written by `create_volunteer --password-file`; must never reach an image
+.local
 .venv
 **/node_modules
 staticfiles

@@ -6,6 +6,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from .services import forecast_overview
+from .tonight import sky_overview
 
 META_DESCRIPTION = _(
     "Will the sky be clear on Friday and Saturday? Observing forecast for the public "
@@ -20,3 +21,25 @@ def forecast(request: HttpRequest) -> HttpResponse:
         "meta_description": META_DESCRIPTION,
     }
     return render(request, "sky/forecast.html", context)
+
+
+SKY_META_DESCRIPTION = _(
+    "What can be seen tonight from the observatory in Belgrade: the Moon and its phase, "
+    "the planets with their height and direction, and twilight times."
+)
+
+
+def tonight(request: HttpRequest) -> HttpResponse:
+    """Sky of a night over Belgrade: twilight, the Moon and planets (reads the database only)."""
+    overview = sky_overview(timezone.now(), request.GET.get("datum"))
+    # The language switcher must not reflect the raw ``datum`` value.
+    request.language_switch_path = (  # type: ignore[attr-defined]
+        request.path
+        if overview.date_invalid or "datum" not in request.GET
+        else f"{request.path}?datum={overview.date.isoformat()}"
+    )
+    context = {
+        "sky": overview,
+        "meta_description": SKY_META_DESCRIPTION,
+    }
+    return render(request, "sky/tonight.html", context)

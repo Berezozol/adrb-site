@@ -50,11 +50,11 @@ def test_footer_of_every_page_shows_hours_from_the_record(client, hours_and_pric
     assert "20:00–22:00" in summary.text
 
 
-def test_home_visit_block_shows_hours_and_ticket_price(client, hours_and_price):
-    visit = _root(client, "/sr/").one("home-visit")
-    assert "Петак и субота" in visit.text
-    assert "20:00–22:00" in visit.text
-    assert "100 дин." in visit.text
+def test_home_visit_facts_show_hours_and_first_ticket_price(client, hours_and_price):
+    root = _root(client, "/sr/")
+    assert root.find_all("home-visit") == []  # D3: the duplicate block is gone
+    facts = root.one("visit-facts")
+    assert "Петак и субота, 20:00–22:00 · 100 дин." in facts.text
 
 
 def test_schedule_page_full_hours_show_the_record(client, hours_and_price):
@@ -68,10 +68,12 @@ def test_prices_page_shows_the_price(client, hours_and_price):
     assert "100 дин." in table.text
 
 
-def test_home_visit_block_links_to_schedule_and_prices(client, hours_and_price):
-    hrefs = {n.get("href") for n in _root(client, "/sr/").one("home-visit").find_all(tag="a")}
-    assert "/sr/raspored/" in hrefs
-    assert "/sr/cene/" in hrefs
+@pytest.mark.parametrize("path", PATHS)
+def test_footer_links_to_schedule_and_prices_on_every_page(client, hours_and_price, path):
+    footer = _root(client, path).one("site-footer")
+    links = {n.get("href"): n.text for n in footer.find_all(tag="a")}
+    assert links["/sr/raspored/"] == "Цео распоред"
+    assert links["/sr/cene/"] == "Све цене"
 
 
 @pytest.mark.parametrize("path", PATHS)
@@ -93,10 +95,10 @@ def test_saving_changed_hours_and_price_updates_every_place_immediately(client, 
         footer = _footer_summary(_root(client, path))
         assert "20:30–22:00" in footer.text, path
         assert "20:00–22:00" not in footer.text, path
-    visit = _root(client, "/sr/").one("home-visit")
-    assert "20:30–22:00" in visit.text
-    assert "150 дин." in visit.text
-    assert "100 дин." not in visit.text
+    facts = _root(client, "/sr/").one("visit-facts")
+    assert "Петак и субота, 20:30–22:00 · 150 дин." in facts.text
+    assert "20:00–22:00" not in facts.text
+    assert "100 дин." not in facts.text
     assert "20:30–22:00" in _root(client, "/sr/raspored/").one("opening-hours").text
     (table,) = _root(client, "/sr/cene/").find_all("price-table")
     assert "150 дин." in table.text

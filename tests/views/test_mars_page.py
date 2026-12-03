@@ -340,16 +340,13 @@ def test_home_mars_link_has_the_text_of_the_language(client, lang):
     assert fetch(client, HOME, lang).one("mars-link").text == ALL_LINK[lang]
 
 
-def test_home_coming_soon_list_lost_mars_but_kept_the_sky(client):
-    from tests.html_helpers import find_by_id
+def test_home_has_no_coming_soon_list_and_has_the_sky_block(client):
+    from tests.html_helpers import parse
 
     make_m1()
-    sr = find_by_id(fetch(client, HOME, "sr"), "soon").text
-    assert "Марс данас" not in sr
-    assert "Небо над Београдом вечерас" in sr
-    en = find_by_id(fetch(client, HOME, "en"), "soon").text
-    assert "Mars today" not in en
-    assert "Sky over Belgrade tonight" in en
+    root = parse(client.get("/sr/").content.decode())
+    assert [n for n in root.descendants() if n.get("id") == "soon"] == []
+    assert len(root.find_all("sky-tonight")) == 1
 
 
 # --- AC-30: freshness --------------------------------------------------------------------------

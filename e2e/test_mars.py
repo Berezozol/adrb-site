@@ -91,11 +91,12 @@ def test_mars_page_in_latin_serbian_has_no_cyrillic(page, mars_fresh):
 
 def test_mars_menu_item_leads_to_the_page_and_is_current(page, mars_fresh):
     home = HomeMarsPage(page).open("sr")
-    home.header.get_by_test_id("nav-mars").click()
+    home.open_menu()
+    home.nav_link("nav-mars").click()
     page.wait_for_url(lambda url: url.endswith("/sr/mars/"))
     mars = MarsPage(page)
     expect(mars.root).to_be_visible()
-    expect(mars.header.get_by_test_id("nav-mars")).to_have_attribute("aria-current", "page")
+    expect(mars.nav_link("nav-mars")).to_have_attribute("aria-current", "page")
 
 
 # --- scenario 8, variant A: Mars API is down, the cache is old --------------------------------

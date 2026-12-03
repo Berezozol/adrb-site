@@ -1,6 +1,6 @@
 """Shared fixtures. Tests run with config.settings.test (PostgreSQL from DATABASE_URL)."""
 
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -101,6 +101,30 @@ def no_sleep(monkeypatch):
     import time
 
     monkeypatch.setattr(time, "sleep", lambda seconds: None)
+
+
+# --- Stage 6: sky over Belgrade ----------------------------------------------------------------
+# Friday 2026-12-04 16:00 Belgrade (= 15:00Z): the default night is 2026-12-04 (set N1).
+SKY_NOW = datetime(2026, 12, 4, 15, 0, tzinfo=UTC)
+
+
+@pytest.fixture
+def freeze_sky_now():
+    """Freeze the clock at SKY_NOW: 2026-12-04 15:00Z (16:00 Europe/Belgrade)."""
+    with time_machine.travel(SKY_NOW, tick=False):
+        yield SKY_NOW
+
+
+@pytest.fixture
+def no_network(monkeypatch):
+    """Any `socket.connect` fails: the sky calculation must work without a network (AC-1)."""
+    import socket
+
+    def refuse(self, address, *args, **kwargs):
+        raise OSError(f"network is disabled in this test (connect to {address!r})")
+
+    monkeypatch.setattr(socket.socket, "connect", refuse)
+    monkeypatch.setattr(socket.socket, "connect_ex", refuse)
 
 
 # --- Stage 5: Mars today -----------------------------------------------------------------------

@@ -369,11 +369,18 @@ def run_axe(page):
 SEVENTIMER_CLOUD_PERCENT = {2: 13, 5: 50, 7: 75}
 
 
-def _seed_forecast(*, seventimer_age_hours: float = 0.5, seventimer_failed: bool = False) -> None:
+def _seed_forecast(
+    *,
+    seventimer_age_hours: float = 0.5,
+    seventimer_failed: bool = False,
+    weekdays: frozenset[int] | None = None,
+) -> None:
     """Two snapshots covering nine days from the start of today (UTC).
 
     Belgrade Friday: clear (10 % / code 2, seeing 3, transparency 3, wind 3.0 / code 2, dry);
     Belgrade Saturday: overcast (85 % / code 7); other days: 50 % / code 5.
+    ``weekdays`` (Belgrade ``date.weekday()`` values) limits the points to those days: the
+    snapshots exist, but the other days have no data (an empty set: no points at all).
     """
     import hashlib
     from datetime import UTC, time, timedelta
@@ -389,9 +396,10 @@ def _seed_forecast(*, seventimer_age_hours: float = 0.5, seventimer_failed: bool
     start = now.replace(hour=0, minute=0, second=0, microsecond=0)
     end = start + timedelta(days=9)
 
-    OpeningHours.objects.create(
-        venue="observatory", weekdays=[5, 6], opens_at=time(20, 0), closes_at=None, season="all"
-    )
+    if not OpeningHours.objects.filter(venue="observatory").exists():
+        OpeningHours.objects.create(
+            venue="observatory", weekdays=[5, 6], opens_at=time(20, 0), closes_at=None, season="all"
+        )
 
     def snapshot(source: str, fetched_at: datetime, issued_at: datetime | None):
         digest = hashlib.sha256(f"{source}{fetched_at.isoformat()}".encode()).hexdigest()
@@ -405,6 +413,9 @@ def _seed_forecast(*, seventimer_age_hours: float = 0.5, seventimer_failed: bool
     while moment < end:
         weekday = moment.astimezone(belgrade).weekday()
         cloud = {FRIDAY: 10, SATURDAY: 85}.get(weekday, 50)
+        if weekdays is not None and weekday not in weekdays:
+            moment += timedelta(hours=1)
+            continue
         points.append(
             ForecastPoint(
                 snapshot=open_meteo,
@@ -429,6 +440,9 @@ def _seed_forecast(*, seventimer_age_hours: float = 0.5, seventimer_failed: bool
         weekday = moment.astimezone(belgrade).weekday()
         code = {FRIDAY: 2, SATURDAY: 7}.get(weekday, 5)
         friday = weekday == FRIDAY
+        if weekdays is not None and weekday not in weekdays:
+            moment += timedelta(hours=3)
+            continue
         points.append(
             ForecastPoint(
                 snapshot=seventimer,
@@ -465,6 +479,18 @@ def forecast_fresh(site_settings) -> None:
 def forecast_stale(site_settings) -> None:
     """Scenario 6, variant A: 7Timer fetched 10 hours ago, its latest attempt failed (503)."""
     _seed_forecast(seventimer_age_hours=10, seventimer_failed=True)
+
+
+@pytest.fixture
+def forecast_no_days(site_settings) -> None:
+    """Both sources fetched, but no point covers any day: every day is ``no_data`` (AC-15)."""
+    _seed_forecast(weekdays=frozenset())
+
+
+@pytest.fixture
+def forecast_friday_only(site_settings) -> None:
+    """Both sources fetched; only Belgrade Fridays have points, so Saturday is ``no_data``."""
+    _seed_forecast(weekdays=frozenset({FRIDAY}))
 
 
 @pytest.fixture
@@ -573,3 +599,129 @@ def mars_state(request, site_settings, page) -> str:
     else:
         assert state == "empty", state
     return state
+
+
+# --- stage 6: sky nights (spec 6.8; rows by ORM, real "now", labels computed with zoneinfo) ----
+
+
+@pytest.fixture
+def sky_nights(site_settings):
+    """Scenario 9: nights D0, D0+1, D0+2 and D0-30 (set N1 shifted); D0+3 and D0-31 have none."""
+    from scenario_data.sky import make_night, sky_dates
+
+    dates = sky_dates()
+    for night in (dates.tonight, dates.next_night, dates.after_next, dates.past):
+        make_night(night)
+    return dates
+
+
+@pytest.fixture
+def sky_state(request, site_settings):
+    """``night`` (rows of ``sky_nights``) | ``empty`` (no rows at all); use indirectly."""
+    from scenario_data.sky import make_night, sky_dates
+
+    state = request.param
+    dates = sky_dates()
+    if state == "night":
+        for night in (dates.tonight, dates.next_night, dates.after_next, dates.past):
+            make_night(night)
+    else:
+        assert state == "empty", state
+    return state
+
+
+@pytest.fixture
+def forecast_with_moon(forecast_fresh) -> None:
+    """Scenario 10: the data of scenario 1 plus a sky night for every day around today.
+
+    The Moon is up the whole night and 80 % lit, so whichever Friday and Saturday the site shows
+    get the note ``moon_bright``; the test never computes which days those are.
+    """
+    from datetime import timedelta
+
+    from scenario_data.sky import MOON_UP_ALL_NIGHT, make_night, tonight_date
+
+    first = tonight_date() - timedelta(days=1)
+    for offset in range(12):
+        make_night(first + timedelta(days=offset), **MOON_UP_ALL_NIGHT)
+
+
+# --- stage D3.2: the home sections built from society data -----------------------------------
+
+
+@pytest.fixture
+def home_sections(society_content):
+    """``society_content`` plus the notes and the membership price the new home sections read."""
+    from apps.society.models import OpeningHours, PriceItem
+
+    OpeningHours.objects.filter(venue="observatory").update(
+        note_sr="Долазите на време.", note_en="Please come on time."
+    )
+    OpeningHours.objects.filter(venue="planetarium").update(
+        note_sr="Груписане посете су по договору.", note_en="Group visits by arrangement."
+    )
+    PriceItem.objects.create(
+        category="planetarium",
+        name_sr="Одрасли",
+        name_en="Adults",
+        price_rsd=300,
+        note_sr="Карте се купују на благајни.",
+        note_en="Tickets are sold at the desk.",
+        order=5,
+    )
+    PriceItem.objects.create(
+        category="membership",
+        name_sr="Чланарина",
+        name_en="Membership",
+        price_rsd=1400,
+        unit_sr="годишње",
+        unit_en="per year",
+        note_sr="Укључује предавања.",
+        note_en="Includes the lectures.",
+    )
+
+
+# --- stage R2: volunteer accounts of the permission groups (not superusers) ---------------------
+
+
+def _group_staff_user(group_name: str, username: str):
+    """A staff member (not a superuser) in ``group_name``; the group comes from ``post_migrate``.
+
+    The test never creates the group or its permissions itself: they are owned by
+    ``apps.core.groups`` and must already exist after migrate/flush.
+    """
+    from django.contrib.auth import get_user_model
+    from django.contrib.auth.models import Group
+
+    group = Group.objects.filter(name=group_name).first()
+    if group is None:
+        pytest.fail(
+            f"Group {group_name!r} does not exist: apps.core.groups.sync_volunteer_groups() "
+            "must run on post_migrate (also after the flush that follows each live_server test)."
+        )
+    password = secrets.token_urlsafe(16)
+    user = get_user_model().objects.create_user(
+        username=username,
+        email=f"{username}@example.test",
+        password=password,
+        is_staff=True,
+        is_superuser=False,
+    )
+    user.groups.add(group)
+    return user.get_username(), password
+
+
+@pytest.fixture
+def editor_volunteer(site_settings, admin_language):
+    """Credentials ``(username, password)`` of a staff member of the editor group."""
+    from apps.core.groups import EDITOR_GROUP
+
+    return _group_staff_user(EDITOR_GROUP, "editor-volunteer")
+
+
+@pytest.fixture
+def board_volunteer(site_settings, admin_language):
+    """Credentials ``(username, password)`` of a staff member of the board group."""
+    from apps.core.groups import BOARD_GROUP
+
+    return _group_staff_user(BOARD_GROUP, "board-volunteer")

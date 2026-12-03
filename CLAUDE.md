@@ -61,6 +61,7 @@ Python запускается **только в контейнере**: на э�
 6. Перед отчётом — самопроверка своей зоны (линтер, типы, свои тесты, просмотр результата).
 7. Отчёт роли: что сделано и список файлов; решения, принятые самостоятельно, и почему; отступления от документов и вопросы; как проверить вручную.
 - Внешние скиллы, которые пригодятся: `engineering:architecture` (ADR), `engineering:testing-strategy` (план тестов этапа), `security-review` и `code-review` (дополнительное ревью), `engineering:deploy-checklist` (перед выкладкой демо), `dataviz` (графики прогноза).
+- Impeccable (`pbakaus/impeccable`, ставится на этапе Д): `designer` — `init`, `document`, `shape`, `critique`, `audit`; `frontend-dev` — `polish`, `typeset`, `layout`, `adapt`, `harden`; `reviewer` — `critique` и `audit`, только чтение. Ограничения дизайна — в `PRODUCT.md` и `design/README.md`; правила этого файла сильнее советов Impeccable. Live-режим и хук Impeccable не используем.
 
 Цикл разработки (этап или отдельная доработка):
 1. Спецификация — `/spec`: цель, границы, критерии `AC-N`, задания ролям, внешние запросы, вопросы; мелкое пишет тимлид, нетривиальное — `architect`; стоп до моего «ок». `data-engineer` — для источников (каждый запуск — внутри `/budget before` и `/budget after`); `/record-fixtures`, `/content-import` — до разработки; все внешние запросы этапа — одним списком на моё «ок».
@@ -72,15 +73,15 @@ Python запускается **только в контейнере**: на э�
 Владение файлами, чтобы параллельная работа не конфликтовала:
 - `backend-dev` — `config/`, `apps/`, миграции, `pyproject.toml`, `uv.lock`, `.env.example`;
 - `frontend-dev` — `templates/`, `static/`;
-- `designer` — `design/`;
+- `designer` — `design/`, `DESIGN.md` (сводка для Impeccable; расходится с `design/README.md` — прав `design/README.md`), `docs/reports/design-*.md`;
 - `qa-engineer` — `tests/`, `scripts/record_fixtures.py`;
 - `e2e-qa` — `e2e/`;
-- `data-engineer` — `docs/DATA-SOURCES.md`, `docs/reports/`, `scripts/` (кроме `record_fixtures.py`);
+- `data-engineer` — `docs/DATA-SOURCES.md`, `docs/reports/` (кроме `design-*.md`), `scripts/` (кроме `record_fixtures.py`);
 - `content-editor` — `content/`, `locale/`;
 - `devops` — `Dockerfile`, `.dockerignore`, `docker-compose*.yml`, `infra/`, `.github/`, `deploy/`;
 - `architect` — `docs/ARCHITECTURE.md`, `docs/adr/`, `docs/proposals/`;
 - `tech-writer` — `README.md`, `docs/guide/` (инструкции для волонтёров), `docs/presentation/` (материалы для правления);
-- тимлид (основная сессия) — остальное в `docs/`, `CLAUDE.md`, `.claude/`;
+- тимлид (основная сессия) — остальное в `docs/`, `CLAUDE.md`, `.claude/`, `PRODUCT.md`, `.impeccable/`;
 - `reviewer` и `security-reviewer` — ничего не меняют;
 - агенты не запускают команды в фоне (`run_in_background`).
 

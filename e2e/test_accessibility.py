@@ -12,14 +12,16 @@ from pages.events_pages import (
 )
 from pages.forecast_pages import ForecastPage, HomeForecastPage
 from pages.mars_pages import HomeMarsPage, MarsPage
+from pages.sky_pages import HomeSkyPage, SkyPage
 from pages.society_pages import PAGE_SPECS, SitePage
 
+LANGS = ["sr", "sr-latn", "en"]
 WIDTHS = {"mobile-360": (360, 740), "desktop-1280": (1280, 800)}
 
 
 @pytest.mark.parametrize("scheme", ["light", "dark"])
 @pytest.mark.parametrize("size", WIDTHS.values(), ids=WIDTHS.keys())
-@pytest.mark.parametrize("lang", ["sr", "en"])
+@pytest.mark.parametrize("lang", LANGS)
 @pytest.mark.parametrize("key", list(PAGE_SPECS))
 def test_page_has_no_serious_a11y_violations(
     page, society_content, assert_no_serious_a11y_violations, key, lang, size, scheme
@@ -57,18 +59,29 @@ def _stage3_page(page, key, content):
         "archive": lambda: EventsArchivePage(page),
         "event": lambda: EventDetailPage(page, content.event_slug),
         "event-cancelled": lambda: EventDetailPage(page, content.cancelled_slug),
+        "event-held": lambda: EventDetailPage(page, content.past_slug),
         "blog": lambda: BlogListPage(page),
         "post": lambda: BlogPostPage(page, content.post_slug),
         "tag": lambda: BlogTagPage(page, content.tag_slug),
     }[key]()
 
 
-STAGE3_KEYS = ["home", "events", "archive", "event", "event-cancelled", "blog", "post", "tag"]
+STAGE3_KEYS = [
+    "home",
+    "events",
+    "archive",
+    "event",
+    "event-cancelled",
+    "event-held",
+    "blog",
+    "post",
+    "tag",
+]
 
 
 @pytest.mark.parametrize("scheme", ["light", "dark"])
 @pytest.mark.parametrize("size", WIDTHS.values(), ids=WIDTHS.keys())
-@pytest.mark.parametrize("lang", ["sr", "en"])
+@pytest.mark.parametrize("lang", LANGS)
 @pytest.mark.parametrize("key", STAGE3_KEYS)
 def test_events_and_blog_pages_have_no_serious_a11y_violations(
     page, events_blog_content, assert_no_serious_a11y_violations, key, lang, size, scheme
@@ -104,7 +117,7 @@ def test_events_and_blog_empty_states_have_no_serious_a11y_violations(
 
 @pytest.mark.parametrize("scheme", ["light", "dark"])
 @pytest.mark.parametrize("size", WIDTHS.values(), ids=WIDTHS.keys())
-@pytest.mark.parametrize("lang", ["sr", "en"])
+@pytest.mark.parametrize("lang", LANGS)
 @pytest.mark.parametrize("page_class", [HomeForecastPage, ForecastPage], ids=["home", "forecast"])
 @pytest.mark.parametrize("forecast_state", ["fresh", "stale", "empty"], indirect=True)
 def test_forecast_pages_have_no_serious_a11y_violations(
@@ -123,7 +136,7 @@ def test_forecast_pages_have_no_serious_a11y_violations(
 
 @pytest.mark.parametrize("scheme", ["light", "dark"])
 @pytest.mark.parametrize("size", WIDTHS.values(), ids=WIDTHS.keys())
-@pytest.mark.parametrize("lang", ["sr", "en"])
+@pytest.mark.parametrize("lang", LANGS)
 @pytest.mark.parametrize("page_class", [HomeMarsPage, MarsPage], ids=["home", "mars"])
 @pytest.mark.parametrize("mars_state", ["fresh", "stale", "empty"], indirect=True)
 def test_mars_pages_have_no_serious_a11y_violations(
@@ -138,4 +151,95 @@ def test_mars_pages_have_no_serious_a11y_violations(
     else:
         for card in site_page.cards(4 if page_class is HomeMarsPage else 8):
             card.expect_image_loaded()
+    assert_no_serious_a11y_violations()
+
+
+SKY_STATES = ["tonight", "chosen", "past", "empty"]
+
+
+def _open_sky_state(page, dates, lang, state):
+    """The sky page for tonight, a past night, or a night without a row."""
+    sky = SkyPage(page)
+    if state == "tonight":
+        return sky.open(lang)
+    night = {"chosen": dates.next_night, "past": dates.past, "empty": dates.empty}[state]
+    sky.open_night(lang, night)
+    if state == "empty":
+        expect(sky.empty).to_be_visible()
+    elif state == "past":
+        expect(sky.past_note).to_be_visible()
+    else:
+        expect(sky.date_label).to_have_count(1)
+    return sky
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+@pytest.mark.parametrize("size", WIDTHS.values(), ids=WIDTHS.keys())
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("state", SKY_STATES)
+def test_sky_page_has_no_serious_a11y_violations(
+    page, sky_nights, assert_no_serious_a11y_violations, state, lang, size, scheme
+):
+    """/nebo/ tonight (with planets), a past night with its note, an empty night."""
+    page.set_viewport_size({"width": size[0], "height": size[1]})
+    page.emulate_media(color_scheme=scheme)
+    _open_sky_state(page, sky_nights, lang, state)
+    assert_no_serious_a11y_violations()
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+@pytest.mark.parametrize("size", WIDTHS.values(), ids=WIDTHS.keys())
+@pytest.mark.parametrize("lang", LANGS)
+def test_sky_page_with_an_invalid_date_has_no_serious_a11y_violations(
+    page, sky_nights, assert_no_serious_a11y_violations, lang, size, scheme
+):
+    page.set_viewport_size({"width": size[0], "height": size[1]})
+    page.emulate_media(color_scheme=scheme)
+    sky = SkyPage(page).open_night(lang, "garbage")
+    expect(sky.invalid).to_be_visible()
+    assert_no_serious_a11y_violations()
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+@pytest.mark.parametrize("size", WIDTHS.values(), ids=WIDTHS.keys())
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("sky_state", ["night", "empty"], indirect=True)
+def test_home_sky_block_has_no_serious_a11y_violations(
+    page, sky_state, assert_no_serious_a11y_violations, lang, size, scheme
+):
+    """The home page with the sky block: with a night, and with nothing calculated yet."""
+    page.set_viewport_size({"width": size[0], "height": size[1]})
+    page.emulate_media(color_scheme=scheme)
+    home = HomeSkyPage(page).open(lang)
+    expect(home.moon if sky_state == "night" else home.empty).to_be_visible()
+    assert_no_serious_a11y_violations()
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+@pytest.mark.parametrize("size", WIDTHS.values(), ids=WIDTHS.keys())
+@pytest.mark.parametrize("page_class", [HomeForecastPage, ForecastPage], ids=["home", "forecast"])
+def test_forecast_with_the_moon_note_has_no_serious_a11y_violations(
+    page, forecast_with_moon, assert_no_serious_a11y_violations, page_class, size, scheme
+):
+    """The Moon note and the darkness line (a tinted slab) keep their contrast in both themes."""
+    page.set_viewport_size({"width": size[0], "height": size[1]})
+    page.emulate_media(color_scheme=scheme)
+    forecast = page_class(page).open("sr")
+    expect(forecast.day_cards).to_have_count(2)
+    expect(page.get_by_test_id("verdict-moon")).to_have_count(1)
+    assert_no_serious_a11y_violations()
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+@pytest.mark.parametrize("size", WIDTHS.values(), ids=WIDTHS.keys())
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("page_class", [HomeForecastPage, ForecastPage], ids=["home", "forecast"])
+def test_forecast_without_day_data_has_no_serious_a11y_violations(
+    page, forecast_no_days, assert_no_serious_a11y_violations, page_class, lang, size, scheme
+):
+    """AC-15: the single "no forecast yet" line (dashed frame) is accessible in both themes."""
+    page.set_viewport_size({"width": size[0], "height": size[1]})
+    page.emulate_media(color_scheme=scheme)
+    page_class(page).open(lang)
+    expect(page.get_by_test_id("forecast-no-data")).to_be_visible()
     assert_no_serious_a11y_violations()

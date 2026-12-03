@@ -1,0 +1,21 @@
+{% load i18n %}<section class="block sky-tonight" aria-labelledby="sky-title" data-testid="sky-tonight">
+  <div class="section-head">
+    <h2 id="sky-title">{% translate "Sky over Belgrade tonight" %}</h2>
+    <a class="link sky-link" href="{{ sky_url }}" data-testid="sky-link">{% translate "More about tonight's sky" %}<svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+  </div>
+  {% if sky.night %}
+  {% include "sky/_moon_sprite.html" %}
+  <div class="card sky-card">
+    <svg class="i sky-icon" aria-hidden="true" focusable="false"><use href="#i-saturn"/></svg>
+    <dl>
+      <div><dt>{% translate "Moon" %}</dt><dd data-testid="sky-tonight-moon"><span class="moon-line"><svg class="moon-glyph moon-glyph--sm" aria-hidden="true" focusable="false"><use href="#moon-{{ sky.night.moon.phase }}"/></svg><span>{{ sky.night.moon.summary_label }}</span></span></dd></div>
+      <div><dt>{% translate "Visible planets" %}</dt><dd data-testid="sky-tonight-planets">{% for planet in sky.night.visible_planets %}{{ planet.name }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "No planets are visible tonight." %}{% endfor %}</dd></div>
+      <div><dt>{% translate "End of astronomical twilight" %}</dt><dd data-testid="sky-tonight-darkness">{% if sky.night.darkness.time %}<time datetime="{{ sky.night.darkness.time|date:'c' }}">{{ sky.night.darkness.time_label }}</time>{% else %}{{ sky.night.darkness.time_label }}{% endif %}</dd></div>
+    </dl>
+  </div>
+  {% else %}
+  <div class="empty-state" data-testid="sky-tonight-empty">
+    <p>{% translate "Sky data for this date is not available right now." %}</p>
+  </div>
+  {% endif %}
+</section>

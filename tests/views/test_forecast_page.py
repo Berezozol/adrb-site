@@ -8,6 +8,7 @@ The Serbian strings come from the table of 6.3.5 (the translation is `content-ed
 from __future__ import annotations
 
 import re
+from datetime import date as _date
 from datetime import timedelta
 from decimal import Decimal
 
@@ -19,7 +20,7 @@ from apps.core.models import SourceStatus
 from apps.sky.models import ForecastPoint, ForecastSnapshot
 from apps.sky.sources import OPEN_METEO_LICENSE_URL, OPEN_METEO_SITE_URL, SEVENTIMER_SITE_URL
 from tests.admin_helpers import visible_strings
-from tests.html_helpers import CYRILLIC, Node, find_by_id, href_of, link_tags, page_title, parse
+from tests.html_helpers import CYRILLIC, Node, href_of, link_tags, page_title, parse
 from tests.sky_factories import make_s1, om_point, st_point, utc
 
 pytestmark = [
@@ -378,27 +379,11 @@ def test_home_s1_widget_texts_and_link_follow_the_language(client, s1, lang, hea
     )
 
 
-@pytest.mark.parametrize(
-    ("lang", "absent", "present"),
-    [
-        (
-            "sr",
-            ["Прогноза за посматрање", "Forecast for observing", "Марс данас"],
-            "Небо над Београдом вечерас",
-        ),
-        (
-            "en",
-            ["Observing forecast", "Forecast for observing", "Mars today"],
-            "Sky over Belgrade tonight",
-        ),
-    ],
-)
-def test_home_coming_soon_list_no_longer_mentions_the_forecast(client, s1, lang, absent, present):
-    soon = find_by_id(fetch(client, HOME, lang), "soon")
-    for text in absent:
-        assert text not in soon.text
-    if present:
-        assert present in soon.text  # the other items stay
+@pytest.mark.parametrize("lang", ["sr", "en"])
+def test_home_has_no_coming_soon_list_any_more(client, s1, lang):
+    # stage 6 removed the whole list; its other items became real blocks
+    root = fetch(client, HOME, lang)
+    assert [n for n in root.descendants() if n.get("id") == "soon"] == []
 
 
 def test_home_widget_comes_right_after_the_hero(client, s1):
@@ -518,14 +503,24 @@ def test_page_nosat_saturday_has_no_public_observing_and_no_tables(client, lang)
     assert saturday.find_all("forecast-point") == []
 
 
+NO_FORECAST_YET = {
+    "sr": "Још нема прогнозе — појављује се око три дана унапред.",
+    "sr-latn": "Još nema prognoze — pojavljuje se oko tri dana unapred.",
+    "en": "No forecast yet — it appears about three days ahead.",
+}
+
+
 @pytest.mark.parametrize("lang", LANGS)
 def test_page_short_forecast_saturday_has_no_data_yet(client, lang):
+    """D3: a day without data is not a card; one line says the forecast has not arrived."""
     make_s1(short=True)
-    friday, saturday = days(fetch(client, PAGE, lang)).values()
-    assert friday.get("data-verdict") == "go"
-    assert saturday.get("data-verdict") == "no_data"
-    assert badge_text(saturday) == BADGES["no_data"][lang]
-    assert reasons(saturday) == [("not_yet", REASONS["not_yet"][lang])]
+    root = fetch(client, PAGE, lang)
+    shown = days(root)
+    assert list(shown) == ["2026-11-27"]  # only Friday is a card
+    assert shown["2026-11-27"].get("data-verdict") == "go"
+    assert [n for n in root.find_all("forecast-day") if n.get("data-verdict") == "no_data"] == []
+    (line,) = root.find_all("forecast-no-data")
+    assert line.text == NO_FORECAST_YET[lang]
 
 
 def test_home_widget_shows_the_special_states_like_the_page(client):
@@ -790,6 +785,7 @@ def test_page_empty_state_still_has_title_and_description(client, lang):
 NAV = [
     "nav-home",
     "nav-forecast",
+    "nav-sky",
     "nav-mars",
     "nav-events",
     "nav-blog",
@@ -802,6 +798,7 @@ NAV = [
 NAV_HREF = {
     "nav-home": "/{lang}/",
     "nav-forecast": "/{lang}/prognoza/",
+    "nav-sky": "/{lang}/nebo/",
     "nav-mars": "/{lang}/mars/",
     "nav-events": "/{lang}/dogadjaji/",
     "nav-blog": "/{lang}/blog/",
@@ -814,7 +811,7 @@ NAV_HREF = {
 
 
 @pytest.mark.parametrize("lang", LANGS)
-def test_navigation_on_the_forecast_page_has_ten_links_and_marks_only_forecast(client, s1, lang):
+def test_navigation_on_the_forecast_page_has_eleven_links_and_marks_only_forecast(client, s1, lang):
     header = fetch(client, PAGE, lang).one("site-header")
     ids = [n.get("data-testid") for n in header.descendants() if n.get("data-testid") in NAV]
     assert ids == NAV
@@ -880,3 +877,145 @@ def test_page_far_away_points_change_neither_the_queries_nor_the_page(client, te
         html_after = client.get(url).content.decode()
     assert len(after) == len(before)
     assert html_after == html_before
+
+
+# --- Stage 6: the Moon note and the darkness line (AC-35 .. AC-37) -----------------------------
+
+MOON_TEXT = {
+    "moon_bright": {
+        "sr": "Месец је на небу у време посматрања (осветљен 80%):",
+        "en": "The Moon is up during observing (80% lit): a fine telescope target, "
+        "but faint objects are harder to see.",
+    },
+    "moon_up": {
+        "sr": "Месец је на небу у време посматрања (осветљен 40%).",
+        "en": "The Moon is up during observing (40% lit).",
+    },
+    "moon_absent": {
+        "sr": "Месец није на небу у време посматрања.",
+        "en": "The Moon is not up during observing.",
+    },
+}
+DARKNESS = {"sr": "Потпуни мрак од 18:23", "en": "Full darkness from 18:23"}
+
+
+@pytest.fixture
+def s1_n2():
+    from tests.sky_factories import make_n2
+
+    make_s1()
+    return make_n2()
+
+
+@pytest.mark.parametrize("lang", ["sr", "en"])
+def test_page_friday_go_with_the_moon_up_shows_the_bright_moon_note(client, s1_n2, lang):
+    friday = days(fetch(client, PAGE, lang))["2026-11-27"]
+    note = friday.one("verdict-moon")
+    assert note.get("data-moon") == "moon_bright"
+    expected = MOON_TEXT["moon_bright"][lang]
+    assert note.text == expected if lang == "en" else note.text.startswith(expected)
+
+
+def test_page_moon_note_does_not_change_the_verdict_or_the_reasons(client, s1_n2):
+    friday = days(fetch(client, PAGE, "sr"))["2026-11-27"]
+    assert friday.get("data-verdict") == "go"
+    assert badge_text(friday) == BADGES["go"]["sr"]
+    assert reasons(friday) == [("clear", REASONS["clear"]["sr"])]
+    assert [n.get("data-moon") for n in friday.find_all("verdict-moon")] == ["moon_bright"]
+
+
+def test_page_saturday_no_go_has_no_moon_note_but_keeps_its_verdict(client, s1_n2):
+    saturday = days(fetch(client, PAGE, "sr"))["2026-11-28"]
+    assert saturday.get("data-verdict") == "no_go"
+    assert saturday.find_all("verdict-moon") == []
+    assert reasons(saturday) == [("cloudy", REASONS["cloudy"]["sr"])]
+
+
+def test_home_widget_shows_the_same_moon_note_as_the_page(client, s1_n2):
+    widget = fetch(client, HOME, "sr").one("forecast-verdict")
+    friday = {d.get("data-date"): d for d in widget.find_all("forecast-day")}["2026-11-27"]
+    assert friday.one("verdict-moon").get("data-moon") == "moon_bright"
+    assert friday.get("data-verdict") == "go"
+    assert friday.one("verdict-moon").text.startswith(MOON_TEXT["moon_bright"]["sr"])
+
+
+@pytest.mark.parametrize(
+    ("override", "code"),
+    [
+        ({"moon_illumination": 40}, "moon_up"),
+        (
+            {"moonrise": utc(2026, 11, 27, 23, 30), "moonset": None},
+            "moon_absent",
+        ),
+    ],
+    ids=["dim-moon", "moon-rises-after-the-window"],
+)
+@pytest.mark.parametrize("lang", ["sr", "en"])
+def test_page_moon_note_variants_have_their_own_code_and_text(client, lang, override, code):
+    from apps.sky.models import SkyTonight
+
+    make_s1()
+    from tests.sky_factories import make_n2
+
+    make_n2()
+    SkyTonight.objects.filter(date=_date(2026, 11, 27)).update(**override)
+    note = days(fetch(client, PAGE, lang))["2026-11-27"].one("verdict-moon")
+    assert note.get("data-moon") == code
+    assert note.text == MOON_TEXT[code][lang]
+
+
+def test_page_moon_note_is_shown_for_a_maybe_day(client, s1_n2):
+    ForecastSnapshot.objects.filter(source="7timer").delete()  # one source only -> "maybe"
+    friday = days(fetch(client, PAGE, "sr"))["2026-11-27"]
+    assert friday.get("data-verdict") == "maybe"
+    assert friday.one("verdict-moon").get("data-moon") == "moon_bright"
+
+
+def test_page_friday_with_a_window_shows_the_darkness_line_and_so_does_saturday(client, s1_n2):
+    for lang in ("sr", "en"):
+        shown = days(fetch(client, PAGE, lang))
+        for day in ("2026-11-27", "2026-11-28"):
+            assert shown[day].one("forecast-darkness").text.startswith(DARKNESS[lang])
+
+
+def test_page_day_without_a_session_has_neither_darkness_nor_moon_note(client):
+    make_s1(nosat=True)
+    from tests.sky_factories import make_n2
+
+    make_n2()
+    saturday = days(fetch(client, PAGE, "sr"))["2026-11-28"]
+    assert saturday.get("data-verdict") == "no_session"
+    assert saturday.find_all("forecast-darkness") == []
+    assert saturday.find_all("verdict-moon") == []
+    assert len(days(fetch(client, PAGE, "sr"))["2026-11-27"].find_all("forecast-darkness")) == 1
+
+
+@pytest.mark.parametrize("template", [PAGE, HOME], ids=["page", "home"])
+def test_forecast_without_sky_rows_has_no_moon_note_and_no_darkness_line(client, s1, template):
+    root = fetch(client, template, "sr")
+    assert root.find_all("verdict-moon") == []
+    assert root.find_all("forecast-darkness") == []
+    assert [d.get("data-verdict") for d in root.find_all("forecast-day")] == ["go", "no_go"]
+
+
+def test_page_with_sky_rows_reads_the_nights_of_the_days_with_one_query(client, s1_n2):
+    client.get(PAGE.format(lang="sr"))  # warm up
+    with CaptureQueriesContext(connection) as queries:
+        assert client.get(PAGE.format(lang="sr")).status_code == 200
+    assert len([q for q in queries if 'FROM "sky_skytonight"' in q["sql"]]) == 1
+
+
+def test_page_without_sky_rows_still_reads_the_nights_with_one_query(client, s1):
+    client.get(PAGE.format(lang="sr"))
+    with CaptureQueriesContext(connection) as queries:
+        client.get(PAGE.format(lang="sr"))
+    assert len([q for q in queries if 'FROM "sky_skytonight"' in q["sql"]]) == 1
+
+
+def test_navigation_sky_item_is_third_and_labelled_in_the_three_languages(client, s1):
+    header = fetch(client, HOME, "sr").one("site-header")
+    ids = [n.get("data-testid") for n in header.descendants() if n.get("data-testid") in NAV]
+    assert ids[:3] == ["nav-home", "nav-forecast", "nav-sky"]
+    assert fetch(client, PAGE, "sr").one("nav-sky").text == "Небо"
+    assert fetch(client, PAGE, "sr-latn").one("nav-sky").text == "Nebo"
+    assert fetch(client, PAGE, "en").one("nav-sky").text == "Sky"

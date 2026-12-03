@@ -5,7 +5,7 @@
 {% block og_title %}{% translate "Past events" %} — {{ site_settings.society_name }}{% endblock %}
 {% block og_description %}{% translate "Archive of events of the Astronomical Society “Rudjer Bošković”, from the newest to the oldest." %}{% endblock %}
 {% block content %}
-<div class="container" data-testid="page-events-archive">
+<div class="wrap page" data-testid="page-events-archive">
   <nav class="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}">
     <ol>
       <li><a href="{% url 'events:list' %}">{% translate "Events" %}</a></li>

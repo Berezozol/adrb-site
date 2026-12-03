@@ -1,0 +1,1 @@
+{% load tz %}<div class="row" data-testid="{{ testid }}" data-kind="{{ row.kind }}"{% if row.time %} data-time="{{ row.time|utc|date:'Y-m-d\TH:i:s\Z' }}"{% endif %}><dt>{{ row.label }}</dt><dd>{% if row.time %}<time datetime="{{ row.time|date:'c' }}">{{ row.time_label }}</time>{% else %}{{ row.time_label }}{% endif %}</dd></div>
