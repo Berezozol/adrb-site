@@ -33,8 +33,8 @@ def test_group_names_in_code_match_the_spec():
 
 
 def test_expected_sets_have_the_sizes_of_the_spec():
-    # Guards the test data itself: editor 4+4+4+2, board = editor + 6*4 + 2 + 1.
-    assert (len(EDITOR_PERMISSIONS), len(BOARD_PERMISSIONS)) == (14, 41)
+    # Guards the test data itself: editor 4+4+4+4+2, board = editor + 6*4 + 2 + 1.
+    assert (len(EDITOR_PERMISSIONS), len(BOARD_PERMISSIONS)) == (18, 45)
 
 
 @pytest.mark.django_db
@@ -58,7 +58,7 @@ def test_groups_are_created_again_after_flush_of_the_database():
 
 @pytest.mark.django_db
 def test_sync_returns_the_number_of_permissions_per_group():
-    assert sync_volunteer_groups() == {EDITOR_GROUP: 14, BOARD_GROUP: 41}
+    assert sync_volunteer_groups() == {EDITOR_GROUP: 18, BOARD_GROUP: 45}
 
 
 @pytest.mark.django_db
@@ -112,8 +112,8 @@ def test_setup_groups_command_is_idempotent_and_reports_each_group():
     assert permissions_of(_group(EDITOR_GROUP)) == EDITOR_PERMISSIONS
     assert Group.objects.count() == 2
     lines = out.getvalue().splitlines()
-    assert f"{EDITOR_GROUP}: 14 permissions" in lines
-    assert f"{BOARD_GROUP}: 41 permissions" in lines
+    assert f"{EDITOR_GROUP}: 18 permissions" in lines
+    assert f"{BOARD_GROUP}: 45 permissions" in lines
 
 
 @pytest.mark.django_db

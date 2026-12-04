@@ -4,8 +4,11 @@ import re
 from datetime import datetime, timedelta
 from typing import Any
 
+from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+
+ROLE_MAX_LENGTH = 60
 
 
 class SiteSettings(models.Model):
@@ -121,3 +124,33 @@ class SourceStatus(models.Model):
         status.consecutive_failures += 1
         status.save()
         return status
+
+
+class UserProfile(models.Model):
+    """Public details of a volunteer account: the role shown after the name of a post author.
+
+    Created lazily (or by ``create_volunteer``); no profile means no role. Only the superuser
+    edits it (no group has permissions on it).
+    """
+
+    objects: models.Manager[UserProfile] = models.Manager()
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="profile",
+        verbose_name=_("User"),
+    )
+    role = models.CharField(
+        _("Role"),
+        max_length=ROLE_MAX_LENGTH,
+        blank=True,
+        help_text=_("Shown in brackets after the name, e.g. “society member”."),
+    )
+
+    class Meta:
+        verbose_name = _("Profile")
+        verbose_name_plural = _("Profiles")
+
+    def __str__(self) -> str:
+        return str(self.user)

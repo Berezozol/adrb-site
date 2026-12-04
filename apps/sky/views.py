@@ -5,6 +5,8 @@ from django.shortcuts import render
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from apps.blog.services import observation_posts_for_night
+
 from .services import forecast_overview
 from .tonight import sky_overview
 
@@ -31,7 +33,8 @@ SKY_META_DESCRIPTION = _(
 
 def tonight(request: HttpRequest) -> HttpResponse:
     """Sky of a night over Belgrade: twilight, the Moon and planets (reads the database only)."""
-    overview = sky_overview(timezone.now(), request.GET.get("datum"))
+    now = timezone.now()
+    overview = sky_overview(now, request.GET.get("datum"))
     # The language switcher must not reflect the raw ``datum`` value.
     request.language_switch_path = (  # type: ignore[attr-defined]
         request.path
@@ -40,6 +43,7 @@ def tonight(request: HttpRequest) -> HttpResponse:
     )
     context = {
         "sky": overview,
+        "sky_observations": list(observation_posts_for_night(overview.date, now)),
         "meta_description": SKY_META_DESCRIPTION,
     }
     return render(request, "sky/tonight.html", context)

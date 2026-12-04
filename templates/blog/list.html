@@ -1,15 +1,21 @@
 {% extends "base.html" %}
 {% load i18n %}
-{% block title %}{% translate "Blog" %} — {{ site_settings.society_name }}{% endblock %}
-{% block description %}{% translate "News of the society and texts by our members about observing the sky." %}{% endblock %}
-{% block og_title %}{% translate "Blog" %} — {{ site_settings.society_name }}{% endblock %}
-{% block og_description %}{% translate "News of the society and texts by our members about observing the sky." %}{% endblock %}
+{% block title %}{% if active_filter == "observations" %}{% translate "Observing records" %}{% else %}{% translate "Blog" %}{% endif %} — {{ site_settings.society_name }}{% endblock %}
+{% block description %}{% if active_filter == "observations" %}{% translate "Records of observing nights by members of the society: photos, the sky of that night and what the forecast promised." %}{% else %}{% translate "News of the society and texts by our members about observing the sky." %}{% endif %}{% endblock %}
+{% block og_title %}{% if active_filter == "observations" %}{% translate "Observing records" %}{% else %}{% translate "Blog" %}{% endif %} — {{ site_settings.society_name }}{% endblock %}
+{% block og_description %}{% if active_filter == "observations" %}{% translate "Records of observing nights by members of the society: photos, the sky of that night and what the forecast promised." %}{% else %}{% translate "News of the society and texts by our members about observing the sky." %}{% endif %}{% endblock %}
 {% block content %}
 <div class="wrap page" data-testid="page-blog">
   <div class="page-head">
-    <h1>{% translate "Blog" %}</h1>
-    <p class="lead">{% translate "News of the society and texts by our members about observing the sky." %}</p>
+    {% if active_filter == "observations" %}<h1>{% translate "Observing records" %}</h1>{% else %}<h1>{% translate "Blog" %}</h1>
+    <p class="lead">{% translate "News of the society and texts by our members about observing the sky." %}</p>{% endif %}
   </div>
+  <nav class="event-filter blog-filter" data-testid="blog-filter" aria-label="{% translate 'Kind of posts' %}">
+    <ul>
+      <li><a href="{% url 'blog:list' %}" data-testid="blog-filter-all"{% if active_filter != "observations" %} aria-current="page"{% endif %}>{% translate "All posts" %}</a></li>
+      <li><a href="{% url 'blog:observations' %}" data-testid="blog-filter-observations"{% if active_filter == "observations" %} aria-current="page"{% endif %}>{% translate "Observations" %}</a></li>
+    </ul>
+  </nav>
   <div class="blog-tools">
     {% if tags %}
     <section aria-labelledby="tags-title">
@@ -29,6 +35,11 @@
     {% endfor %}
   </ul>
   {% include "components/pagination.html" %}
+  {% elif active_filter == "observations" %}
+  <div class="empty-state" data-testid="blog-observations-empty">
+    <p>{% translate "No observing records yet." %}</p>
+    <p><a href="{% url 'blog:list' %}">{% translate "All posts" %}</a></p>
+  </div>
   {% else %}
   <div class="empty-state" data-testid="posts-empty">
     <p>{% translate "There are no posts yet." %}</p>

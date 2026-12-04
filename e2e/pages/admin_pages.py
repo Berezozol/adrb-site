@@ -6,7 +6,7 @@ theme (Tailwind) are never used, so a theme update does not break the tests.
 """
 
 import re
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 from playwright.sync_api import BrowserContext, Locator, Page, expect
@@ -315,6 +315,47 @@ class PostChangeForm(AdminChangeForm):
         self.fill_rich_text("body", "sr", body_sr, bold=bold_sr)
         if tag:
             self.pick_autocomplete("tags", *tag)
+
+    # --- stage R4: the author, the observing night and the photo inline -----------------------
+
+    def fill_observing_night(self, night: date) -> None:
+        self.fill("observed_night", night.isoformat())
+
+    def add_photo_form(self) -> None:
+        """Click the inline's "add another" link (the first form is there from the start)."""
+        self.page.locator("#observation_photos-group a.add-row").click()
+
+    def _fill_inline_translated(self, name: str, language: str, value: str) -> None:
+        """Forms added by the "add" link have every language visible, without tabs."""
+        if self.tab(name, language).count():
+            self.fill_translated(name, language, value)
+        else:
+            self.fill(f"{name}_{language}", value)
+
+    def fill_photo(
+        self,
+        index: int,
+        *,
+        image: dict,
+        alt_sr: str,
+        credit_sr: str,
+        caption_sr: str = "",
+        alt_en: str = "",
+        credit_en: str = "",
+    ) -> None:
+        """Fill photo form ``index``; ``image`` is a Playwright file payload."""
+        prefix = f"observation_photos-{index}"
+        self.page.locator(f"#id_{prefix}-image").set_input_files(image)
+        values = {
+            "alt": {"sr": alt_sr, "en": alt_en},
+            "caption": {"sr": caption_sr, "en": ""},
+            "credit": {"sr": credit_sr, "en": credit_en},
+        }
+        for name, by_language in values.items():
+            for language, value in by_language.items():
+                if value:
+                    self._fill_inline_translated(f"{prefix}-{name}", language, value)
+        self.field(f"{prefix}-sort_order").fill(str(index))
 
 
 class UserAdminForm(AdminChangeForm):

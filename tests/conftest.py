@@ -153,3 +153,15 @@ def isolated_media(settings):
 def mars_public_url_unset(settings):
     """The links 'photo in Mars API' are built from MARS_API_BASE_URL (https://mars-api.test)."""
     settings.MARS_API_PUBLIC_URL = ""
+
+
+# --- Stage R4: observation posts ---------------------------------------------------------------
+# Saturday 2026-12-05 21:00Z (22:00 Belgrade): the night of 2026-11-28 is a week in the past.
+OBSERVATION_NOW = datetime(2026, 12, 5, 21, 0, tzinfo=UTC)
+
+
+@pytest.fixture
+def freeze_observation_now():
+    """Freeze the clock at OBSERVATION_NOW: 2026-12-05 21:00Z (22:00 Europe/Belgrade)."""
+    with time_machine.travel(OBSERVATION_NOW, tick=False):
+        yield OBSERVATION_NOW

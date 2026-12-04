@@ -77,6 +77,12 @@ def validate_photo_image(photo: Any) -> None:
     """
     if not photo or getattr(photo, "_committed", True):
         return
+    try:
+        if photo.size > PHOTO_MAX_BYTES:
+            # ``validate_photo_size`` reports it; no need to decode a huge file.
+            return
+    except (OSError, ValueError):
+        pass
     expected = EXTENSION_FORMATS.get(_extension(photo.name))
     try:
         photo.seek(0)

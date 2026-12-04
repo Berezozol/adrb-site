@@ -1,0 +1,32 @@
+[
+  {
+    "model": "blog.post",
+    "pk": 105,
+    "fields": {
+      "title": "Посматрање Месеца 28. новембра (пример)",
+      "title_sr": "Посматрање Месеца 28. новембра (пример)",
+      "title_en": "Observing the Moon on 28 November (example)",
+      "slug": "primer-posmatranje-meseca-28-novembra",
+      "kind": "blog",
+      "status": "published",
+      "published_at": "2026-11-29T09:00:00Z",
+      "observed_night": "2026-11-28",
+      "author_name": "",
+      "author_name_sr": "",
+      "author_name_en": "",
+      "excerpt": "Пример текста за демонстрацију сајта. Овако изгледа запис о посматрању: ноћ посматрања, небо те ноћи и шта је обећавала прогноза; фотографије додаје волонтер.",
+      "excerpt_sr": "Пример текста за демонстрацију сајта. Овако изгледа запис о посматрању: ноћ посматрања, небо те ноћи и шта је обећавала прогноза; фотографије додаје волонтер.",
+      "excerpt_en": "Demo text for showing the site. This is what an observing record looks like: the observing night, the sky of that night and what the forecast promised; photos are added by a volunteer.",
+      "body": "<p><strong>Пример текста за демонстрацију сајта.</strong></p><p>Овако изгледа запис о посматрању. Волонтер у администрацији сајта бира ноћ посматрања и додаје фотографије; испод текста сајт сам приказује небо те ноћи (сумрак, Месец, планете) и шта је обећавала прогноза.</p><p>У правом запису овде би стајало да ли је посматрање одржано, шта смо гледали и кроз који телескоп, а испод би биле фотографије, свака са описом и именом аутора снимка.</p>",
+      "body_sr": "<p><strong>Пример текста за демонстрацију сајта.</strong></p><p>Овако изгледа запис о посматрању. Волонтер у администрацији сајта бира ноћ посматрања и додаје фотографије; испод текста сајт сам приказује небо те ноћи (сумрак, Месец, планете) и шта је обећавала прогноза.</p><p>У правом запису овде би стајало да ли је посматрање одржано, шта смо гледали и кроз који телескоп, а испод би биле фотографије, свака са описом и именом аутора снимка.</p>",
+      "body_en": "<p><strong>Demo text for showing the site.</strong></p><p>This is what an observing record looks like. A volunteer picks the observing night in the admin and adds photos; below the text the site itself shows the sky of that night (twilight, Moon, planets) and what the forecast promised.</p><p>In a real record this is where we would say whether the observing took place, what we looked at and through which telescope, and below it would come the photos, each with a description and the photographer's name.</p>",
+      "cover": "",
+      "cover_alt": "",
+      "cover_alt_sr": "",
+      "cover_alt_en": "",
+      "tags": [],
+      "created_at": "2026-12-03T09:00:00Z",
+      "updated_at": "2026-12-03T09:00:00Z"
+    }
+  }
+]

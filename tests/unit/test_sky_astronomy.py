@@ -390,7 +390,7 @@ def test_altaz_returns_one_pair_per_moment_with_azimuth_in_range():
     assert all(-90.0 <= alt <= 90.0 and 0.0 <= az < 360.0 for alt, az in pairs)
 
 
-# --- AC-10: whole nights around the clock changes -------------------------------------------------
+# --- AC-10: whole nights around the clock changes -----------------------------------------------
 
 
 def _sun_references_in(day: date) -> list[dict[str, Any]]:
@@ -552,7 +552,7 @@ def test_compute_night_other_place_gives_other_times():
     assert abs(here.sunset - there.sunset) < timedelta(minutes=10)
 
 
-# --- compute_night as a whole against the references (review of stage 6) --------------------------
+# --- compute_night as a whole against the references (review of stage 6) ------------------------
 
 NIGHT_BY_REF = {
     "R1": date(2026, 3, 20),

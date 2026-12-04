@@ -395,8 +395,19 @@ def test_schedule_without_hours_shows_empty_hours_with_phone(client):
 def test_schedule_without_meetings_shows_empty_meetings(client):
     make_hours()
     root = fetch_root(client, "en", "schedule")
-    assert "There are no regular meetings in the schedule yet." in root.one("meetings-empty").text
+    assert (
+        "The society has no regular meetings at the moment. "
+        "When they are scheduled, they will appear here."
+    ) in root.one("meetings-empty").text
     assert root.find_all("meeting-item") == []
+
+
+def test_schedule_without_meetings_shows_empty_meetings_in_serbian(client):
+    make_hours()
+    root = fetch_root(client, "sr", "schedule")
+    assert (
+        "Друштво тренутно нема редовних састанака. Када буду заказани, појавиће се овде."
+    ) in root.one("meetings-empty").text
 
 
 # --- AC-14: contact ---------------------------------------------------------------------------

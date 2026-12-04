@@ -198,14 +198,15 @@ None downloaded, none referenced in the fixtures. Permission of the society is n
 
 # Demo content (`content/demo/`)
 
-Example data for showing the site before the society supplies its real content: `schedule.json` (2 `Meeting`), `events.json` (6 `Event`), `blog.json` (4 `Tag`, 4 `Post`). Same format as the main fixtures (`loaddata` JSON, translatable fields as a triple, explicit `slug`, `uid` of events is a random UUID4, times in UTC with `Z`, `cover` empty), but with `pk` from 101 in each model, so they do not clash with the main fixtures.
+Example data for showing the site before the society supplies its real content: `events.json` (6 `Event`), `blog.json` (4 `Tag`, 4 `Post`). Same format as the main fixtures (`loaddata` JSON, translatable fields as a triple, explicit `slug`, `uid` of events is a random UUID4, times in UTC with `Z`, `cover` empty), but with `pk` from 101 in each model, so they do not clash with the main fixtures.
 
 **Everything here is an example, not a fact about the society.** Dates, times, places and programmes are invented to fill the pages; they are marked in the data itself:
 
-- events and posts: "(пример)" / "(example)" at the end of the title; events also start `summary` and `description` with "Пример за демонстрацију сајта: датум и програм нису потврђени." / "Demo example: the date and programme are not confirmed."; posts start `excerpt` and `body` with "Пример текста за демонстрацију сајта." / "Demo text for showing the site.";
-- meetings: "(пример)" in the name and "(пример, није потврђено)" / "(example, not confirmed)" in `recurrence`.
+- events and posts: "(пример)" / "(example)" at the end of the title; events also start `summary` and `description` with "Пример за демонстрацију сајта: датум и програм нису потврђени." / "Demo example: the date and programme are not confirmed."; posts start `excerpt` and `body` with "Пример текста за демонстрацију сајта." / "Demo text for showing the site.".
 
 Only the astronomy is real: Moon phases, the Geminids, the solstice, perihelion, the Mars and Jupiter oppositions and planet positions for December 2026 - February 2027 were calculated with Skyfield (`docs/proposals/stage-r2.md`, section 1; Belgrade time) or are common knowledge (the Geminid parent body is the asteroid 3200 Phaethon, radiant near Castor in Gemini). No people, prices, course numbers or images are named. The events are in the future relative to 2026-12-02 (12 Dec 2026 - 30 Jan 2027) and will pass; the demo is for the demo site only.
+
+`observations.json` (1 `Post`, `pk` 105, stage R4): one observing record, `observed_night` 2026-11-28 (a Saturday), published 2026-11-29. It has no photos, no `author` and an empty `author_name`, no tags (so it loads on its own), and no claims about the weather or what was visible: the sky and forecast card of that night comes from the database. Load it alone with `python manage.py load_content --demo observations`; like the other demo files it refuses if its `pk` or `slug` is taken. Requires the `observed_night` field (stage R4).
 
 Load (on a database that already has the main content; it refuses if any `pk` or `slug` is taken):
 
@@ -213,11 +214,11 @@ Load (on a database that already has the main content; it refuses if any `pk` or
 python manage.py load_content --demo
 ```
 
-Remove: in the admin, delete the events, posts and meetings whose title or name contains "(пример)". The four tags (Небо месеца, Метеорски потоци, Марс, Планете) are not marked; they are harmless and can be kept or deleted too.
+Remove: in the admin, delete the events and posts whose title contains "(пример)". The four tags (Небо месеца, Метеорски потоци, Марс, Планете) are not marked; they are harmless and can be kept or deleted too.
 
 ## Questions to the society (what to confirm to drop the marks)
 
 1. Real dates, times and programme of public observing evenings and lectures for December 2026 - February 2027; may the example kinds (Geminids, Moon, Mars before the opposition) be used as real announcements?
-2. Is there a regular members' meeting and a members' observing evening? On which days, at what time and where? (The `Meeting` table has no real data; the two examples are invented.)
+2. The owner believes the society has no regular meetings; the schedule page says so. If meetings are introduced, add them in the admin (Society → Meetings).
 3. Is an information meeting about the spring course for beginners held, and when?
 4. Who writes the blog, and under whose name (`author_name` is empty in the demo posts)?

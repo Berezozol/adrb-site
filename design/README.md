@@ -530,3 +530,49 @@
 5. События Месеца: `sky-moon-event` (новый testid); иначе «8 `sky-event`» (AC-26) не сходится.
 6. Нужна ли оговорка `sky-past-note` или хватит значка.
 7. Табличный вид планет (см. «Решения»).
+
+
+---
+
+# Этап Р4: записи о наблюдениях (галерея, карточка ночи, автор)
+
+Макет: `design/post-observation.html` (`page-post`, записи о наблюдении) — система «Клуб»; CSS этапа — блок «Stage R4 additions» в `<style>` (переносить в `static/css/main.css`). Основная часть страницы: запись с 2 фото, небо и прогноз «окончательный». Всё остальное — в `<aside class="mock-only">` (не переносить): галерея 1 (водоравна / усправна) и 5 фото, варианты автора, все состояния неба и прогноза, список блога с фильтром и пустое состояние, блок на странице «Небо». Проверено в Chromium (Playwright, в контейнере): 360 / 960 / 1280 px, обе темы, горизонтальной прокрутки нет, внешних запросов нет; цели касания >= 44 px (кроме растянутых ссылок заголовка карточки: вся карточка кликабельна, как у `event-card`). Данные неба, прогноза, имена, даты — условный пример; фото — штриховые заглушки `.mock-photo` с подписью «заглушка» (в шаблоне — `<img>`; `.mock-photo` не переносить).
+
+## Порядок на странице записи (AC-28)
+`h1` → `p.post-night` (`post-observed-night`) → `p.post-meta` (вид записи, дата публикации, `span.post-author` «Аутор: <b data-testid="post-author">»; без автора — без этого `span`) → `post-body` → `section.observation-gallery` → `div.observation-night` → `post-tags`.
+
+## Компоненты
+| Компонент | Классы / data-testid | Примечание |
+|---|---|---|
+| ночь и автор | `p.post-night` `post-observed-night` (иконка `#i-moon`, `<time datetime>` цветом `--date`); `.post-author` `post-author` | «Ноћ посматрања: 28. новембар 2026.»; автор «Име Презиме (улога)» или без скобок; гостевой автор — то же без роли |
+| observation-gallery | `section.observation-gallery` `observation-gallery` `data-count="N"`; внутри скрытый `h2.visually-hidden` «Фотографије», `ul.obs-photos` > `li` > `figure.card.obs-photo` `observation-photo` `data-orientation="landscape|portrait|square"`; `figcaption` > `p.obs-photo-caption` `observation-photo-caption` (если подпись есть) + `p.obs-photo-credit` `observation-photo-credit` «Фото: …» (всегда) | `img` с `width`/`height`, `alt`, `loading="lazy"`, `width:100%;height:auto`; без лайтбокса и миниатюр. `data-count` и `data-orientation` вычисляет шаблон (`photos|length`, высота > ширины → `portrait`, равны → `square`) |
+| раскладка галереи | 360 px — одна колонка для любого числа; с 720 — 2 колонки (кроме `data-count="1"`); с 960 — 3 колонки при 3 и более фото (2 фото остаются в 2 колонках); одно фото: `max-width: 48rem`, усправна — `max-width: 26rem`; `align-items: start` (рамки разной высоты не растягиваются) | фото разной ориентации в одной сетке не обрезаются: `object-fit` не используется |
+| observation-night | `div.observation-night` `observation-night`: две независимые `.card.obs-card` (360 — друг под другом: небо, затем прогноз; с 960 — две колонки) | состояния неба и прогноза не связаны: любое сочетание допустимо |
+| observation-sky | `section.card.obs-card` `observation-sky` `data-state="available|out_of_range|missing"`; `h2` «Небо те ноћи»; `dl.sky-events` (4 `.row` `observation-sky-event` `data-kind`); `h3.obs-sub` «Месец» + `p.obs-moon` `observation-moon` `data-phase` (глиф 32 px `.moon-glyph--sm`, фаза и «NN%» текстом); `h3.obs-sub` «Планете» + `ul.obs-planets` > `li.obs-planet` `observation-planet` `data-body` (`.who`: имя + `.badge` период; `.when`: `when_label`) или `p` `observation-planets-none`; `p.note.sky-source` `observation-sky-source` («Прорачун, а не посматрање. Извор: Skyfield»); `a.link` `observation-sky-link` | `out_of_range`: `p.empty` `observation-sky-message`, без ссылки; `missing`: то же сообщение + ссылка. Рамка пунктир `.empty`, а не цвет, обозначает отсутствие данных |
+| observation-forecast | `section.card.obs-card.forecast-card.forecast-day` `observation-forecast` `data-state="available|not_observing_day|missing"` `data-final` `data-verdict`; `h2` «Шта је обећавала прогноза»; `.day-head` > `verdict-badge` (значок `components/verdict_badge.html` без изменений); `p.forecast-window` `observation-forecast-window`; `ul.verdict-reasons` > `li` `observation-reason` `data-code`; `.forecast-sky` > `p.verdict-moon` `observation-moon-note` `data-code`; `p.obs-computed` `observation-forecast-computed` `data-final`; `ul.source-links` > `a` `observation-forecast-source` (только источники с `*_fetched_at`); `p.note.obs-disclaimer` | рамка 2 px цвета вердикта (как `forecast-day`; `data-verdict` нужен только CSS). `not_observing_day`: пунктир `--muted`, `.verdict-neutral` `#i-dash`, сообщение `observation-forecast-message`, источников нет. `missing`: `.card` без значка и рамки вердикта, `p.empty` с `observation-forecast-message` |
+| окончательный / нет | `p.obs-computed[data-final="true"]`: иконка `#i-clock`, обычный текст «Последња прогноза пре посматрања: …». `[data-final="false"]`: рамка 2 px `--maybe`, значок `#i-maybe`, жирный текст «Прогноза се може променити до почетка посматрања у 18:00.»; `obs-disclaimer` (о протекшей ночи) не выводится | состояние различимо значком, рамкой и текстом, не цветом |
+| post-card (наблюдение) | в `.badges` добавляется `li.badge.badge-observation` с `#i-moon` и текстом «Посматрање» (`--pri`, рамка 2 px); `p.post-card-night` `post-card-observed-night` («Ноћ посматрања: …», дата `--date`) после `.meta`; `p.post-card-author` `post-card-author` — последняя строка карточки (`margin-top:auto`, muted, 0,9 rem) | автор выводится в карточке **любой** записи; нет автора — строки нет |
+| blog-filter | `nav.event-filter.blog-filter` `blog-filter` (`aria-label` «Врста записа») > `ul` > `a` `blog-filter-all` «Сви записи», `blog-filter-observations` «Посматрања»; текущая — `aria-current="page"` | стиль `.event-filter`; между `.page-head` и `.blog-tools` |
+| blog-observations-empty | `.empty-state` `blog-observations-empty`: «Још нема записа о посматрању.» + ссылка «Сви записи» | фильтр остаётся |
+| sky-observations | `section.block.sky-observations` `sky-observations` (`h2` «Записи о посматрању ове ноћи») > `ul.sky-observation-list` > `li` > `a.card.sky-observation-link` `sky-observation-link` (заголовок записи серифом + `#i-arrow`) | на странице «Небо» после «Планете», перед `sky-about`; нет записей — блок не рисуется |
+
+## Решения
+- **Галерея — после текста, колонкой/сеткой без обрезки** (без `aspect-ratio` и `object-fit`): честная ориентация снимка и никаких миниатюр (ADR 0006). Каждый снимок — карточка с подписью и `credit` внутри рамки: `credit` нельзя потерять при переносе.
+- **Карточка ночи — две независимые карточки**, а не одна: у неба и прогноза разные состояния (3 × 5 сочетаний), общая рамка скрывала бы это. Заголовки обеих — `h2` (под `h1` записи), в шаблоне вместе с `section aria-labelledby`.
+- **Вердикт** — тот же `verdict-badge` (значок + текст), рамка карточки цвета вердикта только усиливает. Цвета `--ok/--maybe/--no` стоят только на `--surface`.
+- **Новых токенов нет.** Новые классы: `.post-night`, `.post-author`, `.observation-gallery`, `.obs-photos`, `.obs-photo*`, `.observation-night`, `.obs-card`, `.obs-sub`, `.obs-moon`, `.obs-planets`, `.obs-planet`, `.forecast-card`, `.obs-computed`, `.obs-disclaimer`, `.badge-observation`, `.post-card-night`, `.post-card-author`, `.blog-filter`, `.sky-observation-list`, `.sky-observation-link`. Повторно используются: `.card`, `.sky-events`, `.moon-glyph--sm`, `.badge`, `.forecast-day`, `.verdict-reasons`, `.forecast-sky`, `.source-links`, `.empty`, `.empty-state`, `.event-filter`, `.link`.
+
+## Контраст новых пар (светлая / тёмная; посчитан скриптом `node`)
+| Пара | Светлая | Тёмная |
+|---|---|---|
+| muted / surface (`credit`, окно, источники, `.obs-sub`, автор в карточке) | 7,98 | 8,48 |
+| muted / surface-2 (подпись заглушки в макете) | 6,83 | 7,34 |
+| text / surface-2 (пометка о Месяце) | 13,23 | 11,25 |
+| date / bg (ночь в шапке) | 7,76 | 9,74 |
+| date / surface (ночь в карточке) | 8,17 | 8,67 |
+| pri / surface (`badge-observation`, ссылки, стрелка) | 9,26 | 9,33 |
+| ok / surface, maybe / surface, no / surface | 6,27 / 6,54 / 7,01 | 9,14 / 8,85 / 7,91 |
+Минимум — 6,27:1 (`ok` на `surface`, светлая); планка 5,8 соблюдена.
+
+## Новые тексты (msgid вне 6.7 спецификации; content-editor)
+«Photos» (скрытый `h2` галереи), «Observation» (бейдж «Посматрање» в карточке; во множественном — «Observations» из 6.7), «Post type» (`aria-label` фильтра), «A calculation, not an observation. Source: %(link)s» (строка `observation-sky-source`), «Sun and twilight» не нужен (у событий нет подзаголовка).

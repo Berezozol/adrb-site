@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+from datetime import date
 from typing import Any
 
+from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator
 from django.db import models
 from django.db.models.signals import post_delete
@@ -12,6 +15,7 @@ from django.utils.text import Truncator
 from django.utils.translation import gettext_lazy as _
 from modeltranslation.utils import get_translation_fields
 
+from apps.core.dates import BELGRADE
 from apps.core.html import plain_text, sanitize_html
 from apps.core.images import (
     PHOTO_EXTENSIONS,
@@ -26,11 +30,31 @@ from apps.core.slugs import slug_base, unique_slug
 
 EXCERPT_FALLBACK_LENGTH = 200
 TAG_SLUG_BASE_LENGTH = 50
+OBSERVATION_PHOTOS_MAX = 12
+# Earliest observing night that can be entered (before the first photographs of the sky).
+OBSERVED_NIGHT_MIN = date(1900, 1, 1)
+# Addresses that belong to fixed pages under ``blog/``: no post may take them.
+RESERVED_POST_SLUGS = frozenset({"posmatranja"})
 
 
 def post_cover_path(instance: models.Model, filename: str) -> str:
     """Upload path ``blog/<uuid4 hex>.<ext>`` (the original name is dropped)."""
     return random_image_path("blog", filename)
+
+
+def observation_photo_path(instance: models.Model, filename: str) -> str:
+    """Upload path ``blog/observations/<uuid4 hex>.<ext>`` (the original name is dropped)."""
+    return random_image_path("blog/observations", filename)
+
+
+def _unique_post_slug(base: str, pk: object | None) -> str:
+    """A free slug for a post; reserved addresses are skipped (``posmatranja-2``)."""
+    candidate = unique_slug(Post, base, pk)
+    number = 2
+    while candidate in RESERVED_POST_SLUGS:
+        candidate = unique_slug(Post, f"{base}-{number}", pk)
+        number += 1
+    return candidate
 
 
 class Tag(models.Model):
@@ -72,7 +96,7 @@ class Tag(models.Model):
         return reverse("blog:tag", kwargs={"slug": self.slug})
 
 
-class Post(models.Model):
+class Post(models.Model):  # type: ignore[django-manager-missing]
     """A news item or a blog post."""
 
     objects: models.Manager[Post] = models.Manager()
@@ -102,7 +126,26 @@ class Post(models.Model):
         default=timezone.now,
         help_text=_("A post with a future date appears on the site when that time comes."),
     )
-    author_name = models.CharField(_("Author"), max_length=120, blank=True)
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="blog_posts",
+        verbose_name=_("Author"),
+    )
+    author_name = models.CharField(
+        _("Guest author"),
+        max_length=120,
+        blank=True,
+        help_text=_("Only for an author without an account on the site."),
+    )
+    observed_night = models.DateField(
+        _("Observing night"),
+        null=True,
+        blank=True,
+        help_text=_("The date of the evening of the observing; the night ends the next morning."),
+    )
     excerpt = models.CharField(
         _("Short summary"),
         max_length=300,
@@ -139,7 +182,10 @@ class Post(models.Model):
         verbose_name = _("Post")
         verbose_name_plural = _("Posts")
         ordering = ["-published_at", "-pk"]
-        indexes = [models.Index(fields=["status", "published_at"], name="blog_post_status_pub_idx")]
+        indexes = [
+            models.Index(fields=["status", "published_at"], name="blog_post_status_pub_idx"),
+            models.Index(fields=["observed_night"], name="blog_post_observed_night_idx"),
+        ]
 
     def __str__(self) -> str:
         return str(self.title)
@@ -157,7 +203,7 @@ class Post(models.Model):
             base = slug_base(
                 str(getattr(self, "title_sr", "") or getattr(self, "title_en", "") or ""), "post"
             )
-            self.slug = unique_slug(Post, base, self.pk)
+            self.slug = _unique_post_slug(base, self.pk)
             changed.add("slug")
         old_cover = stored_photo_name(self, "cover")
         sanitize_photo_upload(self, "cover")
@@ -170,6 +216,35 @@ class Post(models.Model):
 
     def get_absolute_url(self) -> str:
         return reverse("blog:detail", kwargs={"slug": self.slug})
+
+    def clean(self) -> None:
+        super().clean()
+        errors: dict[str, ValidationError] = {}
+        night = self.observed_night
+        if night is not None:
+            today = timezone.now().astimezone(BELGRADE).date()
+            if night > today:
+                errors["observed_night"] = ValidationError(
+                    _("The observing night cannot be in the future."),
+                    code="observed_night_future",
+                )
+            elif night < OBSERVED_NIGHT_MIN:
+                errors["observed_night"] = ValidationError(
+                    _("The observing night is too early."), code="observed_night_too_early"
+                )
+        if self.author_id is not None and any(
+            getattr(self, field) for field in get_translation_fields("author_name")
+        ):
+            errors["author"] = ValidationError(
+                _("Choose an author with an account or enter a guest author, not both."),
+                code="author_conflict",
+            )
+        if self.slug in RESERVED_POST_SLUGS:
+            errors["slug"] = ValidationError(
+                _("This address is reserved for a page of the site."), code="slug_reserved"
+            )
+        if errors:
+            raise ValidationError(errors)
 
     @property
     def excerpt_text(self) -> str:
@@ -189,3 +264,62 @@ class Post(models.Model):
 def delete_cover_file(sender: type[models.Model], instance: Post, **kwargs: Any) -> None:
     """Remove the cover file after a post is deleted (also by bulk deletes in the admin)."""
     delete_file_after_commit(instance.cover.storage, instance.cover.name or "")
+
+
+class ObservationPhoto(models.Model):
+    """A photograph of a post about an observing (a post can have up to 12)."""
+
+    objects: models.Manager[ObservationPhoto] = models.Manager()
+
+    post = models.ForeignKey(
+        Post,
+        on_delete=models.CASCADE,
+        related_name="observation_photos",
+        verbose_name=_("Post"),
+    )
+    image = models.ImageField(
+        _("Photo"),
+        upload_to=observation_photo_path,
+        width_field="image_width",
+        height_field="image_height",
+        validators=[
+            FileExtensionValidator(PHOTO_EXTENSIONS),
+            validate_photo_size,
+            validate_photo_image,
+        ],
+        help_text=_("JPG, PNG or WebP, up to 5 MB."),
+    )
+    image_width = models.PositiveIntegerField(null=True, editable=False)
+    image_height = models.PositiveIntegerField(null=True, editable=False)
+    caption = models.CharField(_("Caption"), max_length=300, blank=True)
+    alt = models.CharField(
+        _("Description for screen readers"),
+        max_length=200,
+        help_text=_("What is in the picture, in one sentence."),
+    )
+    credit = models.CharField(_("Photo by"), max_length=120)
+    sort_order = models.PositiveSmallIntegerField(_("Order"), default=0)
+
+    class Meta:
+        verbose_name = _("Observation photo")
+        verbose_name_plural = _("Observation photos")
+        ordering = ["sort_order", "pk"]
+        indexes = [models.Index(fields=["post", "sort_order"], name="blog_obsphoto_post_order_idx")]
+
+    def __str__(self) -> str:
+        return str(self.caption or self.alt or self.credit)
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        old_image = stored_photo_name(self, "image")
+        sanitize_photo_upload(self, "image")
+        super().save(*args, **kwargs)
+        if old_image and old_image != (self.image.name or ""):
+            delete_file_after_commit(self.image.storage, old_image)
+
+
+@receiver(post_delete, sender=ObservationPhoto)
+def delete_observation_photo_file(
+    sender: type[models.Model], instance: ObservationPhoto, **kwargs: Any
+) -> None:
+    """Remove the file after a photo is deleted (also by a cascade from its post)."""
+    delete_file_after_commit(instance.image.storage, instance.image.name or "")

@@ -17,7 +17,7 @@ from apps.core.language import current_language, localize_text
 from apps.core.seo import absolute_url
 
 from .models import Post
-from .services import visible_posts
+from .services import post_author, visible_posts
 
 FEED_SIZE = 20
 # Characters that are not allowed in XML 1.0 (control characters except tab, LF, CR).
@@ -69,7 +69,8 @@ class LatestPostsFeed(Feed):  # type: ignore[type-arg]
         return item.updated_at
 
     def item_author_name(self, item: Post) -> str | None:
-        return self._text(str(item.author_name or "")) or None
+        author = post_author(item)
+        return self._text(author.name) or None if author else None
 
     def item_categories(self, item: Post) -> list[str]:
         return [self._text(tag.name) for tag in item.tags.all()]

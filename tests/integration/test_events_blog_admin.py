@@ -83,6 +83,11 @@ def post_payload(**overrides):
         "body_en": "",
         "cover_alt_sr": "",
         "cover_alt_en": "",
+        # The observation photos inline (stage R4): the management form of an empty formset.
+        "observation_photos-TOTAL_FORMS": "0",
+        "observation_photos-INITIAL_FORMS": "0",
+        "observation_photos-MIN_NUM_FORMS": "0",
+        "observation_photos-MAX_NUM_FORMS": "12",
     }
     data.update(overrides)
     return data
@@ -127,7 +132,10 @@ def test_changelist_with_records_returns_200_and_configured_columns(
     r = admin_client.get(reverse(url_name))
     assert r.status_code == 200
     shown = [c for c in r.context["cl"].list_display if c != "action_checkbox"]
-    assert shown == columns
+    # Stage R4 adds the observing night and the author to the columns of posts (the position
+    # is not specified): the columns of stage 3 keep their order.
+    assert [c for c in shown if c in columns] == columns
+    assert len(shown) == len(columns) + (2 if "is_visible" in columns else 0)
 
 
 def test_changelist_filters_and_search_fields_match_the_spec(admin_client):
@@ -136,7 +144,10 @@ def test_changelist_filters_and_search_fields_match_the_spec(admin_client):
     assert list(event_cl.model_admin.list_filter) == ["kind", "status"]
     assert list(event_cl.model_admin.search_fields) == ["title_sr", "title_en", "slug"]
     assert event_cl.model_admin.date_hierarchy == "starts_at"
-    assert list(post_cl.model_admin.list_filter) == ["kind", "status", "tags"]
+    # Stage R4 adds one class-based filter ("observation"); the three of stage 3 keep their order.
+    filters = list(post_cl.model_admin.list_filter)
+    assert [f for f in filters if isinstance(f, str)] == ["kind", "status", "tags"]
+    assert len(filters) == 4
     assert list(post_cl.model_admin.search_fields) == ["title_sr", "title_en", "slug"]
     assert post_cl.model_admin.date_hierarchy == "published_at"
 

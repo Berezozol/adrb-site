@@ -56,6 +56,7 @@ class StaticSitemap(SiteUrlSitemap):
         "events:list",
         "events:archive",
         "blog:list",
+        "blog:observations",
     )
 
     def items(self) -> list[str]:

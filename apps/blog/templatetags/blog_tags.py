@@ -1,4 +1,4 @@
-"""Inclusion tag for the home page: the latest posts."""
+"""Template tags of the blog: the latest posts for the home page and the author of a post."""
 
 from __future__ import annotations
 
@@ -11,7 +11,8 @@ from django.utils import timezone
 
 from apps.core.models import SiteSettings
 
-from ..services import visible_posts
+from ..models import Post
+from ..services import PostAuthor, post_author, visible_posts
 
 register = template.Library()
 HOME_POSTS = 3
@@ -30,3 +31,9 @@ def latest_posts_block(context: Context) -> dict[str, Any]:
     if request is not None:
         result["request"] = request
     return result
+
+
+@register.simple_tag(name="post_author")
+def post_author_tag(post: Post) -> PostAuthor | None:
+    """``{% post_author post as author %}``: the author to show, or None (see ``post_author``)."""
+    return post_author(post)

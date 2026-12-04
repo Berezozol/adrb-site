@@ -6,8 +6,8 @@
 {% block og_description %}{{ meta_description }}{% endblock %}
 {% block og_type %}article{% endblock %}
 {% block og_image %}{% if og_image_url %}<meta property="og:image" content="{{ og_image_url }}">
-{% if post.cover_width and post.cover_height %}<meta property="og:image:width" content="{{ post.cover_width }}">
-<meta property="og:image:height" content="{{ post.cover_height }}">
+{% if og_image_width and og_image_height %}<meta property="og:image:width" content="{{ og_image_width }}">
+<meta property="og:image:height" content="{{ og_image_height }}">
 {% endif %}{% endif %}{% endblock %}
 {% block content %}
 <div class="wrap page" data-testid="page-post">
@@ -24,12 +24,33 @@
     </figure>
     {% endif %}
     <h1>{{ post.title }}</h1>
+    {% if observation %}<p class="post-night" data-testid="post-observed-night"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg><time datetime="{{ observation.date|date:'Y-m-d' }}">{% blocktranslate with date=observation.date_label %}Observing night: {{ date }}{% endblocktranslate %}</time></p>{% endif %}
     <p class="post-meta" data-testid="post-meta">
       <span class="badge badge-kind">{{ post.get_kind_display }}</span>
       <time datetime="{{ post.published_at|date:'c' }}" data-testid="post-date">{{ post.published_at|date:_("j F Y") }}</time>
-      {% if post.author_name %}<span>{% blocktranslate with name=post.author_name %}Author: {{ name }}{% endblocktranslate %}</span>{% endif %}
+      {% if author %}<span class="post-author">{% translate "Author" %}: <b data-testid="post-author">{{ author.label }}</b></span>{% endif %}
     </p>
     <div class="rich-text" data-testid="post-body">{{ post.body|rich_text }}</div>
+    {% if observation %}
+    {% if photos %}
+    <section class="observation-gallery" data-testid="observation-gallery" data-count="{{ photos|length }}" aria-labelledby="gal-title">
+      <h2 class="visually-hidden" id="gal-title">{% translate "Photos" %}</h2>
+      <ul class="obs-photos">
+        {% for photo in photos %}<li>
+          <figure class="card obs-photo" data-testid="observation-photo" data-orientation="{% if photo.image_height > photo.image_width %}portrait{% elif photo.image_height == photo.image_width %}square{% else %}landscape{% endif %}">
+            <img src="{{ photo.image.url }}" alt="{{ photo.alt }}" width="{{ photo.image_width }}" height="{{ photo.image_height }}" loading="lazy">
+            <figcaption>
+              {% if photo.caption %}<p class="obs-photo-caption" data-testid="observation-photo-caption">{{ photo.caption }}</p>{% endif %}
+              <p class="obs-photo-credit" data-testid="observation-photo-credit">{% blocktranslate with credit=photo.credit %}Photo by {{ credit }}{% endblocktranslate %}</p>
+            </figcaption>
+          </figure>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+    {% include "blog/_observation_night.html" %}
+    {% endif %}
     {% with tags=post.tags.all %}{% if tags %}
     <section class="post-tags" aria-labelledby="ptags-title">
       <h2 id="ptags-title">{% translate "Tags" %}</h2>

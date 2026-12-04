@@ -106,24 +106,21 @@ def test_event_detail_of_a_demo_event_shows_the_note_in_the_summary(client):
     assert "Пример за демонстрацију сајта" in root.text
 
 
-def test_schedule_lists_the_demo_meetings_with_their_example_mark(client):
-    meetings = _objects("schedule", "society.meeting")
+def test_schedule_with_demo_content_shows_the_empty_meetings_note_in_serbian(client):
     root = _page(client, "/sr/raspored/")
-    assert root.find_all("meetings-empty") == []
-    items = root.find_all("meeting-item")
-    assert len(items) == len(meetings) >= 2
-    names = [i.find_all(tag="h3")[0].text.strip() for i in items]
-    assert names == [
-        m["fields"]["name_sr"] for m in sorted(meetings, key=lambda m: m["fields"]["order"])
-    ]
-    for item in items:
-        assert "(пример, није потврђено)" in item.text
+    assert root.find_all("meeting-item") == []
+    assert (
+        "Друштво тренутно нема редовних састанака. Када буду заказани, појавиће се овде."
+    ) in root.one("meetings-empty").text
 
 
-def test_schedule_in_english_shows_the_english_meeting_names(client):
+def test_schedule_with_demo_content_shows_the_empty_meetings_note_in_english(client):
     root = _page(client, "/en/raspored/")
-    names = {i.find_all(tag="h3")[0].text.strip() for i in root.find_all("meeting-item")}
-    assert names == {m["fields"]["name_en"] for m in _objects("schedule", "society.meeting")}
+    assert root.find_all("meeting-item") == []
+    assert (
+        "The society has no regular meetings at the moment. "
+        "When they are scheduled, they will appear here."
+    ) in root.one("meetings-empty").text
 
 
 @pytest.mark.parametrize("lang", LANGS)

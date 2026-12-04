@@ -117,6 +117,8 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+# 12 observation photos + a cover with a reserve (Django default is 100; keep it small).
+DATA_UPLOAD_MAX_NUMBER_FILES = 20
 
 STORAGES: dict[str, dict[str, object]] = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},

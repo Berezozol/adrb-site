@@ -499,6 +499,7 @@ def expected_paths() -> list[str]:
         "dogadjaji/",
         "dogadjaji/arhiva/",
         "blog/",
+        "blog/posmatranja/",
     ]
     dynamic = [
         f"dogadjaji/{REFERENCE_SLUG}/",

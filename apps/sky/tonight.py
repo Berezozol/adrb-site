@@ -59,6 +59,7 @@ __all__ = [
     "SkyRefreshResult",
     "date_bounds",
     "moon_note_view",
+    "night_view",
     "refresh_sky",
     "sky_home",
     "sky_overview",
@@ -271,7 +272,7 @@ def _planet_view(planet: SkyPlanet, night: SkyTonight) -> PlanetView:
     )
 
 
-def _night_view(night: SkyTonight) -> NightView:
+def night_view(night: SkyTonight) -> NightView:
     evening = tuple(
         _event_row(kind, getattr(night, kind), night.date, next_day_mark=False)
         for kind in _EVENING_KINDS
@@ -321,7 +322,7 @@ def sky_overview(now: datetime, raw_date: str | None = None) -> SkyOverview:
         prev_date=chosen - timedelta(days=1) if chosen > date_min else None,
         next_date=chosen + timedelta(days=1) if chosen < date_max else None,
         date_invalid=invalid,
-        night=_night_view(row) if row is not None else None,
+        night=night_view(row) if row is not None else None,
         date_min_label=format_long_date(date_min),
         date_max_label=format_long_date(date_max),
     )

@@ -17,8 +17,8 @@ from modeltranslation.translator import translator
 from modeltranslation.utils import build_css_class
 from unfold.admin import ModelAdmin as UnfoldModelAdmin
 
-from apps.blog.models import Post, Tag
-from apps.core.models import SiteSettings
+from apps.blog.models import ObservationPhoto, Post, Tag
+from apps.core.models import SiteSettings, UserProfile
 from apps.events.models import Event
 from apps.society.models import HistorySection, Meeting, OpeningHours, Person, PriceItem, Telescope
 from tests.blog_factories import make_post, make_tag
@@ -126,7 +126,10 @@ def test_admin_index_returns_200_rendered_by_unfold_template(admin_client):
 
 # --- AC-2: language tabs, required _sr, own assets only ----------------------------------------
 
-TRANSLATED_MODELS = sorted(translator.get_registered_models(), key=_label)
+# Stage R4: translated models that are edited only inside another form (an inline).
+INLINE_ONLY_MODELS = [ObservationPhoto, UserProfile]
+REGISTERED_TRANSLATED = sorted(translator.get_registered_models(), key=_label)
+TRANSLATED_MODELS = [m for m in REGISTERED_TRANSLATED if m not in INLINE_ONLY_MODELS]
 REQUIRED_SR = {
     Event: ["title_sr"],
     Post: ["title_sr", "body_sr"],
@@ -149,8 +152,9 @@ def _controls(root):
     }
 
 
-def test_translated_models_registry_covers_the_ten_project_models():
+def test_translated_models_registry_covers_the_ten_project_models_and_the_two_inline_ones():
     assert set(TRANSLATED_MODELS) == set(PROJECT_MODELS)
+    assert set(REGISTERED_TRANSLATED) == set(PROJECT_MODELS) | set(INLINE_ONLY_MODELS)
 
 
 @pytest.mark.parametrize("model", TRANSLATED_MODELS, ids=_label)

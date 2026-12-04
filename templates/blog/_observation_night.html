@@ -1,0 +1,61 @@
+{% load i18n tz %}{% comment %}
+Card of the observing night of a post: the sky (calculation) and what the forecast promised.
+Context: observation (apps.sky.archive.NightArchive).
+{% endcomment %}<div class="observation-night" data-testid="observation-night">
+  <section class="card obs-card" data-testid="observation-sky" data-state="{{ observation.sky_state }}" aria-labelledby="obs-sky-title">
+    <h2 id="obs-sky-title">{% translate "The sky that night" %}</h2>
+    {% if observation.sky_state == "available" %}
+    {% with night=observation.night %}
+    {% include "sky/_moon_sprite.html" %}
+    <dl class="sky-events">
+      {% for row in night.evening %}{% if row.kind == "sunset" or row.kind == "astronomical_dusk" %}{% include "sky/_sky_event_row.html" with testid="observation-sky-event" %}
+      {% endif %}{% endfor %}
+      {% for row in night.morning %}{% if row.kind == "astronomical_dawn" or row.kind == "sunrise" %}<div class="row" data-testid="observation-sky-event" data-kind="{{ row.kind }}"{% if row.time %} data-time="{{ row.time|utc|date:'Y-m-d\TH:i:s\Z' }}"{% endif %}><dt>{{ row.label }}</dt><dd>{% if row.time %}<time datetime="{{ row.time|date:'c' }}">{% blocktranslate with time=row.time_label %}{{ time }} (next day){% endblocktranslate %}</time>{% else %}{{ row.time_label }}{% endif %}</dd></div>
+      {% endif %}{% endfor %}
+    </dl>
+    <h3 class="obs-sub">{% translate "The Moon" %}</h3>
+    <p class="obs-moon" data-testid="observation-moon" data-phase="{{ night.moon.phase }}"><svg class="moon-glyph moon-glyph--sm" aria-hidden="true" focusable="false"><use href="#moon-{{ night.moon.phase }}"/></svg><span><b>{{ night.moon.phase_label }}</b> <span>{% translate "Illuminated" %}: {{ night.moon.illumination_label }}</span></span></p>
+    <h3 class="obs-sub">{% translate "Planets" %}</h3>
+    {% if night.visible_planets %}
+    <ul class="obs-planets">
+      {% for planet in night.visible_planets %}<li class="obs-planet" data-testid="observation-planet" data-body="{{ planet.body }}"><span class="who"><b>{{ planet.name }}</b><span class="badge">{{ planet.period_label }}</span></span><span class="when">{{ planet.when_label }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty" data-testid="observation-planets-none">{% translate "No planet was visible." %}</p>
+    {% endif %}
+    <p class="note sky-source" data-testid="observation-sky-source">{% translate "This is a calculation for a past night; it does not show whether the sky was actually clear." %} {% translate "Calculated with" %} <a href="https://rhodesmill.org/skyfield/" rel="noopener noreferrer">Skyfield</a></p>
+    {% endwith %}
+    {% else %}
+    <p class="empty" data-testid="observation-sky-message">{{ observation.sky_message }}</p>
+    {% endif %}
+    {% if observation.sky_url %}<a class="link" data-testid="observation-sky-link" href="{{ observation.sky_url }}">{% translate "See the whole sky of that night" %} <svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>{% endif %}
+  </section>
+
+  {% with fc=observation.forecast %}
+  <section class="card obs-card forecast-card{% if fc.state == 'available' %} forecast-day{% endif %}" data-testid="observation-forecast" data-state="{{ fc.state }}"{% if fc.state == "available" %} data-final="{% if fc.is_final %}true{% else %}false{% endif %}" data-verdict="{{ fc.badge.state }}"{% endif %} aria-labelledby="obs-fc-title">
+    <h2 id="obs-fc-title">{% translate "What the forecast promised" %}</h2>
+    {% if fc.badge %}<div class="day-head">{% include "components/verdict_badge.html" with day=fc.badge %}</div>{% endif %}
+    {% if fc.state == "available" %}
+    <p class="forecast-window" data-testid="observation-forecast-window">{{ fc.window_label }}</p>
+    {% if fc.reasons %}<ul class="verdict-reasons">
+      {% for reason in fc.reasons %}<li data-testid="observation-reason" data-code="{{ reason.code }}">{{ reason.text }}</li>
+      {% endfor %}
+    </ul>{% endif %}
+    {% if fc.moon_note %}<div class="forecast-sky"><p class="verdict-moon" data-testid="observation-moon-note" data-code="{{ fc.moon_note.code }}">{{ fc.moon_note.text }}</p></div>{% endif %}
+    <p class="obs-computed" data-testid="observation-forecast-computed" data-final="{% if fc.is_final %}true{% else %}false{% endif %}"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-{% if fc.is_final %}clock{% else %}maybe{% endif %}"/></svg><span>{{ fc.computed_label }}</span></p>
+    {% if fc.sources %}
+    <p class="sources-label">{% translate "Forecast sources:" %}</p>
+    <ul class="source-links">
+      {% for source in fc.sources %}<li><a href="{{ source.site_url }}" rel="noopener noreferrer" data-testid="observation-forecast-source">{{ source.name }}</a>{% if source.license_url %} (<a href="{{ source.license_url }}" rel="noopener noreferrer">CC BY 4.0</a>){% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% elif fc.state == "not_observing_day" %}
+    <p class="forecast-window" data-testid="observation-forecast-message">{{ fc.message }}</p>
+    {% else %}
+    <p class="empty" data-testid="observation-forecast-message">{{ fc.message }}</p>
+    {% endif %}
+  </section>
+  {% endwith %}
+</div>

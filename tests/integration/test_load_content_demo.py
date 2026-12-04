@@ -55,22 +55,6 @@ def _event(pk: int, slug: str, uid: str, **fields):
 
 
 SMALL_DEMO = {
-    "schedule": [
-        {
-            "model": "society.meeting",
-            "pk": 101,
-            "fields": {
-                "name": "Састанак (пример)",
-                "name_sr": "Састанак (пример)",
-                "name_en": "Meeting (example)",
-                "recurrence": "сваке среде (пример, није потврђено)",
-                "recurrence_sr": "сваке среде (пример, није потврђено)",
-                "recurrence_en": "every Wednesday (example, not confirmed)",
-                "starts_at": "18:00:00",
-                "order": 101,
-            },
-        }
-    ],
     "events": [_event(101, "demo-posmatranje-2026-12-12", "7d8f0e0a-52c4-4f3b-9d0e-1a2b3c4d5e6f")],
     "blog": [
         {
@@ -105,6 +89,31 @@ SMALL_DEMO = {
                 "updated_at": "2026-12-01T08:00:00Z",
             },
         },
+    ],
+    "observations": [
+        {
+            "model": "blog.post",
+            "pk": 102,
+            "fields": {
+                "title": "Посматрање (пример)",
+                "title_sr": "Посматрање (пример)",
+                "title_en": "Observing (example)",
+                "slug": "primer-posmatranje",
+                "kind": "blog",
+                "status": "published",
+                "published_at": "2026-11-29T09:00:00Z",
+                "observed_night": "2026-11-28",
+                "excerpt_sr": POST_NOTE_SR,
+                "excerpt_en": POST_NOTE_EN,
+                "body": "<p>Текст</p>",
+                "body_sr": "<p>Текст</p>",
+                "body_en": "<p>Text</p>",
+                "cover": "",
+                "tags": [],
+                "created_at": "2026-11-29T09:00:00Z",
+                "updated_at": "2026-11-29T09:00:00Z",
+            },
+        }
     ],
 }
 
@@ -147,24 +156,25 @@ def _snapshot():
 # --- AC-8: temporary directory ----------------------------------------------------------------
 
 
-def test_demo_fixtures_default_names_are_schedule_events_blog():
+def test_demo_fixtures_default_names_are_events_blog_observations_without_meetings():
     from apps.core.management.commands.load_content import DEMO_FIXTURES
 
-    assert tuple(DEMO_FIXTURES) == ("schedule", "events", "blog")
+    assert tuple(DEMO_FIXTURES) == ("events", "blog", "observations")
+    assert not (DEMO_DIR / "schedule.json").exists()
 
 
 def test_load_content_demo_loads_next_to_the_main_content_with_both_pk_ranges(main_dir, demo_dir):
     _load(main_dir)
     out = _load(demo_dir, demo=True)
     assert out.splitlines() == [
-        "schedule: 1 objects loaded",
         "events: 1 objects loaded",
         "blog: 2 objects loaded",
+        "observations: 1 objects loaded",
     ]
     assert sorted(Event.objects.values_list("pk", flat=True)) == [1, 101]
     assert sorted(Tag.objects.values_list("pk", flat=True)) == [1, 101]
-    assert sorted(Post.objects.values_list("pk", flat=True)) == [1, 101]
-    assert sorted(Meeting.objects.values_list("pk", flat=True)) == [1, 101]
+    assert sorted(Post.objects.values_list("pk", flat=True)) == [1, 101, 102]
+    assert sorted(Meeting.objects.values_list("pk", flat=True)) == [1]
     demo_post = Post.objects.get(pk=101)
     assert [t.slug for t in demo_post.tags.all()] == ["demo-nebo"]
     assert (demo_post.title_sr, demo_post.title_en) == ("Небо у децембру", "The sky in December")
@@ -181,7 +191,7 @@ def test_load_content_demo_leaves_the_main_objects_unchanged(main_dir, demo_dir)
 
 def test_load_content_demo_into_empty_tables_also_works(demo_dir):
     _load(demo_dir, demo=True)
-    assert (Event.objects.count(), Post.objects.count(), Meeting.objects.count()) == (1, 1, 1)
+    assert (Event.objects.count(), Post.objects.count(), Meeting.objects.count()) == (1, 2, 0)
 
 
 def test_load_content_demo_second_run_raises_and_changes_nothing(main_dir, demo_dir):
@@ -220,8 +230,8 @@ def test_load_content_demo_taken_slug_raises_and_loads_nothing(
 
 @pytest.mark.parametrize(
     ("file", "label"),
-    [("events", "events.event"), ("blog", "blog.post"), ("schedule", "society.meeting")],
-    ids=["event-pk", "post-pk", "meeting-pk"],
+    [("events", "events.event"), ("blog", "blog.post")],
+    ids=["event-pk", "post-pk"],
 )
 def test_load_content_demo_taken_pk_raises_and_loads_nothing(main_dir, demo_dir, file, label):
     _load(main_dir)
@@ -245,7 +255,6 @@ def test_load_content_demo_conflict_in_a_later_file_blocks_the_earlier_files(mai
     with pytest.raises(CommandError):
         _load(demo_dir, demo=True)
     assert _snapshot() == before
-    assert not Meeting.objects.filter(pk=101).exists()
     assert not Event.objects.filter(pk=101).exists()
 
 
@@ -277,7 +286,7 @@ def test_load_content_without_demo_flag_still_refuses_nonempty_tables(main_dir, 
     before = _snapshot()
     with pytest.raises(CommandError, match="not empty"):
         _load(
-            demo_dir, "schedule", "events", "blog"
+            demo_dir, "events", "blog"
         )  # same files, no --demo: the old rule "table must be empty"
     assert _snapshot() == before
 
@@ -299,14 +308,14 @@ def test_load_content_demo_real_files_load_over_the_real_main_content():
     out = StringIO()
     call_command("load_content", "--demo", stdout=out)
     assert out.getvalue().splitlines() == [
-        "schedule: 2 objects loaded",
         "events: 6 objects loaded",
         "blog: 8 objects loaded",
+        "observations: 1 objects loaded",
     ]
     assert Event.objects.count() == main_events + 6
-    assert Post.objects.count() == main_posts + 4
+    assert Post.objects.count() == main_posts + 5
     assert Tag.objects.count() == main_tags + 4
-    assert Meeting.objects.count() == 2
+    assert Meeting.objects.count() == 0
     assert main_pks.isdisjoint(
         Event.objects.filter(title_sr__contains="(пример)").values_list("pk", flat=True)
     )
@@ -325,10 +334,8 @@ def test_load_content_demo_real_files_do_not_collide_with_main_content_slugs_and
     def objects(directory, name):
         return json.loads((directory / f"{name}.json").read_text(encoding="utf-8"))
 
-    # The main schedule.json holds opening hours, the demo one holds meetings: the models differ,
-    # so for "schedule" the per-model comparison below finds nothing to collide with.
-    for name in ("events", "blog", "schedule"):
-        main = objects(settings.BASE_DIR / "content", name)
+    for name in ("events", "blog", "observations"):
+        main = objects(settings.BASE_DIR / "content", "blog" if name == "observations" else name)
         demo = objects(DEMO_DIR, name)
         for label in {o["model"] for o in demo}:
             main_pks = {o["pk"] for o in main if o["model"] == label}
@@ -434,19 +441,10 @@ def test_demo_events_are_valid_models(demo_loaded):
         assert event.ends_at > event.starts_at
 
 
-def test_demo_meetings_are_at_least_two_and_marked_as_examples(demo_loaded):
-    meetings = list(Meeting.objects.all())
-    assert len(meetings) >= 2
-    assert {m.name_sr for m in meetings} >= {
-        "Састанак чланова (пример)",
-        "Посматрачко вече за чланове (пример)",
-    }
-    for meeting in meetings:
-        assert "(пример" in meeting.name_sr
-        assert "(пример, није потврђено)" in meeting.recurrence_sr
-        assert "example" in meeting.name_en.lower()
-        assert "example" in meeting.recurrence_en.lower()
-        meeting.full_clean()
+def test_demo_has_no_invented_meetings(demo_loaded):
+    assert not (DEMO_DIR / "schedule.json").exists()
+    assert not Meeting.objects.filter(pk__gte=101).exists()
+    assert Meeting.objects.count() == 0
 
 
 EXPECTED_POST_TITLES = [
@@ -458,7 +456,7 @@ EXPECTED_POST_TITLES = [
 
 
 def test_demo_blog_has_four_tags_and_four_posts_in_both_languages(demo_loaded):
-    demo_posts = Post.objects.filter(pk__gte=101)
+    demo_posts = Post.objects.filter(pk__gte=101, observed_night__isnull=True)
     titles = sorted(p.title_sr for p in demo_posts)
     assert len(titles) == 4
     assert all(any(t.startswith(expected) for t in titles) for expected in EXPECTED_POST_TITLES), (
@@ -491,12 +489,12 @@ def test_demo_blog_has_four_tags_and_four_posts_in_both_languages(demo_loaded):
 
 def test_demo_blog_posts_do_not_set_tags_outside_the_demo_set(demo_loaded):
     demo_tag_pks = set(Tag.objects.filter(pk__gte=101).values_list("pk", flat=True))
-    for post in Post.objects.filter(pk__gte=101):
+    for post in Post.objects.filter(pk__gte=101):  # the observation demo post has no tags at all
         assert {t.pk for t in post.tags.all()} <= demo_tag_pks
 
 
 def test_demo_fixtures_have_no_wp_content_links_or_photo_fields():
-    for name in ("schedule", "events", "blog"):
+    for name in ("events", "blog", "observations"):
         text = (DEMO_DIR / f"{name}.json").read_text(encoding="utf-8")
         assert "wp-content" not in text
         for obj in json.loads(text):

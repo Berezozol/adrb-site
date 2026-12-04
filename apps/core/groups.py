@@ -26,6 +26,7 @@ _EDITOR_PERMS: tuple[str, ...] = (
     *_perms("events", "event"),
     *_perms("blog", "post"),
     *_perms("blog", "tag"),
+    *_perms("blog", "observationphoto"),
     *_perms("mars", "marsphoto", ("change", "view")),
 )
 

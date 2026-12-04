@@ -1,9 +1,11 @@
-{% load i18n %}<article class="card post-card" data-testid="post-card" data-kind="{{ post.kind }}">
+{% load i18n blog_tags %}{% post_author post as author %}<article class="card post-card" data-testid="post-card" data-kind="{{ post.kind }}"{% if post.observed_night %} data-observation="true"{% endif %}>
   {% if post.cover %}<img class="cover" src="{{ post.cover.url }}" alt="{{ post.cover_alt }}"{% if post.cover_width %} width="{{ post.cover_width }}"{% endif %}{% if post.cover_height %} height="{{ post.cover_height }}"{% endif %} loading="lazy">{% endif %}
   <div class="body">
-    <ul class="badges"><li class="badge badge-kind">{{ post.get_kind_display }}</li></ul>
+    <ul class="badges"><li class="badge badge-kind">{{ post.get_kind_display }}</li>{% if post.observed_night %}<li class="badge badge-observation"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg>{% translate "Observation" %}</li>{% endif %}</ul>
     <h3><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h3>
     <p class="meta"><time datetime="{{ post.published_at|date:'c' }}" data-testid="post-date">{{ post.published_at|date:_("j F Y") }}</time></p>
+    {% if post.observed_night %}<p class="post-card-night" data-testid="post-card-observed-night"><time datetime="{{ post.observed_night|date:'Y-m-d' }}">{% blocktranslate with date=post.observed_night|date:_("j F Y") %}Observing night: {{ date }}{% endblocktranslate %}</time></p>{% endif %}
     {% if post.excerpt_text %}<p class="excerpt">{{ post.excerpt_text }}</p>{% endif %}
+    {% if author %}<p class="post-card-author" data-testid="post-card-author">{{ author.label }}</p>{% endif %}
   </div>
 </article>

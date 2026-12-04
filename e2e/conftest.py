@@ -725,3 +725,173 @@ def board_volunteer(site_settings, admin_language):
     from apps.core.groups import BOARD_GROUP
 
     return _group_staff_user(BOARD_GROUP, "board-volunteer")
+
+
+# --- stage R4: observing posts (spec 6.4, 6.8; rows by ORM, photos served by page.route) --------
+
+OBSERVATION_EDITOR_USERNAME = "urednik-test"
+OBSERVATION_EDITOR_FIRST_NAME = "Милица"
+OBSERVATION_EDITOR_LAST_NAME = "Јовановић"
+OBSERVATION_EDITOR_ROLE_SR = "уредница"
+OBSERVATION_EDITOR_ROLE_EN = "editor"
+
+
+def serve_observation_photos(page) -> None:
+    """Tests use an in-memory storage and ``live_server`` serves no media: answer here."""
+    body = png_bytes((640, 480))
+    page.route(
+        "**/media/blog/observations/**",
+        lambda route: route.fulfill(status=200, content_type="image/png", body=body),
+    )
+
+
+@pytest.fixture
+def observation_media(page) -> None:
+    serve_observation_photos(page)
+
+
+@pytest.fixture
+def urednik(site_settings, admin_language):
+    """``(username, password)`` of the editor group member who writes observing posts."""
+    from django.contrib.auth import get_user_model
+
+    from apps.core.groups import EDITOR_GROUP
+    from apps.core.models import UserProfile
+
+    credentials = _group_staff_user(EDITOR_GROUP, OBSERVATION_EDITOR_USERNAME)
+    user = get_user_model().objects.get(username=OBSERVATION_EDITOR_USERNAME)
+    user.first_name = OBSERVATION_EDITOR_FIRST_NAME
+    user.last_name = OBSERVATION_EDITOR_LAST_NAME
+    user.save(update_fields=["first_name", "last_name"])
+    UserProfile.objects.create(
+        user=user, role_sr=OBSERVATION_EDITOR_ROLE_SR, role_en=OBSERVATION_EDITOR_ROLE_EN
+    )
+    return credentials
+
+
+def make_observation_post(slug: str, night, *, photos: int = 0, author=None, title: str = ""):
+    """A published post about the night ``night`` with ``photos`` generated photos."""
+    from django.core.files.base import ContentFile
+    from django.utils import timezone
+
+    from apps.blog.models import ObservationPhoto, Post
+
+    label = night.isoformat() if night else "none"
+    title = title or f"Посматрање {label}"
+    post = Post.objects.create(
+        title_sr=title,
+        title_en=f"Observing {label}",
+        slug=slug,
+        kind="blog",
+        status="published",
+        published_at=timezone.now(),
+        author=author,
+        excerpt_sr="Кратак извештај.",
+        excerpt_en="A short report.",
+        body_sr="<p>Било је занимљиво вече.</p>",
+        body_en="<p>It was an interesting evening.</p>",
+        observed_night=night,
+    )
+    for order in range(photos):
+        photo = ObservationPhoto(
+            post=post,
+            sort_order=order,
+            alt_sr=f"Снимак {order + 1}",
+            alt_en=f"Shot {order + 1}",
+            caption_sr=f"Опис {order + 1}" if order == 0 else "",
+            caption_en=f"Caption {order + 1}" if order == 0 else "",
+            credit_sr=f"Ана Петровић {order + 1}",
+            credit_en=f"Ana Petrovic {order + 1}",
+        )
+        photo.image.save(f"shot{order}.png", ContentFile(png_bytes((640, 480))), save=False)
+        photo.save()
+    return post
+
+
+@pytest.fixture
+def observation_posts(site_settings, observation_media, urednik) -> dict[str, str]:
+    """One post per state of the night card (``scenario_data.observations.SLUGS``).
+
+    The author is the editor of ``urednik``; every night but ``no_go`` has no sky row, and the
+    ``no_go`` night has the sky (set N1), a final forecast and a Moon note.
+    """
+    from datetime import UTC, timedelta
+    from decimal import Decimal
+
+    from scenario_data import observations as obs
+    from scenario_data.sky import make_night
+
+    from apps.sky.models import ForecastRecord
+
+    author = _user_by_name(OBSERVATION_EDITOR_USERNAME)
+    make_night(obs.NIGHT_NO_GO)
+    common = {
+        "wind_max": Decimal("3.0"),
+        "precipitation": False,
+        "open_meteo_fetched_at": obs.NO_GO_COMPUTED_AT - timedelta(minutes=20),
+        "seventimer_fetched_at": obs.NO_GO_COMPUTED_AT - timedelta(minutes=50),
+    }
+    start, end = obs.NO_GO_WINDOW
+    ForecastRecord.objects.create(
+        night=obs.NIGHT_NO_GO,
+        window_start=start,
+        window_end=end,
+        verdict="no_go",
+        reasons=[{"code": "cloudy", "cloud": 85, "source": "Open-Meteo"}],
+        cloud_open_meteo=85,
+        cloud_seventimer=75,
+        moon_note="moon_bright",
+        computed_at=obs.NO_GO_COMPUTED_AT,
+        **common,
+    )
+    for night, verdict, reason in (
+        (obs.NIGHT_GO, "go", {"code": "clear", "cloud": 10, "source": "Open-Meteo"}),
+        (obs.NIGHT_MAYBE, "maybe", {"code": "partly_cloudy", "cloud": 50, "source": "Open-Meteo"}),
+    ):
+        window_start = _utc_evening(night)
+        ForecastRecord.objects.create(
+            night=night,
+            window_start=window_start,
+            window_end=window_start + timedelta(hours=3),
+            verdict=verdict,
+            reasons=[reason],
+            cloud_open_meteo=reason["cloud"],
+            computed_at=window_start - timedelta(hours=1),
+            **common,
+        )
+    ahead = obs.not_final_window()
+    ForecastRecord.objects.create(
+        night=ahead.night,
+        window_start=ahead.start,
+        window_end=ahead.end,
+        verdict="go",
+        reasons=[{"code": "clear", "cloud": 10, "source": "Open-Meteo"}],
+        cloud_open_meteo=10,
+        computed_at=datetime.now(UTC),
+        **common,
+    )
+    nights = {
+        "no_go": (obs.NIGHT_NO_GO, 2),
+        "go": (obs.NIGHT_GO, 1),
+        "maybe": (obs.NIGHT_MAYBE, 0),
+        "not_final": (ahead.night, 1),
+        "thursday": (obs.NIGHT_THURSDAY, 0),
+        "unsaved": (obs.NIGHT_UNSAVED, 0),
+        "out_of_range": (obs.NIGHT_OUT_OF_RANGE, 0),
+    }
+    for state, (night, photos) in nights.items():
+        make_observation_post(obs.SLUGS[state], night, photos=photos, author=author)
+    return dict(obs.SLUGS)
+
+
+def _user_by_name(username: str):
+    from django.contrib.auth import get_user_model
+
+    return get_user_model().objects.get(username=username)
+
+
+def _utc_evening(night):
+    """18:00 Belgrade (CET, November) of ``night`` in UTC."""
+    from datetime import UTC, time
+
+    return datetime.combine(night, time(17, 0), tzinfo=UTC)

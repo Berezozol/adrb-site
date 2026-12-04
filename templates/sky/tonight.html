@@ -27,5 +27,14 @@
     <p>{% translate "Sky data for this date is not available right now." %}</p>
   </div>
   {% endif %}
+  {% if sky_observations %}
+  <section class="block sky-observations" aria-labelledby="sky-obs-title" data-testid="sky-observations">
+    <h2 id="sky-obs-title">{% translate "Records of observing on this night" %}</h2>
+    <ul class="sky-observation-list">
+      {% for post in sky_observations %}<li><a class="card sky-observation-link" data-testid="sky-observation-link" href="{{ post.get_absolute_url }}"><span>{{ post.title }}</span><svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
 </div>
 {% endblock %}

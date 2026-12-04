@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 CONTENT_FIXTURES = ("founders", "telescopes", "prices", "schedule", "events", "blog")
 # Demo examples: loaded next to the real content with --demo (default directory content/demo).
-DEMO_FIXTURES = ("schedule", "events", "blog")
+DEMO_FIXTURES = ("events", "blog", "observations")
 # Only these models may be loaded from content files.
 ALLOWED_MODELS = frozenset(
     {

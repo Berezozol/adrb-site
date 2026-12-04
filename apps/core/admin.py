@@ -6,12 +6,13 @@ from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-from unfold.admin import ModelAdmin
+from modeltranslation.admin import TranslationInlineModelAdmin
+from unfold.admin import ModelAdmin, StackedInline
 from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
 
 from apps.core.admin_base import TranslatedModelAdmin
 
-from .models import SiteSettings, SourceStatus
+from .models import SiteSettings, SourceStatus, UserProfile
 
 
 @admin.register(SiteSettings)
@@ -71,8 +72,21 @@ admin.site.unregister(User)
 admin.site.unregister(Group)
 
 
+class UserProfileInline(TranslationInlineModelAdmin, StackedInline):  # type: ignore[type-arg]
+    """Role shown after the name of a post author (only the superuser can open users)."""
+
+    model = UserProfile
+    can_delete = False
+    max_num = 1
+    extra = 1
+    fields = ("role",)
+    verbose_name = _("Profile")
+    verbose_name_plural = _("Profile")
+
+
 @admin.register(User)
 class UserAdmin(BaseUserAdmin, ModelAdmin):  # type: ignore[type-arg]
+    inlines = (UserProfileInline,)
     form = UserChangeForm
     add_form = UserCreationForm
     change_password_form = AdminPasswordChangeForm

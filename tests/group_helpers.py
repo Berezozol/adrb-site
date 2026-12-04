@@ -13,6 +13,7 @@ EDITOR_PERMISSIONS: frozenset[str] = frozenset(
     {f"events.{a}_event" for a in ACTIONS}
     | {f"blog.{a}_post" for a in ACTIONS}
     | {f"blog.{a}_tag" for a in ACTIONS}
+    | {f"blog.{a}_observationphoto" for a in ACTIONS}
     | {"mars.change_marsphoto", "mars.view_marsphoto"}
 )
 

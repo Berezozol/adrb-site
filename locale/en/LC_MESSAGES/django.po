@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: adrb\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 22:49+0100\n"
+"POT-Creation-Date: 2026-12-03 22:50+0100\n"
 "PO-Revision-Date: 2026-11-21 00:30+0100\n"
 "Last-Translator: ADRB\n"
 "Language-Team: ADRB\n"
@@ -17,15 +17,45 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: apps/blog/admin.py:28 apps/blog/models.py:140
+#: apps/blog/admin.py:33 apps/blog/models.py:183
 msgid "Posts"
 msgstr ""
 
-#: apps/blog/admin.py:61
+#: apps/blog/admin.py:49
+msgid "Observation photos need an observing night."
+msgstr ""
+
+#: apps/blog/admin.py:59 apps/blog/models.py:304
+msgid "Observation photo"
+msgstr ""
+
+#: apps/blog/admin.py:60 apps/blog/models.py:305
+msgid "Observation photos"
+msgstr ""
+
+#: apps/blog/admin.py:72 apps/blog/admin.py:131 apps/events/models.py:66
+#: templates/blog/_post_card.html:4
+msgid "Observation"
+msgstr ""
+
+#: apps/blog/admin.py:76
+msgid "Yes"
+msgstr ""
+
+#: apps/blog/admin.py:76
+msgid "No"
+msgstr ""
+
+#: apps/blog/admin.py:130 apps/blog/admin.py:170 apps/blog/models.py:135
+#: templates/blog/detail.html:31
+msgid "Author"
+msgstr ""
+
+#: apps/blog/admin.py:175
 msgid "Visible on the site"
 msgstr ""
 
-#: apps/blog/apps.py:8 apps/blog/feeds.py:39 apps/blog/models.py:82
+#: apps/blog/apps.py:8 apps/blog/feeds.py:39 apps/blog/models.py:106
 #: templates/base.html:18 templates/blog/detail.html:16
 #: templates/blog/list.html:3 templates/blog/list.html:5
 #: templates/blog/list.html:10 templates/blog/tag.html:11
@@ -38,133 +68,199 @@ msgstr ""
 msgid "The oldest astronomical society in the Balkans"
 msgstr ""
 
-#: apps/blog/models.py:41 apps/society/models.py:95 apps/society/models.py:167
+#: apps/blog/models.py:65 apps/society/models.py:95 apps/society/models.py:167
 #: apps/society/models.py:233 apps/society/models.py:339
 msgid "Name"
 msgstr ""
 
-#: apps/blog/models.py:43 apps/blog/models.py:90 apps/core/models.py:17
+#: apps/blog/models.py:67 apps/blog/models.py:114 apps/core/models.py:20
 #: apps/events/models.py:78 templates/society/contact.html:14
 msgid "Address"
 msgstr ""
 
-#: apps/blog/models.py:47
+#: apps/blog/models.py:71
 msgid "Leave empty to fill it in from the name."
 msgstr ""
 
-#: apps/blog/models.py:51
+#: apps/blog/models.py:75
 msgid "Tag"
 msgstr ""
 
-#: apps/blog/models.py:52 apps/blog/models.py:134 templates/blog/detail.html:35
-#: templates/blog/list.html:16
+#: apps/blog/models.py:76 apps/blog/models.py:177 templates/blog/detail.html:56
+#: templates/blog/list.html:22
 msgid "Tags"
 msgstr ""
 
-#: apps/blog/models.py:81
+#: apps/blog/models.py:105
 msgid "News"
 msgstr ""
 
-#: apps/blog/models.py:85 apps/events/models.py:72
+#: apps/blog/models.py:109 apps/events/models.py:72
 msgid "Draft"
 msgstr ""
 
-#: apps/blog/models.py:86 apps/events/models.py:73
+#: apps/blog/models.py:110 apps/events/models.py:73
 msgid "Published"
 msgstr ""
 
-#: apps/blog/models.py:88 apps/events/models.py:76 apps/society/models.py:72
+#: apps/blog/models.py:112 apps/events/models.py:76 apps/society/models.py:72
 msgid "Title"
 msgstr ""
 
-#: apps/blog/models.py:94
+#: apps/blog/models.py:118
 msgid "Leave empty to fill it in from the title."
 msgstr ""
 
-#: apps/blog/models.py:96 apps/events/models.py:85 apps/society/models.py:168
+#: apps/blog/models.py:120 apps/events/models.py:85 apps/society/models.py:168
 #: templates/society/telescopes.html:28
 msgid "Type"
 msgstr ""
 
-#: apps/blog/models.py:98 apps/events/models.py:87
+#: apps/blog/models.py:122 apps/events/models.py:87
 msgid "Status"
 msgstr ""
 
-#: apps/blog/models.py:101
+#: apps/blog/models.py:125
 msgid "Published at"
 msgstr ""
 
-#: apps/blog/models.py:103
+#: apps/blog/models.py:127
 msgid "A post with a future date appears on the site when that time comes."
 msgstr ""
 
-#: apps/blog/models.py:105
-msgid "Author"
+#: apps/blog/models.py:138
+msgid "Guest author"
 msgstr ""
 
-#: apps/blog/models.py:107 apps/events/models.py:109
+#: apps/blog/models.py:141
+msgid "Only for an author without an account on the site."
+msgstr ""
+
+#: apps/blog/models.py:144 apps/sky/models.py:291
+msgid "Observing night"
+msgstr ""
+
+#: apps/blog/models.py:147
+msgid ""
+"The date of the evening of the observing; the night ends the next morning."
+msgstr ""
+
+#: apps/blog/models.py:150 apps/events/models.py:109
 msgid "Short summary"
 msgstr ""
 
-#: apps/blog/models.py:110
+#: apps/blog/models.py:153
 msgid "Shown on cards and in search results."
 msgstr ""
 
-#: apps/blog/models.py:112 apps/society/models.py:73
+#: apps/blog/models.py:155 apps/society/models.py:73
 msgid "Text"
 msgstr ""
 
-#: apps/blog/models.py:114 apps/events/admin.py:59 apps/events/models.py:116
+#: apps/blog/models.py:157 apps/events/admin.py:59 apps/events/models.py:116
 msgid "Cover"
 msgstr ""
 
-#: apps/blog/models.py:124 apps/events/models.py:126 apps/society/models.py:63
+#: apps/blog/models.py:167 apps/blog/models.py:290 apps/events/models.py:126
+#: apps/society/models.py:63
 msgid "JPG, PNG or WebP, up to 5 MB."
 msgstr ""
 
-#: apps/blog/models.py:129 apps/events/models.py:131
+#: apps/blog/models.py:172 apps/events/models.py:131
 msgid "Cover description"
 msgstr ""
 
-#: apps/blog/models.py:132 apps/events/models.py:134
+#: apps/blog/models.py:175 apps/events/models.py:134
 msgid "For screen readers. Leave empty if the picture is only decoration."
 msgstr ""
 
-#: apps/blog/models.py:135 apps/events/models.py:138
+#: apps/blog/models.py:178 apps/events/models.py:138
 msgid "Created"
 msgstr ""
 
-#: apps/blog/models.py:136 apps/events/models.py:139
+#: apps/blog/models.py:179 apps/events/models.py:139
 msgid "Updated"
 msgstr ""
 
-#: apps/blog/models.py:139
+#: apps/blog/models.py:182 apps/blog/models.py:278
 msgid "Post"
 msgstr ""
 
-#: apps/blog/views.py:24 templates/blog/list.html:4 templates/blog/list.html:6
+#: apps/blog/models.py:228
+msgid "The observing night cannot be in the future."
+msgstr ""
+
+#: apps/blog/models.py:233
+msgid "The observing night is too early."
+msgstr ""
+
+#: apps/blog/models.py:239
+msgid "Choose an author with an account or enter a guest author, not both."
+msgstr ""
+
+#: apps/blog/models.py:244
+msgid "This address is reserved for a page of the site."
+msgstr ""
+
+#: apps/blog/models.py:281 apps/society/admin.py:28 apps/society/models.py:53
+msgid "Photo"
+msgstr ""
+
+#: apps/blog/models.py:294
+msgid "Caption"
+msgstr ""
+
+#: apps/blog/models.py:296
+msgid "Description for screen readers"
+msgstr ""
+
+#: apps/blog/models.py:298
+msgid "What is in the picture, in one sentence."
+msgstr ""
+
+#: apps/blog/models.py:300
+msgid "Photo by"
+msgstr ""
+
+#: apps/blog/models.py:301 apps/sky/models.py:219 apps/society/models.py:74
+#: apps/society/models.py:114 apps/society/models.py:195
+#: apps/society/models.py:241 apps/society/models.py:299
+#: apps/society/models.py:348
+msgid "Order"
+msgstr ""
+
+#: apps/blog/services.py:92
+#, python-format
+msgid "%(name)s (%(role)s)"
+msgstr ""
+
+#: apps/blog/views.py:25 templates/blog/list.html:4 templates/blog/list.html:6
 #: templates/blog/list.html:11
 msgid "News of the society and texts by our members about observing the sky."
 msgstr ""
 
-#: apps/core/admin.py:21
+#: apps/core/admin.py:22
 msgid "Contacts"
 msgstr ""
 
-#: apps/core/admin.py:22
+#: apps/core/admin.py:23
 msgid "Requisites"
 msgstr ""
 
-#: apps/core/admin.py:23
+#: apps/core/admin.py:24
 msgid "Social networks"
 msgstr ""
 
-#: apps/core/admin.py:24 apps/society/models.py:184
+#: apps/core/admin.py:25 apps/society/models.py:184
 msgid "Location"
 msgstr ""
 
-#: apps/core/admin.py:55
+#: apps/core/admin.py:56
 msgid "Stale"
+msgstr ""
+
+#: apps/core/admin.py:83 apps/core/admin.py:84 apps/core/models.py:152
+msgid "Profile"
 msgstr ""
 
 #: apps/core/admin_strings.py:15
@@ -355,7 +451,7 @@ msgstr ""
 msgid "Recent searches"
 msgstr ""
 
-#: apps/core/apps.py:8
+#: apps/core/apps.py:31
 msgid "Core"
 msgstr ""
 
@@ -443,88 +539,104 @@ msgstr ""
 msgid "The image is too large: at most %(max)s megapixels are allowed."
 msgstr ""
 
-#: apps/core/images.py:88
+#: apps/core/images.py:94
 msgid "The image format does not match the file extension."
 msgstr ""
 
-#: apps/core/models.py:16
+#: apps/core/models.py:19
 msgid "Society name"
 msgstr ""
 
-#: apps/core/models.py:18 templates/society/contact.html:15
+#: apps/core/models.py:21 templates/society/contact.html:15
 msgid "Phone"
 msgstr ""
 
-#: apps/core/models.py:19 templates/society/contact.html:16
+#: apps/core/models.py:22 templates/society/contact.html:16
 msgid "E-mail"
 msgstr ""
 
-#: apps/core/models.py:20 templates/society/contact.html:19
+#: apps/core/models.py:23 templates/society/contact.html:19
 msgid "Bank account"
 msgstr ""
 
-#: apps/core/models.py:21 templates/society/contact.html:18
+#: apps/core/models.py:24 templates/society/contact.html:18
 msgid "Tax ID (PIB)"
 msgstr ""
 
-#: apps/core/models.py:22 templates/society/contact.html:17
+#: apps/core/models.py:25 templates/society/contact.html:17
 msgid "Registration number"
 msgstr ""
 
-#: apps/core/models.py:23
+#: apps/core/models.py:26
 msgid "Facebook"
 msgstr ""
 
-#: apps/core/models.py:24
+#: apps/core/models.py:27
 msgid "Instagram"
 msgstr ""
 
-#: apps/core/models.py:26
+#: apps/core/models.py:29
 msgid "Observatory latitude"
 msgstr ""
 
-#: apps/core/models.py:29
+#: apps/core/models.py:32
 msgid "Observatory longitude"
 msgstr ""
 
-#: apps/core/models.py:33 apps/core/models.py:34 apps/core/models.py:37
+#: apps/core/models.py:36 apps/core/models.py:37 apps/core/models.py:40
 msgid "Site settings"
 msgstr ""
 
-#: apps/core/models.py:74 apps/sky/models.py:30
+#: apps/core/models.py:77 apps/sky/models.py:30
 msgid "Source"
 msgstr ""
 
-#: apps/core/models.py:75
+#: apps/core/models.py:78
 msgid "Expected update interval"
 msgstr ""
 
-#: apps/core/models.py:76
+#: apps/core/models.py:79
 msgid "Last attempt"
 msgstr ""
 
-#: apps/core/models.py:77
+#: apps/core/models.py:80
 msgid "Last success"
 msgstr ""
 
-#: apps/core/models.py:78
+#: apps/core/models.py:81
 msgid "Last error"
 msgstr ""
 
-#: apps/core/models.py:79
+#: apps/core/models.py:82
 msgid "Last error message"
 msgstr ""
 
-#: apps/core/models.py:80
+#: apps/core/models.py:83
 msgid "Consecutive failures"
 msgstr ""
 
-#: apps/core/models.py:83
+#: apps/core/models.py:86
 msgid "Source status"
 msgstr ""
 
-#: apps/core/models.py:84
+#: apps/core/models.py:87
 msgid "Source statuses"
+msgstr ""
+
+#: apps/core/models.py:142
+msgid "User"
+msgstr ""
+
+#: apps/core/models.py:145 apps/society/models.py:96
+msgid "Role"
+msgstr ""
+
+#: apps/core/models.py:148
+msgid "Shown in brackets after the name, e.g. “society member”."
+msgstr ""
+
+#: apps/core/models.py:153
+msgid "Profiles"
 msgstr ""
 
 #: apps/events/admin.py:46
@@ -553,10 +665,6 @@ msgstr ""
 
 #: apps/events/models.py:65
 msgid "Lecture"
-msgstr ""
-
-#: apps/events/models.py:66
-msgid "Observation"
 msgstr ""
 
 #: apps/events/models.py:67
@@ -800,6 +908,40 @@ msgstr ""
 msgid "Sky"
 msgstr ""
 
+#: apps/sky/archive.py:149
+#, python-format
+msgid "Last forecast before the observing: %(date)s at %(time)s"
+msgstr ""
+
+#: apps/sky/archive.py:155
+#, python-format
+msgid "The forecast may still change until the observing starts at %(time)s."
+msgstr ""
+
+#: apps/sky/archive.py:164 apps/sky/services.py:284
+#, python-format
+msgid "Forecast for %(start)s–%(end)s"
+msgstr ""
+
+#: apps/sky/archive.py:179
+msgid ""
+"The forecast is kept only for Friday and Saturday, when the observatory is "
+"open to the public."
+msgstr ""
+
+#: apps/sky/archive.py:185
+msgid "No forecast was saved for this night."
+msgstr ""
+
+#: apps/sky/archive.py:214
+#, python-format
+msgid "The sky is calculated for nights from %(min)s to %(max)s."
+msgstr ""
+
+#: apps/sky/archive.py:223
+msgid "The sky of this night has not been calculated yet."
+msgstr ""
+
 #: apps/sky/formatting.py:64 apps/sky/models.py:287
 msgid "Observing"
 msgstr ""
@@ -1012,7 +1154,7 @@ msgstr ""
 msgid "%(weekday)s, %(date)s"
 msgstr ""
 
-#: apps/sky/formatting.py:193
+#: apps/sky/formatting.py:193 templates/blog/_observation_night.html:13
 #, python-format
 msgid "%(time)s (next day)"
 msgstr ""
@@ -1262,12 +1404,6 @@ msgstr ""
 msgid "Planet"
 msgstr ""
 
-#: apps/sky/models.py:219 apps/society/models.py:74 apps/society/models.py:114
-#: apps/society/models.py:195 apps/society/models.py:241
-#: apps/society/models.py:299 apps/society/models.py:348
-msgid "Order"
-msgstr ""
-
 #: apps/sky/models.py:220
 msgid "Visible"
 msgstr ""
@@ -1292,12 +1428,9 @@ msgstr ""
 msgid "Azimuth"
 msgstr ""
 
-#: apps/sky/models.py:233 templates/sky/_sky_planets.html:2
+#: apps/sky/models.py:233 templates/blog/_observation_night.html:18
+#: templates/sky/_sky_planets.html:2
 msgid "Planets"
-msgstr ""
-
-#: apps/sky/models.py:291
-msgid "Observing night"
 msgstr ""
 
 #: apps/sky/models.py:292
@@ -1366,40 +1499,31 @@ msgstr ""
 msgid "%(source)s: updated %(age)s ago"
 msgstr ""
 
-#: apps/sky/services.py:284
-#, python-format
-msgid "Forecast for %(start)s–%(end)s"
-msgstr ""
-
-#: apps/sky/tonight.py:192
+#: apps/sky/tonight.py:193
 #, python-format
 msgid "%(phase)s at %(time)s"
 msgstr ""
 
-#: apps/sky/tonight.py:205
+#: apps/sky/tonight.py:206
 #, python-format
 msgid "%(phase)s, %(percent)s%%"
 msgstr ""
 
-#: apps/sky/tonight.py:264
+#: apps/sky/tonight.py:265
 #, python-format
 msgid "%(altitude)s° at %(time)s"
 msgstr ""
 
-#: apps/sky/views.py:12
+#: apps/sky/views.py:14
 msgid ""
 "Will the sky be clear on Friday and Saturday? Observing forecast for the "
 "public observatory in Belgrade: clouds, wind, seeing and transparency."
 msgstr ""
 
-#: apps/sky/views.py:27
+#: apps/sky/views.py:29
 msgid ""
 "What can be seen tonight from the observatory in Belgrade: the Moon and its "
 "phase, the planets with their height and direction, and twilight times."
-msgstr ""
-
-#: apps/society/admin.py:28 apps/society/models.py:53
-msgid "Photo"
 msgstr ""
 
 #: apps/society/admin.py:65
@@ -1451,10 +1575,6 @@ msgstr ""
 
 #: apps/society/models.py:93
 msgid "Board member"
-msgstr ""
-
-#: apps/society/models.py:96
-msgid "Role"
 msgstr ""
 
 #: apps/society/models.py:98
@@ -1748,7 +1868,7 @@ msgstr ""
 msgid "Sunday"
 msgstr ""
 
-#: config/settings/base.py:228 config/settings/base.py:229
+#: config/settings/base.py:230 config/settings/base.py:231
 msgid "ADRB administration"
 msgstr ""
 
@@ -1760,18 +1880,63 @@ msgstr ""
 msgid "News and blog"
 msgstr ""
 
-#: templates/blog/_home_posts.html:4 templates/blog/detail.html:42
+#: templates/blog/_home_posts.html:4 templates/blog/detail.html:63
+#: templates/blog/list.html:15 templates/blog/list.html:41
 #: templates/blog/tag.html:30
 msgid "All posts"
 msgstr ""
 
-#: templates/blog/_home_posts.html:14 templates/blog/list.html:34
+#: templates/blog/_home_posts.html:14 templates/blog/list.html:45
 #: templates/blog/tag.html:27
 msgid "There are no posts yet."
 msgstr ""
 
-#: templates/blog/_post_card.html:6 templates/blog/detail.html:29
+#: templates/blog/_observation_night.html:6
+msgid "The sky that night"
+msgstr ""
+
+#: templates/blog/_observation_night.html:16 templates/sky/_sky_moon.html:2
+msgid "The Moon"
+msgstr ""
+
+#: templates/blog/_observation_night.html:17 templates/sky/_sky_moon.html:8
+msgid "Illuminated"
+msgstr ""
+
+#: templates/blog/_observation_night.html:25
+msgid "No planet was visible."
+msgstr ""
+
+#: templates/blog/_observation_night.html:27 templates/sky/tonight.html:12
+msgid ""
+"This is a calculation for a past night; it does not show whether the sky was "
+"actually clear."
+msgstr ""
+
+#: templates/blog/_observation_night.html:27 templates/sky/tonight.html:23
+msgid "Calculated with"
+msgstr ""
+
+#: templates/blog/_observation_night.html:32
+msgid "See the whole sky of that night"
+msgstr ""
+
+#: templates/blog/_observation_night.html:37
+msgid "What the forecast promised"
+msgstr ""
+
+#: templates/blog/_observation_night.html:48 templates/sky/_sources.html:7
+msgid "Forecast sources:"
+msgstr ""
+
+#: templates/blog/_post_card.html:6 templates/blog/_post_card.html:7
+#: templates/blog/detail.html:30
 msgid "j F Y"
+msgstr ""
+
+#: templates/blog/_post_card.html:7 templates/blog/detail.html:27
+#, python-format
+msgid "Observing night: %(date)s"
 msgstr ""
 
 #: templates/blog/detail.html:14 templates/blog/tag.html:9
@@ -1779,13 +1944,40 @@ msgstr ""
 msgid "Breadcrumbs"
 msgstr ""
 
-#: templates/blog/detail.html:30
-#, python-format
-msgid "Author: %(name)s"
+#: templates/blog/detail.html:37
+msgid "Photos"
 msgstr ""
 
-#: templates/blog/list.html:23
+#: templates/blog/detail.html:44
+#, python-format
+msgid "Photo by %(credit)s"
+msgstr ""
+
+#: templates/blog/list.html:3 templates/blog/list.html:5
+#: templates/blog/list.html:10
+msgid "Observing records"
+msgstr ""
+
+#: templates/blog/list.html:4 templates/blog/list.html:6
+msgid ""
+"Records of observing nights by members of the society: photos, the sky of "
+"that night and what the forecast promised."
+msgstr ""
+
+#: templates/blog/list.html:13
+msgid "Kind of posts"
+msgstr ""
+
+#: templates/blog/list.html:16
+msgid "Observations"
+msgstr ""
+
+#: templates/blog/list.html:29
 msgid "RSS: follow new posts"
+msgstr ""
+
+#: templates/blog/list.html:40
+msgid "No observing records yet."
 msgstr ""
 
 #: templates/blog/tag.html:3 templates/blog/tag.html:5
@@ -2208,16 +2400,8 @@ msgstr ""
 msgid "Tonight"
 msgstr ""
 
-#: templates/sky/_sky_moon.html:2
-msgid "The Moon"
-msgstr ""
-
 #: templates/sky/_sky_moon.html:7
 msgid "Phase"
-msgstr ""
-
-#: templates/sky/_sky_moon.html:8
-msgid "Illuminated"
 msgstr ""
 
 #: templates/sky/_sky_planets.html:9
@@ -2248,10 +2432,6 @@ msgstr ""
 
 #: templates/sky/_sources.html:2
 msgid "Some forecast data is out of date; the latest received data is shown."
-msgstr ""
-
-#: templates/sky/_sources.html:7
-msgid "Forecast sources:"
 msgstr ""
 
 #: templates/sky/_sources.html:11
@@ -2300,12 +2480,6 @@ msgstr ""
 msgid "Past night"
 msgstr ""
 
-#: templates/sky/tonight.html:12
-msgid ""
-"This is a calculation for a past night; it does not show whether the sky was "
-"actually clear."
-msgstr ""
-
 #: templates/sky/tonight.html:14
 #, python-format
 msgid ""
@@ -2321,11 +2495,11 @@ msgid ""
 msgstr ""
 
 #: templates/sky/tonight.html:23
-msgid "Calculated with"
+msgid "using the JPL DE440s ephemeris."
 msgstr ""
 
-#: templates/sky/tonight.html:23
-msgid "using the JPL DE440s ephemeris."
+#: templates/sky/tonight.html:32
+msgid "Records of observing on this night"
 msgstr ""
 
 #: templates/society/_home_first_visit.html:2
@@ -2448,7 +2622,9 @@ msgid "Society meetings"
 msgstr ""
 
 #: templates/society/schedule.html:34
-msgid "There are no regular meetings in the schedule yet."
+msgid ""
+"The society has no regular meetings at the moment. When they are scheduled, "
+"they will appear here."
 msgstr ""
 
 #: templates/society/telescopes.html:4 templates/society/telescopes.html:6
