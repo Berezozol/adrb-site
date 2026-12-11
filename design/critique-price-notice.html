@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="sr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Макет: примедба уз цене (price-notice)</title>
+<style>
+/* ADRB main stylesheet: design direction "Klub" (design/README.md).
+   No user-visible text here: content lives in templates. Mobile-first: rules without a media query are 360 px. */
+@font-face{font-family:"Source Serif 4";src:url("../static/fonts/SourceSerif4Variable-Roman.ttf.woff2") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Source Serif 4";src:url("../static/fonts/SourceSerif4Variable-Italic.ttf.woff2") format("woff2");font-weight:200 900;font-style:italic;font-display:swap}
+@font-face{font-family:"Source Sans 3";src:url("../static/fonts/SourceSans3VF-Upright.ttf.woff2") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Source Sans 3";src:url("../static/fonts/SourceSans3VF-Italic.ttf.woff2") format("woff2");font-weight:200 900;font-style:italic;font-display:swap}
+:root{
+  --bg:#FBF4E6;--surface:#FFFAF0;--surface-2:#F3E8D2;--text:#2A1F17;--muted:#5C4B3D;
+  --border:#C9B79A;--pri:#1E4D3B;--hero:#1E4D3B;--on-hero:#FBF4E6;--hero-muted:#E3D9C0;
+  --act:#F0A04B;--on-act:#2A1608;--act-edge:#8F4A08;--date:#7A3B1D;
+  --ok:#1B6B3E;--maybe:#8A4B00;--no:#A3281F;--focus:#1E4D3B;
+  --font:"Source Sans 3","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-head:"Source Serif 4",Georgia,"Noto Serif","Times New Roman",serif;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;
+  --r-sm:8px;--r-md:16px;--r-lg:24px;--container:1120px;--tap:44px;
+  --horizon-line:var(--border);--hz-w:1px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#221A1C;--surface:#2E2326;--surface-2:#3A2D31;--text:#F7ECDD;--muted:#D0BFAE;
+  --border:#6B555A;--pri:#A7D6B4;--hero:#36232C;--on-hero:#F7ECDD;--hero-muted:#D9C7B6;
+  --act:#F2A65E;--on-act:#251508;--act-edge:#F2A65E;--date:#F2B88C;
+  --ok:#8FD9A8;--maybe:#F4BC6A;--no:#FFA39A;--focus:#A7D6B4;--horizon-line:#907D78;--hz-w:1.5px;}}
+:root[data-theme="dark"]{
+  --bg:#221A1C;--surface:#2E2326;--surface-2:#3A2D31;--text:#F7ECDD;--muted:#D0BFAE;
+  --border:#6B555A;--pri:#A7D6B4;--hero:#36232C;--on-hero:#F7ECDD;--hero-muted:#D9C7B6;
+  --act:#F2A65E;--on-act:#251508;--act-edge:#F2A65E;--date:#F2B88C;
+  --ok:#8FD9A8;--maybe:#F4BC6A;--no:#FFA39A;--focus:#A7D6B4;--horizon-line:#907D78;--hz-w:1.5px;}
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="light"]{color-scheme:light}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:1.0625rem/1.55 var(--font);font-variant-numeric:lining-nums tabular-nums;overflow-wrap:break-word}
+h1,h2,h3{font-family:var(--font-head);font-weight:700;line-height:1.15;margin:0 0 var(--s3);overflow-wrap:anywhere;text-wrap:balance}
+h1{font-size:clamp(1.7rem,7.6vw,2.8rem)}
+h2{font-size:1.5rem}h3{font-size:1.15rem}
+p{margin:0 0 var(--s3);text-wrap:pretty}
+a{color:var(--pri);text-underline-offset:3px;text-decoration-thickness:1px}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,.table-wrap:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:var(--r-sm)}
+.wrap{max-width:var(--container);margin:0 auto;padding:0 var(--s4)}
+.page{padding-top:var(--s5)}
+.skip{position:absolute;left:var(--s2);top:-120px;background:var(--act);color:var(--on-act);padding:var(--s3) var(--s4);z-index:20;border-radius:var(--r-sm);font-weight:700}
+.skip:focus{top:var(--s2)}
+.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+svg.i{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+section.block{padding:var(--s7) 0 0;scroll-margin-top:var(--s4)}
+.page-head{margin-bottom:var(--s5)}
+.page-head h1{margin-bottom:var(--s2)}
+.page-head .lead{margin:0}
+.lead{font-size:1.1rem;max-width:42em}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:var(--s4)}
+.note{font-size:.9rem;color:var(--muted)}
+.grid{display:grid;gap:var(--s4)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:var(--tap);padding:var(--s2) var(--s5);background:var(--act);color:var(--on-act);border:2px solid var(--act-edge);border-radius:999px;font:700 1.0625rem/1.25 var(--font);font-variant-numeric:lining-nums tabular-nums;text-decoration:none;text-align:center;cursor:pointer}
+.btn:hover{filter:brightness(1.06)}
+.btn.secondary{background:transparent;color:var(--pri);border-color:var(--pri)}
+.link,.section-head a,.link-row a{display:inline-flex;align-items:center;gap:var(--s2);min-height:var(--tap);font-weight:700}
+.btn-row{display:flex;flex-direction:column;gap:var(--s3)}
+.btn-row .btn{width:100%}
+
+/* site-header */
+.site-header{background:var(--bg);border-bottom:1px solid var(--border)}
+.bar{display:flex;align-items:center;gap:var(--s2);max-width:var(--container);margin:0 auto;padding:var(--s2) var(--s4)}
+.brand{display:flex;align-items:center;gap:var(--s2);min-height:var(--tap);color:var(--text);text-decoration:none;margin-right:auto}
+.brand svg{width:34px;height:34px;color:var(--pri)}
+.brand b{font:700 1.45rem/1 var(--font-head);letter-spacing:.03em}
+.brand .since{font-size:.85rem;color:var(--muted);display:none;text-transform:lowercase}
+.brand-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.brand-name{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.tools{display:flex;align-items:center;gap:var(--s2)}
+.language-switcher{display:flex;border:1px solid var(--border);border-radius:var(--r-sm);overflow:hidden}
+.language-switcher a{display:flex;align-items:center;justify-content:center;min-width:var(--tap);min-height:var(--tap);padding:0 var(--s2);color:var(--text);text-decoration:none;font-size:.9rem}
+.language-switcher a[aria-current="true"]{background:var(--pri);color:var(--bg);font-weight:700}
+.language-switcher a:focus-visible{outline-offset:-3px}
+.language-switcher a[aria-current="true"]:focus-visible{outline-color:var(--bg)}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:var(--tap);height:var(--tap);padding:0;background:transparent;color:var(--text);border:1px solid var(--border);border-radius:var(--r-sm);cursor:pointer}
+.theme-toggle svg{width:22px;height:22px}
+.nav-mobile{border-top:1px solid var(--border)}
+.nav-mobile summary{display:flex;align-items:center;gap:var(--s2);min-height:var(--tap);padding:0 var(--s4);cursor:pointer;font-weight:700;list-style:none}
+.nav-mobile summary::-webkit-details-marker{display:none}
+.nav-mobile ul{list-style:none;margin:0;padding:0 var(--s4) var(--s3);columns:2;column-gap:var(--s4)}
+.nav-mobile a{display:flex;align-items:center;min-height:var(--tap);color:var(--text);text-decoration:none;border-bottom:1px solid var(--border);break-inside:avoid}
+.nav-mobile a[aria-current="page"]{font-weight:700;box-shadow:inset 3px 0 0 var(--act-edge);padding-left:var(--s2)}
+.nav-desktop{display:none}
+.nav-desktop ul{list-style:none;margin:0 auto;padding:0 var(--s2);max-width:var(--container);display:flex;flex-wrap:wrap;gap:0 var(--s1)}
+.nav-desktop a{display:flex;align-items:center;min-height:var(--tap);padding:0 var(--s2);color:var(--text);text-decoration:none;border-radius:var(--r-sm)}
+.nav-desktop a:hover{background:var(--surface-2)}
+.nav-desktop a[aria-current="page"]{font-weight:inherit;color:var(--pri);box-shadow:inset 0 -3px 0 var(--act-edge)}
+
+/* home hero and the answer card */
+.home-hero{background:var(--hero);color:var(--on-hero);padding:var(--s5) 0 0}
+.home-hero h1{font-size:clamp(1.8rem,8.4vw,3.2rem)}
+.home-hero .lead{display:none;color:var(--hero-muted);margin:0 0 var(--s4);max-width:34em}
+.hero-grid{display:grid;gap:var(--s4)}
+.skyline{display:block;width:100%;height:46px;margin-top:var(--s3);color:var(--bg)}
+.skyline path{fill:currentColor}
+.answer{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--r-md);padding:var(--s4);margin:0 0 var(--s3)}
+.answer .today{display:flex;gap:var(--s2);align-items:flex-start;margin:0 0 var(--s3);font-weight:700;font-size:1.1rem;line-height:1.3}
+.answer .today svg{margin-top:.1em;color:var(--muted)}
+.next-line{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);margin:0 0 var(--s3)}
+.when-sub{color:var(--muted);font-size:.95rem}
+.facts{margin:0 0 var(--s3);padding:var(--s3) 0 0;border-top:1px solid var(--border);display:grid;gap:var(--s2)}
+.facts dt{display:inline;font-weight:700}
+.facts dt::after{content:":"}
+.facts dd{display:inline;margin:0 0 0 .3em}
+.answer .sub{font-size:.9rem;margin:0 0 var(--s3)}
+.fact-price{white-space:nowrap}
+.answer .btn{width:100%}
+.answer .btn-row .btn{min-width:0}
+.nearest{display:flex;align-items:center;gap:var(--s2);min-height:var(--tap);margin:0 0 var(--s3);font-size:.95rem;line-height:1.3;color:var(--on-hero);text-decoration:underline;text-underline-offset:3px}
+.nearest span{flex:1}
+.nearest:focus-visible{outline-color:var(--on-hero)}
+
+/* badges and verdicts: icon + text, colour only reinforces */
+.verdict-badge{display:inline-flex;align-items:center;gap:var(--s2);min-height:34px;padding:0 var(--s3);border:2px solid currentColor;border-radius:999px;font-weight:700;white-space:nowrap}
+.verdict-ok{color:var(--ok)}.verdict-maybe{color:var(--maybe)}.verdict-no{color:var(--no)}
+.verdict-neutral{color:var(--muted);border-style:dashed}
+.badge{display:inline-flex;align-items:center;gap:var(--s1);min-height:28px;padding:0 var(--s3);border:1px solid var(--border);border-radius:999px;font-size:.85rem;font-weight:700;color:var(--text);background:transparent}
+.badge-kind{background:var(--surface-2)}
+.badge-public{color:var(--ok);border:2px solid currentColor}
+.badge-now{color:var(--pri);border:2px solid currentColor}
+.badge-cancelled{color:var(--no);border:2px solid currentColor}
+.badges{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0 0 var(--s3);padding:0;list-style:none}
+.empty-state{border:2px dashed var(--muted);border-radius:var(--r-md);padding:var(--s5) var(--s4);background:var(--surface);color:var(--text)}
+.empty-state p{margin:0 0 var(--s2)}
+.empty-state p:last-child{margin:0}
+.empty-state a{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:700}
+.empty{border:2px dashed var(--muted);border-radius:var(--r-md);padding:var(--s3) var(--s4);margin:0 0 var(--s3);background:var(--surface)}
+
+/* section heads, lists */
+.section-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s1) var(--s4);margin-bottom:var(--s3)}
+.section-head h2{margin:0}
+.link-row{display:flex;flex-wrap:wrap;gap:0 var(--s5);margin-top:var(--s3)}
+.back-link{display:inline-flex;align-items:center;gap:var(--s2);min-height:var(--tap);font-weight:700;margin-top:var(--s4)}
+.table-wrap{overflow-x:auto}
+
+/* site-footer */
+.site-footer{margin-top:var(--s8);background:var(--hero);color:var(--on-hero);padding:var(--s6) 0}
+.site-footer a{color:var(--on-hero);display:inline-flex;align-items:center;min-height:var(--tap)}
+.site-footer a:focus-visible{outline-color:var(--on-hero)}
+.site-footer .cols{display:grid;gap:var(--s4)}
+.site-footer h2{font-size:1.15rem}
+.site-footer address{font-style:normal}
+.site-footer ul{list-style:none;margin:0;padding:0}
+.site-footer .small,.site-footer .note{color:var(--hero-muted);font-size:.9rem}
+.site-footer .credits{margin:var(--s5) 0 0}
+.site-footer .empty-state a{color:var(--pri)}
+.site-footer .empty-state a:focus-visible{outline-color:var(--focus)}
+.hours-summary{list-style:none;margin:0 0 var(--s3);padding:0}
+.hours-summary li{padding:var(--s1) 0}
+
+/* ===== society pages ===== */
+.contact-list{margin:0;display:grid;gap:var(--s2)}
+.contact-list .row{display:flex;justify-content:space-between;gap:var(--s4);border-bottom:1px solid var(--border);padding:var(--s2) 0}
+.contact-list dt{font-weight:700}
+.contact-list dd{margin:0;text-align:right}
+.contact-list a{display:inline-flex;align-items:center;min-height:var(--tap)}
+.contact-list address{font-style:normal}
+.card .map{margin:var(--s4) 0 0}
+table.price-table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border)}
+.price-table th,.price-table td{padding:var(--s3) var(--s4);text-align:left;border-bottom:1px solid var(--border)}
+.price-table thead th{background:var(--surface-2)}
+.price-table tbody th{font-weight:400}
+.price-table th.amount-head{text-align:right}
+.price-table td.amount{text-align:right;font-weight:700;white-space:nowrap}
+.price-table .note{display:block}
+.history-section{max-width:42em}
+.history-section p{margin:0 0 var(--s4)}
+.people-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--s4)}
+.person-card{display:grid;grid-template-columns:72px 1fr;gap:var(--s4);align-items:start;height:100%}
+.person-card.no-photo{grid-template-columns:1fr}
+.person-card .photo{display:block;width:72px;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface-2)}
+.person-card h3{margin:0 0 var(--s1)}
+.person-years{color:var(--date);font-weight:700;font-size:.95rem;margin:0 0 var(--s2)}
+.person-card .bio{color:var(--muted);font-size:.95rem}
+.person-card .bio p:last-child{margin:0}
+.telescope-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--s4)}
+.telescope-card{display:flex;flex-direction:column;height:100%;padding:0;overflow:hidden}
+.telescope-card .body{padding:var(--s4);display:flex;flex-direction:column;gap:var(--s3);flex:1}
+.telescope-card .photo{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.telescope-card h3{margin:0}
+.telescope-card .badges{margin:0}
+.telescope-card .desc{color:var(--muted);font-size:.95rem}
+.telescope-card .desc p:last-child{margin:0}
+.specs{margin:0;display:grid;grid-template-columns:auto 1fr;gap:var(--s1) var(--s4);font-size:.95rem}
+.specs dt{color:var(--muted)}
+.specs dd{margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere}
+.opening-hours dl{margin:0;display:grid;gap:var(--s2)}
+.opening-hours .venue+.venue{margin-top:var(--s5)}
+.opening-hours .venue h3{margin:0 0 var(--s2)}
+.opening-hours .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:var(--s4);border-bottom:1px solid var(--border);padding:var(--s3)}
+.opening-hours dt{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s1);font-weight:700}
+.opening-hours dd{display:flex;flex-direction:column;align-items:flex-end;gap:var(--s1);margin:0 0 0 auto;font-weight:700;text-align:right}
+.opening-hours dd .note{font-weight:400;max-width:26em}
+.opening-hours .season{font-size:.85rem;font-weight:400;color:var(--muted)}
+.opening-hours .row[data-current="true"]{box-shadow:inset 4px 0 0 var(--act-edge);background:var(--surface-2)}
+.opening-hours .row[data-current="false"]{color:var(--muted)}
+.opening-hours .row[data-current="false"] dd{font-weight:600}
+.seasons-note{margin-top:var(--s3)}
+.meeting-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--s4)}
+.meeting-item h3{margin:0 0 var(--s1)}
+.meeting-item .when{color:var(--date);font-weight:700;margin:0 0 var(--s1)}
+.meeting-item .where{margin:0 0 var(--s2);color:var(--muted);font-size:.95rem}
+.meeting-item .desc p:last-child{margin:0}
+.see-also{margin-top:var(--s5)}
+
+/* ===== events and blog ===== */
+.event-filter ul{list-style:none;margin:0 0 var(--s5);padding:0;display:flex;flex-wrap:wrap;gap:var(--s2)}
+.event-filter a,.tag-list a{display:inline-flex;align-items:center;min-height:var(--tap);padding:0 var(--s4);border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);text-decoration:none;font-size:.95rem}
+.event-filter a:hover,.tag-list a:hover{background:var(--surface-2)}
+.event-filter a[aria-current="page"]{background:var(--pri);color:var(--bg);border-color:var(--pri);font-weight:700}
+.cover{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.event-list,.post-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--s4)}
+.event-card,.post-card{position:relative;display:flex;flex-direction:column;padding:0;overflow:hidden;height:100%}
+.event-card .body,.post-card .body{padding:var(--s4);display:flex;flex-direction:column;gap:var(--s2);flex:1}
+.event-card .badges,.post-card .badges{margin:0}
+.event-card h3,.post-card h3{margin:0}
+.event-card h3 a,.post-card h3 a{color:var(--text);text-decoration:none}
+.event-card h3 a:hover,.post-card h3 a:hover{text-decoration:underline}
+.event-card h3 a::after,.post-card h3 a::after{content:"";position:absolute;inset:0}
+.event-card h3 a:focus-visible,.post-card h3 a:focus-visible{outline:0}
+.event-card:has(a:focus-visible),.post-card:has(a:focus-visible){outline:3px solid var(--focus);outline-offset:3px}
+.event-card .when{margin:0;font-weight:700;color:var(--date)}
+.event-card .where{margin:0;color:var(--muted);font-size:.95rem}
+.event-card .summary,.post-card .excerpt{margin:0;color:var(--muted);font-size:.95rem}
+.event-card[data-status="cancelled"] .when{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
+.post-card .meta{margin:0;color:var(--date);font-weight:700;font-size:.95rem}
+.calendar-subscribe{margin-top:var(--s6)}
+.calendar-subscribe h2{font-size:1.2rem}
+.calendar-subscribe p{max-width:42em}
+.tag-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--s2)}
+.blog-tools{display:grid;gap:var(--s3);margin-bottom:var(--s5)}
+.blog-tools h2{font-size:1rem;margin:0 0 var(--s2)}
+.link-row.rss{margin:var(--s5) 0 0}
+.pagination{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2) var(--s3);margin-top:var(--s6)}
+.pagination a,.pagination .disabled{display:inline-flex;align-items:center;min-height:var(--tap);padding:0 var(--s4);border:1px solid var(--border);border-radius:999px;background:var(--surface);text-decoration:none;font-weight:700}
+.pagination a:hover{background:var(--surface-2)}
+.pagination .disabled{color:var(--muted);border:2px dashed var(--muted);font-weight:400}
+.pagination .status{order:-1;flex-basis:100%;text-align:center;color:var(--muted);font-size:.9rem}
+.pagination .next{margin-left:auto}
+/* breadcrumbs (on the event head: on-hero colours) */
+.breadcrumbs{font-size:.9rem;padding:var(--s2) 0}
+.breadcrumbs ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 var(--s2)}
+.breadcrumbs li{display:flex;align-items:center}
+.breadcrumbs li+li::before{content:"/";margin-right:var(--s2);color:var(--muted);font-weight:700}
+.breadcrumbs a{display:inline-flex;align-items:center;min-height:var(--tap)}
+.breadcrumbs li[aria-current="page"]{display:none}.page>.breadcrumbs{margin-bottom:var(--s3)}
+/* event detail */
+.event-head{background:var(--hero);color:var(--on-hero);padding:var(--s5) 0 0}
+.event-head a{color:var(--on-hero)}
+.event-head a:focus-visible{outline-color:var(--on-hero)}
+.event-head .breadcrumbs li+li::before{color:var(--on-hero)}
+.event-head h1{margin:var(--s2) 0 0;font-size:clamp(1.7rem,7.6vw,2.8rem)}
+.event-head .skyline{margin-top:var(--s5)}
+.event-body{padding-top:var(--s5)}
+.event-detail .cover-figure,.post-detail .cover-figure{margin:0 0 var(--s5);border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden}
+.event-detail .cover-figure .cover,.post-detail .cover-figure .cover{border-bottom:0}
+.event-facts{margin:0 0 var(--s5);display:grid;gap:0}
+.event-facts .row{display:grid;gap:2px;padding:var(--s3) 0;border-bottom:1px solid var(--border)}
+.event-facts dt{font-size:.9rem;color:var(--muted)}
+.event-facts dd{margin:0;font-weight:700;font-size:1.1rem}
+.event-facts dd a{display:inline-flex;align-items:center;min-height:var(--tap)}
+.event-facts .when{color:var(--date)}
+.event-facts .note{font-weight:400;font-size:.9rem;display:block}
+.event-detail[data-status="cancelled"] .event-facts .when{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
+.event-actions{display:grid;gap:var(--s4);margin-bottom:var(--s6)}
+.event-actions h2{font-size:1.1rem;margin:0 0 var(--s2)}
+.event-actions>div>a.btn{display:flex}
+.event-description{max-width:42em}
+.state{display:flex;gap:var(--s3);align-items:flex-start;border:2px solid var(--muted);border-radius:var(--r-md);padding:var(--s3) var(--s4);background:var(--surface);margin:0 0 var(--s4)}
+.state p{margin:0}
+.state b{color:var(--muted)}
+.state svg{color:var(--muted);margin-top:.15em}
+.event-forecast{margin:0 0 var(--s5)}
+.event-forecast h2{margin-top:0}
+.event-forecast p{margin:0 0 var(--s3)}
+.event-forecast .verdict-reasons{margin-bottom:var(--s3)}
+.event-detail .event-body>.link-row{margin:0 0 var(--s4)}
+.next-visit .card{display:grid;gap:var(--s3)}
+.next-visit h2,.next-visit p{margin:0}
+.next-visit .btn-row{align-items:flex-start}
+.directions p{margin:0 0 var(--s3)}
+.directions p:last-child{margin-bottom:0}
+.is-held .event-facts .when,.is-held .event-description h2{color:var(--muted)}
+/* rich-text: sanitized HTML from the admin */
+.rich-text{max-width:42em;line-height:1.7}
+.rich-text>*:first-child{margin-top:0}
+.rich-text h2{font-size:1.4rem;margin:var(--s6) 0 var(--s3)}
+.rich-text h3{font-size:1.15rem;margin:var(--s5) 0 var(--s2)}
+.rich-text p{margin:0 0 var(--s4)}
+.rich-text ul,.rich-text ol{margin:0 0 var(--s4);padding-left:var(--s5)}
+.rich-text li{margin-bottom:var(--s2)}
+.rich-text li>ul,.rich-text li>ol{margin:var(--s2) 0 0}
+.rich-text blockquote{margin:var(--s5) 0;padding:var(--s2) 0 var(--s2) var(--s4);border-left:4px solid var(--act-edge);font-family:var(--font-head);font-size:1.1rem;font-style:italic;color:var(--text)}
+.rich-text blockquote p:last-child{margin-bottom:0}
+.rich-text a{overflow-wrap:anywhere}
+.post-detail h1{margin-bottom:var(--s3)}
+.post-meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);margin:0 0 var(--s5);color:var(--muted)}
+.post-meta time{color:var(--date);font-weight:700}
+.post-tags{margin-top:var(--s6);padding-top:var(--s4);border-top:1px solid var(--border)}
+.post-tags h2{font-size:1rem;margin:0 0 var(--s2)}
+
+/* ===== forecast ===== */
+.forecast-days{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3)}
+.forecast-days:not(:has(li)){display:none}
+.forecast-days:has(li) + .empty{margin-top:var(--s3)}
+.forecast-day{border:1px solid var(--border)}
+.forecast-day-session{border-width:2px}
+.forecast-day-session[data-verdict="go"]{border-color:var(--ok)}
+.forecast-day-session[data-verdict="maybe"]{border-color:var(--maybe)}
+.forecast-day-session[data-verdict="no_go"]{border-color:var(--no)}
+.forecast-day[data-verdict="no_session"]{border:2px dashed var(--muted)}
+.forecast-day .day-head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3)}
+.forecast-day-name{font-size:1.15rem;margin:0}
+.forecast-window{margin:var(--s2) 0 0;color:var(--muted);font-size:.9rem}
+.forecast-session,.forecast-closed{display:flex;gap:var(--s2);align-items:flex-start;margin:var(--s2) 0 0}
+.forecast-session{font-weight:700}
+.forecast-session svg{color:var(--text);margin-top:.15em}
+.forecast-closed{color:var(--muted);font-weight:400}
+.forecast-closed svg{margin-top:.15em}
+.verdict-reasons,.forecast-sky,.forecast-session,.forecast-closed,.forecast-window{max-width:46.2rem}
+.phone-check{margin:var(--s3) 0 0}
+.phone-check a{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:700}
+.empty-state .phone-check{margin:0}
+.forecast-days + .empty,.empty + .empty,.empty + .phone-check,.forecast-days + .forecast-no-data,.forecast-no-data + .phone-check{margin-top:var(--s3)}
+.forecast-next-session{margin:var(--s3) 0 0;color:var(--muted)}
+.verdict-reasons{list-style:none;margin:var(--s3) 0 0;padding:0;display:grid;gap:var(--s1)}
+.verdict-reasons li{position:relative;padding-left:var(--s4)}
+.verdict-reasons li::before{content:"";position:absolute;left:0;top:.7em;width:6px;height:6px;border-radius:50%;background:var(--muted)}
+.forecast-sky{margin-top:var(--s3);padding:var(--s3);background:var(--surface-2);border-radius:var(--r-sm);display:grid;gap:var(--s2);font-size:.95rem}
+.forecast-sky p{margin:0}
+.forecast-darkness{font-weight:700}
+.forecast-tables{display:grid;gap:var(--s5);margin-top:var(--s5)}
+.forecast-table{width:100%;min-width:36rem;border-collapse:collapse}
+.forecast-table caption{text-align:left;font-weight:700;padding:0 0 var(--s2);position:sticky;left:0;width:min(calc(100vw - 5rem),100%)}
+.forecast-table th,.forecast-table td{padding:var(--s2) var(--s3);text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+.forecast-table thead th{background:var(--surface-2);font-size:.9rem}
+.forecast-table tbody th{position:sticky;left:0;background:var(--surface);box-shadow:1px 0 0 var(--border);font-weight:700}
+.forecast-table td.num,.forecast-table th.num{text-align:right;white-space:nowrap}
+.forecast-table td.cloud-cell{min-width:5.5rem;white-space:nowrap}
+.cloud-cell::after{content:"";display:block;height:6px;margin-top:var(--s1);border-radius:3px;background:linear-gradient(90deg,var(--muted) var(--fill,0%),var(--surface-2) 0);box-shadow:inset 0 0 0 1px var(--border)}
+.cloud-cell[data-level="0"]{--fill:0%}.cloud-cell[data-level="1"]{--fill:10%}.cloud-cell[data-level="2"]{--fill:20%}
+.cloud-cell[data-level="3"]{--fill:30%}.cloud-cell[data-level="4"]{--fill:40%}.cloud-cell[data-level="5"]{--fill:50%}
+.cloud-cell[data-level="6"]{--fill:60%}.cloud-cell[data-level="7"]{--fill:70%}.cloud-cell[data-level="8"]{--fill:80%}
+.cloud-cell[data-level="9"]{--fill:90%}.cloud-cell[data-level="10"]{--fill:100%}
+.scale-note,.scroll-hint{font-size:.85rem;color:var(--muted);margin:var(--s2) 0 0}
+.stale-note{display:flex;gap:var(--s2);align-items:flex-start;margin:0 0 var(--s3);font-weight:700}
+.stale-note svg{color:var(--maybe);margin-top:.15em}
+.state-word{font-weight:700}
+.forecast-sources{margin-top:var(--s4)}
+.forecast-sources.src{font-size:.9rem;color:var(--muted)}
+.source-updates{list-style:none;margin:0 0 var(--s3);padding:0;display:grid;gap:var(--s1)}
+.source-updates li,.mars-updates li{display:flex;gap:var(--s2);align-items:flex-start}
+.source-updates li svg,.mars-updates li svg{margin-top:.15em;color:var(--ok)}
+.source-updates li[data-state="stale"],.mars-updates li[data-state="stale"]{font-weight:700}
+.source-updates li[data-state="stale"] svg,.mars-updates li[data-state="stale"] svg{color:var(--maybe)}
+.source-updates li[data-state="missing"],.mars-updates li[data-state="missing"]{color:var(--muted)}
+.source-updates li[data-state="missing"] svg,.mars-updates li[data-state="missing"] svg{color:var(--muted)}
+.sources-label{margin:0;font-size:.9rem;color:var(--muted)}
+.source-links{display:flex;flex-wrap:wrap;gap:0 var(--s5);margin:0 0 var(--s2);padding:0;list-style:none}
+.source-links a{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:700}
+.forecast-disclaimer{margin:0;font-size:.9rem;color:var(--muted);max-width:42em}
+
+/* ===== Mars ===== */
+.mars-photos{list-style:none;margin:0;padding:0;display:grid;gap:var(--s4);align-items:start}
+.mars-photo{margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden}
+.mars-photo-img{display:block;width:100%;height:auto;background:var(--surface-2);border-bottom:1px solid var(--border)}
+.mars-photo figcaption{display:flex;flex-direction:column;gap:var(--s1);padding:var(--s3) var(--s4) var(--s2);font-size:.9rem;color:var(--muted);line-height:1.4}
+.mars-photo figcaption p{margin:0}
+.mars-photo-title{color:var(--text);font-weight:700;font-size:1rem}
+.mars-photo-date{color:var(--date);font-weight:700}
+.mars-photo .credit{overflow-wrap:anywhere}
+.mars-photo figcaption p.mars-photo-links{display:flex;flex-wrap:wrap;gap:0 var(--s4);margin-top:var(--s1)}
+.mars-photo-links a{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:700}
+.mars-strip .mars-photos{grid-template-columns:1fr 1fr;gap:var(--s3)}
+.mars-photo--compact .mars-photo-img{aspect-ratio:4/3;object-fit:cover}
+.mars-photo--compact figcaption{padding:var(--s2) var(--s3) var(--s2);font-size:.85rem}
+.mars-photo--compact .mars-photo-title{font-size:.95rem}
+.mars-freshness{margin-top:var(--s4)}
+.mars-updates{list-style:none;margin:0 0 var(--s3);padding:0;display:grid;gap:var(--s1);font-size:.9rem}
+.mars-link{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:700}
+.mars-rover{padding-top:var(--s6)}
+.mars-rover h2{margin-bottom:var(--s4)}
+.mars-about{max-width:42em}
+
+/* ===== sky ===== */
+.moon-glyph{display:block;flex:none;width:56px;height:56px}
+.moon-glyph--sm{width:32px;height:32px}
+.moon-disc{fill:var(--surface-2)}
+.moon-lit{fill:var(--act)}
+.moon-rim{fill:none;stroke:var(--act-edge);stroke-width:1.5}
+.sky-card{display:flex;gap:var(--s3);align-items:flex-start}
+.sky-card dl{margin:0;display:grid;gap:var(--s3);flex:1;min-width:0}
+.sky-card dt{font-size:.85rem;color:var(--muted)}
+.sky-card dd{margin:0;font-weight:700}
+.sky-card .moon-line{display:flex;align-items:center;gap:var(--s3)}
+.sky-card dd time{font-variant-numeric:tabular-nums}
+.sky-date{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);margin:var(--s2) 0 0;font-family:var(--font-head);font-size:1.25rem;font-weight:700;color:var(--date)}
+.sky-date .badge{font-family:var(--font)}
+.sky-past-note{margin:var(--s2) 0 0;max-width:42em}
+.sky-notice{display:flex;gap:var(--s2);align-items:flex-start;margin:var(--s4) 0 0;padding:var(--s3) var(--s4);border:2px solid var(--maybe);border-radius:var(--r-md);background:var(--surface)}
+.sky-notice svg{color:var(--maybe);margin-top:.15em}
+.sky-controls{margin-top:var(--s6)}
+.sky-nav-wrap{margin:0 0 var(--s5)}
+.sky-nav-wrap .sky-nav{margin-top:0}
+.sky-controls+.empty-state{margin-top:var(--s5)}
+.sky-date-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s3)}
+.sky-date-form .field{display:flex;flex-direction:column;gap:var(--s1);flex:1 1 11rem}
+.sky-date-form label{font-weight:700;font-size:.9rem}
+.sky-date-form input{width:100%;min-height:var(--tap);padding:0 var(--s3);font:inherit;font-size:1rem;color:var(--text);background:var(--surface);border:2px solid var(--muted);border-radius:var(--r-md)}
+.sky-nav{list-style:none;margin:var(--s4) 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.sky-nav a{display:flex;align-items:center;justify-content:center;min-height:var(--tap);padding:var(--s2) var(--s3);border:1px solid var(--border);border-radius:999px;background:var(--surface);font-weight:700;line-height:1.3;text-align:center;text-decoration:none}
+.sky-nav a:hover{background:var(--surface-2)}
+.sky-nav .prev{grid-column:1}
+.sky-nav .next{grid-column:2}
+.sky-nav .today{grid-column:1/-1;order:3}
+.sky-events{margin:0;display:grid}
+.sky-events .row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 var(--s4);padding:var(--s3) 0;border-bottom:1px solid var(--border)}
+.sky-events .row:last-child{border-bottom:0;padding-bottom:0}
+.sky-events .row:first-child{padding-top:0}
+.sky-events dt{min-width:0}
+.sky-events dd{margin:0 0 0 auto;font-weight:700;text-align:right}
+.sky-events time{white-space:nowrap}
+.sky-events [data-kind="astronomical_dusk"] dt{font-weight:700}
+.sky-block h3{font-size:1.05rem}
+.moon-head{display:flex;align-items:center;gap:var(--s4);margin-bottom:var(--s4)}
+.moon-facts{margin:0;display:flex;flex-wrap:wrap;gap:var(--s2) var(--s6)}
+.moon-facts dt{font-size:.85rem;color:var(--muted)}
+.moon-facts dd{margin:0;font-weight:700;font-size:1.15rem}
+.moon-phase-at{margin:calc(var(--s2) * -1) 0 var(--s4);color:var(--date);font-weight:700}
+.sky-planets{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3)}
+.planet .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2)}
+.planet h3{margin:0}
+.planet dl{margin:var(--s3) 0 0;display:grid;gap:var(--s2)}
+.planet .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 var(--s4);border-top:1px solid var(--border);padding-top:var(--s2)}
+.planet dt{color:var(--muted);font-size:.9rem}
+.planet dd{margin:0;font-weight:700;text-align:right}
+.sky-subhead{font-size:1.05rem;margin:var(--s5) 0 var(--s2)}
+.sky-planets-off{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--s2)}
+.sky-planets-off li{display:inline-flex;align-items:center;min-height:36px;padding:0 var(--s4);border:2px dashed var(--muted);border-radius:999px}
+.sky-about{margin-top:var(--s6);max-width:42em}
+.sky-about p{margin:0 0 var(--s2)}
+.sky-source a{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:700}
+
+/* ===== home: first visit, membership, telescopes ===== */
+.two{display:grid;gap:var(--s4)}
+.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:var(--s3)}
+.step{counter-increment:s;position:relative;padding-left:52px;min-height:40px}
+.step::before{content:counter(s);position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;background:var(--pri);color:var(--bg);font:700 1.15rem/38px var(--font-head);text-align:center}
+.step b{display:block;font-family:var(--font-head);font-size:1.1rem}
+.member{background:var(--surface-2);border-radius:var(--r-md);padding:var(--s5) var(--s4)}
+.member h3{font-size:1.3rem}
+.member .btn{width:100%}
+.member p{margin:0 0 var(--s3)}
+/* stage R4: observation posts (author, night, gallery, night card, blog filter, sky block) */
+.post-night{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1) var(--s2);margin:0 0 var(--s3);font-weight:700}
+.post-night svg{color:var(--pri)}
+.post-night time{color:var(--date)}
+.post-author b{color:var(--text)}
+.observation-gallery{margin:var(--s6) 0 0}
+.obs-photos{list-style:none;margin:0;padding:0;display:grid;gap:var(--s4);align-items:start}
+.obs-photo{margin:0;padding:0;overflow:hidden;display:flex;flex-direction:column}
+.obs-photo img{display:block;width:100%;height:auto;border-bottom:1px solid var(--border);background-color:var(--surface-2)}
+.obs-photo figcaption{display:flex;flex-direction:column;gap:var(--s1);padding:var(--s3) var(--s4)}
+.obs-photo-caption{margin:0;font-size:.95rem}
+.obs-photo-credit{margin:0;color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
+.observation-gallery[data-count="1"]{max-width:48rem}
+.observation-gallery[data-count="1"] .obs-photo[data-orientation="portrait"]{max-width:26rem}
+.observation-night{display:grid;gap:var(--s4);margin-top:var(--s6)}
+.obs-card h2{font-size:1.25rem;margin-bottom:var(--s3)}
+.obs-sub{font:700 .9rem/1.3 var(--font);color:var(--muted);margin:var(--s4) 0 var(--s2);padding-top:var(--s3);border-top:1px solid var(--border)}
+.obs-moon{display:flex;align-items:center;gap:var(--s3);margin:0}
+.obs-moon b{display:block}
+.obs-planets{list-style:none;margin:0;padding:0}
+.obs-planet{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s1) var(--s3);padding:var(--s2) 0;border-bottom:1px solid var(--border)}
+.obs-planet:last-child{border-bottom:0}
+.obs-planet .who{display:flex;align-items:center;gap:var(--s2)}
+.obs-planet .when{font-weight:700;text-align:right;margin-left:auto}
+.obs-card .empty{margin:0}
+.obs-card .link{margin-top:var(--s2)}
+.obs-card .sky-source{margin:var(--s3) 0 0}
+.obs-card .sources-label{margin-top:var(--s3)}
+.obs-card .forecast-window[data-testid="observation-forecast-message"]{margin-top:var(--s3)}
+.forecast-card{border-width:2px}
+.forecast-card[data-verdict="go"]{border-color:var(--ok)}
+.forecast-card[data-verdict="maybe"]{border-color:var(--maybe)}
+.forecast-card[data-verdict="no_go"]{border-color:var(--no)}
+.forecast-card[data-state="not_observing_day"]{border:2px dashed var(--muted)}
+.obs-computed{display:flex;gap:var(--s2);align-items:flex-start;margin:var(--s3) 0 0;font-size:.95rem}
+.obs-computed svg{margin-top:.2em;color:var(--muted)}
+.obs-computed[data-final="false"]{padding:var(--s3) var(--s4);border:2px solid var(--maybe);border-radius:var(--r-md);font-weight:700;background:var(--surface)}
+.obs-computed[data-final="false"] svg{color:var(--maybe)}
+.obs-disclaimer{margin:var(--s3) 0 0}
+.badge-observation{color:var(--pri);border:2px solid currentColor}
+.post-card .post-card-night{margin:0;font-size:.95rem;font-weight:700}
+.post-card .post-card-night time{color:var(--date)}
+.post-card .post-card-author{margin:auto 0 0;padding-top:var(--s2);font-size:.9rem;color:var(--muted)}
+.blog-filter{margin-bottom:var(--s5)}
+.blog-filter ul{margin-bottom:0}
+.sky-observation-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}
+.sky-observation-link{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:var(--tap);color:var(--text);text-decoration:none;font-family:var(--font-head);font-weight:700;font-size:1.05rem;line-height:1.25}
+.sky-observation-link:hover{background:var(--surface-2)}
+.sky-observation-link svg{color:var(--pri)}
+@media (min-width:720px){
+  .obs-photos{grid-template-columns:1fr 1fr}
+  .observation-gallery[data-count="1"] .obs-photos{grid-template-columns:1fr}
+}
+@media (min-width:960px){
+  .observation-night{grid-template-columns:1fr 1fr;align-items:start}
+  .observation-gallery:not([data-count="1"]):not([data-count="2"]) .obs-photos{grid-template-columns:repeat(3,1fr)}
+}
+
+@media (min-width:720px){
+  .two{grid-template-columns:1fr 1fr}
+  .slot{display:flex}
+  .member .btn{width:auto}
+}
+
+@media (min-width:720px){
+  body{font-size:1.125rem}
+  .brand .since{display:block}
+  .brand-name{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;white-space:normal;font-size:.85rem;line-height:1.2;color:var(--text)}
+  .breadcrumbs li[aria-current="page"]{display:flex}
+  .answer .btn-row{flex-direction:row}
+  .answer .btn-row .btn{flex:1 1 14em;width:auto}
+  .home-hero{padding-top:var(--s7)}
+  .home-hero .lead{display:block}
+  .site-footer .cols{grid-template-columns:repeat(auto-fit,minmax(14em,1fr))}
+  .grid.cols-2{grid-template-columns:1fr 1fr}
+  .nav-mobile ul{columns:3}
+  .btn-row{flex-direction:row;flex-wrap:wrap}
+  .btn-row .btn{width:auto;min-width:16em}
+  .event-actions>div>a.btn{display:inline-flex;min-width:16em}
+  .event-list,.post-list,.people-list,.telescope-list,.meeting-list{grid-template-columns:1fr 1fr}
+  .person-card{grid-template-columns:96px 1fr}
+  .person-card.no-photo{grid-template-columns:1fr}
+  .person-card .photo{width:96px}
+  .event-facts .row{grid-template-columns:11em 1fr;align-items:baseline}
+  .pagination .status{order:0;flex-basis:auto}
+  .pagination .next{margin-left:0}
+  .blog-tools{grid-template-columns:1fr auto;align-items:start}
+  .mars-photos{grid-template-columns:1fr 1fr}
+  .mars-strip .mars-photos{grid-template-columns:repeat(4,1fr)}
+  .scroll-hint{display:none}
+  .sky-card dl{grid-template-columns:repeat(3,1fr)}
+  .sky-nav{display:flex;flex-wrap:wrap}
+  .sky-nav a{min-width:12rem}
+  .sky-nav .prev{order:1}
+  .sky-nav .today{order:2}
+  .sky-nav .next{order:3}
+  .sky-planets{grid-template-columns:1fr 1fr}
+  .moon-glyph{width:64px;height:64px}
+}
+@media (min-width:960px){
+  .telescope-list{grid-template-columns:repeat(3,1fr)}
+  .home-events .event-list,.home-posts .post-list{grid-template-columns:repeat(3,1fr)}
+  .sky-planets{grid-template-columns:repeat(3,1fr)}
+}
+@media (min-width:1000px){
+  .nav-mobile{display:none}
+  .nav-desktop{display:block;border-top:1px solid var(--border)}
+  .hero-grid{grid-template-columns:1fr 1fr;gap:var(--s7);align-items:start}
+  .skyline{height:110px;margin-top:var(--s6)}
+  .forecast-verdict .forecast-days{grid-template-columns:1fr 1fr}
+}
+@media (min-width:1120px){
+  .nav-desktop ul{padding:0 var(--s3)}
+  .nav-desktop a{padding:0 var(--s3)}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* ===== stage E3: look and polish (critique-fixes) ===== */
+.scopes-line{display:flex;gap:var(--s3);align-items:center;margin:0;font-weight:700}
+.scopes-line svg.i{flex:none;width:40px;height:40px;color:var(--pri)}
+.member{display:grid;gap:var(--s4)}
+.member-info p:last-child{margin-bottom:0}
+.member-actions{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s2)}
+.member-actions .btn{width:100%}
+.member-actions .link{text-decoration:underline}
+table.price-table{max-width:46rem}
+.forecast-no-data{margin:0 0 var(--s2);color:var(--muted)}
+.people-list--compact .person-card h3{font-size:1.05rem}
+.person-card--compact{padding:var(--s3) var(--s4)}
+.bio-details summary{display:inline-flex;align-items:center;min-height:var(--tap);cursor:pointer;color:var(--pri);font-weight:700}
+.bio-details[open] summary{margin-bottom:var(--s2)}
+.sky-darkness-summary{font-weight:700;margin:0 0 var(--s3)}
+.twilight-details>summary{display:inline-flex;align-items:center;min-height:var(--tap);cursor:pointer;color:var(--pri);font-weight:700;margin-bottom:var(--s2)}
+.twilight-details[open]>summary{margin-bottom:var(--s3)}
+.mars-about+.note{margin:var(--s2) 0 0;color:var(--muted)}
+.mars-photos[data-count="1"]{grid-template-columns:1fr;max-width:48rem}
+.skyline path.skyline-edge{display:none;fill:none}
+html[data-theme="dark"] .skyline path.skyline-edge{display:inline;stroke:var(--horizon-line);stroke-width:var(--hz-w);vector-effect:non-scaling-stroke}
+.error-page{padding-top:var(--s7);padding-bottom:var(--s7)}
+.error-brand{font:700 1.15rem/1.2 var(--font-head);margin:0 0 var(--s5);color:var(--pri)}
+.not-found-links{list-style:none;margin:var(--s4) 0 0;padding:0}
+.not-found-links a{min-height:var(--tap)}
+@media (max-width:719.98px){
+  .mars-photo--compact .mars-photo-camera{display:none}
+}
+@media (min-width:720px){
+  .member{grid-template-columns:1fr auto;align-items:start;column-gap:var(--s6)}
+  .member-actions{align-items:flex-start;min-width:16rem}
+  .member-actions .btn{width:auto}
+}
+@media (min-width:960px){
+}
+@media (prefers-color-scheme:dark){
+  html:not([data-theme="light"]) .skyline path.skyline-edge{display:inline;stroke:var(--horizon-line);stroke-width:var(--hz-w);vector-effect:non-scaling-stroke}
+}
+
+/* ===== design pass after critique (E1-E3 follow-up): rhythm of the home page, invitation, Mars mosaic, price note ===== */
+.skyline path.skyline-edge{stroke-linejoin:round}
+
+/* full-bleed bands: the section stays inside .wrap, the band is painted by a huge box-shadow and clipped vertically */
+.band{padding:var(--s7) 0;margin-top:var(--s7);clip-path:inset(0 -100vmax)}
+.band-hero{background:var(--hero);color:var(--on-hero);box-shadow:0 0 0 100vmax var(--hero)}
+.band-s2{background:var(--surface-2);box-shadow:0 0 0 100vmax var(--surface-2)}
+section.block.band{padding-top:var(--s7)}
+
+/* first visit: open text with a route line between the steps */
+.home-first-visit h2{font-size:1.75rem;margin-bottom:var(--s5)}
+.home-first-visit .steps{gap:var(--s5)}
+.home-first-visit .step{padding-left:68px;min-height:48px}
+.home-first-visit .step::before{width:48px;height:48px;font:700 1.6rem/48px var(--font-head)}
+.home-first-visit .step:not(:last-child)::after{content:"";position:absolute;left:23px;top:54px;bottom:-18px;width:2px;background:var(--border)}
+.home-first-visit .step b{font-size:1.25rem;margin-bottom:var(--s1)}
+.home-first-visit .step a{font-weight:700}
+/* photo slot (variant A): a composed plate as tall as the steps, caption on top, drawing on the bottom edge */
+.slot{display:none;position:relative;flex-direction:column;align-items:center;justify-content:flex-end;align-self:stretch;gap:var(--s2);min-height:17rem;margin:0;padding:var(--s3) var(--s4) 0;overflow:hidden;border:2px dashed var(--muted);border-radius:var(--r-md);background:var(--surface-2);color:var(--text)}
+.slot figcaption{order:-1;align-self:flex-start;margin:0 0 auto;font-size:.9rem;color:var(--muted);text-align:left}
+.slot svg.art{width:100%;max-width:none;height:auto;margin:0 0 -1px;color:var(--pri);stroke-width:2.5}
+
+/* forecast: bulletin with a heavy rule */
+.forecast-verdict .section-head{border-top:3px solid var(--text);padding-top:var(--s3);margin-bottom:var(--s4)}
+.forecast-verdict .section-head h2{font-size:1.75rem}
+.forecast-verdict .forecast-no-data{margin:0;padding:var(--s2) 0;border-top:1px solid var(--border)}
+.forecast-verdict .forecast-days+.forecast-no-data{margin-top:var(--s3)}
+.forecast-verdict .forecast-no-data+.phone-check{border-top:1px solid var(--border);margin:0;padding-top:var(--s1)}
+.forecast-verdict .forecast-sources{margin-top:var(--s4);padding-top:var(--s4);border-top:1px solid var(--border)}
+
+/* events: an agenda; the date column is real (aria-hidden) elements, the full date stays text in the card */
+.event-date{display:none}
+.home-events .event-list{grid-template-columns:1fr;gap:0}
+.home-events .event-card{display:grid;grid-template-columns:3.75rem 1fr;grid-template-rows:auto auto;column-gap:var(--s3);height:auto;overflow:visible;background:transparent;border:0;border-radius:0;border-top:1px solid var(--border)}
+.home-events .event-date{display:flex;flex-direction:column;align-items:center;grid-column:1;grid-row:1/span 2;padding-top:var(--s4);color:var(--date);text-align:center}
+.home-events .event-date-day{font:700 2.4rem/1 var(--font-head)}
+.home-events .event-date-month{margin-top:var(--s1);font:700 .85rem/1.2 var(--font);letter-spacing:.06em;text-transform:uppercase}
+.home-events .event-card .cover{grid-column:2;max-width:28rem;margin-top:var(--s4);border:1px solid var(--border);border-radius:var(--r-sm)}
+.home-events .event-card .body{grid-column:2;padding:var(--s4) 0}
+.home-events .event-card:has(a:focus-visible){outline-offset:-3px}
+.home-events .event-list>li:last-child .event-card{border-bottom:1px solid var(--border)}
+.home-events .link-row{margin-top:var(--s3)}
+.home-events .event-card .summary{max-width:46rem}
+
+/* membership: green band, the one invitation of the lower page */
+.home-membership.band-hero h2{color:inherit}
+.home-membership.band-hero .member{background:transparent;padding:0}
+.home-membership.band-hero .member h3{font-size:1.6rem}
+.home-membership.band-hero .note{color:var(--hero-muted)}
+.home-membership.band-hero a{color:var(--on-hero)}
+.home-membership.band-hero a.btn{color:var(--on-act)}
+.home-membership.band-hero a:focus-visible{outline-color:var(--on-hero)}
+
+/* sky: a strip of three numbers between hairlines */
+.sky-tonight .sky-card{background:transparent;border:0;border-radius:0;border-block:1px solid var(--border);padding:var(--s2) 0}
+.sky-tonight .sky-card dl{gap:0}
+.sky-tonight .sky-card dl>div{padding:var(--s4) 0;border-top:1px solid var(--border)}
+.sky-tonight .sky-card dl>div:first-child{border-top:0}
+.sky-tonight .sky-card dt{font-size:.9rem}
+.sky-tonight .sky-card dd{font:700 1.4rem/1.2 var(--font-head);margin-top:var(--s1)}
+.sky-tonight .moon-glyph--sm{width:48px;height:48px}
+.sky-tonight .sky-card dd time{font-size:2.2rem;line-height:1}
+
+/* Mars on the home page: chromeless gallery on a surface-2 band */
+.mars-strip.band-s2 .mars-photo{background:transparent;border:0;border-radius:0}
+.mars-strip.band-s2 .mars-photo-img{border:1px solid var(--border);border-radius:var(--r-md)}
+.mars-strip.band-s2 .mars-photo--compact figcaption{padding:var(--s2) 0 0}
+.mars-strip.band-s2 .stale-note svg,.mars-strip.band-s2 .mars-updates li svg{color:var(--text)}
+
+/* posts: editorial, a text rule instead of a box; the first post leads */
+.home-posts .post-list{grid-template-columns:1fr;gap:var(--s5)}
+.home-posts .post-card{background:transparent;border:0;border-radius:0;border-top:2px solid var(--text);height:auto;overflow:visible}
+.home-posts .post-card .body{padding:var(--s3) 0 0}
+.home-posts .post-list>li:first-child h3{font-size:1.5rem}
+.home-posts .post-list>li:first-child .excerpt{font-size:1.05rem}
+
+/* telescopes: a quiet colophon line */
+.home-telescopes{margin-bottom:0}
+.home-telescopes .scopes-line{font:700 1.35rem/1.3 var(--font-head)}
+
+/* invitation: a quiet strip (no fill) and, at the end of a page, next-visit with the single filled button */
+.invite{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--s5);margin:var(--s5) 0;padding:var(--s2) 0 var(--s2) var(--s4);border-left:4px solid var(--act-edge)}
+.invite p{display:flex;gap:var(--s2);align-items:flex-start;margin:0;font-weight:700;flex:1 1 20rem}
+.invite p svg{margin-top:.2em;color:var(--pri)}
+.invite .links{display:flex;flex-wrap:wrap;gap:0 var(--s5)}
+.invite .links a{display:inline-flex;align-items:center;gap:var(--s2);min-height:var(--tap);font-weight:700}
+.forecast-verdict .invite{margin-bottom:0}
+.page-head+.invite{margin-top:0}
+.next-visit .card{border:0;border-left:4px solid var(--act-edge);border-radius:0 var(--r-md) var(--r-md) 0;max-width:40rem}
+.next-visit .today{display:flex;gap:var(--s2);align-items:flex-start;font-weight:700;font-size:1.1rem}
+
+/* Mars page: a mosaic of 6 columns from 720 px, no holes with 1-9 frames */
+.mars-rover .mars-photo-img{aspect-ratio:4/3;object-fit:cover;background:var(--surface-2)}
+.mars-photo-img{outline:1px solid var(--border);outline-offset:-1px}
+@media (min-width:720px){
+  .mars-rover .mars-photos{grid-template-columns:repeat(6,1fr)}
+  .mars-rover .mars-photos>li{grid-column:span 2;min-width:0}
+  .mars-rover .mars-photos[data-count="1"]{grid-template-columns:1fr;max-width:48rem}
+  .mars-rover .mars-photos[data-count="1"]>li{grid-column:auto}
+  .mars-rover .mars-photos:is([data-count="2"],[data-count="5"],[data-count="8"],[data-count="11"])>li:nth-last-child(-n+2){grid-column:span 3}
+  .mars-rover .mars-photos:is([data-count="4"],[data-count="7"],[data-count="10"])>li:nth-last-child(-n+4){grid-column:span 3}
+}
+
+/* price note: a note, not an empty state */
+.price-notice{display:flex;gap:var(--s3);align-items:flex-start;margin:0 0 var(--s5);padding:var(--s3) var(--s4);border:0;border-left:4px solid var(--muted);border-radius:0 var(--r-md) var(--r-md) 0;background:var(--surface-2);color:var(--text)}
+.price-notice>svg{margin-top:.2em;color:var(--text)}
+.price-notice>div{flex:1;min-width:0}
+.price-notice p{margin:0 0 var(--s2)}
+.price-notice p:last-child{margin:0}
+
+@media (min-width:720px){
+  .slot{display:flex}
+  .home-first-visit h2{font-size:2rem}
+  .sky-tonight .sky-card dl{grid-template-columns:1.1fr 1.4fr .8fr;gap:var(--s5)}
+  .sky-tonight .sky-card dl>div{border-top:0;padding:var(--s4) 0}
+  .sky-tonight .sky-card dl>div+div{border-left:1px solid var(--border);padding-left:var(--s5)}
+  .home-membership.band-hero .member{align-items:center}
+  .home-membership.band-hero .member h3{font-size:2rem}
+  .home-events .event-card{grid-template-columns:5.5rem 1fr}
+  .home-events .event-date-day{font-size:3rem}
+  .home-events .event-date-month{font-size:.95rem}
+  .home-posts .post-list{grid-template-columns:1.5fr 1fr;column-gap:var(--s6)}
+  .home-posts .post-list>li:first-child{grid-row:1/span 2}
+  .home-posts .post-list>li:first-child h3{font-size:1.9rem}
+  .invite{margin-top:var(--s6)}
+}
+@media (min-width:960px){
+  .home-events{display:grid;grid-template-columns:17rem 1fr;column-gap:var(--s7);align-items:start}
+  .home-events .section-head{grid-column:1;grid-row:1;flex-direction:column;align-items:flex-start}
+  .home-events .event-list{grid-column:2;grid-row:1/span 2}
+  .home-events .link-row{grid-column:1;grid-row:2;margin-top:0}
+  .home-events .event-list>li:first-child .event-card{border-top:3px solid var(--text)}
+}
+
+
+/* =====================================================================
+   critique pass (designer): everything below is NEW and goes on top of main.css.
+   Mock-only chrome is marked "mock".  Tokens: --horizon, --horizon-line, --hz-w.
+   ===================================================================== */
+
+/* ---- mock chrome (not for the site) ---- */
+.mock-banner{background:var(--surface-2);border-bottom:1px dashed var(--border);color:var(--text);font-size:.85rem;padding:var(--s2) var(--s4);text-align:center}
+.mock-controls{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5);align-items:center;justify-content:center;padding:var(--s2) var(--s4);background:var(--surface);border-bottom:1px solid var(--border);font-size:.9rem}
+.mock-controls fieldset{display:flex;flex-wrap:wrap;gap:var(--s1);align-items:center;border:0;margin:0;padding:0}
+.mock-controls legend{float:left;margin-right:var(--s2);padding:0;font-weight:700}
+.mock-controls button{min-height:var(--tap);min-width:var(--tap);padding:0 var(--s3);border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font:600 .9rem var(--font);cursor:pointer}
+.mock-controls button[aria-pressed="true"]{background:var(--pri);color:var(--bg);border-color:var(--pri);font-weight:700}
+.mock-controls button:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.mock-label{margin:var(--s6) 0 var(--s3);padding:var(--s2) var(--s3);background:var(--surface-2);border-radius:var(--r-sm);font-size:.9rem}
+.mock-label b{display:block}
+.mock-only-note{font-size:.85rem;color:var(--muted)}
+
+/* ---- tokens: horizon of the dark hero (variant A of F26) ----
+   Light theme: no change (the silhouette is already 8,8:1 against the green hero). */
+:root{--horizon:var(--hero);--horizon-line:var(--border);--hz-w:1px}
+html[data-theme="dark"]{--horizon:#8B5E43;--horizon-line:#907D78;--hz-w:1.5px}
+html[data-theme="dark"][data-hero="e3"]{--horizon:var(--hero);--horizon-line:var(--border);--hz-w:1px}
+html[data-theme="dark"][data-hero="a1"]{--horizon:var(--hero)}
+html[data-theme="dark"][data-hero="b"]{--hero:#4A2D3B;--horizon:var(--hero);--horizon-line:var(--border);--hz-w:1px}
+.skyline{background:linear-gradient(to bottom,var(--hero) 0,var(--horizon) 55%)}
+.skyline path.skyline-edge{stroke-linejoin:round}
+html[data-theme="dark"] .skyline path.skyline-edge{display:inline;stroke:var(--horizon-line);stroke-width:var(--hz-w);vector-effect:non-scaling-stroke}
+
+/* ---- full-bleed bands without changing home.html: the section stays inside .wrap ---- */
+.band{padding:var(--s7) 0;margin-top:var(--s7);clip-path:inset(0 -100vmax)}
+.band-hero{background:var(--hero);color:var(--on-hero);box-shadow:0 0 0 100vmax var(--hero)}
+.band-s2{background:var(--surface-2);box-shadow:0 0 0 100vmax var(--surface-2)}
+section.block.band{padding-top:var(--s7)}
+
+/* ===== 1. rhythm of the home page ===== */
+/* first visit: open, text-led; numbers with a route line */
+.home-first-visit h2{font-size:1.75rem;margin-bottom:var(--s5)}
+.home-first-visit .steps{gap:var(--s5)}
+.home-first-visit .step{padding-left:68px;min-height:48px}
+.home-first-visit .step::before{width:48px;height:48px;font:700 1.6rem/48px var(--font-head)}
+.home-first-visit .step:not(:last-child)::after{content:"";position:absolute;left:23px;top:54px;bottom:-18px;width:2px;background:var(--border)}
+.home-first-visit .step b{font-size:1.25rem;margin-bottom:var(--s1)}
+.home-first-visit .step a{font-weight:700}
+
+/* forecast: bulletin with a heavy rule */
+.forecast-verdict .section-head{border-top:3px solid var(--text);padding-top:var(--s3);margin-bottom:var(--s4)}
+.forecast-verdict .section-head h2{font-size:1.75rem}
+.forecast-verdict .forecast-no-data{margin:0;padding:var(--s2) 0;border-top:1px solid var(--border)}
+.forecast-verdict .forecast-days+.forecast-no-data{margin-top:var(--s3)}
+.forecast-verdict .forecast-no-data+.phone-check{border-top:1px solid var(--border);margin:0;padding-top:var(--s1)}
+.forecast-verdict .forecast-sources{margin-top:var(--s4);padding-top:var(--s4);border-top:1px solid var(--border)}
+
+/* events: agenda, date column from data attributes (no new text nodes, nothing for screen readers to repeat) */
+.event-date{display:none}
+.home-events .event-list{grid-template-columns:1fr;gap:0}
+.home-events .event-card{display:grid;grid-template-columns:3.75rem 1fr;grid-template-rows:auto auto;column-gap:var(--s3);height:auto;overflow:visible;background:transparent;border:0;border-radius:0;border-top:1px solid var(--border)}
+.home-events .event-date{display:flex;flex-direction:column;align-items:center;grid-column:1;grid-row:1/span 2;padding-top:var(--s4);color:var(--date);text-align:center}
+.home-events .event-date-day{font:700 2.4rem/1 var(--font-head)}
+.home-events .event-date-month{margin-top:var(--s1);font:700 .85rem/1.2 var(--font);letter-spacing:.06em;text-transform:uppercase}
+.home-events .event-card .body{grid-column:2;padding:var(--s4) 0}
+.home-events .event-card:has(a:focus-visible){outline-offset:-3px}
+.home-events .event-list>li:last-child .event-card{border-bottom:1px solid var(--border)}
+.home-events .link-row{margin-top:var(--s3)}
+.home-events .event-card .summary{max-width:46rem}
+
+/* membership: green band, the one invitation of the lower page */
+.home-membership.band-hero h2{color:inherit}
+.home-membership.band-hero .member{background:transparent;padding:0}
+.home-membership.band-hero .member h3{font-size:1.6rem}
+.home-membership.band-hero .note{color:var(--hero-muted)}
+.home-membership.band-hero a{color:var(--on-hero)}
+.home-membership.band-hero a.btn{color:var(--on-act)}
+.home-membership.band-hero a:focus-visible{outline-color:var(--on-hero)}
+
+/* sky: a strip of three numbers between hairlines, no card */
+.sky-tonight .sky-card{background:transparent;border:0;border-radius:0;border-block:1px solid var(--border);padding:var(--s2) 0}
+.sky-tonight .sky-card dl{gap:0}
+.sky-tonight .sky-card dl>div{padding:var(--s4) 0;border-top:1px solid var(--border)}
+.sky-tonight .sky-card dl>div:first-child{border-top:0}
+.sky-tonight .sky-card dt{font-size:.9rem}
+.sky-tonight .sky-card dd{font:700 1.4rem/1.2 var(--font-head);margin-top:var(--s1)}
+.sky-tonight .moon-glyph--sm{width:48px;height:48px}
+.sky-tonight .sky-card dd time{font-size:2.2rem;line-height:1}
+
+/* Mars: chromeless gallery on a surface-2 band */
+.mars-strip.band-s2 .mars-photo{background:transparent;border:0;border-radius:0}
+.mars-strip.band-s2 .mars-photo-img{border:1px solid var(--border);border-radius:var(--r-md)}
+.mars-strip.band-s2 .mars-photo--compact figcaption{padding:var(--s2) 0 0}
+.mars-strip.band-s2 .stale-note svg,.mars-strip.band-s2 .mars-updates li svg{color:var(--text)}
+
+/* posts: editorial, text rule instead of a box; the first post leads */
+.home-posts .post-list{grid-template-columns:1fr;gap:var(--s5)}
+.home-posts .post-card{background:transparent;border:0;border-radius:0;border-top:2px solid var(--text);height:auto;overflow:visible}
+.home-posts .post-card .body{padding:var(--s3) 0 0}
+.home-posts .post-list>li:first-child h3{font-size:1.5rem}
+.home-posts .post-list>li:first-child .excerpt{font-size:1.05rem}
+
+/* telescopes: a quiet colophon line */
+.home-telescopes{margin-bottom:0}
+.home-telescopes .scopes-line{font:700 1.35rem/1.3 var(--font-head)}
+
+/* ===== 4. photo slot ===== */
+/* A: the dashed frame (approved exception) stays, but it is a composed plate: full height of the steps,
+   drawing anchored to the bottom edge, the caption on top */
+.slot{align-self:stretch;justify-content:flex-end;gap:var(--s2);padding:var(--s3) var(--s4) 0;min-height:17rem;overflow:hidden;position:relative}
+.slot figcaption{order:-1;align-self:flex-start;text-align:left;margin-bottom:auto}
+.slot svg.art{max-width:none;width:100%;stroke-width:2.5;margin:0 0 -1px}
+/* B: no frame until the photo exists; the three steps become a row */
+html[data-slot="b"] .slot{display:none}
+@media (min-width:720px){
+  html[data-slot="b"] .home-first-visit .two{grid-template-columns:1fr}
+  html[data-slot="b"] .home-first-visit .steps{grid-template-columns:repeat(3,1fr);gap:var(--s6)}
+  html[data-slot="b"] .home-first-visit .step{padding:64px 0 0}
+  html[data-slot="b"] .home-first-visit .step:not(:last-child)::after{left:60px;right:calc(var(--s5) * -1);top:23px;bottom:auto;width:auto;height:2px}
+}
+
+/* ===== 2. invitation: quiet strip + the single filled button elsewhere ===== */
+.invite{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--s5);margin:var(--s5) 0;padding:var(--s2) 0 var(--s2) var(--s4);border-left:4px solid var(--act-edge)}
+.invite p{display:flex;gap:var(--s2);align-items:flex-start;margin:0;font-weight:700;flex:1 1 20rem}
+.invite p svg{margin-top:.2em;color:var(--pri)}
+.invite .links{display:flex;flex-wrap:wrap;gap:0 var(--s5)}
+.invite .links a{display:inline-flex;align-items:center;gap:var(--s2);min-height:var(--tap);font-weight:700}
+.forecast-verdict .invite{margin-bottom:0}
+.page-head+.invite{margin-top:0}
+/* next-visit at the end of a long page: left stripe instead of a full box, still one orange fill */
+.next-visit .card{border:0;border-left:4px solid var(--act-edge);border-radius:0 var(--r-md) var(--r-md) 0;max-width:40rem}
+.next-visit .today{display:flex;gap:var(--s2);align-items:flex-start;font-weight:700;font-size:1.1rem}
+
+/* ===== 5a. Mars grid without holes: 6-column mosaic from 720 px ===== */
+.mars-rover .mars-photo-img{aspect-ratio:4/3;object-fit:contain;background:var(--surface-2)}
+@media (min-width:720px){
+  .mars-rover .mars-photos{grid-template-columns:repeat(6,1fr)}
+  .mars-rover .mars-photos>li{grid-column:span 2;min-width:0}
+  .mars-rover .mars-photos[data-count="1"]{grid-template-columns:1fr;max-width:48rem}
+  .mars-rover .mars-photos[data-count="1"]>li{grid-column:auto}
+  .mars-rover .mars-photos:is([data-count="2"],[data-count="5"],[data-count="8"],[data-count="11"])>li:nth-last-child(-n+2){grid-column:span 3}
+  .mars-rover .mars-photos:is([data-count="4"],[data-count="7"],[data-count="10"])>li:nth-last-child(-n+4){grid-column:span 3}
+}
+@media (min-width:960px){
+  /* the old rule for 2/4 frames is replaced by the mosaic: remove these two lines from main.css */
+  .mars-rover .mars-photos[data-count="2"],.mars-rover .mars-photos[data-count="4"]{grid-template-columns:repeat(6,1fr)}
+  .mars-rover .mars-photos[data-count="1"]{grid-template-columns:1fr}
+}
+.mars-photo-img{outline:1px solid var(--border);outline-offset:-1px}
+
+/* ===== 5b. price-notice: a note, not an empty state ===== */
+.price-notice{display:flex;gap:var(--s3);align-items:flex-start;border:0;border-left:4px solid var(--muted);border-radius:0 var(--r-md) var(--r-md) 0;background:var(--surface-2);padding:var(--s3) var(--s4);color:var(--text)}
+.price-notice>svg{margin-top:.2em;color:var(--text)}
+.price-notice>div{flex:1;min-width:0}
+
+/* ===== wider screens ===== */
+@media (min-width:720px){
+  .home-first-visit h2{font-size:2rem}
+  .sky-tonight .sky-card dl{grid-template-columns:1.1fr 1.4fr .8fr;gap:var(--s5)}
+  .sky-tonight .sky-card dl>div{border-top:0;padding:var(--s4) 0;border-left:0}
+  .sky-tonight .sky-card dl>div+div{border-left:1px solid var(--border);padding-left:var(--s5)}
+  .home-membership.band-hero .member{align-items:center}
+  .home-membership.band-hero .member h3{font-size:2rem}
+  .home-events .event-card{grid-template-columns:5.5rem 1fr}
+  .home-events .event-date-day{font-size:3rem}
+  .home-events .event-date-month{font-size:.95rem}
+  .home-posts .post-list{grid-template-columns:1.5fr 1fr;column-gap:var(--s6)}
+  .home-posts .post-list>li:first-child{grid-row:1/span 2}
+  .home-posts .post-list>li:first-child h3{font-size:1.9rem}
+  .invite{margin-top:var(--s6)}
+}
+@media (min-width:960px){
+  .home-events{display:grid;grid-template-columns:17rem 1fr;grid-template-rows:auto 1fr;column-gap:var(--s7);align-items:start}
+  .home-events .section-head{grid-column:1;grid-row:1;flex-direction:column;align-items:flex-start}
+  .home-events .event-list{grid-column:2;grid-row:1/span 2}
+  .home-events .link-row{grid-column:1;grid-row:2;margin-top:0;align-self:start}
+  .home-events .event-card{border-top:1px solid var(--border)}
+  .home-events .event-list>li:first-child .event-card{border-top:3px solid var(--text)}
+}
+
+
+</style>
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-maybe" viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4.2 2.7c-.8.4-1.2 1-1.2 1.8"/><path d="M12 17.5v.01"/></symbol>
+  <symbol id="i-no" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-dome" viewBox="0 0 40 40"><path d="M6 33h28M8 33v-8a12 12 0 0 1 24 0v8"/><path d="M20 13v12"/><path d="M14 33v-5h12v5"/></symbol>
+  <symbol id="i-scope" viewBox="0 0 40 40"><path d="M7 21l20-9 3 7-20 9z"/><path d="M28 14l3-1.5M20 27l-5 10M20 27l5 10"/></symbol>
+  <symbol id="i-saturn" viewBox="0 0 48 48"><circle cx="24" cy="24" r="8"/><ellipse cx="24" cy="24" rx="19" ry="5.5" transform="rotate(-18 24 24)"/></symbol>
+</svg>
+
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><symbol id="moon-waxing_crescent" viewBox="0 0 48 48"><circle class="moon-disc" cx="24" cy="24" r="21"/><path class="moon-lit" d="M24 3A21 21 0 0 1 24 45A10 21 0 0 0 24 3Z"/><circle class="moon-rim" cx="24" cy="24" r="21"/></symbol></svg>
+<a class="skip" href="#main">Пређи на садржај</a>
+<div class="mock-banner" role="note">Макет: подаци су зашивени, није повезано са сајтом. Текстови, датуми, цене и вердикти су пример (стање демо-сајта 10. децембра 2026), а не потврђени подаци друштва. Снимци Марса су графичке заменице.</div>
+<div class="mock-controls" role="group" aria-label="Контроле макета, нису део сајта"><fieldset><legend>Тема</legend><button type="button" data-ctl="theme" data-val="auto" aria-pressed="false">Ауто</button><button type="button" data-ctl="theme" data-val="light" aria-pressed="false">Светла</button><button type="button" data-ctl="theme" data-val="dark" aria-pressed="false">Тамна</button></fieldset></div>
+<header class="site-header" data-testid="site-header">
+<div class="bar">
+<a class="brand" href="#"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-dome"/></svg><b>АДРБ</b> <span class="brand-text"><span class="brand-name">Астрономско друштво „Руђер Бошковић“</span> <span class="since" aria-hidden="true">од 1934.</span></span></a>
+<div class="tools">
+<nav class="language-switcher" aria-label="Језик"><a href="#" lang="sr" aria-current="true">Ћир<span class="visually-hidden"> — Српски</span></a><a href="#" lang="sr-latn">Lat<span class="visually-hidden"> — Srpski (latinica)</span></a><a href="#" lang="en">EN<span class="visually-hidden"> — English</span></a></nav>
+<button type="button" class="theme-toggle" aria-pressed="false"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-theme"/></svg><span class="visually-hidden">Тамна тема</span></button>
+</div>
+</div>
+<nav class="nav-desktop" aria-label="Главна навигација"><ul>
+<li><a href="#" aria-current="page">Почетна</a></li><li><a href="#">Прогноза</a></li><li><a href="#">Небо</a></li><li><a href="#">Марс</a></li><li><a href="#">Догађаји</a></li><li><a href="#">Блог</a></li><li><a href="#">Распоред</a></li><li><a href="#">Цене</a></li><li><a href="#">Телескопи</a></li><li><a href="#">О друштву</a></li><li><a href="#">Контакт</a></li>
+</ul></nav>
+</header>
+<main id="main">
+<div class="wrap page">
+<div class="page-head"><h1>Цене</h1></div>
+<div class="mock-label"><b>Предлог: примедба (price-notice)</b>Пуна позадина --surface-2, лева пруга 4 px --muted, знак „?“ (#i-maybe). Нема испрекиданог оквира, пруга није наранџаста (то је позив).</div>
+<div class="price-notice" data-testid="prices-common-note"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-maybe"/></svg><div><p>Цена није потврђена — проверите телефоном.</p></div></div>
+<div class="mock-label"><b>За поређење: празно стање (испрекидани оквир значи „нема података“)</b></div>
+<div class="empty-state"><p>Цене тренутно нису доступне.</p><p><a href="#">Питајте нас телефоном: 011 303-2133</a></p></div>
+<div class="mock-label"><b>Затим табела као сада</b></div>
+<div class="table-wrap"><table class="price-table"><caption class="visually-hidden">Опсерваторија</caption><thead><tr><th scope="col">Услуга</th><th scope="col" class="amount-head">Цена</th></tr></thead><tbody>
+<tr><th scope="row">Ноћно посматрање — улазница <span class="note">по особи</span></th><td class="amount">400 дин.</td></tr>
+<tr><th scope="row">Ноћно посматрање — чланови Друштва</th><td class="amount">бесплатно</td></tr>
+</tbody></table></div>
+<div class="mock-label"><b>Две примедбе у једној (на 360 px)</b></div>
+<div class="price-notice"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-maybe"/></svg><div><p>Цена није потврђена — проверите телефоном.</p><p>Групне посете се заказују унапред.</p></div></div>
+</div>
+</main>
+<footer class="site-footer"><div class="wrap"><div class="cols">
+<section aria-labelledby="f-name"><h2 id="f-name">Астрономско друштво „Руђер Бошковић“</h2><p class="small">од 1934. · Најстарије астрономско друштво на Балкану</p></section>
+<section aria-labelledby="f-contact"><h2 id="f-contact">Контакт</h2><address>Горњи град 16, Калемегдан, Београд<br><a href="#">011 303-2133</a><br><a href="#">adrb@adrb.org</a></address></section>
+<section aria-labelledby="f-hours"><h2 id="f-hours">Радно време</h2><ul class="hours-summary"><li><strong>Опсерваторија:</strong> Петак и субота, од 20:00</li><li><strong>Планетаријум:</strong> Субота, од 19:00</li></ul></section>
+</div><p class="small credits">Снимци Марса: аутор је наведен уз сваки снимак. Прогноза: 7Timer!, Open-Meteo.com (CC BY 4.0).</p></div></footer>
+<script>
+(function(){
+  var h=document.documentElement,q=new URLSearchParams(location.search);
+  function sys(){return matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
+  var cur={};
+  function set(k,v){
+    cur[k]=v;
+    h.setAttribute('data-'+k,k==='theme'&&v==='auto'?sys():v);
+    document.querySelectorAll('[data-ctl="'+k+'"]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-val')===v))});
+  }
+  set('theme',q.get('theme')||'auto');set('hero',q.get('hero')||'a2');set('slot',q.get('slot')||'a');
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-ctl]');if(b){set(b.getAttribute('data-ctl'),b.getAttribute('data-val'));return}
+    if(e.target.closest('.theme-toggle')){set('theme',h.getAttribute('data-theme')==='dark'?'light':'dark')}
+  });
+})();</script>
+</body>
+</html>

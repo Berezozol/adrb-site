@@ -7,8 +7,8 @@
       {% if planetarium %}<li class="step" data-testid="first-visit-step"><b>{% translate "Planetarium" %}</b>{{ planetarium.days_label }}, {{ planetarium.time_label }}{% if planetarium.note %}. {{ planetarium.note }}{% endif %}{% if planetarium_price_note %}{% if planetarium.note %}{% if planetarium.note|last != "." %}.{% endif %}{% else %}.{% endif %} {{ planetarium_price_note }}{% endif %}</li>{% endif %}
     </ol>
     <figure class="slot" data-testid="first-visit-photo-slot">
-      <svg class="art" viewBox="0 0 300 150" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 138h272"/><path d="M40 138V92h40v46M80 138V70h30v68"/><path d="M130 138v-30a45 45 0 0 1 90 0v30"/><path d="M175 63v30"/><circle cx="262" cy="34" r="7"/></svg>
-      <figcaption>{% translate "Photo — with the society's permission" %}</figcaption>
+      <svg class="art" viewBox="0 0 360 190" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M0 178h360"/><path d="M20 178v-54h44v54M64 178v-80h34v80"/><path d="M30 138h8M30 154h8M74 114h8M74 132h8M74 150h8"/><path d="M150 178v-36a52 52 0 0 1 104 0v36"/><path d="M202 90v52"/><path d="M196 124l30-44 10 7-30 44z"/><path d="M276 178v-24h62v24M276 154h62M292 154v24M307 154v24M322 154v24"/><circle cx="316" cy="40" r="12"/></svg>
+      <figcaption>{% translate "Photo with the society's permission" %}</figcaption>
     </figure>
   </div>
 </section>{% endif %}

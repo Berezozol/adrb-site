@@ -119,18 +119,35 @@ def test_events_and_blog_empty_states_have_no_serious_a11y_violations(
 @pytest.mark.parametrize("size", WIDTHS.values(), ids=WIDTHS.keys())
 @pytest.mark.parametrize("lang", LANGS)
 @pytest.mark.parametrize("page_class", [HomeForecastPage, ForecastPage], ids=["home", "forecast"])
-@pytest.mark.parametrize("forecast_state", ["fresh", "stale", "empty"], indirect=True)
+@pytest.mark.parametrize(
+    "forecast_state",
+    ["fresh", "stale", "empty", "session", "no_days", "not_yet", "session_stale"],
+    indirect=True,
+)
 def test_forecast_pages_have_no_serious_a11y_violations(
     page, forecast_state, assert_no_serious_a11y_violations, page_class, lang, size, scheme
 ):
-    """Forecast page and home widget: with data, with a stale source, with an empty cache."""
+    """Forecast page and home widget in every state of the cache (AC-26).
+
+    ``session``: observatory evenings and a closed night; ``no_days``: one "not available" line
+    with the phone; ``not_yet``: two cards and a "forecast arrives two days earlier" line;
+    ``session_stale``: the "out of date" note. Time is frozen for the last four.
+    """
     page.set_viewport_size({"width": size[0], "height": size[1]})
     page.emulate_media(color_scheme=scheme)
     site_page = page_class(page).open(lang)
     if forecast_state == "empty":
         expect(site_page.empty).to_be_visible()
-    else:
+    elif forecast_state == "no_days":
+        expect(site_page.no_data).to_be_visible()
+        expect(site_page.phone_check).to_be_visible()
+    elif forecast_state == "not_yet":
         expect(site_page.day_cards).to_have_count(2)
+        expect(site_page.no_data).to_be_visible()
+    else:
+        expect(site_page.day_cards).to_have_count(3)
+        if forecast_state == "session_stale":
+            expect(site_page.stale_note).to_be_visible()
     assert_no_serious_a11y_violations()
 
 
@@ -225,8 +242,8 @@ def test_forecast_with_the_moon_note_has_no_serious_a11y_violations(
     page.set_viewport_size({"width": size[0], "height": size[1]})
     page.emulate_media(color_scheme=scheme)
     forecast = page_class(page).open("sr")
-    expect(forecast.day_cards).to_have_count(2)
-    expect(page.get_by_test_id("verdict-moon")).to_have_count(1)
+    expect(forecast.day_cards).to_have_count(3)
+    expect(page.get_by_test_id("verdict-moon").first).to_be_visible()  # not on "no_go" nights
     assert_no_serious_a11y_violations()
 
 

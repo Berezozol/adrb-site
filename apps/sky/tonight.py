@@ -21,11 +21,13 @@ from apps.core.dates import BELGRADE, format_long_date
 from apps.core.models import SiteSettings, SourceStatus
 
 from .formatting import (
+    darkness_range_text,
     day_label,
     direction_label,
     event_label,
     illumination_label,
     moon_note_text,
+    no_darkness_text,
     no_event_label,
     period_label,
     phase_label,
@@ -130,6 +132,7 @@ class NightView:
     moon: MoonView
     planets: tuple[PlanetView, ...]
     visible_planets: tuple[PlanetView, ...]
+    darkness_summary: str = ""  # "Full darkness from 17:12 to 05:43." or the no-darkness text
 
 
 @dataclass(frozen=True, slots=True)
@@ -282,6 +285,11 @@ def night_view(night: SkyTonight) -> NightView:
         for kind in _MORNING_KINDS
     )
     darkness = next(row for row in evening if row.kind == "astronomical_dusk")
+    dawn = next(row for row in morning if row.kind == "astronomical_dawn")
+    if darkness.time is not None and dawn.time is not None:
+        summary = darkness_range_text(_hhmm(darkness.time), _hhmm(dawn.time))
+    else:
+        summary = no_darkness_text()
     planets = list(night.planets.all())
     views = {planet.body: _planet_view(planet, night) for planet in planets}
     ordered = sorted(planets, key=lambda planet: planet.sort_order)
@@ -298,6 +306,7 @@ def night_view(night: SkyTonight) -> NightView:
         moon=_moon_view(night),
         planets=sequence,
         visible_planets=tuple(view for view in sequence if view.is_visible),
+        darkness_summary=summary,
     )
 
 

@@ -43,8 +43,10 @@ def opening_hours_full(context: Context) -> dict[str, Any]:
 @register.inclusion_tag("society/_price_list.html", takes_context=True)
 def price_list(context: Context) -> dict[str, Any]:
     """Prices valid today, all categories."""
+    groups, common_notes = services.split_common_notes(services.price_groups(timezone.localdate()))
     return {
-        "price_groups": services.price_groups(timezone.localdate()),
+        "price_groups": groups,
+        "price_common_notes": common_notes,
         "is_summary": False,
         "prices_url": reverse("society:prices"),
         "site_settings": _site_settings(context),

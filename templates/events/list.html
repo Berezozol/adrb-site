@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n core_tags %}
 {% block title %}{% translate "Events" %} — {{ site_settings.society_name }}{% endblock %}
 {% block description %}{% translate "Lectures, courses, public observing and meetings of the Astronomical Society “Rudjer Bošković”." %}{% endblock %}
 {% block og_title %}{% translate "Events" %} — {{ site_settings.society_name }}{% endblock %}
@@ -10,8 +10,10 @@
     <h1>{% translate "Events" %}</h1>
     <p class="lead">{% translate "Lectures, courses, public observing and meetings of the Astronomical Society “Rudjer Bošković”." %}</p>
   </div>
+  {% next_visit_invite variant="strip" %}
   {% include "events/_filter.html" %}
   {% if events %}
+  <h2>{% translate "Upcoming events" %}</h2>
   <ul class="event-list">
     {% for event in events %}
     <li>{% include "events/_event_card.html" %}</li>

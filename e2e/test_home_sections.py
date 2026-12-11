@@ -6,6 +6,8 @@ import pytest
 from design_checks import JS_SELF_RATIO, JS_TEXT_RATIOS, JS_TOKENS, MIN_TEXT_CONTRAST
 from playwright.sync_api import expect
 
+from pages.society_pages import HomeMembershipBlock, HomeTelescopesBlock
+
 LANGS = ["sr", "sr-latn", "en"]
 SCHEMES = ["light", "dark"]
 MOBILE = {"width": 360, "height": 780}
@@ -56,6 +58,7 @@ def home_data(home_sections, events_blog_content, forecast_fresh, sky_nights, ma
                 "unit": "годишње",
                 "member_note": "Укључује предавања.",
                 "telescopes": ["Рефрактор 102", "Добсон 250"],
+                "photo_caption": "Фотографија по одобрењу Друштва",
             },
         ),
         (
@@ -68,6 +71,7 @@ def home_data(home_sections, events_blog_content, forecast_fresh, sky_nights, ma
                 "unit": "per year",
                 "member_note": "Includes the lectures.",
                 "telescopes": ["Refractor 102", "Dobsonian 250"],
+                "photo_caption": "Photo with the society's permission",
             },
         ),
     ],
@@ -92,13 +96,35 @@ def test_the_new_sections_show_the_scenario_data(page, home_sections, lang, text
     assert price.startswith(texts["membership"]) and price.endswith(texts["unit"]), price
     expect(membership).to_contain_text(texts["member_note"])
     expect(page.get_by_test_id("membership-unconfirmed")).to_be_visible()
-    expect(membership.get_by_role("link")).to_have_count(2)  # the ask button and "All prices"
+    # Stage E3 (AC-46): the ask button, the e-mail link and "All prices" are three links.
+    expect(membership.get_by_role("link")).to_have_count(3)
 
     scopes = page.get_by_test_id("home-telescopes")
     expect(scopes).to_be_visible()
     names = [item.inner_text().strip() for item in page.get_by_test_id("home-telescope").all()]
     assert names == texts["telescopes"]
     expect(scopes.locator("a").first).to_have_attribute("href", f"/{lang}/teleskopi/")
+    expect(page.get_by_test_id("first-visit-photo-slot")).to_contain_text(texts["photo_caption"])
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_the_telescopes_stand_in_one_line_with_one_icon(page, home_sections, lang):
+    """AC-45: ``p.scopes-line`` holds the names (spans) in the order of the telescopes page."""
+    page.goto(f"/{lang}/")
+    block = HomeTelescopesBlock(page)
+    expect(block.line).to_have_count(1)
+    expect(block.names).to_have_count(2)
+    for name in block.names.all():
+        assert name.evaluate("el => el.tagName") == "SPAN"
+        expect(block.line.locator(name)).to_have_count(1)
+    expect(block.icons).to_have_count(1)
+    line = squash(block.line.inner_text())
+    names = [squash(name.inner_text()) for name in block.names.all()]
+    assert line == ", ".join(names), line
+    # One line: the names do not wrap on a desktop screen.
+    page.set_viewport_size(DESKTOP)
+    box = block.line.bounding_box()
+    assert box is not None and box["height"] < 60, box
 
 
 def test_sr_latn_sections_have_no_cyrillic(page, home_sections):
@@ -137,7 +163,7 @@ def test_the_photo_frame_is_visible_on_desktop(page, home_sections):
     page.goto("/sr/")
     slot = page.get_by_test_id("first-visit-photo-slot")
     expect(slot).to_be_visible()
-    expect(slot).to_contain_text("Фотографија")
+    expect(slot).to_have_text("Фотографија по одобрењу Друштва")  # AC-64: no dash in the caption
     expect(slot.locator("svg")).to_have_attribute("aria-hidden", "true")
 
 
@@ -162,7 +188,16 @@ def test_the_ask_button_is_a_phone_link_of_at_least_44_px(page, home_sections, s
     href = ask.get_attribute("href") or ""
     assert href.startswith("tel:") and href.endswith("113032133"), href
     text = squash(ask.inner_text())
-    assert "011 303-2133" in text and "adrb@adrb.org" in text, text
+    expected = {"sr": "Питајте нас", "sr-latn": "Pitajte nas", "en": "Ask us"}[lang]
+    assert text == f"{expected}: 011 303-2133", text  # AC-46: the e-mail is a link of its own
+    assert "@" not in text
+    email = HomeMembershipBlock(page).email
+    expect(email).to_be_visible()
+    expect(email).to_have_attribute("href", "mailto:adrb@adrb.org")
+    write = {"sr": "Пишите нам", "sr-latn": "Pišite nam", "en": "Write to us"}[lang]
+    assert squash(email.inner_text()) == f"{write}: adrb@adrb.org", email.inner_text()
+    box_email = email.bounding_box()
+    assert box_email is not None and box_email["height"] >= 43.5, box_email
     box = ask.bounding_box()
     assert box is not None and box["height"] >= 43.5, box
     assert box["x"] >= 0 and box["x"] + box["width"] <= size["width"], box
@@ -183,12 +218,17 @@ def test_new_sections_keep_the_contrast(page, home_sections, scheme, size):
         weak = [row for row in rows if row[1] < MIN_TEXT_CONTRAST]
         assert not weak, (testid, weak)
 
-    # The member panel sits on --surface-2 (its text was measured against it above).
+    # Design pass: the member panel is transparent; it sits on the --hero band (its text was
+    # measured against that band above).
     panel_bg = page.locator(".home-membership .member").evaluate(
         "el => getComputedStyle(el).backgroundColor"
     )
-    tokens = page.evaluate(JS_TOKENS, ["--surface-2", "--bg", "--pri"])
-    assert page.evaluate(JS_CANONICAL, panel_bg) == tokens["--surface-2"]
+    band_bg = page.get_by_test_id("home-membership").evaluate(
+        "el => getComputedStyle(el).backgroundColor"
+    )
+    tokens = page.evaluate(JS_TOKENS, ["--hero", "--bg", "--pri"])
+    assert panel_bg == "rgba(0, 0, 0, 0)", panel_bg
+    assert page.evaluate(JS_CANONICAL, band_bg) == tokens["--hero"]
 
     # The step number is a ::before pill: --bg text on --pri.
     number = page.get_by_test_id("first-visit-step").first.evaluate(
@@ -227,8 +267,27 @@ def test_home_with_the_new_sections_has_no_serious_a11y_violations(
 
 
 def test_the_answer_card_is_still_on_the_first_screen_with_the_new_sections(page, home_data):
-    """AC-5 after the new sections: the card (and its button) stay above the fold at 360."""
+    """AC-5 after the new sections: the card (and its two buttons) stay above the fold at 360."""
     page.set_viewport_size(MOBILE)
     page.goto("/sr/")
     box = page.get_by_test_id("visit-answer").bounding_box()
     assert box is not None and box["y"] + box["height"] <= MOBILE["height"], box
+    for testid in ("visit-call", "visit-directions"):
+        expect(page.get_by_test_id(testid)).to_be_in_viewport()
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_the_answer_card_offers_the_phone_and_the_way(page, home_data, lang):
+    """Stage E2 (AC-33): the sub line has no link; a call button and a way button follow."""
+    page.goto(f"/{lang}/")
+    answer = page.get_by_test_id("visit-answer")
+    expect(answer.locator("p.sub")).to_be_visible()
+    expect(answer.locator("p.sub").get_by_role("link")).to_have_count(0)
+    call = page.get_by_test_id("visit-call")
+    expect(call).to_have_attribute("href", "tel:+381113032133")
+    assert "011 303-2133" in squash(call.inner_text())
+    directions = page.get_by_test_id("visit-directions")
+    expect(directions).to_have_attribute("href", f"/{lang}/kontakt/#directions")
+    expect(answer.get_by_role("link")).to_have_count(
+        2
+    )  # exactly these two (no nearest link inside)

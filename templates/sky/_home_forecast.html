@@ -1,4 +1,4 @@
-{% load i18n %}<section class="block forecast-verdict" aria-labelledby="fv-title" data-testid="forecast-verdict">
+{% load i18n core_tags %}<section class="block forecast-verdict" aria-labelledby="fv-title" data-testid="forecast-verdict">
   <div class="section-head">
     <h2 id="fv-title">{% translate "Are we observing?" %}</h2>
     <a class="link" href="{{ forecast_url }}" data-testid="forecast-link">{% translate "Detailed forecast" %}<svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
@@ -6,8 +6,10 @@
   {% if forecast.is_empty %}
   <div class="empty-state" data-testid="forecast-empty">
     <p>{% translate "The forecast is not available right now." %}</p>
+    {% include "components/phone_check.html" %}
   </div>
   {% else %}
+  {% if forecast.has_stale %}{% translate "Some forecast data is out of date; the latest received data is shown." as stale_text %}{% include "components/stale_note.html" with text=stale_text testid="forecast-stale" %}{% endif %}
   {% include "sky/_forecast_days.html" %}
   {% endif %}
   {% include "sky/_sources.html" with compact=True %}

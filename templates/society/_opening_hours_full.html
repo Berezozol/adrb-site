@@ -14,5 +14,5 @@
 {% endfor %}</div>
 <p class="note seasons-note">{% translate "Winter and summer periods change with the switch to winter and summer time." %}</p>{% else %}<div class="empty-state" data-testid="hours-empty">
   <p>{% translate "Opening hours are not published yet. Please call us." %}</p>
-  {% if site_settings.phone %}<p><a href="{{ site_settings.phone_href }}">{{ site_settings.phone }}</a></p>{% endif %}
+  {% if site_settings.phone_href %}<p><a href="{{ site_settings.phone_href }}">{{ site_settings.phone }}</a></p>{% endif %}
 </div>{% endif %}

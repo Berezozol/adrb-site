@@ -11,7 +11,7 @@
 {% endif %}{% endif %}{% endblock %}
 {% block content %}
 <div class="wrap page" data-testid="page-post">
-  <nav class="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}">
+  <nav class="breadcrumbs" data-testid="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}">
     <ol>
       <li><a href="{% url 'blog:list' %}">{% translate "Blog" %}</a></li>
       <li aria-current="page">{{ post.title }}</li>

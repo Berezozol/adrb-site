@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n core_tags %}
 {% block title %}{% translate "Mars today" %} — {{ site_settings.society_name }}{% endblock %}
 {% block description %}{{ meta_description }}{% endblock %}
 {% block og_title %}{% translate "Mars today" %} — {{ site_settings.society_name }}{% endblock %}
@@ -9,18 +9,20 @@
   <div class="page-head">
     <h1>{% translate "Mars today" %}</h1>
     <p class="lead mars-about" data-testid="mars-about">{% translate "Raw photos from the Perseverance and Curiosity rovers as NASA publishes them: the newest frame from each camera. Updated every three hours." %}</p>
+    <p class="note" data-testid="mars-sol-note">{% translate "A sol is a day on Mars; sols are counted from the rover's landing." %}</p>
   </div>
   {% include "mars/_freshness.html" with rovers=mars.rovers has_stale=mars.has_stale %}
   {% if mars.is_empty %}
   <div class="empty-state" data-testid="mars-empty">
     <p>{% translate "Mars photos are not available at the moment." %}</p>
+    <p><a class="link" href="{% url 'sky:tonight' %}" data-testid="mars-empty-next">{% translate "See tonight's sky over Belgrade" %}<svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
   </div>
   {% else %}
   {% for rover in mars.rovers %}
   <section class="mars-rover" aria-labelledby="rover-{{ rover.rover }}" data-testid="mars-rover" data-rover="{{ rover.rover }}">
     <h2 id="rover-{{ rover.rover }}">{{ rover.rover_label }}</h2>
     {% if rover.photos %}
-    <ul class="mars-photos">
+    <ul class="mars-photos" data-count="{{ rover.photos|length }}">
       {% for photo in rover.photos %}<li>{% if forloop.first and forloop.parentloop.first %}{% include "mars/_photo.html" with photo=photo first=True %}{% else %}{% include "mars/_photo.html" with photo=photo %}{% endif %}</li>
       {% endfor %}
     </ul>
@@ -32,5 +34,6 @@
   </section>
   {% endfor %}
   {% endif %}
+  {% next_visit_invite %}
 </div>
 {% endblock %}

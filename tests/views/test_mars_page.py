@@ -17,7 +17,17 @@ from django.test.utils import CaptureQueriesContext
 from apps.core.models import SourceStatus
 from apps.mars.models import MarsPhoto
 from tests.admin_helpers import visible_strings
-from tests.html_helpers import CYRILLIC, Node, href_of, link_tags, meta_content, page_title, parse
+from tests.html_helpers import (
+    CYRILLIC,
+    Node,
+    classes,
+    href_of,
+    icon_refs,
+    link_tags,
+    meta_content,
+    page_title,
+    parse,
+)
 from tests.mars_factories import (
     M1_DISPLAY,
     M1_HOME,
@@ -91,7 +101,7 @@ META_DESCRIPTION_EN = (
     "Fresh raw photos from the Perseverance and Curiosity rovers on Mars: the latest frame "
     "from each camera, with sol, date and credit."
 )
-API_LINK = {"sr": "Снимак у Mars API", "en": "Photo in Mars API"}
+API_LINK = {"sr": "Подаци о снимку у Mars API", "en": "Photo details in Mars API"}
 NASA_LINK = {"sr": "На сајту NASA", "en": "On the NASA website"}
 CREDIT_PREFIX = {"sr": "Аутор снимка:", "en": "Credit:"}
 ALL_LINK = {"sr": "Сви снимци са Марса", "en": "All photos from Mars"}
@@ -174,6 +184,25 @@ def test_page_m1_shows_two_rovers_in_order_with_their_photos_freshest_first(clie
 def test_page_m1_has_the_about_text_in_serbian(client):
     make_m1()
     assert fetch(client, PAGE, "sr").one("mars-about").text == ABOUT_SR
+
+
+SOL_NOTE = {
+    "sr": "Сол је дан на Марсу; солови се броје од слетања ровера.",
+    "sr-latn": "Sol je dan na Marsu; solovi se broje od sletanja rovera.",
+    "en": "A sol is a day on Mars; sols are counted from the rover's landing.",
+}
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_page_m1_explains_what_a_sol_is_in_a_note_under_the_lead(client, lang):
+    make_m1()
+    root = fetch(client, PAGE, lang)
+    note = root.one("mars-sol-note")
+    assert (note.tag, note.text) == ("p", SOL_NOTE[lang])
+    assert "note" in classes(note)
+    order = list(root.descendants())
+    (lead,) = [n for n in order if "lead" in classes(n)]
+    assert order.index(lead) < order.index(note) < order.index(root.find_all("mars-rover")[0])
 
 
 def test_page_m1_in_english_has_the_english_h1_and_no_serbian_headings(client):
@@ -395,7 +424,34 @@ def test_freshness_stale_home_keeps_the_four_photos(client):
     root = fetch(client, HOME, "sr")
     assert photo_ids(root.one("mars-strip")) == M1_HOME
     assert {n.get("data-state") for n in updated(root).values()} == {"stale"}
-    assert updated(root)[P].text == "Персеверанс: ажурирано пре 12 сати"
+    assert updated(root)[P].text == "Персеверанс: ажурирано пре 12 сати (застарело)"
+
+
+@pytest.mark.parametrize("template", [PAGE, HOME], ids=["page", "home"])
+@pytest.mark.parametrize("lang", ["sr", "en"])
+def test_freshness_stale_notice_is_a_stale_note_with_the_clock_icon(client, template, lang):
+    """Critique fixes F13/F31: a line with the clock icon, no frame, no warning sign from CSS."""
+    make_m1()
+    make_stale(12)
+    note = fetch(client, template, lang).one("mars-stale")
+    assert "stale-note" in classes(note)
+    assert icon_refs(note) == ["#i-clock"]
+    assert note.text == STALE[lang]
+
+
+STATE_WORD = {"sr": "(застарело)", "en": "(out of date)"}
+
+
+@pytest.mark.parametrize("template", [PAGE, HOME], ids=["page", "home"])
+@pytest.mark.parametrize("lang", ["sr", "en"])
+def test_freshness_stale_rover_says_so_in_words_and_the_fresh_one_does_not(client, template, lang):
+    make_m1(fetched_at_by_rover={P: NOW_UTC - timedelta(hours=10), C: NOW_UTC - H})
+    marks = updated(fetch(client, template, lang))
+    assert marks[P].get("data-state") == "stale"
+    assert STATE_WORD[lang] in marks[P].text
+    assert marks[C].get("data-state") == "fresh"
+    assert STATE_WORD[lang] not in marks[C].text
+    assert "#i-maybe" not in icon_refs(marks[P])
 
 
 @pytest.mark.parametrize("template", [PAGE, HOME], ids=["page", "home"])
@@ -423,13 +479,36 @@ def test_failing_source_does_not_leak_its_error_to_the_visitor(client, template)
 @pytest.mark.parametrize("lang", LANGS)
 def test_empty_no_rows_shows_the_notice_and_the_missing_state(client, template, lang):
     root = fetch(client, template, lang)
-    assert root.one("mars-empty").text == EMPTY[lang]
+    assert root.one("mars-empty").find_all(tag="p")[0].text == EMPTY[lang]
     assert root.find_all("mars-photo") == []
     marks = updated(root)
     assert {n.get("data-rover"): n.get("data-state") for n in marks.values()} == {
         P: "missing",
         C: "missing",
     }
+
+
+EMPTY_NEXT = {
+    "sr": "Погледајте небо над Београдом вечерас",
+    "en": "See tonight's sky over Belgrade",
+}
+
+
+@pytest.mark.parametrize("template", [PAGE, HOME], ids=["page", "home"])
+@pytest.mark.parametrize("lang", ["sr", "en"])
+def test_empty_notice_offers_the_sky_tonight_as_the_next_step(client, template, lang):
+    """Critique fix F25: an empty Mars page leads somewhere (AC-21)."""
+    root = fetch(client, template, lang)
+    link = root.one("mars-empty-next")
+    assert link.tag == "a"
+    assert link.text == EMPTY_NEXT[lang]
+    assert local(link.get("href") or "") == f"/{lang}/nebo/"
+    assert root.one("mars-empty").find_all(tag="p")[0].text == EMPTY[lang]
+
+
+def test_with_photos_there_is_no_empty_next_step(client):
+    make_m1()
+    assert fetch(client, PAGE, "sr").find_all("mars-empty-next") == []
 
 
 def test_empty_updated_line_says_there_are_no_photos_yet(client):

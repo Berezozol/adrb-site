@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Page not found" %} — {{ site_settings.society_name }}{% endblock %}
+{% block description %}{% translate "The address may have changed or the page no longer exists." %}{% endblock %}
+{% block og_title %}{% translate "Page not found" %} — {{ site_settings.society_name }}{% endblock %}
+{% block og_description %}{% translate "The address may have changed or the page no longer exists." %}{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex">
+{% endblock %}
+{% block content %}
+<div class="wrap page" data-testid="page-404">
+  <div class="page-head">
+    <h1>{% translate "Page not found" %}</h1>
+    <p class="lead">{% translate "The address may have changed or the page no longer exists." %}</p>
+  </div>
+  <ul class="link-row not-found-links">
+    <li><a href="{% url 'home' %}" data-testid="not-found-home">{% translate "Home" %}</a></li>
+    <li><a href="{% url 'events:list' %}" data-testid="not-found-events">{% translate "Events" %}</a></li>
+    <li><a href="{% url 'sky:forecast' %}" data-testid="not-found-forecast">{% translate "Observing forecast" %}</a></li>
+  </ul>
+</div>
+{% endblock %}

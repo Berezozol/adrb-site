@@ -3,7 +3,8 @@
 Pure logic: points are unsaved `ForecastPoint` objects, nothing touches the database or network.
 The window is 2026-11-27 19:00Z-22:00Z (a winter Friday, 20:00-23:00 in Belgrade).
 Every row of table 6.3.4 is one parametrized case; reasons are compared with their parameters
-and in the order of the table.
+and in the order of the table. Critique fix F3 (spec 6.2.2): a cloud reason also names the other
+source when the two sources fall into different cloud bands (`other_cloud`, `other_source`).
 """
 
 from __future__ import annotations
@@ -14,7 +15,7 @@ from typing import Any
 import pytest
 
 from apps.sky.services import Window, expected_hours, expected_points
-from apps.sky.verdict import evaluate
+from apps.sky.verdict import cloud_band, evaluate
 from tests.sky_factories import om_point, st_point, utc
 
 pytestmark = pytest.mark.unit
@@ -113,33 +114,40 @@ def _case(om: dict | None = None, st: dict | None = None, **flags: Any) -> dict[
     return {"om": om, "st": st, **flags}
 
 
+# A reason as (code, cloud, wind, source, other_cloud, other_source).
+NO_OTHER = (None, None)
+# The default points: Open-Meteo 10 %, 7Timer code 2 = 13 % (both "clear").
+OTHER_7T = (13, ST)
+OTHER_OM = (10, OM)
+
+
 def clear(cloud: int) -> tuple:
-    return ("clear", cloud, None, None)
+    return ("clear", cloud, None, None, *NO_OTHER)
 
 
-def partly(cloud: int, source: str) -> tuple:
-    return ("partly_cloudy", cloud, None, source)
+def partly(cloud: int, source: str, other: tuple = NO_OTHER) -> tuple:
+    return ("partly_cloudy", cloud, None, source, *other)
 
 
-def cloudy(cloud: int, source: str) -> tuple:
-    return ("cloudy", cloud, None, source)
+def cloudy(cloud: int, source: str, other: tuple = NO_OTHER) -> tuple:
+    return ("cloudy", cloud, None, source, *other)
 
 
 def windy(wind: int) -> tuple:
-    return ("wind", None, wind, None)
+    return ("wind", None, wind, None, *NO_OTHER)
 
 
 def strong(wind: int) -> tuple:
-    return ("wind_strong", None, wind, None)
+    return ("wind_strong", None, wind, None, *NO_OTHER)
 
 
 def single(source: str) -> tuple:
-    return ("single_source", None, None, source)
+    return ("single_source", None, None, source, *NO_OTHER)
 
 
-PRECIPITATION = ("precipitation", None, None, None)
-TRANSPARENCY_POOR = ("transparency_poor", None, None, None)
-NOT_YET = ("not_yet", None, None, None)
+PRECIPITATION = ("precipitation", None, None, None, *NO_OTHER)
+TRANSPARENCY_POOR = ("transparency_poor", None, None, None, *NO_OTHER)
+NOT_YET = ("not_yet", None, None, None, *NO_OTHER)
 
 # (id, case, verdict code, reasons as (code, cloud, wind, source))
 ROWS: list[tuple[str, dict[str, Any], str, list[tuple]]] = [
@@ -155,13 +163,28 @@ ROWS: list[tuple[str, dict[str, Any], str, list[tuple]]] = [
         "04-om-30.5-rounds-up",
         _case(om={"cloud": [30, 30, 31, 31]}),
         "maybe",
-        [partly(31, OM)],
+        [partly(31, OM, OTHER_7T)],
     ),
-    ("05-om-69.25", _case(om={"cloud": [69, 69, 69, 70]}), "maybe", [partly(69, OM)]),
-    ("06-om-69.5-is-70", _case(om={"cloud": [69, 69, 70, 70]}), "no_go", [cloudy(70, OM)]),
-    ("07-7t-codes-6-7-is-69", _case(st={"cloud": [6, 7]}), "maybe", [partly(69, ST)]),
-    ("08-7t-code-7-is-75", _case(st={"cloud": [7, 7]}), "no_go", [cloudy(75, ST)]),
-    ("09-7t-code-4-is-38", _case(st={"cloud": [4, 4]}), "maybe", [partly(38, ST)]),
+    (
+        "05-om-69.25",
+        _case(om={"cloud": [69, 69, 69, 70]}),
+        "maybe",
+        [partly(69, OM, OTHER_7T)],
+    ),
+    (
+        "06-om-69.5-is-70",
+        _case(om={"cloud": [69, 69, 70, 70]}),
+        "no_go",
+        [cloudy(70, OM, OTHER_7T)],
+    ),
+    (
+        "07-7t-codes-6-7-is-69",
+        _case(st={"cloud": [6, 7]}),
+        "maybe",
+        [partly(69, ST, OTHER_OM)],
+    ),
+    ("08-7t-code-7-is-75", _case(st={"cloud": [7, 7]}), "no_go", [cloudy(75, ST, OTHER_OM)]),
+    ("09-7t-code-4-is-38", _case(st={"cloud": [4, 4]}), "maybe", [partly(38, ST, OTHER_OM)]),
     (
         "10-om-40-over-7t-38",
         _case(om={"cloud": [40, 40, 40, 40]}, st={"cloud": [4, 4]}),
@@ -248,7 +271,7 @@ ROWS: list[tuple[str, dict[str, Any], str, list[tuple]]] = [
             st={"wind": [5, 5]},
         ),
         "no_go",
-        [PRECIPITATION, cloudy(75, OM), strong(11)],
+        [PRECIPITATION, cloudy(75, OM, OTHER_7T), strong(11)],
     ),
     (
         "35-maybe-reasons-in-order",
@@ -257,7 +280,7 @@ ROWS: list[tuple[str, dict[str, Any], str, list[tuple]]] = [
             st={"seeing": [6, 6], "transparency": [7, 7]},
         ),
         "maybe",
-        [partly(40, OM), windy(9), TRANSPARENCY_POOR],
+        [partly(40, OM, OTHER_7T), windy(9), TRANSPARENCY_POOR],
     ),
     (
         "36-no-7timer-maybe-reasons-with-single-source-last",
@@ -296,7 +319,9 @@ def test_evaluate_boundary_row_returns_verdict_and_ordered_reasons(case, code, r
     om, st = _build(case)
     verdict = evaluate(WINDOW, om, st)
     assert verdict.code == code
-    assert [(r.code, r.cloud, r.wind, r.source) for r in verdict.reasons] == reasons
+    assert [
+        (r.code, r.cloud, r.wind, r.source, r.other_cloud, r.other_source) for r in verdict.reasons
+    ] == reasons
 
 
 def test_evaluate_table_has_all_37_rows_of_the_specification():
@@ -332,3 +357,82 @@ def test_evaluate_wind_decimal_values_are_accepted():
     om = [om_point(utc(*DAY, h), 10, wind=Decimal("8.0")) for h in (19, 20, 21, 22)]
     verdict = evaluate(WINDOW, om, _st_points())
     assert (verdict.code, [r.code for r in verdict.reasons]) == ("maybe", ["wind"])
+
+
+# --- critique fix F3 (AC-11): the other source of a disagreeing cloud band ------------------------
+
+
+def _bands_case(first: int, second: int, *, max_is: str) -> tuple[list, list]:
+    """Window cloud `first` from the source `max_is` (M) and `second` from the other one (O)."""
+    om_cloud, st_cloud = (first, second) if max_is == OM else (second, first)
+    st = [st_point(utc(*DAY, hour), 2, seeing=3, transparency=3, wind_code=2) for hour in (18, 21)]
+    for point in st:
+        point.cloud_cover = st_cloud
+    return _om_points(cloud=[om_cloud] * 4), st
+
+
+# (M cloud, O cloud, verdict, reason code, other_cloud): spec table of AC-11
+BANDS = [
+    (51, 5, "maybe", "partly_cloudy", 5),
+    (31, 30, "maybe", "partly_cloudy", 30),
+    (69, 31, "maybe", "partly_cloudy", None),
+    (70, 69, "no_go", "cloudy", 69),
+    (70, 31, "no_go", "cloudy", 31),
+    (88, 0, "no_go", "cloudy", 0),
+]
+BAND_IDS = [
+    "51-over-5",
+    "31-over-30",
+    "69-over-31-same-band",
+    "70-over-69",
+    "70-over-31",
+    "88-over-0",
+]
+
+
+@pytest.mark.parametrize("max_is", [OM, ST], ids=["open-meteo-is-max", "7timer-is-max"])
+@pytest.mark.parametrize(("high", "low", "code", "reason", "other"), BANDS, ids=BAND_IDS)
+def test_evaluate_cloud_reason_names_the_other_source_when_the_bands_differ(
+    high, low, code, reason, other, max_is
+):
+    om, st = _bands_case(high, low, max_is=max_is)
+    verdict = evaluate(WINDOW, om, st)
+    assert verdict.code == code
+    cloud_reason = verdict.reasons[0]
+    assert (cloud_reason.code, cloud_reason.cloud, cloud_reason.source) == (reason, high, max_is)
+    assert cloud_reason.other_cloud == other
+    assert cloud_reason.other_source == (None if other is None else (ST if max_is == OM else OM))
+
+
+def test_evaluate_equal_clouds_in_both_sources_have_no_other_source_and_take_open_meteo():
+    om, st = _bands_case(31, 31, max_is=OM)
+    reason = evaluate(WINDOW, om, st).reasons[0]
+    assert (reason.code, reason.cloud, reason.source) == ("partly_cloudy", 31, OM)
+    assert (reason.other_cloud, reason.other_source) == (None, None)
+
+
+@pytest.mark.parametrize("max_is", [OM, ST], ids=["open-meteo-is-max", "7timer-is-max"])
+def test_evaluate_clear_sky_in_both_sources_has_no_cloud_reason_and_no_other_source(max_is):
+    om, st = _bands_case(30, 0, max_is=max_is)
+    verdict = evaluate(WINDOW, om, st)
+    assert verdict.code == "go"
+    assert not {"partly_cloudy", "cloudy"} & {r.code for r in verdict.reasons}
+    assert [(r.other_cloud, r.other_source) for r in verdict.reasons] == [(None, None)]
+
+
+@pytest.mark.parametrize("cloud", [51, 88], ids=["partly", "cloudy"])
+def test_evaluate_one_covering_source_never_has_an_other_source(cloud):
+    om = _om_points(cloud=[cloud] * 4)
+    verdict = evaluate(WINDOW, om, [])  # 7Timer gives nothing
+    assert verdict.reasons[0].code in {"partly_cloudy", "cloudy"}
+    assert {(r.other_cloud, r.other_source) for r in verdict.reasons} == {(None, None)}
+
+
+@pytest.mark.parametrize(
+    ("values", "bands"),
+    [
+        ((0, 30, 31, 69, 70, 100), ("clear", "clear", "partly", "partly", "cloudy", "cloudy")),
+    ],
+)
+def test_cloud_band_edges_are_30_31_69_70(values, bands):
+    assert tuple(cloud_band(v) for v in values) == bands

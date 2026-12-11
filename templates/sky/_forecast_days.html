@@ -1,10 +1,11 @@
-{% load i18n %}<ul class="forecast-days">
+{% load i18n %}<ul class="forecast-days" data-testid="forecast-days">
   {% for day in forecast.days %}{% if day.state != "no_data" %}
-  <li class="card forecast-day" data-testid="forecast-day" data-date="{{ day.date|date:'Y-m-d' }}" data-verdict="{{ day.state }}">
+  <li class="card forecast-day{% if day.is_session %} forecast-day-session{% endif %}" data-testid="forecast-day" data-date="{{ day.date|date:'Y-m-d' }}" data-verdict="{{ day.state }}" data-session="{{ day.is_session|yesno:'true,false' }}">
     <div class="day-head">
       <h3 class="forecast-day-name" data-testid="forecast-day-name">{{ day.name_label }}</h3>
       {% include "components/verdict_badge.html" %}
     </div>
+    {% if day.is_session %}<p class="forecast-session" data-testid="forecast-session"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-dome"/></svg><span>{% translate "The observatory is open to the public this evening" %}</span></p>{% elif day.state != "no_session" %}<p class="forecast-closed" data-testid="forecast-closed"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-dash"/></svg><span>{% translate "The observatory is closed to the public this evening; the estimate is for the sky only." %}</span></p>{% endif %}
     {% if day.window_label %}<p class="forecast-window" data-testid="forecast-window">{{ day.window_label }}</p>{% endif %}
     <ul class="verdict-reasons" data-testid="verdict-reasons">
       {% for reason in day.reasons %}<li data-testid="verdict-reason" data-reason="{{ reason.code }}">{{ reason.text }}</li>
@@ -25,5 +26,9 @@
   </li>
   {% endif %}{% endfor %}
 </ul>
-{% for day in forecast.days %}{% if day.state == "no_data" %}{% ifchanged day.state %}<p class="empty" data-testid="forecast-no-data">{% translate "No forecast yet — it appears about three days ahead." %}</p>
-{% endifchanged %}{% endif %}{% endfor %}
+{% if forecast.all_unavailable %}<p class="empty" data-testid="forecast-no-data" data-reason="unavailable">{% translate "The forecast is not available right now." %}</p>
+{% include "components/phone_check.html" %}
+{% else %}{% for day in forecast.days %}{% if day.state == "no_data" %}<p class="forecast-no-data" data-testid="forecast-no-data" data-date="{{ day.date|date:'Y-m-d' }}" data-reason="{{ day.pending }}">{{ day.pending_label }}</p>
+{% endif %}{% endfor %}{% if forecast.has_unavailable %}{% include "components/phone_check.html" %}
+{% endif %}{% endif %}{% if forecast.next_session_note %}<p class="forecast-next-session" data-testid="forecast-next-session">{{ forecast.next_session_note }}</p>
+{% endif %}

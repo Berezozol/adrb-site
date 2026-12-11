@@ -37,6 +37,9 @@ class MarsBlocks:
         self.photos = scope.get_by_test_id("mars-photo")
         self.empty = scope.get_by_test_id("mars-empty")
         self.stale_note = scope.get_by_test_id("mars-stale")
+        self.stale_icon = self.stale_note.locator("svg use[href='#i-clock']")
+        self.empty_next = scope.get_by_test_id("mars-empty-next")
+        self.update_items = scope.locator(".mars-updates li")
 
     def card(self, api_id: int) -> MarsPhotoCard:
         return MarsPhotoCard(
@@ -62,10 +65,15 @@ class MarsPage(PublicPage, MarsBlocks):
         super().__init__(page)
         self._init_mars(page, self.root)
         self.about = page.get_by_test_id("mars-about")
+        self.sol_note = page.get_by_test_id("mars-sol-note")
         self.rovers = page.get_by_test_id("mars-rover")
 
     def rover(self, name: str) -> Locator:
         return self.page.locator(f'[data-testid="mars-rover"][data-rover="{name}"]')
+
+    def photo_list(self, name: str) -> Locator:
+        """``ul.mars-photos`` of one rover (carries ``data-count``)."""
+        return self.rover(name).locator("ul.mars-photos")
 
     def rover_photo_ids(self, name: str, expected: int) -> list[int]:
         photos = self.rover(name).get_by_test_id("mars-photo")

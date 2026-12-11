@@ -323,13 +323,15 @@ def test_home_without_forecast_data_shows_the_empty_notice_and_links_to_sources(
     from tests.html_helpers import href_of
 
     root = _stage3_home(client, "en")
-    assert root.one("forecast-empty").text == "The forecast is not available right now."
+    empty = root.one("forecast-empty")
+    assert empty.find_all(tag="p")[0].text == "The forecast is not available right now."
     assert href_of(root.one("source-link-open-meteo")) == "https://open-meteo.com/"
 
 
 def test_home_without_mars_photos_shows_the_empty_notice_and_no_photo_cards(client):
     root = _stage3_home(client, "en")
-    assert root.one("mars-empty").text == "Mars photos are not available at the moment."
+    empty = root.one("mars-empty")
+    assert empty.find_all(tag="p")[0].text == "Mars photos are not available at the moment."
     assert root.find_all("mars-photo") == []
 
 
@@ -537,12 +539,13 @@ def test_home_answer_card_without_closing_time_keeps_tonight_for_three_hours(
 @pytest.mark.parametrize(
     ("lang", "expected"),
     [
-        ("sr", "Прогноза за суботу још није стигла — појављује се око три дана унапред"),
-        ("en", "The forecast for Saturday has not arrived yet — it appears about three days ahead"),
+        ("sr", "Прогноза за суботу тренутно није доступна."),
+        ("en", "The forecast for Saturday is not available right now."),
     ],
 )
 def test_home_answer_card_forecast_line_names_the_day_in_the_accusative(client, lang, expected):
-    _d3_hours(weekdays=[6])  # Saturday 2026-11-28; no forecast data
+    # Saturday 2026-11-28 is two days after Thursday: within the sources' reach, so "not available"
+    _d3_hours(weekdays=[6])  # no forecast data
     root = _d3_home(client, D3_THURSDAY_NOON, lang)
     assert root.one("visit-verdict").text == expected
 
@@ -562,19 +565,19 @@ def test_home_answer_card_nearest_event_title_with_markup_is_escaped(client):
     assert nearest.find_all(tag="script") == []
 
 
-def test_home_answer_card_phone_line_links_the_number(client):
+def test_home_answer_card_phone_is_a_call_button_and_not_a_link_inside_the_sub_line(client):
     from apps.core.models import SiteSettings
+    from tests.html_helpers import by_class
 
     _d3_hours()
     settings = SiteSettings.load()
-    root = _d3_home(client, D3_FRIDAY_NOON)
-    (link,) = [
-        a
-        for a in root.one("visit-answer").find_all(tag="a")
-        if (a.get("href") or "").startswith("tel:")
-    ]
-    assert settings.phone in link.text
-    assert link.get("href") == settings.phone_href
+    card = _d3_home(client, D3_FRIDAY_NOON).one("visit-answer")
+    tel_links = [a for a in card.find_all(tag="a") if (a.get("href") or "").startswith("tel:")]
+    assert tel_links == [card.one("visit-call")]
+    assert settings.phone in tel_links[0].text
+    assert tel_links[0].get("href") == settings.phone_href
+    (sub,) = by_class(card, "sub", "p")
+    assert sub.find_all(tag="a") == []
 
 
 def test_home_answer_card_without_opening_hours_has_no_today_line_and_no_facts(client):
@@ -588,12 +591,11 @@ def test_home_answer_card_without_opening_hours_has_no_today_line_and_no_facts(c
     [
         (
             "sr",
-            r"Прогноза за петак још није стигла — појављује се око три дана унапред",
+            r"Прогноза за петак стиже два дана раније \(среда, 2\. децембар\)\.",
         ),
         (
             "en",
-            r"The forecast for Friday has not arrived yet — it appears about three days "
-            r"ahead",
+            r"The forecast for Friday arrives two days earlier \(Wednesday, 2 December\)\.",
         ),
     ],
 )
@@ -614,8 +616,10 @@ def test_home_answer_card_with_a_forecast_shows_the_verdict_label_and_the_day(cl
     root = _d3_home(client, D3_THURSDAY_NOON, lang)
     text = root.one("visit-verdict").text
     assert label in text
-    assert "not arrived" not in text
-    assert "још није стигла" not in text
+    assert "not available" not in text
+    assert "arrives two days earlier" not in text
+    assert "тренутно није доступна" not in text
+    assert "стиже два дана раније" not in text
     assert root.one("visit-answer").get("data-testid") == "visit-answer"
 
 
@@ -637,25 +641,37 @@ def test_home_answer_card_facts_list_a_row_per_venue_with_days_time_and_price(cl
     assert "from 11:00" in text
 
 
-def test_home_answer_card_nearest_event_future_shows_title_and_start_date(client):
+@pytest.mark.parametrize(
+    ("lang", "expected"),
+    [
+        ("sr", "Најближе: Предавање о Марсу (3. децембар)"),
+        ("sr-latn", "Najbliže: Predavanje o Marsu (3. decembar)"),
+        ("en", "Nearest: Mars lecture (3 December)"),
+    ],
+)
+def test_home_answer_card_nearest_event_future_shows_title_and_start_date_in_parentheses(
+    client, lang, expected
+):
     from tests.events_factories import bg, make_event
 
     _d3_hours()
     make_event(
-        title_sr="Предавање о Марсу", starts_at=bg(2026, 12, 3, 19), ends_at=bg(2026, 12, 3, 21)
+        title_sr="Предавање о Марсу",
+        title_en="Mars lecture",
+        starts_at=bg(2026, 12, 3, 19),
+        ends_at=bg(2026, 12, 3, 21),
     )
-    text = _d3_home(client, D3_FRIDAY_NOON).one("visit-nearest").text
-    assert "Предавање о Марсу" in text
-    assert "3. децембар" in text
-    assert "у току" not in text
+    text = _d3_home(client, D3_FRIDAY_NOON, lang).one("visit-nearest").text
+    assert text == expected
+    assert " — " not in text
 
 
 @pytest.mark.parametrize(
     ("lang", "expected"),
     [
-        ("sr", "Најближе: Изложба — у току, крај: 6. децембар"),
-        ("sr-latn", "Najbliže: Izložba — u toku, kraj: 6. decembar"),
-        ("en", "Nearest: Exhibition — ongoing, until 6 December"),
+        ("sr", "Најближе: Изложба (у току, крај: 6. децембар)"),
+        ("sr-latn", "Najbliže: Izložba (u toku, kraj: 6. decembar)"),
+        ("en", "Nearest: Exhibition (ongoing, ends 6 December)"),
     ],
 )
 def test_home_answer_card_nearest_event_running_says_in_progress_until_the_end_date(
@@ -682,6 +698,8 @@ def test_home_answer_card_without_events_has_no_nearest_line(client):
 
 def test_home_answer_card_keeps_no_break_spaces_in_times_and_prices_in_the_raw_html(client):
     """`parse().text` folds U+00A0 into a plain space, so the raw markup is checked here."""
+    from html import unescape
+
     from tests.society_factories import make_price
 
     _d3_hours()
@@ -690,6 +708,9 @@ def test_home_answer_card_keeps_no_break_spaces_in_times_and_prices_in_the_raw_h
         sr = client.get("/sr/").content.decode()
         en = client.get("/en/").content.decode()
     assert "Вечерас посматрамо од\xa020:00" in sr
-    assert "20:00–22:00 · 200\xa0дин." in sr
+    # The price is one no-break span after the hours: "·" never starts a line (AC-37).
+    assert re.search(
+        r'20:00–22:00<span class="fact-price"[^>]*>\xa0· 200\xa0дин\.</span>', unescape(sr)
+    )
     assert "Tonight: from 20:00" in en  # the en msgid has no no-break space
-    assert "· 200\xa0RSD" in en
+    assert re.search(r'<span class="fact-price"[^>]*>\xa0· 200\xa0RSD</span>', unescape(en))

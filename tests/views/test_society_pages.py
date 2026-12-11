@@ -422,8 +422,11 @@ def _set_contacts(**fields):
 
 def test_contact_shows_address_phone_and_email_links(client):
     _set_contacts(address_sr="Горњи град 16, Калемегдан, Београд")
-    details = fetch_root(client, "sr", "contact").one("contact-details")
-    assert "Горњи град 16, Калемегдан, Београд" in details.text
+    root = fetch_root(client, "sr", "contact")
+    where = root.one("contact-where")
+    assert where.find_all(tag="address")[0].text == "Горњи град 16, Калемегдан, Београд"
+    details = root.one("contact-details")
+    assert "Горњи град 16, Калемегдан, Београд" not in details.text
     assert "011 303-2133" in details.text
     assert "adrb@adrb.org" in details.text
     hrefs = {n.get("href") for n in details.find_all(tag="a")}
@@ -446,7 +449,7 @@ def test_contact_zero_coordinates_have_no_map_link(client):
 
 def test_contact_filled_registration_details_are_shown(client):
     _set_contacts(bank_account="160-123456-78", pib="100000001", registration_number="07033256")
-    text = fetch_root(client, "sr", "contact").one("contact-details").text
+    text = fetch_root(client, "sr", "contact").one("contact-legal").text
     assert "160-123456-78" in text
     assert "100000001" in text
     assert "07033256" in text

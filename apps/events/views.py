@@ -19,6 +19,8 @@ from apps.core.language import content_language, current_language
 from apps.core.models import SiteSettings
 from apps.core.pagination import paginate
 from apps.core.seo import absolute_url, jsonld_payload
+from apps.core.visit import event_forecast, is_upcoming_observation
+from apps.society.services import observation_price
 
 from .calendar import event_location, google_calendar_url, ics_calendar
 from .models import Event
@@ -143,8 +145,21 @@ def event_detail(request: HttpRequest, slug: str) -> HttpResponse:
     if event.shows_calendar_links:
         google_url = google_calendar_url(event, language=language, event_url=url)
         ics_url = reverse("events:event_ics", kwargs={"slug": event.slug})
+    now = timezone.now()
+    has_directions = site_settings.has_directions
+    contact_url = reverse("society:contact")
+    upcoming_observation = is_upcoming_observation(event, now)
+    price = None
+    if upcoming_observation and event.price_rsd is None:
+        price = observation_price(event.starts_at.astimezone(BELGRADE).date())
     context = {
         "event": event,
+        "is_upcoming_observation": upcoming_observation,
+        "observation_price": price,
+        "event_forecast": event_forecast(event, now),
+        "contact_url": contact_url,
+        "directions_url": f"{contact_url}#directions",
+        "has_directions": has_directions,
         "event_location": location,
         "google_calendar_url": google_url,
         "ics_url": ics_url,

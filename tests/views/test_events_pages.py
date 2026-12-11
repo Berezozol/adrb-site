@@ -5,6 +5,7 @@ Time is frozen at NOW = Friday 2026-11-20 12:00 Belgrade. Serbian strings that a
 the spec are not asserted: those checks use the English msgids on /en/.
 """
 
+import itertools
 import re
 from datetime import timedelta
 
@@ -493,6 +494,47 @@ def test_language_switcher_on_event_card_keeps_the_slug(client):
     hrefs = {n.get("data-testid"): n.get("href") for n in switcher.descendants() if n.get("href")}
     assert hrefs["lang-sr-latn"] == f"/sr-latn/dogadjaji/{REFERENCE_SLUG}/"
     assert hrefs["lang-en"] == f"/en/dogadjaji/{REFERENCE_SLUG}/"
+
+
+# --- critique fixes E2, AC-40: a heading in front of the list of events ---------------------------
+
+
+def heading_before_list(root, text: str):
+    """The `h2` with `text` that comes before the `ul.event-list` in the document."""
+    nodes = list(root.descendants())
+    (listing,) = [n for n in nodes if n.tag == "ul" and "event-list" in (n.get("class") or "")]
+    found = [n for n in nodes[: nodes.index(listing)] if n.tag == "h2" and n.text == text]
+    assert len(found) == 1, f"expected one h2 {text!r} before the list, got {len(found)}"
+    return found[0]
+
+
+@pytest.mark.parametrize(
+    ("lang", "text"),
+    [
+        ("sr", "Предстојећи догађаји"),
+        ("sr-latn", "Predstojeći događaji"),
+        ("en", "Upcoming events"),
+    ],
+)
+def test_list_has_a_visible_h2_before_the_event_list(client, table_events, lang, text):
+    heading = heading_before_list(page(client, LIST_URL.format(lang=lang)), text)
+    assert "visually-hidden" not in (heading.get("class") or "").split()
+
+
+@pytest.mark.parametrize(
+    ("lang", "text"),
+    [("sr", "Списак догађаја"), ("sr-latn", "Spisak događaja"), ("en", "List of events")],
+)
+def test_archive_has_a_visually_hidden_h2_before_the_event_list(client, table_events, lang, text):
+    heading = heading_before_list(page(client, ARCHIVE_URL.format(lang=lang)), text)
+    assert "visually-hidden" in (heading.get("class") or "").split()
+
+
+def test_list_headings_go_h1_then_h2_without_skipping_a_level(client, table_events):
+    root = page(client, LIST_URL.format(lang="en"))
+    levels = [int(n.tag[1]) for n in root.descendants() if n.tag in {"h1", "h2", "h3"}]
+    assert levels[0] == 1
+    assert all(b - a <= 1 for a, b in itertools.pairwise(levels))
 
 
 # --- AC-21: states of the card ----------------------------------------------------------------

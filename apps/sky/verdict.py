@@ -24,6 +24,7 @@ __all__ = [
     "Reason",
     "Verdict",
     "WindowSummary",
+    "cloud_band",
     "evaluate",
     "window_summary",
 ]
@@ -85,6 +86,18 @@ class Reason:
     cloud: int | None = None
     wind: int | None = None
     source: str | None = None
+    # Set on a cloud reason when the other covering source falls into another cloud band.
+    other_cloud: int | None = None
+    other_source: str | None = None
+
+
+def cloud_band(cloud: int) -> str:
+    """Cloud cover band: ``clear`` up to ``GO_CLOUD_MAX``, ``cloudy`` from ``CLOUDY_MIN``."""
+    if cloud <= GO_CLOUD_MAX:
+        return "clear"
+    if cloud < CLOUDY_MIN:
+        return "partly"
+    return "cloudy"
 
 
 @dataclass(frozen=True, slots=True)
@@ -194,6 +207,12 @@ def evaluate(
     # On a tie the cloud figure is attributed to Open-Meteo (it comes first in the list).
     cloud_summary = max(summaries, key=lambda s: s.cloud)
     cloud = cloud_summary.cloud
+    # The other covering source, named in the reason only when it sees another cloud band.
+    other = next((s for s in summaries if s is not cloud_summary), None)
+    other_cloud: int | None = None
+    other_source: str | None = None
+    if other is not None and cloud_band(other.cloud) != cloud_band(cloud):
+        other_cloud, other_source = other.cloud, other.name
     winds = [s.wind for s in summaries if s.wind is not None]
     wind = max(winds) if winds else None
     wind_text = _round(wind) if wind is not None else None
@@ -202,7 +221,15 @@ def evaluate(
     if any(s.wet for s in summaries):
         no_go.append(Reason(PRECIPITATION))
     if cloud >= CLOUDY_MIN:
-        no_go.append(Reason(CLOUDY, cloud=cloud, source=cloud_summary.name))
+        no_go.append(
+            Reason(
+                CLOUDY,
+                cloud=cloud,
+                source=cloud_summary.name,
+                other_cloud=other_cloud,
+                other_source=other_source,
+            )
+        )
     if wind is not None and wind >= WIND_STRONG_MIN:
         no_go.append(Reason(WIND_STRONG, wind=wind_text))
     if no_go:
@@ -210,7 +237,15 @@ def evaluate(
 
     maybe: list[Reason] = []
     if cloud > GO_CLOUD_MAX:
-        maybe.append(Reason(PARTLY_CLOUDY, cloud=cloud, source=cloud_summary.name))
+        maybe.append(
+            Reason(
+                PARTLY_CLOUDY,
+                cloud=cloud,
+                source=cloud_summary.name,
+                other_cloud=other_cloud,
+                other_source=other_source,
+            )
+        )
     if wind is not None and wind >= WIND_MIN:
         maybe.append(Reason(WIND, wind=wind_text))
     seventimer = next((s for s in summaries if s.name == SEVENTIMER), None)

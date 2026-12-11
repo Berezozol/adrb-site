@@ -18,6 +18,13 @@ class SiteSettings(models.Model):
 
     society_name = models.CharField(_("Society name"), max_length=200)
     address = models.CharField(_("Address"), max_length=300, blank=True)
+    directions = models.TextField(
+        _("How to get there"),
+        blank=True,
+        help_text=_(
+            "Directions to the observatory: plain text; separate paragraphs with an empty line."
+        ),
+    )
     phone = models.CharField(_("Phone"), max_length=50, blank=True)
     email = models.EmailField(_("E-mail"), blank=True)
     bank_account = models.CharField(_("Bank account"), max_length=60, blank=True)
@@ -48,6 +55,11 @@ class SiteSettings(models.Model):
         """Return the single settings record, creating an empty one if missing."""
         obj, _created = cls.objects.get_or_create(pk=1)
         return obj
+
+    @property
+    def has_directions(self) -> bool:
+        """True when the "How to get there" text (current language) is not blank."""
+        return bool(str(self.directions or "").strip())
 
     @property
     def phone_href(self) -> str:

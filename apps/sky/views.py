@@ -11,13 +11,13 @@ from .services import forecast_overview
 from .tonight import sky_overview
 
 META_DESCRIPTION = _(
-    "Will the sky be clear on Friday and Saturday? Observing forecast for the public "
+    "Will the sky be clear in the next three nights? Observing forecast for the public "
     "observatory in Belgrade: clouds, wind, seeing and transparency."
 )
 
 
 def forecast(request: HttpRequest) -> HttpResponse:
-    """Observing forecast for the next Friday and Saturday (reads the database only)."""
+    """Observing forecast for the next three nights (reads the database only)."""
     context = {
         "forecast": forecast_overview(timezone.now()),
         "meta_description": META_DESCRIPTION,

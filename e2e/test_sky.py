@@ -25,12 +25,13 @@ from scenario_data.sky import (
     tonight_date,
 )
 
-from pages.forecast_pages import FRIDAY, SATURDAY, ForecastPage, HomeForecastPage
+from pages.forecast_pages import CLEAR_NIGHT, OVERCAST_NIGHT, ForecastPage, HomeForecastPage
 from pages.sky_pages import SKY_NAV_TESTIDS, HomeSkyPage, SkyPage
 
 
 def assert_night_data(sky: SkyPage, night, *, lang: str = "sr") -> None:
     """The set N1 on the page: 8 Sun events, three Moon events, five planets in order."""
+    sky.open_twilight()
     expect(sky.events).to_have_count(8)
     for kind in (*EVENING_KINDS, *MORNING_KINDS):
         row = sky.event(kind)
@@ -219,6 +220,7 @@ def test_sky_page_in_english(page, sky_nights):
     expect(sky.moon_phase).to_have_text("Waxing gibbous")
     expect(sky.planet("venus").direction).to_have_text("south-west")
     expect(sky.planet("venus").altitude).to_contain_text("18° at")
+    sky.open_twilight()
     expect(sky.event("sunset")).to_contain_text("Sunset")
     expect(sky.moon_event("moonset")).to_contain_text("(next day)")
     assert sky.html_lang() == "en"
@@ -291,9 +293,9 @@ def test_browser_makes_no_requests_outside_the_live_server(page, base_url, sky_n
 
 
 def friday_and_saturday(forecast):
-    days = forecast.days_by_weekday()
-    assert set(days) == {FRIDAY, SATURDAY}
-    return days[FRIDAY], days[SATURDAY]
+    days = forecast.days_by_position()
+    assert set(days) == {CLEAR_NIGHT, OVERCAST_NIGHT, 2}  # the third night is half cloudy
+    return days[CLEAR_NIGHT], days[OVERCAST_NIGHT]
 
 
 @pytest.mark.parametrize("page_class", [HomeForecastPage, ForecastPage], ids=["home", "page"])
@@ -377,6 +379,7 @@ def test_next_day_suffix_stays_inside_the_time_element(
     """AC-13: the suffix is in ``<time>`` in the event table, right after the time in phrases."""
     day, phase_moment = night_with_a_phase_after_midnight
     sky = SkyPage(page).open_night(lang, day)
+    sky.open_twilight()
 
     # Moon rows: after midnight the suffix is inside <time>; before it there is none. The Sun's
     # morning rows sit under the "morning" heading and carry no suffix (design/README.md).

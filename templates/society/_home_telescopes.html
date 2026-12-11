@@ -3,8 +3,5 @@
     <h2 id="hs-title">{% translate "Our telescopes" %}</h2>
     <a class="link" href="{{ telescopes_url }}">{% translate "Telescopes" %}<svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
   </div>
-  <ul class="scopes">
-    {% for t in telescopes %}<li data-testid="home-telescope"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-scope"/></svg>{{ t.name }}</li>
-    {% endfor %}
-  </ul>
+  <p class="scopes-line"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-scope"/></svg><span>{% for t in telescopes %}<span data-testid="home-telescope">{{ t.name }}</span>{% if not forloop.last %}, {% endif %}{% endfor %}</span></p>
 </section>{% endif %}

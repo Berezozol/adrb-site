@@ -232,7 +232,8 @@ def test_card_for_a_night_without_public_observing(page, observation_posts):
     expect(detail.badge).to_have_class(re.compile(r"verdict-neutral\b"))
     expect(detail.badge).to_contain_text("Нема јавног посматрања")
     expect(detail.forecast_message).to_have_text(
-        "Прогноза се чува само за петак и суботу, када је опсерваторија отворена."
+        "До 7. децембра 2026. прогноза се чувала само за петак и суботу, "
+        "када је опсерваторија отворена."
     )
     expect(detail.forecast_sources).to_have_count(0)
 

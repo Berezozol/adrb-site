@@ -27,8 +27,8 @@ BELGRADE = ZoneInfo("Europe/Belgrade")
 DEMO_DIR = settings.BASE_DIR / "content" / "demo"
 NOW = datetime(2026, 12, 2, 12, 0, tzinfo=BELGRADE)
 
-NOTE_SR = "Пример за демонстрацију сајта: датум и програм нису потврђени."
-NOTE_EN = "Demo example: the date and programme are not confirmed."
+NOTE_SR = "Датум и програм нису потврђени."
+NOTE_EN = "The date and programme are not confirmed."
 POST_NOTE_SR = "Пример текста за демонстрацију сајта."
 POST_NOTE_EN = "Demo text for showing the site."
 

@@ -1,4 +1,5 @@
-{% load i18n %}{% if price_groups %}{% for group in price_groups %}<section class="block" aria-labelledby="prices-{{ group.category }}">
+{% load i18n %}{% if price_groups %}{% if price_common_notes %}<div class="price-notice" data-testid="prices-common-note"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-maybe"/></svg><div>{% for note in price_common_notes %}<p>{{ note }}</p>{% endfor %}</div></div>
+{% endif %}{% for group in price_groups %}<section class="block" aria-labelledby="prices-{{ group.category }}">
   <h2 id="prices-{{ group.category }}">{{ group.label }}</h2>
   <div class="table-wrap" role="region" tabindex="0" aria-label="{{ group.label }}">
     <table class="price-table" data-testid="price-table" data-category="{{ group.category }}">
@@ -12,5 +13,5 @@
 </section>
 {% endfor %}{% else %}<div class="empty-state" data-testid="prices-empty">
   <p>{% translate "Prices are not published yet. Please call us." %}</p>
-  {% if site_settings.phone %}<p><a href="{{ site_settings.phone_href }}">{{ site_settings.phone }}</a></p>{% endif %}
+  {% if site_settings.phone_href %}<p><a href="{{ site_settings.phone_href }}">{{ site_settings.phone }}</a></p>{% endif %}
 </div>{% endif %}

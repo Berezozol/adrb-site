@@ -1,8 +1,8 @@
 {% load i18n %}<div class="mars-freshness">
-  {% if has_stale %}<p class="mars-stale" data-testid="mars-stale">{% translate "The photos have not been updated for a while." %}</p>{% endif %}
+  {% if has_stale %}{% translate "The photos have not been updated for a while." as stale_text %}{% include "components/stale_note.html" with text=stale_text testid="mars-stale" %}{% endif %}
   <ul class="mars-updates">
-    {% if rovers %}{% for item in rovers %}<li data-testid="mars-updated" data-rover="{{ item.freshness.rover }}" data-state="{{ item.freshness.state }}">{{ item.freshness.text }}</li>
-    {% endfor %}{% else %}{% for item in freshness %}<li data-testid="mars-updated" data-rover="{{ item.rover }}" data-state="{{ item.state }}">{{ item.text }}</li>
+    {% if rovers %}{% for item in rovers %}<li data-testid="mars-updated" data-rover="{{ item.freshness.rover }}" data-state="{{ item.freshness.state }}">{% include "components/freshness_icon.html" with state=item.freshness.state %}<span>{{ item.freshness.text }}{% if item.freshness.state == "stale" %} <span class="state-word">({% translate "out of date" context "freshness" %})</span>{% endif %}</span></li>
+    {% endfor %}{% else %}{% for item in freshness %}<li data-testid="mars-updated" data-rover="{{ item.rover }}" data-state="{{ item.state }}">{% include "components/freshness_icon.html" with state=item.state %}<span>{{ item.text }}{% if item.state == "stale" %} <span class="state-word">({% translate "out of date" context "freshness" %})</span>{% endif %}</span></li>
     {% endfor %}{% endif %}
   </ul>
 </div>

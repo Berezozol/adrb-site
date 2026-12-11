@@ -177,11 +177,18 @@ def test_real_elements_keep_the_contrast(page, home_with_everything, scheme, siz
     hero = page.evaluate(JS_TOKENS, ["--hero"])["--hero"]
     assert _hex_of(page, footer_bg) == hero
 
-    button = page.get_by_test_id("visit-answer").locator("a.btn")
+    # Stage E2: two buttons; the call is the primary one (--on-act on --act), the way is secondary.
+    button = page.get_by_test_id("visit-call")
     ratio, fg, bg = button.evaluate(JS_SELF_RATIO)
     tokens = page.evaluate(JS_TOKENS, ["--on-act", "--act"])
     assert (fg, bg) == (tokens["--on-act"], tokens["--act"])
     assert ratio >= MIN_TEXT_CONTRAST, ratio
+    # The secondary button is transparent: its text sits on the card, so measure against that.
+    secondary = page.get_by_test_id("visit-directions")
+    assert secondary.evaluate("el => getComputedStyle(el).backgroundColor") != (
+        button.evaluate("el => getComputedStyle(el).backgroundColor")
+    )
+    _assert_text_contrast(page, secondary, "secondary button")
 
 
 def _hex_of(page, css_color: str) -> str:
@@ -202,8 +209,8 @@ def _hex_of(page, css_color: str) -> str:
 def test_verdict_badges_on_day_cards_keep_the_contrast(page, forecast_fresh, page_class, scheme):
     page.emulate_media(color_scheme=scheme)
     forecast = page_class(page).open("sr")
-    expect(forecast.day_cards).to_have_count(2)
-    for index in range(2):
+    expect(forecast.day_cards).to_have_count(3)
+    for index in range(3):
         _assert_text_contrast(page, forecast.day_cards.nth(index), f"day card {index}")
 
 
@@ -274,7 +281,8 @@ def test_answer_card_fits_the_first_screen_at_360(page, visit_content, lang):
     expect(answer).to_be_visible()
     for testid in ("visit-today", "visit-verdict", "visit-facts"):
         expect(page.get_by_test_id(testid)).to_be_visible()
-    expect(answer.locator("a.btn")).to_be_visible()
+    expect(page.get_by_test_id("visit-call")).to_be_visible()
+    expect(page.get_by_test_id("visit-directions")).to_be_visible()
     box = answer.bounding_box()
     assert box is not None
     assert box["y"] >= 0
@@ -283,8 +291,21 @@ def test_answer_card_fits_the_first_screen_at_360(page, visit_content, lang):
     assert page.evaluate("document.scrollingElement.scrollTop") == 0
 
 
-def test_answer_card_content_in_serbian(page, visit_content):
-    """The card answers the visitor: tonight / next evening, the verdict, hours and prices."""
+@pytest.fixture
+def visit_content_thursday(site_settings, society_content, lecture_event, frozen_forecast):
+    """The same content on the frozen Thursday 10 December 2026, 16:00 (a closed day)."""
+    from scenario_data.forecast_moments import T1
+
+    frozen_forecast(T1)
+    return lecture_event
+
+
+def test_answer_card_content_in_serbian(page, visit_content_thursday):
+    """The card answers the visitor: tonight / next evening, the verdict, hours and prices.
+
+    The clock is frozen on a Thursday: the observatory is closed, so the card speaks about the
+    next observing evening ("посматрања") and does not depend on the day the suite runs.
+    """
     page.goto("/sr/")
     expect(page.get_by_test_id("visit-today")).to_contain_text("посматрања")
     expect(page.get_by_test_id("visit-verdict").get_by_test_id("verdict-badge")).to_be_visible()
@@ -292,6 +313,12 @@ def test_answer_card_content_in_serbian(page, visit_content):
     expect(facts).to_contain_text("Опсерваторија")
     expect(facts).to_contain_text("100 дин.")
     expect(facts).to_contain_text("Планетаријум")
+    # Stage E2: the sub line is plain text, the phone and the way are two buttons.
+    expect(page.get_by_test_id("visit-answer").locator("p.sub")).to_have_text(
+        "Време и цене проверите телефоном пре доласка"
+    )
+    expect(page.get_by_test_id("visit-call")).to_have_text("Позовите: 011 303-2133")
+    expect(page.get_by_test_id("visit-directions")).to_have_text("Адреса и контакт")
     expect(page.get_by_test_id("visit-nearest")).to_contain_text("Предавање: Марс")
 
 
@@ -317,7 +344,7 @@ def _assert_badge_has_icon_and_text(badge) -> str:
 def test_every_day_verdict_is_an_icon_and_a_word(page, forecast_fresh, page_class, lang):
     """AC-10: day cards on the home widget and on /prognoza/ (go and no_go)."""
     forecast = page_class(page).open(lang)
-    days = forecast.days_by_weekday()
+    days = forecast.days_by_position()
     seen = {}
     for day in days.values():
         href = _assert_badge_has_icon_and_text(day.badge)
@@ -476,24 +503,30 @@ def test_touch_targets_are_at_least_44_px_at_360(page, site_everything, name, la
     assert page.evaluate(JS_SMALL_TARGETS, TAP_TARGET) == []
 
 
-# --- AC-15: a week without a forecast ----------------------------------------------------------
+# --- AC-15 and E1: nights without a forecast ---------------------------------------------------
 
 
 @pytest.mark.parametrize("lang", ["sr", "en"])
 def test_home_without_any_day_forecast_shows_one_line_and_no_empty_cards(
     page, forecast_no_days, lang
 ):
-    """AC-15: snapshots exist but no day has points: one framed line, no cards."""
+    """Snapshots exist but no night has points: one framed line, the phone, no cards."""
     page.goto(f"/{lang}/")
     widget = page.get_by_test_id("forecast-verdict")
     expect(widget).to_be_visible()
     expect(widget.get_by_test_id("forecast-no-data")).to_have_count(1)
     expect(widget.get_by_test_id("forecast-no-data")).to_be_visible()
+    expect(widget.get_by_test_id("forecast-no-data")).to_have_attribute(
+        "data-reason", "unavailable"
+    )
     expect(widget.get_by_test_id("forecast-day")).to_have_count(0)
     expect(widget.get_by_test_id("verdict-badge")).to_have_count(0)
+    expect(widget.get_by_test_id("phone-check")).to_be_visible()
     expect(widget.get_by_test_id("forecast-sources")).to_be_visible()  # the links stay
     if lang == "sr":
-        expect(widget.get_by_test_id("forecast-no-data")).to_contain_text("Још нема прогнозе")
+        expect(widget.get_by_test_id("forecast-no-data")).to_have_text(
+            "Прогноза тренутно није доступна."
+        )
 
 
 def test_forecast_page_without_any_day_forecast_has_no_empty_cards(page, forecast_no_days):
@@ -503,12 +536,19 @@ def test_forecast_page_without_any_day_forecast_has_no_empty_cards(page, forecas
     expect(forecast.sources).to_be_visible()
 
 
-def test_one_day_with_data_keeps_its_card_and_the_other_gets_the_line(page, forecast_friday_only):
+def test_one_night_with_data_keeps_its_card_and_the_others_get_a_line_each(
+    page, forecast_friday_only
+):
+    """The first night has points; the other two are within two days: "not available" lines."""
     home = HomeForecastPage(page).open("sr")
     expect(home.day_cards).to_have_count(1)
     expect(home.day_cards.first).to_have_attribute("data-verdict", "go")
-    expect(page.get_by_test_id("forecast-no-data")).to_have_count(1)
-    # The line is a sibling of the list of cards, never an empty card.
+    lines = page.get_by_test_id("forecast-no-data")
+    expect(lines).to_have_count(2)
+    for line in lines.all():
+        expect(line).to_have_attribute("data-reason", "unavailable")
+    expect(page.get_by_test_id("phone-check")).to_have_count(1)
+    # The lines are siblings of the list of cards, never an empty card.
     expect(page.locator("[data-testid=forecast-day] [data-testid=forecast-no-data]")).to_have_count(
         0
     )

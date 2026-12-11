@@ -5,6 +5,7 @@ spec 6.3.4, without frame 106). Preview files are served by ``page.route`` in th
 Time is not frozen: ``fetched_at`` is counted back from the real "now".
 """
 
+import re
 from urllib.parse import urlsplit
 
 import pytest
@@ -119,6 +120,10 @@ def test_stale_photos_stay_with_a_note_and_without_error_text(page, mars_stale, 
     expect(perseverance).to_contain_text("ажурирано пре")
     expect(perseverance).to_contain_text("12")
     expect(site_page.stale_note.first).to_be_visible()
+    expect(site_page.stale_note.first).to_have_class(re.compile(r"\bstale-note\b"))
+    expect(site_page.stale_note.first).to_have_text("Снимци се већ неко време нису ажурирали.")
+    expect(site_page.stale_icon.first).to_have_count(1)
+    expect(perseverance).to_contain_text("(застарело)")
     html = page.content()
     for secret in ("503", "MarsApi"):
         assert secret not in site_page.visible_text()
@@ -141,6 +146,9 @@ def test_empty_cache_shows_a_message_without_error(page, mars_state, page_class)
     expect(site_page.empty).to_be_visible()
     expect(site_page.empty).to_contain_text("Снимци са Марса тренутно нису доступни.")
     expect(site_page.photos).to_have_count(0)
+    # AC-21: the empty state offers the sky over Belgrade as the next step.
+    expect(site_page.empty_next).to_have_text("Погледајте небо над Београдом вечерас")
+    expect(site_page.empty_next).to_have_attribute("href", re.compile(r"/sr/nebo/$"))
     expect(site_page.updated("perseverance")).to_have_attribute("data-state", "missing")
     expect(site_page.updated("curiosity")).to_have_attribute("data-state", "missing")
     assert errors == []

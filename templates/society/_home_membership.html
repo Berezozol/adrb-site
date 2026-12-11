@@ -1,10 +1,15 @@
-{% load i18n %}{% if membership %}<section class="block home-membership" aria-labelledby="mem-title" data-testid="home-membership">
+{% load i18n %}{% if membership %}<section class="block home-membership band band-hero" aria-labelledby="mem-title" data-testid="home-membership">
   <h2 id="mem-title">{% translate "Become part of the society" %}</h2>
   <div class="member">
-    <h3 data-testid="membership-price">{{ membership.name }}: {{ membership.amount_label }}{% if membership.unit %} {{ membership.unit }}{% endif %}</h3>
-    {% if membership.note %}<p class="note">{{ membership.note }}</p>{% endif %}
-    <p class="note membership-unconfirmed" data-testid="membership-unconfirmed">{% translate "The amount and contents of the membership are not confirmed." %}</p>
-    {% if phone %}<p><a class="btn" href="{{ phone_href }}" data-testid="membership-ask">{% if email %}{% blocktranslate %}Ask us: {{ phone }} · {{ email }}{% endblocktranslate %}{% else %}{% blocktranslate %}Ask us: {{ phone }}{% endblocktranslate %}{% endif %}</a></p>{% endif %}
-    <a class="link" href="{{ prices_url }}">{% translate "All prices" %}<svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+    <div class="member-info">
+      <h3 data-testid="membership-price">{{ membership.name }}: {{ membership.amount_label }}{% if membership.unit %} {{ membership.unit }}{% endif %}</h3>
+      {% if membership.note %}<p class="note">{{ membership.note }}</p>{% endif %}
+      <p class="note membership-unconfirmed" data-testid="membership-unconfirmed">{% translate "The amount and contents of the membership are not confirmed." %}</p>
+    </div>
+    <div class="member-actions">
+      {% if phone_href %}<a class="btn" href="{{ phone_href }}" data-testid="membership-ask">{% blocktranslate %}Ask us: {{ phone }}{% endblocktranslate %}</a>{% endif %}
+      {% if email %}<a class="link" href="mailto:{{ email }}" data-testid="membership-email">{% blocktranslate %}Write to us: {{ email }}{% endblocktranslate %}</a>{% endif %}
+      <a class="link" href="{{ prices_url }}">{% translate "All prices" %}<svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+    </div>
   </div>
 </section>{% endif %}

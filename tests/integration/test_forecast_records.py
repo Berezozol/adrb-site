@@ -47,6 +47,7 @@ pytestmark = [
     pytest.mark.usefixtures("no_sleep"),
 ]
 
+THURSDAY = date(2026, 11, 26)  # FORECAST_NOW; its evening has not started yet
 FRIDAY = date(2026, 11, 27)
 SATURDAY = date(2026, 11, 28)
 WINDOW = (utc(2026, 11, 27, 19), utc(2026, 11, 27, 22))
@@ -93,6 +94,14 @@ def values(row: ForecastRecord) -> dict[str, Any]:
     return {f.name: getattr(row, f.name) for f in ForecastRecord._meta.concrete_fields}
 
 
+def plain(reasons: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Reasons without the optional `other_*` keys, which must be empty (None or absent)."""
+    for item in reasons:
+        assert item.get("other_cloud") is None, item
+        assert item.get("other_source") is None, item
+    return [{k: v for k, v in item.items() if not k.startswith("other_")} for item in reasons]
+
+
 def latest_fetch(source: str) -> datetime:
     return ForecastSnapshot.objects.filter(source=source).order_by("-fetched_at").first().fetched_at
 
@@ -101,7 +110,7 @@ def latest_fetch(source: str) -> datetime:
 
 
 @pytest.mark.parametrize("source", ["open-meteo", "7timer"])
-def test_refresh_over_s1_writes_the_archive_of_both_observing_nights(sources, source):
+def test_refresh_over_s1_writes_the_archive_of_the_three_nights(sources, source):
     make_s1()
     make_n2()
     sources.reply("open-meteo", s1_open_meteo_payload())
@@ -110,12 +119,13 @@ def test_refresh_over_s1_writes_the_archive_of_both_observing_nights(sources, so
     sources.run(source, FORECAST_NOW)
 
     assert list(ForecastRecord.objects.order_by("night").values_list("night", flat=True)) == [
+        THURSDAY,
         FRIDAY,
         SATURDAY,
     ]
     friday = record(FRIDAY)
     assert friday.verdict == "go"
-    assert friday.reasons == [{"code": "clear", "cloud": 15, "wind": None, "source": None}]
+    assert plain(friday.reasons) == [{"code": "clear", "cloud": 15, "wind": None, "source": None}]
     assert (friday.cloud_open_meteo, friday.cloud_seventimer) == (15, 13)
     assert (friday.seeing, friday.transparency) == (4, 3)
     assert friday.wind_max == Decimal("3.5")
@@ -127,6 +137,42 @@ def test_refresh_over_s1_writes_the_archive_of_both_observing_nights(sources, so
     assert friday.seventimer_fetched_at == latest_fetch("7timer")
 
 
+def test_refresh_archives_the_other_source_when_the_cloud_bands_disagree(sources):
+    """Critique fix F3 (AC-13): Open-Meteo 60 % (partly), 7Timer 13 % (clear) on Friday."""
+    make_s1()
+    sources.reply("open-meteo", s1_open_meteo_payload({FRIDAY: 60}))
+
+    sources.run("open-meteo", FORECAST_NOW)
+
+    friday = record(FRIDAY)
+    assert friday.verdict == "maybe"
+    assert friday.reasons == [
+        {
+            "code": "partly_cloudy",
+            "cloud": 60,
+            "wind": None,
+            "source": "Open-Meteo",
+            "other_cloud": 13,
+            "other_source": "7Timer",
+        }
+    ]
+    assert (friday.cloud_open_meteo, friday.cloud_seventimer) == (60, 13)
+
+
+def test_refresh_archives_no_other_source_when_both_sources_are_in_one_band(sources):
+    make_s1()
+    sources.reply("open-meteo", s1_open_meteo_payload({FRIDAY: 40}))
+    sources.reply("7timer", s1_seventimer_payload({FRIDAY: 4}))  # code 4 = 38 %: partly, like 40 %
+
+    sources.run("open-meteo", FORECAST_NOW)
+    sources.run("7timer", FORECAST_NOW + timedelta(minutes=10))
+
+    (reason,) = [r for r in record(FRIDAY).reasons if r["code"] == "partly_cloudy"]
+    assert (reason["cloud"], reason["source"]) == (40, "Open-Meteo")
+    assert reason.get("other_cloud") is None
+    assert reason.get("other_source") is None
+
+
 def test_refresh_over_s1_saturday_no_go_is_archived_with_its_reason_and_no_moon_note(sources):
     make_s1()
     make_n2()
@@ -136,7 +182,8 @@ def test_refresh_over_s1_saturday_no_go_is_archived_with_its_reason_and_no_moon_
 
     saturday = record(SATURDAY)
     assert saturday.verdict == "no_go"
-    assert saturday.reasons == [
+    # 85 % and 75 % are both "cloudy": the bands agree, so the other source is not named
+    assert plain(saturday.reasons) == [
         {"code": "cloudy", "cloud": 85, "wind": None, "source": "Open-Meteo"}
     ]
     assert (saturday.cloud_open_meteo, saturday.cloud_seventimer) == (85, 75)
@@ -152,7 +199,7 @@ def test_refresh_over_s1_without_sky_nights_archives_with_an_empty_moon_note(sou
     make_s1()
     sources.reply("open-meteo", s1_open_meteo_payload())
     sources.run("open-meteo", FORECAST_NOW)
-    assert [r.moon_note for r in ForecastRecord.objects.order_by("night")] == ["", ""]
+    assert [r.moon_note for r in ForecastRecord.objects.order_by("night")] == ["", "", ""]
 
 
 @pytest.mark.parametrize(
@@ -187,9 +234,9 @@ def test_refresh_archives_the_moon_note_code_of_the_night(sources, moon, expecte
 def test_record_forecasts_returns_the_number_of_written_records_and_is_idempotent():
     make_s1()
     now = FORECAST_NOW
-    assert record_forecasts(now) == 2
-    assert record_forecasts(now + timedelta(hours=1)) == 2
-    assert ForecastRecord.objects.count() == 2
+    assert record_forecasts(now) == 3
+    assert record_forecasts(now + timedelta(hours=1)) == 3
+    assert ForecastRecord.objects.count() == 3
     assert record(FRIDAY).computed_at == now + timedelta(hours=1)
 
 
@@ -252,7 +299,7 @@ def test_refresh_updates_the_record_until_the_window_starts_and_then_freezes_it(
     # later in the evening: still frozen
     sources.run(source, utc(2026, 11, 27, 22, 30))
     assert values(record(FRIDAY)) == friday_after_update
-    assert ForecastRecord.objects.count() == 2
+    assert ForecastRecord.objects.count() == 3
 
 
 def test_refresh_after_the_window_of_a_night_keeps_the_record_of_that_night(sources):
@@ -269,8 +316,11 @@ def test_refresh_after_the_window_of_a_night_keeps_the_record_of_that_night(sour
 
 
 def _uncovering_open_meteo_payload() -> dict[str, Any]:
-    """A plausible Open-Meteo answer (points from now on) that does not reach the windows."""
-    return om_payload(om_point(utc(2026, 11, 26, hour), 10) for hour in range(11, 24))
+    """A plausible Open-Meteo answer (points from now on) that does not reach the windows.
+
+    It ends at 18:00Z, before Thursday's evening window (19:00Z) and the later ones.
+    """
+    return om_payload(om_point(utc(2026, 11, 26, hour), 10) for hour in range(11, 19))
 
 
 def test_refresh_with_no_data_for_the_window_writes_no_record(sources):
@@ -293,11 +343,21 @@ def test_refresh_with_no_data_later_keeps_the_existing_record_unchanged(sources)
     assert values(record(FRIDAY)) == before
 
 
-def test_refresh_for_a_day_without_a_session_writes_no_record_for_it(sources):
+def test_refresh_for_a_day_without_a_session_archives_its_evening_too(sources):
+    """R3 (owner, 2026-12-07): every night is kept, judged in the observatory's evening hours."""
     make_s1(nosat=True)  # the observatory is open on Fridays only
     sources.reply("open-meteo", s1_open_meteo_payload())
     sources.run("open-meteo", FORECAST_NOW)
-    assert list(ForecastRecord.objects.values_list("night", flat=True)) == [FRIDAY]
+    assert list(ForecastRecord.objects.order_by("night").values_list("night", flat=True)) == [
+        THURSDAY,
+        FRIDAY,
+        SATURDAY,
+    ]
+    saturday = record(SATURDAY)
+    assert (saturday.window_start, saturday.window_end) == (
+        utc(2026, 11, 28, 19),
+        utc(2026, 11, 28, 22),
+    )
 
 
 def test_cleanup_of_old_snapshots_does_not_delete_forecast_records(sources):
@@ -312,7 +372,7 @@ def test_cleanup_of_old_snapshots_does_not_delete_forecast_records(sources):
 
     assert not ForecastSnapshot.objects.filter(pk=old_snapshot.pk).exists()
     assert ForecastRecord.objects.filter(pk=old_record.pk).exists()
-    assert ForecastRecord.objects.count() == 3
+    assert ForecastRecord.objects.count() == 4
 
 
 def test_failed_refresh_leaves_the_archive_as_it_was(sources):

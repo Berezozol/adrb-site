@@ -1,7 +1,6 @@
 {% load i18n %}<div class="forecast-sources {% if compact %}src{% else %}card{% endif %}" data-testid="forecast-sources">
-  {% if forecast.has_stale %}<p class="forecast-stale" data-testid="forecast-stale"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-maybe"/></svg><span>{% translate "Some forecast data is out of date; the latest received data is shown." %}</span></p>{% endif %}
   <ul class="source-updates">
-    {% for source in forecast.sources %}<li data-testid="source-updated" data-source="{{ source.source }}" data-state="{{ source.state }}">{{ source.text }}</li>
+    {% for source in forecast.sources %}<li data-testid="source-updated" data-source="{{ source.source }}" data-state="{{ source.state }}">{% include "components/freshness_icon.html" with state=source.state %}<span>{{ source.text }}{% if source.state == "stale" %} <span class="state-word">({% translate "out of date" context "freshness" %})</span>{% endif %}</span></li>
     {% endfor %}
   </ul>
   <p class="sources-label">{% translate "Forecast sources:" %}</p>

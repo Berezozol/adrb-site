@@ -9,7 +9,7 @@
         <h2 id="f-contact">{% translate "Contact" %}</h2>
         <address>
           {% if site_settings.address %}{{ site_settings.address }}<br>{% endif %}
-          {% if site_settings.phone %}<a href="{{ site_settings.phone_href }}">{{ site_settings.phone }}</a><br>{% endif %}
+          {% if site_settings.phone_href %}<a href="{{ site_settings.phone_href }}">{{ site_settings.phone }}</a><br>{% endif %}
           {% if site_settings.email %}<a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a>{% endif %}
         </address>
       </section>

@@ -48,6 +48,8 @@ SKY_MISSING = "missing"
 FORECAST_AVAILABLE = "available"
 FORECAST_NOT_OBSERVING_DAY = "not_observing_day"
 FORECAST_MISSING = "missing"
+# Before this night only Friday and Saturday forecasts were kept; from it on, every night's.
+ALL_NIGHTS_SINCE = date(2026, 12, 7)
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,6 +116,8 @@ def _reasons(record: ForecastRecord) -> tuple[ReasonView, ...]:
                 cloud=item.get("cloud"),
                 wind=item.get("wind"),
                 source=item.get("source"),
+                other_cloud=item.get("other_cloud"),
+                other_source=item.get("other_source"),
             )
             views.append(ReasonView(code=reason.code, text=reason_text(reason)))
         except (KeyError, ValueError, TypeError):
@@ -172,12 +176,12 @@ def _available(
 
 
 def _unavailable(day: date) -> ForecastArchiveView:
-    if day.isoweekday() not in OBSERVING_WEEKDAYS:
+    if day < ALL_NIGHTS_SINCE and day.isoweekday() not in OBSERVING_WEEKDAYS:
         state = FORECAST_NOT_OBSERVING_DAY
         badge: BadgeView | None = BadgeView(NO_SESSION, verdict_label(NO_SESSION))
         message = gettext(
-            "The forecast is kept only for Friday and Saturday, when the observatory is open "
-            "to the public."
+            "Until 7 December 2026 the forecast was kept only for Friday and Saturday, when the "
+            "observatory is open to the public."
         )
     else:
         state = FORECAST_MISSING

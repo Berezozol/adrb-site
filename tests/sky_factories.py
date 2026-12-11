@@ -521,3 +521,74 @@ def make_record(night: date = date(2026, 11, 27), **overrides: Any):
     }
     fields.update(overrides)
     return ForecastRecord.objects.create(**fields)
+
+
+# --- critique fixes, stage E1: nights covered by data at an explicit moment
+
+T1 = datetime(2026, 12, 10, 15, 0, tzinfo=UTC)  # Thursday 16:00 Belgrade; nights 10, 11, 12 Dec
+T2 = datetime(2026, 12, 10, 22, 30, tzinfo=UTC)  # Thursday 23:30; the evening is over: 11, 12, 13
+T3 = datetime(2026, 12, 7, 9, 0, tzinfo=UTC)  # Monday 10:00; the next observatory evening: Fri 11
+PHONE = "011 303-2133"
+PHONE_HREF = "tel:+381113032133"
+EMAIL = "adrb@adrb.org"
+
+
+def make_site_settings(
+    phone: str = PHONE,
+    email: str = EMAIL,
+    *,
+    directions_sr: str | None = None,
+    directions_en: str | None = None,
+):
+    """Conditions S of the critique spec: phone and e-mail of the society (the rest is kept).
+
+    `directions_sr` / `directions_en` fill "How to get there" (critique stage E2); None keeps it.
+    """
+    from apps.core.models import SiteSettings
+
+    settings = SiteSettings.load()
+    settings.phone = phone
+    settings.email = email
+    if directions_sr is not None:
+        settings.directions_sr = directions_sr
+    if directions_en is not None:
+        settings.directions_en = directions_en
+    settings.save()
+    return settings
+
+
+def make_observatory_hours(weekdays: Sequence[int] = (5, 6)):
+    """Conditions H: Fri+Sat from 20:00, all year, no closing time (window 20:00-23:00)."""
+    return make_hours(weekdays=list(weekdays), opens_at=time(20, 0), closes_at=None, season="all")
+
+
+def make_cover(
+    days: Iterable[date],
+    *,
+    now: datetime,
+    om_cloud: int = 10,
+    st_cloud: int = 13,
+    clouds: dict[date, tuple[int, int]] | None = None,
+    open_meteo_age: timedelta = timedelta(minutes=30),
+    seventimer_age: timedelta = timedelta(hours=2),
+) -> dict[str, ForecastSnapshot]:
+    """Both sources cover the whole UTC day of every date in `days` ("cover the night D").
+
+    Open-Meteo is hourly, 7Timer every 3 hours. `clouds[day] = (open_meteo, seventimer)` percent
+    overrides the cloud cover of one day; the snapshots were fetched `*_age` before `now`.
+    """
+    clouds = clouds or {}
+    om_points: list[ForecastPoint] = []
+    st_points: list[ForecastPoint] = []
+    for day in sorted(days):
+        om_value, st_value = clouds.get(day, (om_cloud, st_cloud))
+        for hour in range(24):
+            om_points.append(om_point(utc(day.year, day.month, day.day, hour), om_value))
+        for hour in range(0, 24, 3):
+            point = st_point(utc(day.year, day.month, day.day, hour), 2)
+            point.cloud_cover = st_value
+            st_points.append(point)
+    return {
+        "open-meteo": make_snapshot("open-meteo", now - open_meteo_age, om_points),
+        "7timer": make_snapshot("7timer", now - seventimer_age, st_points, issued_at=now),
+    }

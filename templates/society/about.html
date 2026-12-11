@@ -10,9 +10,11 @@
     <h1>{% translate "About the society" %}</h1>
     <p class="lead">{% translate "The oldest astronomical society in the Balkans" %}</p>
   </div>
-  {% for section in history_sections %}
-  <section class="block history-section" data-testid="history-section" aria-labelledby="hs-{{ forloop.counter }}">
+  {% translate "About the society" as about_title %}{% for section in history_sections %}
+  {% if section.title == about_title %}<section class="block history-section" data-testid="history-section" aria-label="{{ section.title }}">
+  {% else %}<section class="block history-section" data-testid="history-section" aria-labelledby="hs-{{ forloop.counter }}">
     <h2 id="hs-{{ forloop.counter }}">{{ section.title }}</h2>
+  {% endif %}
     {{ section.body|linebreaks }}
   </section>
   {% endfor %}
@@ -25,7 +27,7 @@
   {% if presidents %}
   <section class="block" data-testid="people-presidents" aria-labelledby="p-presidents">
     <h2 id="p-presidents">{% translate "Presidents of the society" %}</h2>
-    {% include "components/person_list.html" with people=presidents %}
+    {% include "components/person_list.html" with people=presidents compact=True %}
   </section>
   {% endif %}
   {% if board_members %}

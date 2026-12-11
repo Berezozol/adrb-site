@@ -312,6 +312,16 @@ def test_event_jsonld_without_price_has_no_offers(client):
     assert "isAccessibleForFree" not in data
 
 
+def test_event_jsonld_of_an_observation_does_not_take_the_price_from_the_price_list(client):
+    from tests.society_factories import make_price
+
+    make_price(category="observatory", price_rsd=400)
+    make_event(slug="posmatranje", kind="observation", price_rsd=None)
+    data = event_ld(client, slug="posmatranje")
+    assert "offers" not in data
+    assert "isAccessibleForFree" not in data
+
+
 def test_event_jsonld_free_event_is_marked_accessible_for_free(client):
     make_reference_event(price_rsd=0)
     assert event_ld(client)["isAccessibleForFree"] is True

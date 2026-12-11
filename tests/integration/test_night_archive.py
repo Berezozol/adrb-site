@@ -188,7 +188,8 @@ def test_forecast_without_a_record_on_a_thursday_is_not_an_observing_day():
         "Нема јавног посматрања",
     )
     assert forecast.message == (
-        "Прогноза се чува само за петак и суботу, када је опсерваторија отворена."
+        "До 7. децембра 2026. прогноза се чувала само за петак и суботу, "
+        "када је опсерваторија отворена."
     )
     assert forecast.sources == ()
 
@@ -209,6 +210,23 @@ def test_forecast_without_a_record_on_friday_or_saturday_is_missing_without_a_ba
 )
 def test_forecast_without_a_record_on_other_weekdays_is_not_an_observing_day(day):
     assert run(day).forecast.state == archive.FORECAST_NOT_OBSERVING_DAY
+
+
+@pytest.mark.parametrize(
+    "day",
+    [date(2026, 12, 7), date(2026, 12, 8), date(2026, 12, 10), date(2027, 1, 13)],
+    ids=["first-night-mon", "tue", "thu", "later-wed"],
+)
+def test_forecast_without_a_record_from_7_december_2026_on_any_weekday_is_missing(day):
+    """R3 (owner, 2026-12-07): from this night on, the forecast of every night is kept."""
+    forecast = run(day).forecast
+    assert forecast.state == archive.FORECAST_MISSING
+    assert forecast.badge is None
+    assert forecast.message == "Прогноза за ову ноћ није сачувана."
+
+
+def test_forecast_the_night_before_7_december_2026_still_follows_the_weekday_rule():
+    assert run(date(2026, 12, 6)).forecast.state == archive.FORECAST_NOT_OBSERVING_DAY  # Sunday
 
 
 def test_forecast_record_wins_over_the_weekday_rule():
@@ -317,3 +335,54 @@ def test_reasons_all_broken_leave_an_empty_tuple_and_the_badge():
     forecast = run(NIGHT).forecast
     assert forecast.reasons == ()
     assert forecast.badge.state == "no_go"
+
+
+# --- critique fix F3 (AC-13): a record that names the other source
+
+DISAGREE = {
+    "code": "partly_cloudy",
+    "cloud": 51,
+    "wind": None,
+    "source": "7Timer",
+    "other_cloud": 5,
+    "other_source": "Open-Meteo",
+}
+
+
+@pytest.mark.parametrize(
+    ("lang", "text"),
+    [
+        (
+            "sr",
+            "Делимично облачно: 51% неба (7Timer), 5% (Open-Meteo). "
+            "Извори се не слажу; рачуна се већа вредност.",
+        ),
+        (
+            "en",
+            "Partly cloudy: 51% cloud cover (7Timer), 5% (Open-Meteo). "
+            "The sources disagree; the higher value counts.",
+        ),
+    ],
+)
+def test_reason_with_the_other_source_shows_both_values(lang, text):
+    make_forecast_record(NIGHT, verdict="maybe", reasons=[DISAGREE])
+    (reason,) = run(NIGHT, lang=lang).forecast.reasons
+    assert (reason.code, reason.text) == ("partly_cloudy", text)
+
+
+@pytest.mark.parametrize(
+    ("lang", "text"),
+    [("sr", "Облачно: 85% неба (Open-Meteo)."), ("en", "Overcast: 85% cloud cover (Open-Meteo).")],
+)
+def test_reason_stored_before_the_change_has_no_other_source_and_shows_the_old_text(lang, text):
+    """A record written without `other_cloud` / `other_source` still renders, unchanged."""
+    make_forecast_record(NIGHT, reasons=[GOOD])
+    assert "other_cloud" not in GOOD
+    (reason,) = run(NIGHT, lang=lang).forecast.reasons
+    assert reason.text == text
+
+
+def test_reason_with_empty_other_source_keys_shows_the_plain_text():
+    make_forecast_record(NIGHT, reasons=[{**GOOD, "other_cloud": None, "other_source": None}])
+    (reason,) = run(NIGHT, lang="en").forecast.reasons
+    assert reason.text == "Overcast: 85% cloud cover (Open-Meteo)."

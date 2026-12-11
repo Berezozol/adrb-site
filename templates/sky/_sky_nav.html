@@ -1,0 +1,7 @@
+{% load i18n %}<nav aria-label="{% translate 'Nights' %}" class="sky-nav-wrap">
+  <ul class="sky-nav">
+    {% if sky.prev_date %}<li class="prev"><a href="?datum={{ sky.prev_date|date:'Y-m-d' }}" rel="prev" data-testid="sky-prev"><span aria-hidden="true">&larr;</span>&nbsp;{% translate "Previous night" %}</a></li>{% endif %}
+    {% if sky.next_date %}<li class="next"><a href="?datum={{ sky.next_date|date:'Y-m-d' }}" rel="next" data-testid="sky-next">{% translate "Next night" %}&nbsp;<span aria-hidden="true">&rarr;</span></a></li>{% endif %}
+    {% if not sky.is_tonight %}<li class="today"><a href="{% url 'sky:tonight' %}" data-testid="sky-tonight-link">{% translate "Tonight" %}</a></li>{% endif %}
+  </ul>
+</nav>

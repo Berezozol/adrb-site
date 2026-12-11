@@ -6,7 +6,7 @@
 {% block og_description %}{% blocktranslate with name=tag.name %}Posts of the society with the tag “{{ name }}”.{% endblocktranslate %}{% endblock %}
 {% block content %}
 <div class="wrap page" data-testid="page-tag">
-  <nav class="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}">
+  <nav class="breadcrumbs" data-testid="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}">
     <ol>
       <li><a href="{% url 'blog:list' %}">{% translate "Blog" %}</a></li>
       <li aria-current="page">{% blocktranslate with name=tag.name %}Tag: {{ name }}{% endblocktranslate %}</li>

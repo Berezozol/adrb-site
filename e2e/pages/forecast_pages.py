@@ -7,8 +7,11 @@ from playwright.sync_api import Locator, Page, expect
 from apps.sky.sources import OPEN_METEO_SITE_URL, SEVENTIMER_SITE_URL
 from pages.events_pages import PublicPage
 
-FRIDAY = 4  # date.weekday()
-SATURDAY = 5
+# R3: the page shows the next three nights. The e2e data is keyed by the position of the
+# night on the page (whatever weekday it is): the first is clear, the second overcast.
+CLEAR_NIGHT = 0
+OVERCAST_NIGHT = 1
+NIGHTS_SHOWN = 3
 SEVENTIMER_URL = SEVENTIMER_SITE_URL
 OPEN_METEO_URL = OPEN_METEO_SITE_URL
 
@@ -26,6 +29,11 @@ class ForecastDay:
         self.open_meteo_rows = root.get_by_test_id("forecast-hour")
         self.seventimer_table = root.get_by_test_id("forecast-points-7timer")
         self.seventimer_rows = root.get_by_test_id("forecast-point")
+        self.session = root.get_by_test_id("forecast-session")
+        self.closed = root.get_by_test_id("forecast-closed")
+        self.reasons_list = root.get_by_test_id("verdict-reasons")
+        self.sky = root.locator(".forecast-sky")
+        self.head = root.locator(".day-head")
 
     @property
     def date(self) -> date:
@@ -35,6 +43,11 @@ class ForecastDay:
     def verdict(self) -> str | None:
         return self.root.get_attribute("data-verdict")
 
+    @property
+    def is_session(self) -> bool:
+        """``data-session``: the observatory is open to the public on this evening."""
+        return self.root.get_attribute("data-session") == "true"
+
     def reason(self, code: str) -> Locator:
         return self.root.locator(f'[data-testid="verdict-reason"][data-reason="{code}"]')
 
@@ -43,9 +56,15 @@ class ForecastBlocks:
     """Locators shared by the forecast page and the home widget."""
 
     def _init_forecast(self, page: Page) -> None:
+        self.page = page
         self.day_cards = page.get_by_test_id("forecast-day")
         self.empty = page.get_by_test_id("forecast-empty")
         self.stale_note = page.get_by_test_id("forecast-stale")
+        self.stale_icon = self.stale_note.locator("svg use[href='#i-clock']")
+        self.no_data = page.get_by_test_id("forecast-no-data")
+        self.phone_check = page.get_by_test_id("phone-check")
+        self.next_session = page.get_by_test_id("forecast-next-session")
+        self.source_items = page.locator("[data-testid=forecast-sources] .source-updates li")
         self.sources = page.get_by_test_id("forecast-sources")
         self.disclaimer = page.get_by_test_id("forecast-disclaimer")
         self.link_7timer = page.get_by_test_id("source-link-7timer")
@@ -56,13 +75,17 @@ class ForecastBlocks:
         """``source-updated`` of ``7timer`` or ``open-meteo``."""
         return self.sources.locator(f'[data-testid="source-updated"][data-source="{source}"]')
 
-    def days_by_weekday(self, expected: int = 2) -> dict[int, ForecastDay]:
-        """The shown days keyed by ``date.weekday()``; which dates show is up to the site."""
+    def no_data_line(self, day: date) -> Locator:
+        """The ``forecast-no-data`` line of one night (``data-date``)."""
+        return self.no_data.and_(self.page.locator(f'[data-date="{day.isoformat()}"]'))
+
+    def days_by_position(self, expected: int = NIGHTS_SHOWN) -> dict[int, ForecastDay]:
+        """The shown days keyed by their position; which dates show is up to the site."""
         expect(self.day_cards).to_have_count(expected)
         days = [ForecastDay(self.day_cards.nth(i)) for i in range(expected)]
-        by_weekday = {day.date.weekday(): day for day in days}
-        assert len(by_weekday) == expected, [day.date for day in days]
-        return by_weekday
+        dates = [day.date for day in days]
+        assert dates == sorted(set(dates)), dates
+        return dict(enumerate(days))
 
 
 class ForecastPage(PublicPage, ForecastBlocks):
@@ -74,6 +97,8 @@ class ForecastPage(PublicPage, ForecastBlocks):
         self._init_forecast(page)
         self.tables = self.root.locator("table")
         self.wrapped_tables = self.root.locator(".table-wrap table")
+        self.days_title = page.locator("#days-title")
+        self.lead = page.locator(".page-head .lead")
 
 
 class HomeForecastPage(PublicPage, ForecastBlocks):
@@ -87,6 +112,7 @@ class HomeForecastPage(PublicPage, ForecastBlocks):
         self._init_forecast(page)
         self.widget = page.get_by_test_id("forecast-verdict")
         self.link = page.get_by_test_id("forecast-link")
+        self.visit_verdict = page.get_by_test_id("visit-verdict")
 
     def open_forecast_page(self) -> ForecastPage:
         self.link.click()

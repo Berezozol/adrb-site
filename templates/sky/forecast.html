@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n core_tags %}
 {% block title %}{% translate "Observing forecast" %} — {{ site_settings.society_name }}{% endblock %}
 {% block description %}{{ meta_description }}{% endblock %}
 {% block og_title %}{% translate "Observing forecast" %} — {{ site_settings.society_name }}{% endblock %}
@@ -11,12 +11,14 @@
     <p class="lead">{{ meta_description }}</p>
   </div>
   <section class="block" aria-labelledby="days-title">
-    <h2 id="days-title">{% translate "Nearest observing evenings" %}</h2>
+    <h2 id="days-title">{% translate "The next three nights" %}</h2>
     {% if forecast.is_empty %}
     <div class="empty-state" data-testid="forecast-empty">
       <p>{% translate "The forecast is not available right now." %}</p>
+      {% include "components/phone_check.html" %}
     </div>
     {% else %}
+    {% if forecast.has_stale %}{% translate "Some forecast data is out of date; the latest received data is shown." as stale_text %}{% include "components/stale_note.html" with text=stale_text testid="forecast-stale" %}{% endif %}
     {% include "sky/_forecast_days.html" with show_tables=True %}
     {% endif %}
   </section>
@@ -24,5 +26,6 @@
     <h2 id="src-title">{% translate "Sources and freshness" %}</h2>
     {% include "sky/_sources.html" %}
   </section>
+  {% next_visit_invite show_forecast_link=False forecast=forecast %}
 </div>
 {% endblock %}

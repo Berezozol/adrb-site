@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n core_tags %}
 {% block title %}{% if active_filter == "observations" %}{% translate "Observing records" %}{% else %}{% translate "Blog" %}{% endif %} — {{ site_settings.society_name }}{% endblock %}
 {% block description %}{% if active_filter == "observations" %}{% translate "Records of observing nights by members of the society: photos, the sky of that night and what the forecast promised." %}{% else %}{% translate "News of the society and texts by our members about observing the sky." %}{% endif %}{% endblock %}
 {% block og_title %}{% if active_filter == "observations" %}{% translate "Observing records" %}{% else %}{% translate "Blog" %}{% endif %} — {{ site_settings.society_name }}{% endblock %}
@@ -10,6 +10,7 @@
     {% if active_filter == "observations" %}<h1>{% translate "Observing records" %}</h1>{% else %}<h1>{% translate "Blog" %}</h1>
     <p class="lead">{% translate "News of the society and texts by our members about observing the sky." %}</p>{% endif %}
   </div>
+  {% next_visit_invite variant="strip" %}
   <nav class="event-filter blog-filter" data-testid="blog-filter" aria-label="{% translate 'Kind of posts' %}">
     <ul>
       <li><a href="{% url 'blog:list' %}" data-testid="blog-filter-all"{% if active_filter != "observations" %} aria-current="page"{% endif %}>{% translate "All posts" %}</a></li>
@@ -26,7 +27,6 @@
       </ul>
     </section>
     {% endif %}
-    <p class="rss"><a href="{% url 'blog:rss' %}" data-testid="rss-link">{% translate "RSS: follow new posts" %}</a></p>
   </div>
   {% if posts %}
   <ul class="post-list">
@@ -45,5 +45,6 @@
     <p>{% translate "There are no posts yet." %}</p>
   </div>
   {% endif %}
+  <p class="link-row rss"><a href="{% url 'blog:rss' %}" data-testid="rss-link">{% translate "RSS: follow new posts" %}</a></p>
 </div>
 {% endblock %}

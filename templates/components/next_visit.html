@@ -1,0 +1,11 @@
+{% load i18n %}{% if answer and answer.opening %}{% with opening=answer.opening forecast=answer.forecast %}{% if variant == "strip" %}{% include "components/invite_strip.html" %}{% else %}<section class="block next-visit" data-testid="next-visit" aria-labelledby="h-next-visit">
+  <div class="card">
+    <h2 id="h-next-visit">{% translate "Come observing" %}</h2>
+    <p class="today" data-testid="next-visit-when"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg><span>{% if opening.is_today %}{% blocktranslate with time=opening.time_label %}Tonight: from {{ time }}{% endblocktranslate %}{% else %}{% blocktranslate with day=opening.weekday_label date=opening.date_label time=opening.time_label %}Next public observing: {{ day }}, {{ date }}, from {{ time }}{% endblocktranslate %}{% endif %}</span></p>
+    <p class="next-line" data-testid="next-visit-verdict">{% if forecast and forecast.state != "no_data" %}{% include "components/verdict_badge.html" with day=forecast %}{% if answer.forecast_stale %} <span class="verdict-stale" data-testid="verdict-stale">{% translate "based on out-of-date data" %}</span>{% endif %} <span class="when-sub">{% if opening.is_today %}{% translate "for tonight" %}{% else %}{% blocktranslate with day=opening.weekday_for_label %}for {{ day }}{% endblocktranslate %}{% endif %}</span>{% else %}<span class="when-sub">{% if answer.forecast_note %}{{ answer.forecast_note }}{% else %}{% translate "The forecast is not available right now." %}{% endif %}</span>{% endif %}</p>
+    <div class="btn-row">
+      <a class="btn" href="{{ directions_url|default:contact_url }}" data-testid="next-visit-directions">{% if has_directions %}{% translate "How to get there" %}{% else %}{% translate "Address and contact" %}{% endif %}</a>
+      {% if show_forecast_link %}<a class="link" href="{{ forecast_url }}" data-testid="next-visit-forecast">{% translate "Detailed forecast" %}</a>{% endif %}
+    </div>
+  </div>
+</section>{% endif %}{% endwith %}{% endif %}

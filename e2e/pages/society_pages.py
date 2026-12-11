@@ -82,16 +82,115 @@ class HomeVisitPage(SitePage):
         super().__init__(page, "home")
         self.visit = page.get_by_test_id("visit-facts")
         self.answer = page.get_by_test_id("visit-answer")
+        # stage E2 (spec 2026-12-10, AC-33): a sub line without a link and two buttons
+        self.sub = self.answer.locator("p.sub")
+        self.call = page.get_by_test_id("visit-call")
+        self.directions = page.get_by_test_id("visit-directions")
+
+    def fact_price(self, venue: str) -> Locator:
+        """``span.fact-price`` of the fact of one venue (``observatory`` / ``planetarium``)."""
+        return self.visit.locator(f'[data-venue="{venue}"] dd .fact-price')
+
+
+class HomeMembershipBlock:
+    """``home-membership`` (stage E3, AC-46/AC-47): the price and notes, the actions beside them."""
+
+    def __init__(self, page: Page):
+        self.root = page.get_by_test_id("home-membership")
+        self.panel = self.root.locator(".member")
+        self.info = self.root.locator(".member-info")
+        self.price = page.get_by_test_id("membership-price")
+        self.actions = self.root.locator(".member-actions")
+        self.ask = page.get_by_test_id("membership-ask")
+        self.email = page.get_by_test_id("membership-email")
+        self.all_prices = self.actions.get_by_role(
+            "link", name=re.compile("цене|prices|cene", re.I)
+        )
+
+
+class HomeTelescopesBlock:
+    """``home-telescopes`` (AC-45): the telescopes in one line."""
+
+    def __init__(self, page: Page):
+        self.root = page.get_by_test_id("home-telescopes")
+        self.line = self.root.locator("p.scopes-line")
+        self.names = page.get_by_test_id("home-telescope")
+        self.icons = self.root.locator("use[href='#i-scope']")
+
+
+class ContactPage(SitePage):
+    def __init__(self, page: Page):
+        super().__init__(page, "contact")
+        self.directions = page.get_by_test_id("contact-directions")
+        # AC-72: where we are -> hours -> details -> legal data
+        self.where = page.get_by_test_id("contact-where")
+        self.hours = page.get_by_test_id("contact-hours")
+        self.details = page.get_by_test_id("contact-details")
+        self.legal = page.get_by_test_id("contact-legal")
+        self.map_link = page.get_by_test_id("map-link")
+        self.phone_link = self.details.locator("a[href^='tel:']")
+        self.email_link = self.details.locator("a[href^='mailto:']")
+        self.directions_anchor = page.locator("#directions")
+
+    def section_tops(self) -> list[tuple[str, float]]:
+        """``(testid, top)`` of the four sections, in the order the page lists them."""
+        tops = []
+        for name in ("where", "hours", "details", "legal"):
+            box = getattr(self, name).bounding_box()
+            assert box is not None, f"contact-{name} has no box"
+            tops.append((f"contact-{name}", box["y"]))
+        return tops
+
+
+class NextVisitBlock:
+    """``next-visit``: the invitation closing the forecast, sky and Mars pages (AC-41)."""
+
+    def __init__(self, page: Page):
+        self.root = page.get_by_test_id("next-visit")
+        self.heading = self.root.get_by_role("heading", level=2)
+        self.when = page.get_by_test_id("next-visit-when")
+        self.verdict = page.get_by_test_id("next-visit-verdict")
+        self.directions = page.get_by_test_id("next-visit-directions")
+        self.forecast_link = page.get_by_test_id("next-visit-forecast")
+        self.main_sections = page.locator("main").locator("section")
+
+    def last_section_testid(self) -> str | None:
+        """The test id of the last ``section`` inside ``main`` (the block must be it)."""
+        return self.main_sections.last.get_attribute("data-testid")
 
 
 class PricesPage(SitePage):
     def __init__(self, page: Page):
         super().__init__(page, "prices")
+        self.common_note = page.get_by_test_id("prices-common-note")
+        self.tables = page.get_by_test_id("price-table")
 
     def table(self, category: str) -> Locator:
         return self.page.get_by_test_id("price-table").and_(
             self.page.locator(f"[data-category='{category}']")
         )
+
+
+class NotFoundPage:
+    """The 404 page (stage E3, AC-55/AC-57); opened at an address that does not exist."""
+
+    MISSING_PATH = "/{lang}/nema-takve-stranice/"
+
+    def __init__(self, page: Page):
+        self.page = page
+        self.root = page.get_by_test_id("page-404")
+        self.heading = self.root.get_by_role("heading", level=1)
+        self.home = page.get_by_test_id("not-found-home")
+        self.events = page.get_by_test_id("not-found-events")
+        self.forecast = page.get_by_test_id("not-found-forecast")
+        self.header = page.get_by_test_id("site-header")
+        self.footer = page.get_by_test_id("site-footer")
+
+    def open(self, lang: str = "sr") -> "NotFoundPage":
+        response = self.page.goto(self.MISSING_PATH.format(lang=lang))
+        assert response is not None and response.status == 404, response
+        expect(self.root).to_be_visible()
+        return self
 
 
 class TelescopesPage(SitePage):

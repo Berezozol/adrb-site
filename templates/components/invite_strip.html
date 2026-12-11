@@ -1,0 +1,4 @@
+{% load i18n %}<div class="invite" data-testid="invite-strip">
+  <p data-testid="invite-strip-when"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg><span>{% if opening.is_today %}{% blocktranslate with time=opening.time_label %}Tonight: from {{ time }}{% endblocktranslate %}{% else %}{% blocktranslate with day=opening.weekday_label date=opening.date_label time=opening.time_label %}Next public observing: {{ day }}, {{ date }}, from {{ time }}{% endblocktranslate %}{% endif %}</span></p>
+  <div class="links"><a href="{{ directions_url|default:contact_url }}" data-testid="invite-strip-link">{% if has_directions %}{% translate "How to get there" %}{% else %}{% translate "Address and contact" %}{% endif %}<svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></div>
+</div>

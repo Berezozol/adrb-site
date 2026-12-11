@@ -13,7 +13,7 @@
   <article class="event-detail{% if not event.is_upcoming and event.status != 'cancelled' %} is-held{% endif %}" data-kind="{{ event.kind }}" data-status="{{ event.status }}">
     <header class="event-head">
       <div class="wrap">
-        <nav class="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}">
+        <nav class="breadcrumbs" data-testid="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}">
           <ol>
             <li><a href="{% url 'events:list' %}">{% translate "Events" %}</a></li>
             <li aria-current="page">{{ event.title }}</li>
@@ -24,7 +24,12 @@
       {% include "components/_skyline.html" %}
     </header>
     <div class="wrap event-body">
-      {% if not event.is_upcoming and event.status != "cancelled" %}
+      {% if event.status == "cancelled" %}
+      <div class="state" data-testid="event-cancelled-state">
+        <svg class="i" aria-hidden="true" focusable="false"><use href="#i-no"/></svg>
+        {% url 'events:list' as upcoming_url %}<p>{% blocktranslate trimmed with href=upcoming_url %}<b>Cancelled.</b> This event has been cancelled. <a href="{{ href }}">See the upcoming events</a>.{% endblocktranslate %}</p>
+      </div>
+      {% elif not event.is_upcoming %}
       <div class="state" data-testid="event-held">
         <svg class="i" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg>
         {% url 'events:list' as upcoming_url %}<p>{% blocktranslate trimmed with calendar_url=upcoming_url|add:"#calendar" %}<b>Held.</b> This event has taken place. <a href="{{ upcoming_url }}">See the upcoming events</a> or <a href="{{ calendar_url }}">subscribe to the calendar</a>.{% endblocktranslate %}</p>
@@ -42,8 +47,28 @@
       <dl class="event-facts">
         <div class="row"><dt>{% translate "When" %}</dt><dd class="when" data-testid="event-when"><time datetime="{{ event.starts_at|date:'c' }}">{{ event.when_label }}</time></dd></div>
         {% if event_location %}<div class="row"><dt>{% translate "Where" %}</dt><dd data-testid="event-location">{{ event_location }}</dd></div>{% endif %}
-        {% if event.price_rsd is not None %}<div class="row"><dt>{% translate "Price" %}</dt><dd data-testid="event-price">{% if event.price_rsd == 0 %}{% translate "free" %}{% else %}{% blocktranslate with amount=event.price_rsd %}{{ amount }} RSD{% endblocktranslate %}{% endif %}{% if event.price_note %} <span class="note">{{ event.price_note }}</span>{% endif %}</dd></div>{% endif %}
+        {% if event.price_rsd is not None %}<div class="row"><dt>{% translate "Price" %}</dt><dd data-testid="event-price" data-source="event">{% if event.price_rsd == 0 %}{% translate "free" %}{% else %}{% blocktranslate with amount=event.price_rsd %}{{ amount }} RSD{% endblocktranslate %}{% endif %}{% if event.price_note %} <span class="note">{{ event.price_note }}</span>{% endif %}</dd></div>{% elif observation_price %}<div class="row"><dt>{% translate "Admission" %}</dt><dd data-testid="event-price" data-source="price-list">{{ observation_price.amount_label }}{% if observation_price.unit %} {{ observation_price.unit }}{% endif %}{% if observation_price.note %} <span class="note">{{ observation_price.note }}</span>{% endif %}</dd></div>{% endif %}
+        {% if is_upcoming_observation %}{% if site_settings.phone_href %}<div class="row"><dt>{% translate "Phone" %}</dt><dd><a href="{{ site_settings.phone_href }}" data-testid="event-phone">{{ site_settings.phone }}</a></dd></div>{% endif %}{% endif %}
       </dl>
+      {% if is_upcoming_observation %}
+      <p class="link-row"><a href="{{ directions_url|default:contact_url }}" data-testid="event-directions">{% if has_directions %}{% translate "How to get there" %}{% else %}{% translate "Address and contact" %}{% endif %}</a></p>
+      {% endif %}
+      {% if event_forecast %}
+      <section class="card event-forecast" data-testid="event-forecast" aria-labelledby="h-event-forecast">
+        <h2 id="h-event-forecast">{% translate "Forecast for this evening" %}</h2>
+        {% if event_forecast.day %}
+        <p class="event-forecast-verdict">{% include "components/verdict_badge.html" with day=event_forecast.day %}{% if event_forecast.is_stale %} <span class="verdict-stale" data-testid="verdict-stale">{% translate "based on out-of-date data" %}</span>{% endif %}</p>
+        {% if event_forecast.day.window_label %}<p class="forecast-window" data-testid="forecast-window">{{ event_forecast.day.window_label }}</p>{% endif %}
+        <ul class="verdict-reasons" data-testid="verdict-reasons">
+          {% for reason in event_forecast.day.reasons %}<li data-testid="verdict-reason" data-reason="{{ reason.code }}">{{ reason.text }}</li>
+          {% endfor %}
+        </ul>
+        <p class="link-row"><a href="{% url 'sky:forecast' %}" data-testid="event-forecast-link">{% translate "Detailed forecast" %}<svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+        {% else %}
+        <p class="event-forecast-note" data-testid="event-forecast-note">{{ event_forecast.note }}</p>
+        {% endif %}
+      </section>
+      {% endif %}
       {% if event.safe_registration_url and event.shows_calendar_links or google_calendar_url or ics_url %}
       <div class="event-actions">
         {% if event.safe_registration_url and event.shows_calendar_links %}<div><a class="btn" href="{{ event.safe_registration_url }}" data-testid="event-registration" rel="noopener noreferrer">{% translate "Registration" %}</a></div>{% endif %}

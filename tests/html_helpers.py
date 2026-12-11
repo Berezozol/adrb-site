@@ -149,3 +149,32 @@ def jsonld_of_type(root: Node, ld_type: str | list[str]) -> list[dict]:
         if data.get("@type") in wanted:
             found.append(data)
     return found
+
+
+# --- helpers for the "forecast truth" tests (classes, icons) -------------------------------------
+
+
+def classes(node: Node) -> list[str]:
+    return (node.get("class") or "").split()
+
+
+def by_class(node: Node, name: str, tag: str | None = None) -> list[Node]:
+    """Descendants of `node` that carry the CSS class `name` (and are `tag`, if given)."""
+    return [n for n in node.descendants() if name in classes(n) and (tag is None or n.tag == tag)]
+
+
+def icon_refs(node: Node) -> list[str]:
+    """The `href` of every `<use>` inside `node` (the sprite symbols drawn there)."""
+    return [n.get("href") or "" for n in node.descendants() if n.tag == "use"]
+
+
+def raw_text(node: Node) -> str:
+    """Text of `node` exactly as parsed: no whitespace folding, no-break spaces kept."""
+    if node.tag in SKIP_TEXT_TAGS:
+        return ""
+    return "".join(c if isinstance(c, str) else raw_text(c) for c in node.children)
+
+
+def document_order(root: Node) -> list[Node]:
+    """Every element below `root` in document order (to assert "A comes before B")."""
+    return list(root.descendants())

@@ -83,6 +83,9 @@ class PublicPage:
         self.nav_mobile = self.header.get_by_test_id("nav-mobile")
         self.menu_toggle = self.nav_mobile.locator("summary")
         self.heading = page.get_by_role("heading", level=1)
+        self.brand_name = self.header.get_by_test_id("brand-name")
+        self.breadcrumbs = page.get_by_test_id("breadcrumbs")
+        self.current_crumb = self.breadcrumbs.locator("li[aria-current='page']")
 
     def path(self, lang: str) -> str:
         return self.path_template.format(lang=lang)
@@ -141,6 +144,10 @@ class EventsListPage(PublicPage):
         self.cards = page.get_by_test_id("event-card")
         self.empty = page.get_by_test_id("events-empty")
         self.subscribe = page.get_by_test_id("calendar-subscribe")
+        self.event_list = page.get_by_role("list").filter(has=page.get_by_test_id("event-card"))
+        self.list_heading = page.get_by_role("heading", level=2).filter(
+            has_text=re.compile("Предстојећи догађаји|Upcoming events|Predstojeći događaji")
+        )
 
 
 class EventsArchivePage(PublicPage):
@@ -151,6 +158,10 @@ class EventsArchivePage(PublicPage):
         super().__init__(page)
         self.cards = page.get_by_test_id("event-card")
         self.empty = page.get_by_test_id("events-archive-empty")
+        self.event_list = page.get_by_role("list").filter(has=page.get_by_test_id("event-card"))
+        self.list_heading = page.get_by_role("heading", level=2).filter(
+            has_text=re.compile("Списак догађаја|List of events|Spisak događaja")
+        )
 
 
 class EventDetailPage(PublicPage):
@@ -166,6 +177,14 @@ class EventDetailPage(PublicPage):
         self.cancelled = page.get_by_test_id("event-cancelled")
         self.google_link: Locator = page.get_by_test_id("event-google-link")
         self.ics_link: Locator = page.get_by_test_id("event-ics-link")
+        # stage E2 (spec 2026-12-10, 6.3): entrance price, phone, way, forecast, cancelled state
+        self.price = page.get_by_test_id("event-price")
+        self.phone = page.get_by_test_id("event-phone")
+        self.directions = page.get_by_test_id("event-directions")
+        self.forecast = page.get_by_test_id("event-forecast")
+        self.forecast_link = page.get_by_test_id("event-forecast-link")
+        self.forecast_note = page.get_by_test_id("event-forecast-note")
+        self.cancelled_state = page.get_by_test_id("event-cancelled-state")
 
     def google_href(self) -> str:
         href = self.google_link.get_attribute("href")

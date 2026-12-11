@@ -118,4 +118,6 @@ def test_evaluate_after_window_summary_on_the_same_inputs_keeps_the_old_result(r
     window_summary(WINDOW, om, st)
     verdict = evaluate(WINDOW, om, st)
     assert verdict.code == code
-    assert [(r.code, r.cloud, r.wind, r.source) for r in verdict.reasons] == reasons
+    assert [
+        (r.code, r.cloud, r.wind, r.source, r.other_cloud, r.other_source) for r in verdict.reasons
+    ] == reasons

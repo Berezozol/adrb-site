@@ -126,3 +126,19 @@ def test_home_without_prices_shows_no_price_empty_state(client):
     make_hours()
     root = _root(client, "/sr/")
     assert root.find_all("prices-empty") == []
+
+
+def test_repeated_price_note_is_shown_once_in_the_plaque_and_follows_the_record(client):
+    first = make_price(category="observatory", name_sr="Одрасли", note_sr="Проверите телефоном")
+    second = make_price(
+        category="groups", name_sr="Групе", note_sr="Проверите телефоном", price_rsd=200
+    )
+    root = _root(client, "/sr/cene/")
+    assert root.one("prices-common-note").text == "Проверите телефоном"
+    assert all("Проверите телефоном" not in t.text for t in root.find_all("price-table"))
+    for item in (first, second):
+        item.note_sr = "Позовите унапред"
+        item.save()
+    root = _root(client, "/sr/cene/")
+    assert root.one("prices-common-note").text == "Позовите унапред"
+    assert "Проверите телефоном" not in root.text

@@ -6,7 +6,7 @@ Single source for the home page, the footer and the pages (see the inclusion tag
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
@@ -35,9 +35,12 @@ __all__ = [
     "hours_for_day",
     "membership_offer",
     "next_opening",
+    "observation_price",
     "price_groups",
     "season_for",
+    "split_common_notes",
     "visit_facts",
+    "weekday_accusative",
 ]
 
 BELGRADE = ZoneInfo("Europe/Belgrade")
@@ -54,6 +57,13 @@ _WEEKDAY_ACCUSATIVE = {
     6: pgettext_lazy("weekday, accusative", "Saturday"),
     7: pgettext_lazy("weekday, accusative", "Sunday"),
 }
+
+
+def weekday_accusative(day: date) -> str:
+    """Weekday of ``day`` in the accusative, for "for Saturday" (sr: "за суботу")."""
+    return str(_WEEKDAY_ACCUSATIVE[day.isoweekday()])
+
+
 _VENUE_ORDER = [value for value, _label in OpeningHours.Venue.choices]
 _SEASON_ORDER = [
     OpeningHours.Season.ALL_YEAR,
@@ -312,6 +322,44 @@ def membership_offer(day: date) -> MembershipOffer:
         None,
     )
     return MembershipOffer(membership=_price_row(membership) if membership else None)
+
+
+def observation_price(day: date) -> PriceRow | None:
+    """First price of the observatory category valid on ``day`` and above zero, else ``None``."""
+    for item in PriceItem.objects.filter(category=PriceItem.Category.OBSERVATORY):
+        if item.price_rsd > 0 and item.is_active_on(day):
+            return _price_row(item)
+    return None
+
+
+def split_common_notes(
+    groups: Sequence[PriceGroup],
+) -> tuple[list[PriceGroup], tuple[str, ...]]:
+    """Move notes that repeat on two or more rows out of the rows.
+
+    Returns the groups without those notes and the common notes in order of first appearance.
+    Notes are compared after ``strip``; empty notes are ignored; single notes stay in their rows.
+    """
+    counts: dict[str, int] = {}
+    for group in groups:
+        for row in group.rows:
+            note = row.note.strip()
+            if note:
+                counts[note] = counts.get(note, 0) + 1
+    common = tuple(note for note, count in counts.items() if count >= 2)
+    if not common:
+        return list(groups), ()
+    shared = set(common)
+    result = [
+        replace(
+            group,
+            rows=tuple(
+                replace(row, note="") if row.note.strip() in shared else row for row in group.rows
+            ),
+        )
+        for group in groups
+    ]
+    return result, common
 
 
 def price_groups(day: date, categories: Sequence[str] | None = None) -> list[PriceGroup]:

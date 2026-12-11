@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 from pages.events_pages import belgrade_window, ics_utc
-from pages.forecast_pages import FRIDAY, SATURDAY
+from pages.forecast_pages import CLEAR_NIGHT, OVERCAST_NIGHT
 
 ARTIFACTS_DIR = Path(os.environ.get("E2E_ARTIFACTS_DIR", "test-results"))
 BLOCKING_IMPACTS = ("serious", "critical")
@@ -373,14 +373,15 @@ def _seed_forecast(
     *,
     seventimer_age_hours: float = 0.5,
     seventimer_failed: bool = False,
-    weekdays: frozenset[int] | None = None,
+    nights: frozenset[int] | None = None,
 ) -> None:
     """Two snapshots covering nine days from the start of today (UTC).
 
-    Belgrade Friday: clear (10 % / code 2, seeing 3, transparency 3, wind 3.0 / code 2, dry);
-    Belgrade Saturday: overcast (85 % / code 7); other days: 50 % / code 5.
-    ``weekdays`` (Belgrade ``date.weekday()`` values) limits the points to those days: the
-    snapshots exist, but the other days have no data (an empty set: no points at all).
+    The nights are those the site shows now (``forecast_nights``), by position:
+    the first night: clear (10 % / code 2, seeing 3, transparency 3, wind 3.0 / code 2, dry);
+    the second: overcast (85 % / code 7); other days: 50 % / code 5.
+    ``nights`` (positions) limits the points to those nights: the snapshots exist, but the
+    other days have no data (an empty set: no points at all).
     """
     import hashlib
     from datetime import UTC, time, timedelta
@@ -389,6 +390,7 @@ def _seed_forecast(
 
     from apps.core.models import SourceStatus
     from apps.sky.models import ForecastPoint, ForecastSnapshot
+    from apps.sky.services import forecast_nights
     from apps.society.models import OpeningHours
 
     belgrade = ZoneInfo("Europe/Belgrade")
@@ -401,6 +403,8 @@ def _seed_forecast(
             venue="observatory", weekdays=[5, 6], opens_at=time(20, 0), closes_at=None, season="all"
         )
 
+    position = {night: index for index, night in enumerate(forecast_nights(now))}
+
     def snapshot(source: str, fetched_at: datetime, issued_at: datetime | None):
         digest = hashlib.sha256(f"{source}{fetched_at.isoformat()}".encode()).hexdigest()
         return ForecastSnapshot.objects.create(
@@ -411,9 +415,9 @@ def _seed_forecast(
     points = []
     moment = start
     while moment < end:
-        weekday = moment.astimezone(belgrade).weekday()
-        cloud = {FRIDAY: 10, SATURDAY: 85}.get(weekday, 50)
-        if weekdays is not None and weekday not in weekdays:
+        night = position.get(moment.astimezone(belgrade).date())
+        cloud = {CLEAR_NIGHT: 10, OVERCAST_NIGHT: 85}.get(night, 50)
+        if nights is not None and night not in nights:
             moment += timedelta(hours=1)
             continue
         points.append(
@@ -437,10 +441,10 @@ def _seed_forecast(
     points = []
     moment = start
     while moment < end:
-        weekday = moment.astimezone(belgrade).weekday()
-        code = {FRIDAY: 2, SATURDAY: 7}.get(weekday, 5)
-        friday = weekday == FRIDAY
-        if weekdays is not None and weekday not in weekdays:
+        night = position.get(moment.astimezone(belgrade).date())
+        code = {CLEAR_NIGHT: 2, OVERCAST_NIGHT: 7}.get(night, 5)
+        friday = night == CLEAR_NIGHT
+        if nights is not None and night not in nights:
             moment += timedelta(hours=3)
             continue
         points.append(
@@ -484,23 +488,91 @@ def forecast_stale(site_settings) -> None:
 @pytest.fixture
 def forecast_no_days(site_settings) -> None:
     """Both sources fetched, but no point covers any day: every day is ``no_data`` (AC-15)."""
-    _seed_forecast(weekdays=frozenset())
+    _seed_forecast(nights=frozenset())
 
 
 @pytest.fixture
 def forecast_friday_only(site_settings) -> None:
-    """Both sources fetched; only Belgrade Fridays have points, so Saturday is ``no_data``."""
-    _seed_forecast(weekdays=frozenset({FRIDAY}))
+    """Both sources fetched; only the first night shown has points, the others are ``no_data``."""
+    _seed_forecast(nights=frozenset({CLEAR_NIGHT}))
+
+
+def _freeze_clock(request, moment: datetime) -> None:
+    """Freeze "now" at ``moment`` (it keeps ticking) for the test; the live server shares the clock.
+
+    ``time-machine`` patches the clock of the whole process, so the Django thread of
+    ``live_server`` sees it too. Called before the data is seeded: the seeding reads "now".
+    """
+    import time_machine
+
+    traveller = time_machine.travel(moment, tick=True)
+    traveller.start()
+    request.addfinalizer(traveller.stop)
+
+
+def _ensure_observatory_hours() -> None:
+    """The hours H of the spec: Friday and Saturday (ISO 5, 6) from 20:00, no closing time."""
+    from datetime import time
+
+    from apps.society.models import OpeningHours
+
+    if not OpeningHours.objects.filter(venue="observatory").exists():
+        OpeningHours.objects.create(
+            venue="observatory", weekdays=[5, 6], opens_at=time(20, 0), closes_at=None, season="all"
+        )
+
+
+@pytest.fixture
+def frozen_forecast(request, site_settings):
+    """Factory ``scene(moment, *, nights=None, snapshots=True, ...)``: freeze the clock, seed.
+
+    ``nights`` limits the points to the nights at those positions (see ``_seed_forecast``);
+    ``snapshots=False`` leaves the forecast tables empty (only the hours H exist).
+    """
+
+    def scene(moment: datetime, *, snapshots: bool = True, **seed) -> None:
+        _freeze_clock(request, moment)
+        _ensure_observatory_hours()
+        if snapshots:
+            _seed_forecast(**seed)
+
+    return scene
+
+
+# State -> (moment, seed arguments or None for "no snapshots"); the real clock is used otherwise.
+FROZEN_FORECAST_STATES = {
+    # AC-1/AC-3: Thursday 10th closed, Friday and Saturday observatory evenings.
+    "session": ("T1", {}),
+    # AC-5: both sources fetched, no night covered: every night is "unavailable".
+    "no_days": ("T1", {"nights": frozenset()}),
+    # AC-7: only the first night is covered.
+    "first_only": ("T1", {"nights": frozenset({0})}),
+    # AC-6: Thursday 23:30; the 11th and 12th are covered, the 13th is "not yet".
+    "not_yet": ("T2", {"nights": frozenset({0, 1})}),
+    # AC-15: 7Timer is 10 hours old and failed; the nights are the frozen ones (10-12 December).
+    "session_stale": ("T1", {"seventimer_age_hours": 10, "seventimer_failed": True}),
+}
 
 
 @pytest.fixture
 def forecast_state(request, site_settings) -> str:
-    """``fresh`` | ``stale`` | ``empty`` (no snapshots, scenario 6 variant B); use indirectly."""
+    """The state of the forecast cache; use indirectly.
+
+    ``fresh`` | ``stale`` | ``empty`` (no snapshots, scenario 6 variant B) run on the real clock;
+    the states of ``FROZEN_FORECAST_STATES`` run on a frozen one.
+    """
+    from scenario_data import forecast_moments
+
     state = request.param
     if state == "fresh":
         _seed_forecast()
     elif state == "stale":
         _seed_forecast(seventimer_age_hours=10, seventimer_failed=True)
+    elif state in FROZEN_FORECAST_STATES:
+        moment_name, seed = FROZEN_FORECAST_STATES[state]
+        _freeze_clock(request, getattr(forecast_moments, moment_name))
+        _ensure_observatory_hours()
+        _seed_forecast(**seed)
     else:
         assert state == "empty", state
     return state
@@ -634,13 +706,32 @@ def sky_state(request, site_settings):
 def forecast_with_moon(forecast_fresh) -> None:
     """Scenario 10: the data of scenario 1 plus a sky night for every day around today.
 
-    The Moon is up the whole night and 80 % lit, so whichever Friday and Saturday the site shows
+    The Moon is up the whole night and 80 % lit, so whichever nights the site shows
     get the note ``moon_bright``; the test never computes which days those are.
     """
     from datetime import timedelta
 
     from scenario_data.sky import MOON_UP_ALL_NIGHT, make_night, tonight_date
 
+    first = tonight_date() - timedelta(days=1)
+    for offset in range(12):
+        make_night(first + timedelta(days=offset), **MOON_UP_ALL_NIGHT)
+
+
+@pytest.fixture
+def session_with_moon(request, site_settings) -> None:
+    """The ``session`` state (Thursday, nights 10-12 December) plus a sky night around each day.
+
+    The Moon is up all night, so the cards get ``forecast-sky`` (darkness line and Moon note).
+    """
+    from datetime import timedelta
+
+    from scenario_data.forecast_moments import T1
+    from scenario_data.sky import MOON_UP_ALL_NIGHT, make_night, tonight_date
+
+    _freeze_clock(request, T1)
+    _ensure_observatory_hours()
+    _seed_forecast()
     first = tonight_date() - timedelta(days=1)
     for offset in range(12):
         make_night(first + timedelta(days=offset), **MOON_UP_ALL_NIGHT)
@@ -895,3 +986,82 @@ def _utc_evening(night):
     from datetime import UTC, time
 
     return datetime.combine(night, time(17, 0), tzinfo=UTC)
+
+
+# --- design pass after the critique: shared world and the Mars-rover factory ---------------------
+
+SHARED_NOTE_SR = "Цена није потврђена — проверите телефоном."
+SHARED_NOTE_EN = "The price is not confirmed. Check by phone."
+
+
+@pytest.fixture
+def thursday(frozen_forecast) -> None:
+    """Thursday 10 December 2026, 16:00 Belgrade, hours H, the forecast of the three nights."""
+    from scenario_data.forecast_moments import T1
+
+    frozen_forecast(T1)
+
+
+@pytest.fixture
+def polish_world(thursday, home_sections, events_blog_content, mars_fresh, sky_nights) -> None:
+    """Every page of the design passes has something to show; plain data, no em dash in it.
+
+    The price notes repeat (the shared plaque), the president has a biography (``details``).
+    """
+    from apps.society.models import Person, PriceItem
+
+    for name_sr, name_en in (("Деца", "Children"), ("Ученици", "Pupils")):
+        PriceItem.objects.create(
+            category="observatory",
+            name_sr=name_sr,
+            name_en=name_en,
+            price_rsd=50,
+            note_sr=SHARED_NOTE_SR,
+            note_en=SHARED_NOTE_EN,
+        )
+    Person.objects.filter(role="president").update(
+        bio_sr="Председник друштва од 2020.", bio_en="President of the society since 2020."
+    )
+    Person.objects.filter(role="founder").update(
+        bio_sr="Један од оснивача.", bio_en="One of the founders."
+    )
+
+
+@pytest.fixture
+def seed_rover(page, site_settings):
+    """Factory ``seed(rover, count)``: ``count`` displayable frames, one camera each."""
+    from datetime import UTC, timedelta
+
+    from apps.mars.models import MarsPhoto
+
+    body = jpeg_bytes()
+    page.route(
+        "**/media/mars/**",
+        lambda route: route.fulfill(status=200, content_type="image/jpeg", body=body),
+    )
+    first_id = {"perseverance": 7000, "curiosity": 8000}
+
+    def seed(rover: str, count: int) -> None:
+        now = datetime.now(UTC)
+        for index in range(count):
+            api_id = first_id[rover] + index
+            taken_at = now - timedelta(hours=index + 1)
+            MarsPhoto.objects.create(
+                api_id=api_id,
+                rover=rover,
+                sol=2000 - index,
+                earth_date=taken_at.date(),
+                taken_at=taken_at,
+                camera_code=f"CAM_{index}",
+                camera_name=f"Camera {index}",
+                credit="NASA/JPL-Caltech",
+                image_url=f"https://mars.nasa.gov/img/{api_id}_800.jpg",
+                full_image_url=f"https://mars.nasa.gov/img/{api_id}.png",
+                source_link=f"https://mars.nasa.gov/raw/{api_id}",
+                preview=f"mars/{rover}/{api_id}.jpg",
+                preview_width=800,
+                preview_height=600,
+                fetched_at=now - timedelta(minutes=30),
+            )
+
+    return seed

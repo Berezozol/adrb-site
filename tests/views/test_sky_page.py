@@ -15,7 +15,7 @@ import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
-from tests.html_helpers import CYRILLIC, Node, href_of, page_title, parse
+from tests.html_helpers import CYRILLIC, Node, href_of, icon_refs, page_title, parse
 from tests.sky_factories import (
     ALL_PLANETS_VISIBLE,
     N1_FIELDS,
@@ -316,6 +316,16 @@ def test_page_invalid_datum_shows_tonight_with_a_notice_and_never_the_raw_value(
         assert raw not in html
     assert "alert(1)" not in html
     assert "<script>alert" not in html
+
+
+def test_page_invalid_datum_notice_has_a_decorative_svg_icon_not_a_css_symbol(client, n1):
+    """Critique fix F13 (AC-18): the notice carries the `#i-maybe` icon, hidden from readers."""
+    notice = parse(get(client, PAGE.format(lang="sr"), datum="1999-01-01").content.decode()).one(
+        "sky-date-invalid"
+    )
+    svgs = notice.find_all(tag="svg")
+    assert [svg.get("aria-hidden") for svg in svgs] == ["true"]
+    assert icon_refs(svgs[0]) == ["#i-maybe"]
 
 
 def test_page_valid_datum_has_no_invalid_notice(client, n1_range):

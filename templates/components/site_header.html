@@ -1,6 +1,6 @@
 {% load i18n %}{% url 'home' as home_url %}<header class="site-header" data-testid="site-header">
   <div class="bar">
-    <a class="brand" href="{{ home_url }}"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-dome"/></svg><b>{% translate "ADRB" %}</b><span class="since" aria-hidden="true">{% translate "From 1934" %}</span><span class="visually-hidden"> — {{ site_settings.society_name }}</span></a>
+    <a class="brand" href="{{ home_url }}"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-dome"/></svg><b>{% translate "ADRB" %}</b> <span class="brand-text"><span class="brand-name" data-testid="brand-name">{{ site_settings.society_name }}</span> <span class="since" aria-hidden="true">{% translate "From 1934" %}</span></span></a>
     <div class="tools">
       {% include "components/language_switcher.html" %}
       {% include "components/theme_toggle.html" %}

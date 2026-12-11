@@ -5,6 +5,6 @@
     <p><time class="mars-photo-date" data-testid="mars-photo-date" datetime="{{ photo.taken_at|date:'c' }}">{% if compact %}{{ photo.date_label }}{% else %}{{ photo.datetime_label }}{% endif %}</time></p>
     <p class="mars-photo-camera" data-testid="mars-photo-camera">{{ photo.camera_name }}</p>
     <p class="credit" data-testid="mars-photo-credit">{% blocktranslate with credit=photo.credit %}Credit: {{ credit }}{% endblocktranslate %}</p>
-    {% if photo.mars_api_url or photo.nasa_url and not compact %}<p class="mars-photo-links">{% if photo.mars_api_url %}<a href="{{ photo.mars_api_url }}" rel="noopener noreferrer" data-testid="mars-photo-link">{% translate "Photo in Mars API" %}</a>{% endif %}{% if photo.nasa_url and not compact %} <a href="{{ photo.nasa_url }}" rel="noopener noreferrer" data-testid="mars-photo-nasa-link">{% translate "On the NASA website" %}</a>{% endif %}</p>{% endif %}
+    {% if photo.mars_api_url or photo.nasa_url and not compact %}<p class="mars-photo-links">{% if photo.mars_api_url %}<a href="{{ photo.mars_api_url }}" rel="noopener noreferrer" data-testid="mars-photo-link">{% translate "Photo details in Mars API" %}</a>{% endif %}{% if photo.nasa_url and not compact %} <a href="{{ photo.nasa_url }}" rel="noopener noreferrer" data-testid="mars-photo-nasa-link">{% translate "On the NASA website" %}</a>{% endif %}</p>{% endif %}
   </figcaption>
 </figure>

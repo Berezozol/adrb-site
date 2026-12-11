@@ -2,6 +2,9 @@
 
 Time is frozen at FORECAST_NOW (Thursday 2026-11-26 12:00 Belgrade). The data is the set S1 of
 spec 6.3.7 built by `tests.sky_factories.make_s1`: Friday 27 -> "go", Saturday 28 -> "no_go".
+R3 (owner, 2026-12-07): the page shows the next three nights, so Thursday 26 comes first ("maybe"
+on S1, judged in the observatory's evening hours); Friday and Saturday are the observatory's
+evenings and carry the session marker.
 The Serbian strings come from the table of 6.3.5 (the translation is `content-editor`'s job).
 """
 
@@ -21,7 +24,7 @@ from apps.sky.models import ForecastPoint, ForecastSnapshot
 from apps.sky.sources import OPEN_METEO_LICENSE_URL, OPEN_METEO_SITE_URL, SEVENTIMER_SITE_URL
 from tests.admin_helpers import visible_strings
 from tests.html_helpers import CYRILLIC, Node, href_of, link_tags, page_title, parse
-from tests.sky_factories import make_s1, om_point, st_point, utc
+from tests.sky_factories import make_s1, make_site_settings, om_point, st_point, utc
 
 pytestmark = [
     pytest.mark.views,
@@ -71,10 +74,9 @@ REASONS = {
         "en": "The observatory has no public observing on this day.",
     },
     "not_yet": {
-        "sr": "Прогноза за ово вече још није доступна — појављује се око три дана унапред.",
-        "sr-latn": "Prognoza za ovo veče još nije dostupna — pojavljuje se oko tri dana unapred.",
-        "en": "The forecast for this evening is not available yet; "
-        "it appears about three days ahead.",
+        "sr": "За ово вече још нема прогнозе.",
+        "sr-latn": "Za ovo veče još nema prognoze.",
+        "en": "There is no forecast for this evening yet.",
     },
 }
 UPDATED = {
@@ -98,7 +100,7 @@ DISCLAIMER_EN = (
 )
 STALE_EN = "Some forecast data is out of date; the latest received data is shown."
 META_DESCRIPTION_EN = (
-    "Will the sky be clear on Friday and Saturday? Observing forecast for the public "
+    "Will the sky be clear in the next three nights? Observing forecast for the public "
     "observatory in Belgrade: clouds, wind, seeing and transparency."
 )
 
@@ -158,15 +160,87 @@ def test_page_s1_returns_200_with_root_testid_and_one_h1(client, s1, lang):
 
 
 @pytest.mark.parametrize("lang", LANGS)
-def test_page_s1_shows_friday_and_saturday_with_verdicts(client, s1, lang):
+def test_page_s1_shows_the_next_three_nights_with_verdicts(client, s1, lang):
     shown = days(fetch(client, PAGE, lang))
-    assert list(shown) == ["2026-11-27", "2026-11-28"]
-    assert [d.get("data-verdict") for d in shown.values()] == ["go", "no_go"]
+    assert list(shown) == ["2026-11-26", "2026-11-27", "2026-11-28"]
+    assert [d.get("data-verdict") for d in shown.values()] == ["maybe", "go", "no_go"]
+    assert [d.get("data-session") for d in shown.values()] == ["false", "true", "true"]
+
+
+SESSION = {
+    "sr": "Опсерваторија је вечерас отворена за јавност",
+    "sr-latn": "Opservatorija je večeras otvorena za javnost",
+    "en": "The observatory is open to the public this evening",
+}
+
+
+CLOSED = {
+    "sr": "Опсерваторија је ове вечери затворена за јавност; процена важи само за небо.",
+    "sr-latn": "Opservatorija je ove večeri zatvorena za javnost; procena važi samo za nebo.",
+    "en": "The observatory is closed to the public this evening; the estimate is for the sky only.",
+}
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_page_s1_marks_only_the_observatory_evenings(client, s1, lang):
+    thursday, friday, saturday = days(fetch(client, PAGE, lang)).values()
+    assert thursday.find_all("forecast-session") == []
+    assert friday.one("forecast-session").text == SESSION[lang]
+    assert saturday.one("forecast-session").text == SESSION[lang]
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_page_s1_ordinary_night_says_the_observatory_is_closed_and_keeps_its_verdict(
+    client, s1, lang
+):
+    """Critique fix F1: the ordinary night is judged, but the card says it is not an evening."""
+    thursday, friday, saturday = days(fetch(client, PAGE, lang)).values()
+    assert thursday.one("forecast-closed").text == CLOSED[lang]
+    assert thursday.find_all("verdict-badge") != []
+    assert badge_text(thursday) == BADGES["maybe"][lang]
+    assert friday.find_all("forecast-closed") == []
+    assert saturday.find_all("forecast-closed") == []
+
+
+def test_page_s1_ordinary_night_uses_the_observatory_evening_window(client, s1):
+    thursday = days(fetch(client, PAGE, "en"))["2026-11-26"]
+    assert thursday.one("forecast-window").text == WINDOW["en"]
+    assert thursday.find_all("forecast-hours-open-meteo") != []
+
+
+def test_page_s1_has_no_next_session_note_while_friday_is_shown(client, s1):
+    assert fetch(client, PAGE, "en").find_all("forecast-next-session") == []
+
+
+NEXT_SESSION = {
+    "sr": "Следеће јавно посматрање на опсерваторији: петак, 4. децембар 2026. "
+    "Прогноза за њега стиже два дана раније (среда, 2. децембар).",
+    "sr-latn": "Sledeće javno posmatranje na opservatoriji: petak, 4. decembar 2026. "
+    "Prognoza za njega stiže dva dana ranije (sreda, 2. decembar).",
+    "en": "Next public observing at the observatory: Friday, 4 December 2026. "
+    "Its forecast arrives two days earlier (Wednesday, 2 December).",
+}
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_page_after_the_weekend_names_the_next_observatory_evening(client, s1, lang):
+    """Sunday 29 November: the nights shown are Sun-Tue, the next session is Friday 4 December."""
+    import time_machine
+
+    from tests.sky_factories import bg
+
+    with time_machine.travel(bg(2026, 11, 29, 12), tick=False):
+        root = fetch(client, PAGE, lang)
+    assert list(days(root)) == []  # S1 has no data past Saturday
+    # all three nights are within the sources' reach (29-30 Nov, 1 Dec) yet have no data
+    (line,) = root.find_all("forecast-no-data")
+    assert (line.get("data-reason"), line.text) == ("unavailable", EMPTY[lang])
+    assert root.one("forecast-next-session").text == NEXT_SESSION[lang]
 
 
 @pytest.mark.parametrize("lang", LANGS)
 def test_page_s1_day_names_window_and_badges_are_in_the_page_language(client, s1, lang):
-    friday, saturday = days(fetch(client, PAGE, lang)).values()
+    _thursday, friday, saturday = days(fetch(client, PAGE, lang)).values()
     assert [d.one("forecast-day-name").text for d in (friday, saturday)] == DAY_NAMES[lang]
     assert friday.one("forecast-window").text == WINDOW[lang]
     assert saturday.one("forecast-window").text == WINDOW[lang]
@@ -176,13 +250,13 @@ def test_page_s1_day_names_window_and_badges_are_in_the_page_language(client, s1
 
 @pytest.mark.parametrize("lang", LANGS)
 def test_page_s1_reasons_follow_the_table_with_parameters(client, s1, lang):
-    friday, saturday = days(fetch(client, PAGE, lang)).values()
+    _thursday, friday, saturday = days(fetch(client, PAGE, lang)).values()
     assert reasons(friday) == [("clear", REASONS["clear"][lang])]
     assert reasons(saturday) == [("cloudy", REASONS["cloudy"][lang])]
 
 
 def test_page_s1_reasons_are_a_list_inside_the_day(client, s1):
-    friday = next(iter(days(fetch(client, PAGE, "sr")).values()))
+    friday = days(fetch(client, PAGE, "sr"))["2026-11-27"]
     assert friday.one("verdict-reasons").tag == "ul"
     assert all(r.tag == "li" for r in friday.find_all("verdict-reason"))
 
@@ -198,7 +272,7 @@ def test_page_maybe_verdict_shows_badge_and_its_reasons_in_order(client):
     ForecastPoint.objects.filter(
         snapshot__source="7timer", time__in=[utc(2026, 11, 27, 18), utc(2026, 11, 27, 21)]
     ).update(transparency=7)
-    friday = next(iter(days(fetch(client, PAGE, "en")).values()))
+    friday = days(fetch(client, PAGE, "en"))["2026-11-27"]
     assert friday.get("data-verdict") == "maybe"
     assert badge_text(friday) == "Uncertain"
     assert reasons(friday) == [
@@ -260,7 +334,10 @@ def test_page_saturday_cloud_levels_follow_percent_divided_by_ten(client, s1):
 
 @pytest.mark.parametrize(
     ("lang", "seeing", "transparency", "precipitation"),
-    [("sr", "добар", "добра", "нема"), ("en", "good", "good", "none")],
+    [
+        ("sr", ["добра(3)", "добра(4)"], "добра(3)", "нема"),
+        ("en", ["good(3)", "good(4)"], "good(3)", "none"),
+    ],
 )
 def test_page_friday_7timer_table_has_two_rows_with_scale_labels(
     client, s1, lang, seeing, transparency, precipitation
@@ -276,9 +353,9 @@ def test_page_friday_7timer_table_has_two_rows_with_scale_labels(
     for row in rows:
         cells = row_cells(row)
         assert cells[1] == "13%"
-        assert seeing in cells[2]
-        assert transparency in cells[3]
+        assert transparency == cells[3]
         assert precipitation in cells[4]
+    assert [row_cells(r)[2] for r in rows] == seeing
     assert [r.one("cloud-cell").get("data-level") for r in rows] == ["1", "1"]
 
 
@@ -286,7 +363,7 @@ def test_page_saturday_7timer_table_shows_average_scale_and_heavy_cloud(client, 
     table = days(fetch(client, PAGE, "en"))["2026-11-28"].one("forecast-points-7timer")
     rows = table.find_all("forecast-point")
     assert [row_cells(r)[1] for r in rows] == ["75%", "75%"]
-    assert all("average" in row_cells(r)[2] and "average" in row_cells(r)[3] for r in rows)
+    assert [row_cells(r)[2:4] for r in rows] == [["average(5)", "average(5)"]] * 2
     assert [r.one("cloud-cell").get("data-level") for r in rows] == ["7", "7"]
 
 
@@ -346,7 +423,7 @@ def test_home_s1_widget_shows_the_same_days_verdicts_and_reasons_as_the_page(cli
     page_days = days(fetch(client, PAGE, lang))
     widget = fetch(client, HOME, lang).one("forecast-verdict")
     home_days = {d.get("data-date"): d for d in widget.find_all("forecast-day")}
-    assert list(home_days) == list(page_days) == ["2026-11-27", "2026-11-28"]
+    assert list(home_days) == list(page_days) == ["2026-11-26", "2026-11-27", "2026-11-28"]
     for date, day in home_days.items():
         assert day.get("data-verdict") == page_days[date].get("data-verdict")
         assert day.one("forecast-day-name").text == page_days[date].one("forecast-day-name").text
@@ -427,16 +504,17 @@ def test_page_7timer_age_boundary_sets_state_and_stale_notice(client, age, state
     root = fetch(client, PAGE, "en")
     updated = sources(root)["7timer"]
     assert updated.get("data-state") == state
-    assert updated.text == "7Timer: updated 9 hours ago"
+    expected = "7Timer: updated 9 hours ago"
+    assert updated.text == (f"{expected} (out of date)" if state == "stale" else expected)
     assert (len(root.find_all("forecast-stale")) == 1) is (state == "stale")
 
 
 def test_page_7timer_stale_uses_serbian_age_text_and_keeps_verdicts_and_tables(client):
     make_s1(seventimer_age=timedelta(hours=9, minutes=1))
     root = fetch(client, PAGE, "sr")
-    assert sources(root)["7timer"].text == "7Timer: ажурирано пре 9 сати"
+    assert sources(root)["7timer"].text == "7Timer: ажурирано пре 9 сати (застарело)"
     shown = days(root)
-    assert [d.get("data-verdict") for d in shown.values()] == ["go", "no_go"]
+    assert [d.get("data-verdict") for d in shown.values()] == ["maybe", "go", "no_go"]
     assert reasons(shown["2026-11-27"]) == [("clear", REASONS["clear"]["sr"])]
     assert len(shown["2026-11-27"].one("forecast-hours-open-meteo").find_all("forecast-hour")) == 4
     assert len(shown["2026-11-27"].one("forecast-points-7timer").find_all("forecast-point")) == 2
@@ -447,7 +525,7 @@ def test_page_open_meteo_stale_after_three_hours_and_a_minute(client):
     root = fetch(client, PAGE, "en")
     assert sources(root)["open-meteo"].get("data-state") == "stale"
     assert sources(root)["7timer"].get("data-state") == "fresh"
-    assert sources(root)["open-meteo"].text == "Open-Meteo: updated 3 hours ago"
+    assert sources(root)["open-meteo"].text == "Open-Meteo: updated 3 hours ago (out of date)"
     assert len(root.find_all("forecast-stale")) == 1
 
 
@@ -488,25 +566,29 @@ def test_page_stale_source_still_decides_the_verdict(client):
 
 
 @pytest.mark.parametrize("lang", LANGS)
-def test_page_nosat_saturday_has_no_public_observing_and_no_tables(client, lang):
+def test_page_nosat_saturday_is_an_ordinary_night_with_its_verdict(client, lang):
+    """R3: a night without a session is still forecast, only without the session marker."""
     make_s1(nosat=True)
     shown = days(fetch(client, PAGE, lang))
-    assert list(shown) == ["2026-11-27", "2026-11-28"]
-    friday, saturday = shown.values()
-    assert friday.get("data-verdict") == "go"
-    assert saturday.get("data-verdict") == "no_session"
-    assert badge_text(saturday) == BADGES["no_session"][lang]
-    assert reasons(saturday) == [("no_session", REASONS["no_session"][lang])]
-    assert saturday.find_all("forecast-hours-open-meteo") == []
-    assert saturday.find_all("forecast-points-7timer") == []
-    assert saturday.find_all("forecast-hour") == []
-    assert saturday.find_all("forecast-point") == []
+    assert list(shown) == ["2026-11-26", "2026-11-27", "2026-11-28"]
+    _thursday, friday, saturday = shown.values()
+    assert (friday.get("data-verdict"), friday.get("data-session")) == ("go", "true")
+    assert (saturday.get("data-verdict"), saturday.get("data-session")) == ("no_go", "false")
+    assert saturday.find_all("forecast-session") == []
+    assert saturday.one("forecast-window").text == WINDOW[lang]
+    assert reasons(saturday) == [("cloudy", REASONS["cloudy"][lang])]
 
 
-NO_FORECAST_YET = {
-    "sr": "Још нема прогнозе — појављује се око три дана унапред.",
-    "sr-latn": "Još nema prognoze — pojavljuje se oko tri dana unapred.",
-    "en": "No forecast yet — it appears about three days ahead.",
+# 2026-11-28 is two days after FORECAST_NOW: within the sources' reach, so "unavailable", not "yet"
+SATURDAY_UNAVAILABLE = {
+    "sr": "Субота, 28. новембар 2026: прогноза тренутно није доступна.",
+    "sr-latn": "Subota, 28. novembar 2026: prognoza trenutno nije dostupna.",
+    "en": "Saturday, 28 November 2026: the forecast is not available right now.",
+}
+PHONE_CHECK = {
+    "sr": "Да ли посматрамо, питајте телефоном: 011 303-2133",
+    "sr-latn": "Da li posmatramo, pitajte telefonom: 011 303-2133",
+    "en": "Ask by phone whether we are observing: 011 303-2133",
 }
 
 
@@ -514,28 +596,35 @@ NO_FORECAST_YET = {
 def test_page_short_forecast_saturday_has_no_data_yet(client, lang):
     """D3: a day without data is not a card; one line says the forecast has not arrived."""
     make_s1(short=True)
+    make_site_settings()
     root = fetch(client, PAGE, lang)
     shown = days(root)
-    assert list(shown) == ["2026-11-27"]  # only Friday is a card
+    assert list(shown) == ["2026-11-26", "2026-11-27"]  # Saturday has no data: not a card
     assert shown["2026-11-27"].get("data-verdict") == "go"
     assert [n for n in root.find_all("forecast-day") if n.get("data-verdict") == "no_data"] == []
     (line,) = root.find_all("forecast-no-data")
-    assert line.text == NO_FORECAST_YET[lang]
+    assert line.get("data-date") == "2026-11-28"
+    assert line.get("data-reason") == "unavailable"
+    assert line.text == SATURDAY_UNAVAILABLE[lang]
+    (phone,) = root.find_all("phone-check")  # an "unavailable" night offers the phone, once
+    assert phone.text == PHONE_CHECK[lang]
+    assert href_of(phone) == "tel:+381113032133"
 
 
 def test_home_widget_shows_the_special_states_like_the_page(client):
     make_s1(nosat=True, short=True)
     widget = fetch(client, HOME, "sr").one("forecast-verdict")
-    saturday = {d.get("data-date"): d for d in widget.find_all("forecast-day")}["2026-11-28"]
-    # no hours on Saturday: "no public observing" wins over "no forecast yet"
-    assert saturday.get("data-verdict") == "no_session"
+    shown = {d.get("data-date"): d for d in widget.find_all("forecast-day")}
+    # R3: Saturday is an ordinary night now; without data it is not a card, the line says why
+    assert list(shown) == ["2026-11-26", "2026-11-27"]
+    assert widget.one("forecast-no-data").text == SATURDAY_UNAVAILABLE["sr"]
 
 
 def test_page_without_opening_hours_shows_every_day_as_no_public_observing(client):
     make_s1(hours=False)
     shown = days(fetch(client, PAGE, "en"))
-    assert [d.get("data-verdict") for d in shown.values()] == ["no_session", "no_session"]
-    assert len(shown) == 2
+    assert [d.get("data-verdict") for d in shown.values()] == ["no_session"] * 3
+    assert [d.get("data-session") for d in shown.values()] == ["false"] * 3
 
 
 # --- AC-27: empty cache ------------------------------------------------------------------------
@@ -545,8 +634,11 @@ def test_page_without_opening_hours_shows_every_day_as_no_public_observing(clien
 @pytest.mark.parametrize("lang", LANGS)
 def test_empty_cache_shows_empty_notice_missing_sources_and_no_days(client, template, lang):
     make_s1(empty=True)
+    make_site_settings()
     root = fetch(client, template, lang)
-    assert root.one("forecast-empty").text == EMPTY[lang]
+    empty = root.one("forecast-empty")
+    assert empty.find_all(tag="p")[0].text == EMPTY[lang]
+    assert empty.one("phone-check").text == PHONE_CHECK[lang]  # the next step, critique fix F25
     assert root.find_all("forecast-day") == []
     updated = sources(root)
     assert {k: (v.get("data-state"), v.text) for k, v in updated.items()} == {
@@ -727,7 +819,7 @@ def test_english_pages_have_no_serbian_forecast_strings(client, s1, template):
 
 def test_english_page_shows_the_english_strings_of_the_table(client, s1):
     root = fetch(client, PAGE, "en")
-    friday, saturday = days(root).values()
+    _thursday, friday, saturday = days(root).values()
     assert badge_text(friday) == "Observing"
     assert badge_text(saturday) == "Not observing"
     assert "Forecast sources:" in root.text
@@ -978,8 +1070,9 @@ def test_page_friday_with_a_window_shows_the_darkness_line_and_so_does_saturday(
             assert shown[day].one("forecast-darkness").text.startswith(DARKNESS[lang])
 
 
-def test_page_day_without_a_session_has_neither_darkness_nor_moon_note(client):
-    make_s1(nosat=True)
+def test_page_day_without_a_window_has_neither_darkness_nor_moon_note(client):
+    """Without any observatory hours no night has a window (R3: nosat now has one)."""
+    make_s1(hours=False)
     from tests.sky_factories import make_n2
 
     make_n2()
@@ -987,7 +1080,6 @@ def test_page_day_without_a_session_has_neither_darkness_nor_moon_note(client):
     assert saturday.get("data-verdict") == "no_session"
     assert saturday.find_all("forecast-darkness") == []
     assert saturday.find_all("verdict-moon") == []
-    assert len(days(fetch(client, PAGE, "sr"))["2026-11-27"].find_all("forecast-darkness")) == 1
 
 
 @pytest.mark.parametrize("template", [PAGE, HOME], ids=["page", "home"])
@@ -995,7 +1087,8 @@ def test_forecast_without_sky_rows_has_no_moon_note_and_no_darkness_line(client,
     root = fetch(client, template, "sr")
     assert root.find_all("verdict-moon") == []
     assert root.find_all("forecast-darkness") == []
-    assert [d.get("data-verdict") for d in root.find_all("forecast-day")] == ["go", "no_go"]
+    verdicts = [d.get("data-verdict") for d in root.find_all("forecast-day")]
+    assert verdicts == ["maybe", "go", "no_go"]
 
 
 def test_page_with_sky_rows_reads_the_nights_of_the_days_with_one_query(client, s1_n2):

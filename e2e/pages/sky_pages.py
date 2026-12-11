@@ -46,8 +46,13 @@ class SkyPage(PublicPage):
         self.next_link = page.get_by_test_id("sky-next")
         self.tonight_link = page.get_by_test_id("sky-tonight-link")
         self.invalid = page.get_by_test_id("sky-date-invalid")
+        self.invalid_icon = self.invalid.locator("svg[aria-hidden='true'] use[href='#i-maybe']")
         self.empty = page.get_by_test_id("sky-empty")
         self.twilight = page.get_by_test_id("sky-twilight")
+        # stage E3 (spec 2026-12-10, AC-51): the summary line, the tables inside ``details``
+        self.darkness_summary = page.get_by_test_id("sky-darkness-summary")
+        self.twilight_details = page.get_by_test_id("sky-twilight-details")
+        self.twilight_summary = self.twilight_details.locator("summary")
         self.events = page.get_by_test_id("sky-event")
         self.moon = page.get_by_test_id("sky-moon")
         self.moon_events = page.get_by_test_id("sky-moon-event")
@@ -66,6 +71,13 @@ class SkyPage(PublicPage):
         assert response is not None and response.status == 200, response
         expect(self.root).to_be_visible()
         return self
+
+    def open_twilight(self) -> None:
+        """Expand "All twilight times" (closed by default); safe to call twice."""
+        expect(self.twilight_details).to_be_visible()
+        if self.twilight_details.get_attribute("open") is None:
+            self.twilight_summary.click()
+        expect(self.twilight_details).to_have_attribute("open", "")
 
     def shown_date(self) -> str:
         """The night on show as ``YYYY-MM-DD`` (the ``datetime`` of ``sky-date-label``)."""

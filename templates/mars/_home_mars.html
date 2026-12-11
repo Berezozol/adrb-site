@@ -1,4 +1,4 @@
-{% load i18n %}<section class="block mars-strip" aria-labelledby="mars-title" data-testid="mars-strip">
+{% load i18n %}<section class="block mars-strip band band-s2" aria-labelledby="mars-title" data-testid="mars-strip">
   <div class="section-head">
     <h2 id="mars-title">{% translate "Mars today" %}</h2>
     <a class="mars-link" href="{{ mars_url }}" data-testid="mars-link">{% translate "All photos from Mars" %}</a>
@@ -6,6 +6,7 @@
   {% if mars.is_empty %}
   <div class="empty-state" data-testid="mars-empty">
     <p>{% translate "Mars photos are not available at the moment." %}</p>
+    <p><a class="link" href="{% url 'sky:tonight' %}" data-testid="mars-empty-next">{% translate "See tonight's sky over Belgrade" %}<svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
   </div>
   {% else %}
   <ul class="mars-photos">

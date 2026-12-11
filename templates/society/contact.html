@@ -7,24 +7,46 @@
 {% block content %}
 <div class="wrap page" data-testid="page-contact">
   <div class="page-head"><h1>{% translate "Contact" %}</h1></div>
+  {% if site_settings.address or site_settings.has_directions or map_url %}
+  <section class="block" id="directions" aria-labelledby="h-where" data-testid="contact-where">
+    <h2 id="h-where">{% translate "Where we are" %}</h2>
+    <div class="card">
+      {% if site_settings.address %}<address class="contact-address">{{ site_settings.address }}</address>{% endif %}
+      {% if map_url %}<p class="map"><a class="btn" href="{{ map_url }}" rel="noopener" data-testid="map-link">{% translate "Open on the map" %}</a></p>{% endif %}
+      {% if site_settings.has_directions %}
+      <h3>{% translate "How to get there" %}</h3>
+      <div class="directions" data-testid="contact-directions">{{ site_settings.directions|linebreaks }}</div>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+  <section class="block" aria-labelledby="h-hours" data-testid="contact-hours">
+    <h2 id="h-hours">{% translate "Opening hours" %}</h2>
+    {% opening_hours_summary %}
+    <p><a class="tap-link" href="{% url 'society:schedule' %}">{% translate "Full schedule" %}</a></p>
+  </section>
+  {% if site_settings.phone_href or site_settings.email %}
   <section class="block" aria-labelledby="h-details">
     <h2 id="h-details">{{ site_settings.society_name }}</h2>
     <div class="card" data-testid="contact-details">
       <dl class="contact-list">
-        {% if site_settings.address %}<div class="row"><dt>{% translate "Address" %}</dt><dd><address>{{ site_settings.address }}</address></dd></div>{% endif %}
-        {% if site_settings.phone %}<div class="row"><dt>{% translate "Phone" %}</dt><dd><a href="{{ site_settings.phone_href }}">{{ site_settings.phone }}</a></dd></div>{% endif %}
+        {% if site_settings.phone_href %}<div class="row"><dt>{% translate "Phone" %}</dt><dd><a href="{{ site_settings.phone_href }}">{{ site_settings.phone }}</a></dd></div>{% endif %}
         {% if site_settings.email %}<div class="row"><dt>{% translate "E-mail" %}</dt><dd><a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a></dd></div>{% endif %}
+      </dl>
+    </div>
+  </section>
+  {% endif %}
+  {% if site_settings.registration_number or site_settings.pib or site_settings.bank_account %}
+  <section class="block" aria-labelledby="h-legal" data-testid="contact-legal">
+    <h2 id="h-legal">{% translate "Society details" %}</h2>
+    <div class="card">
+      <dl class="contact-list">
         {% if site_settings.registration_number %}<div class="row"><dt>{% translate "Registration number" %}</dt><dd>{{ site_settings.registration_number }}</dd></div>{% endif %}
         {% if site_settings.pib %}<div class="row"><dt>{% translate "Tax ID (PIB)" %}</dt><dd>{{ site_settings.pib }}</dd></div>{% endif %}
         {% if site_settings.bank_account %}<div class="row"><dt>{% translate "Bank account" %}</dt><dd>{{ site_settings.bank_account }}</dd></div>{% endif %}
       </dl>
-      {% if map_url %}<p class="map"><a class="btn secondary" href="{{ map_url }}" rel="noopener" data-testid="map-link">{% translate "Open on the map" %}</a></p>{% endif %}
     </div>
   </section>
-  <section class="block" aria-labelledby="h-hours">
-    <h2 id="h-hours">{% translate "Opening hours" %}</h2>
-    {% opening_hours_summary %}
-    <p><a href="{% url 'society:schedule' %}">{% translate "Full schedule" %}</a></p>
-  </section>
+  {% endif %}
 </div>
 {% endblock %}

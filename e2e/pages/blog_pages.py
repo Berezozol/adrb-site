@@ -14,6 +14,13 @@ class BlogListPage(PublicPage):
         self.cards = page.get_by_test_id("post-card")
         self.empty = page.get_by_test_id("posts-empty")
         self.tag_list = page.get_by_test_id("tag-list")
+        self.tag_links = page.get_by_test_id("tag-link")
+        self.filter = page.get_by_test_id("blog-filter")
+        self.filter_all = page.get_by_test_id("blog-filter-all")
+        self.filter_observations = page.get_by_test_id("blog-filter-observations")
+        self.post_list = page.locator("ul.post-list")
+        self.pagination = page.get_by_test_id("pagination")
+        self.rss = page.get_by_test_id("rss-link")
 
 
 class BlogTagPage(PublicPage):

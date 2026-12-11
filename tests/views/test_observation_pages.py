@@ -516,7 +516,8 @@ def test_forecast_for_a_thursday_is_not_an_observing_day(client):
     assert "verdict-neutral" in badge.get("class").split()
     assert badge.text == "Нема јавног посматрања"
     assert forecast.one("observation-forecast-message").text == (
-        "Прогноза се чува само за петак и суботу, када је опсерваторија отворена."
+        "До 7. децембра 2026. прогноза се чувала само за петак и суботу, "
+        "када је опсерваторија отворена."
     )
     assert forecast.find_all("observation-forecast-source") == []
 
@@ -537,7 +538,7 @@ def test_forecast_messages_in_english(client):
     thursday = post_page(client, "cetvrtak", "en").one("observation-forecast")
     friday = post_page(client, "petak", "en").one("observation-forecast")
     assert thursday.one("observation-forecast-message").text == (
-        "The forecast is kept only for Friday and Saturday, "
+        "Until 7 December 2026 the forecast was kept only for Friday and Saturday, "
         "when the observatory is open to the public."
     )
     assert friday.one("observation-forecast-message").text == (

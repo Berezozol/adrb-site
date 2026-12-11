@@ -6,13 +6,13 @@ never translated.
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 
 from django.utils.text import capfirst
 from django.utils.translation import gettext, pgettext, pgettext_lazy
 from django.utils.translation import gettext_lazy as _
 
-from apps.core.dates import format_long_date
+from apps.core.dates import format_day_month, format_long_date
 from apps.society.weekdays import Weekday
 
 from .models import ForecastPoint, MoonPhase, Planet
@@ -36,15 +36,24 @@ from .verdict import (
 )
 
 __all__ = [
+    "FORECAST_LEAD_DAYS",
     "MISSING",
+    "PENDING_NOT_YET",
+    "PENDING_UNAVAILABLE",
     "cloud_level",
+    "darkness_range_text",
     "darkness_text",
     "day_label",
     "direction_label",
     "event_label",
+    "first_forecast_label",
     "illumination_label",
     "moon_note_text",
+    "no_darkness_text",
     "no_event_label",
+    "pending_for_text",
+    "pending_night_text",
+    "pending_tonight_text",
     "period_label",
     "phase_label",
     "planet_label",
@@ -77,11 +86,25 @@ _REASON_TEXTS = {
     WIND: _("Windy: about %(wind)s m/s."),
     TRANSPARENCY_POOR: _("Hazy sky (poor transparency)."),
     SINGLE_SOURCE: _("Only one forecast source is available (%(source)s)."),
-    NOT_YET: _(
-        "The forecast for this evening is not available yet; it appears about three days ahead."
-    ),
+    NOT_YET: _("There is no forecast for this evening yet."),
     NO_SESSION: _("The observatory has no public observing on this day."),
 }
+# Cloud reasons when the other source sees another cloud band (both figures are named).
+_DISAGREE_TEXTS = {
+    PARTLY_CLOUDY: _(
+        "Partly cloudy: %(cloud)s%% cloud cover (%(source)s), "
+        "%(other_cloud)s%% (%(other_source)s). The sources disagree; the higher value counts."
+    ),
+    CLOUDY: _(
+        "Overcast: %(cloud)s%% cloud cover (%(source)s), "
+        "%(other_cloud)s%% (%(other_source)s). The sources disagree; the higher value counts."
+    ),
+}
+
+# Days between the first forecast of a night and the night itself (sources reach ~3 days ahead).
+FORECAST_LEAD_DAYS = 2
+PENDING_NOT_YET = "not_yet"
+PENDING_UNAVAILABLE = "unavailable"
 
 
 def verdict_label(code: str) -> str:
@@ -94,7 +117,53 @@ def reason_text(reason: Reason) -> str:
     template = _REASON_TEXTS.get(reason.code)
     if template is None:
         raise ValueError(f"unknown reason code {reason.code!r}")
-    return str(template) % {"cloud": reason.cloud, "wind": reason.wind, "source": reason.source}
+    if reason.other_cloud is not None and reason.code in _DISAGREE_TEXTS:
+        template = _DISAGREE_TEXTS[reason.code]
+    return str(template) % {
+        "cloud": reason.cloud,
+        "wind": reason.wind,
+        "source": reason.source,
+        "other_cloud": reason.other_cloud,
+        "other_source": reason.other_source,
+    }
+
+
+def first_forecast_label(first: date) -> str:
+    """Day the forecast of a night first appears: "friday, 11 December" (weekday lower-case)."""
+    return gettext("%(weekday)s, %(date)s") % {
+        "weekday": Weekday(first.isoweekday()).label,
+        "date": format_day_month(first),
+    }
+
+
+def pending_night_text(night: date, pending: str) -> str:
+    """Line of a night without a forecast on the forecast page ("Sunday, 13 December: ...")."""
+    if pending == PENDING_NOT_YET:
+        return gettext("%(night)s: the forecast arrives two days earlier (%(first)s).") % {
+            "night": day_label(night),
+            "first": first_forecast_label(night - timedelta(days=FORECAST_LEAD_DAYS)),
+        }
+    return gettext("%(night)s: the forecast is not available right now.") % {
+        "night": day_label(night)
+    }
+
+
+def pending_for_text(day_for: str, pending: str, first: date | None) -> str:
+    """Sentence "The forecast for <day_for> ..." for a night without a forecast.
+
+    ``day_for`` is the accusative weekday ("петак"); ``first`` is the day the forecast arrives
+    (needed for ``not_yet``).
+    """
+    if pending == PENDING_NOT_YET and first is not None:
+        return gettext("The forecast for %(day)s arrives two days earlier (%(first)s).") % {
+            "day": day_for,
+            "first": first_forecast_label(first),
+        }
+    return gettext("The forecast for %(day)s is not available right now.") % {"day": day_for}
+
+
+def pending_tonight_text() -> str:
+    return gettext("The forecast for tonight is not available right now.")
 
 
 def seeing_label(code: int | None) -> str:
@@ -228,6 +297,15 @@ def planet_when_label(
 
 def darkness_text(time_text: str) -> str:
     return gettext("Full darkness from %(time)s.") % {"time": time_text}
+
+
+def darkness_range_text(start: str, end: str) -> str:
+    """Summary of the full-darkness interval, e.g. "Full darkness from 17:12 to 05:43."."""
+    return gettext("Full darkness from %(start)s to %(end)s.") % {"start": start, "end": end}
+
+
+def no_darkness_text() -> str:
+    return gettext("There is no full darkness this night.")
 
 
 _MOON_NOTE_TEXTS = {

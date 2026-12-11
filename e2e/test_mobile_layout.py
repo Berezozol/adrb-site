@@ -1,5 +1,7 @@
 """360 px layout: no horizontal scrolling on any page; the menu lists eleven items."""
 
+import re
+
 import pytest
 from playwright.sync_api import expect
 
@@ -76,7 +78,7 @@ def test_event_page_marks_no_menu_item_as_current(page, events_blog_content):
 def test_forecast_pages_do_not_scroll_horizontally_at_360(page, forecast_fresh, page_class, lang):
     page.set_viewport_size(MOBILE)
     site_page = page_class(page).open(lang)
-    expect(site_page.day_cards).to_have_count(2)
+    expect(site_page.day_cards).to_have_count(3)
     assert page.evaluate("document.scrollingElement.scrollWidth") <= 360
 
 
@@ -191,3 +193,79 @@ def test_mobile_menu_on_the_sky_page_marks_only_the_sky(page, sky_nights):
         expect(sky.nav_link(testid)).to_be_visible()
     expect(sky.nav_mobile.locator("[aria-current='page']")).to_have_count(1)
     expect(sky.nav_link("nav-sky")).to_have_attribute("aria-current", "page")
+
+
+# --- stage E2 (spec 2026-12-10): the header from 720 px, the breadcrumbs on a phone --------------
+
+TABLET = {"width": 720, "height": 800}
+BRAND_WIDTHS = [720, 1000, 1280]
+# A piece of the society name that survives the transliteration to Latin.
+SOCIETY_NAME_PART = {"sr": "Руђер Бошковић", "sr-latn": "Ruđer Bošković", "en": "Ruđer Bošković"}
+EVENTS_CRUMB = {"sr": "Догађаји", "sr-latn": "Događaji", "en": "Events"}
+
+
+def _brand_link(site_page):
+    """The link around ``brand-name`` (the logo, "АДРБ" and the full name of the society)."""
+    return site_page.header.get_by_test_id("brand-name").locator("xpath=ancestor::a[1]")
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("width", BRAND_WIDTHS)
+def test_the_header_shows_the_society_name_from_720_px(page, society_content, width, lang):
+    """AC-38: the full name stands next to "АДРБ"; the tools stay in the row of the brand."""
+    page.set_viewport_size({"width": width, "height": 800})
+    site_page = SitePage(page, "home").open(lang)
+    name = site_page.header.get_by_test_id("brand-name")
+    expect(name).to_be_visible()
+    expect(name).to_contain_text(SOCIETY_NAME_PART[lang])
+    box = name.bounding_box()
+    assert box is not None and box["width"] > 20 and box["height"] > 8, box
+    expect(_brand_link(site_page)).to_have_accessible_name(re.compile(SOCIETY_NAME_PART[lang]))
+
+    assert site_page.scroll_width() <= width
+    brand = _brand_link(site_page).bounding_box()
+    assert brand is not None
+    for testid in ("language-switcher", "theme-toggle"):
+        tool = site_page.header.get_by_test_id(testid).bounding_box()
+        assert tool is not None, testid
+        assert tool["y"] < brand["y"] + brand["height"], (testid, tool, brand)
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_the_header_hides_the_society_name_visually_at_360_but_names_the_link(
+    page, society_content, lang
+):
+    page.set_viewport_size(MOBILE)
+    site_page = SitePage(page, "home").open(lang)
+    box = site_page.header.get_by_test_id("brand-name").bounding_box()
+    assert box is not None and box["width"] <= 1 and box["height"] <= 1, box  # visually hidden
+    expect(_brand_link(site_page)).to_have_accessible_name(re.compile(SOCIETY_NAME_PART[lang]))
+    assert site_page.scroll_width() <= 360
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_the_header_of_720_px_does_not_scroll_on_the_events_pages(page, events_blog_content, lang):
+    page.set_viewport_size(TABLET)
+    pages = (EventsListPage(page), EventDetailPage(page, events_blog_content.event_slug))
+    for site_page in pages:
+        assert site_page.open(lang).scroll_width() <= TABLET["width"], site_page.path(lang)
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("key", ["event", "archive"])
+def test_the_breadcrumbs_keep_only_the_link_on_a_phone(page, events_blog_content, key, lang):
+    """AC-39: at 360 the current page (it repeats the title) is hidden, the way back stays."""
+    page.set_viewport_size(MOBILE)
+    site_page = _stage3_pages(page, events_blog_content)[key].open(lang)
+    expect(site_page.current_crumb).to_have_count(1)
+    expect(site_page.current_crumb).to_be_hidden()
+    expect(site_page.breadcrumbs.get_by_role("link", name=EVENTS_CRUMB[lang])).to_be_visible()
+
+
+@pytest.mark.parametrize("width", [720, 1280])
+@pytest.mark.parametrize("key", ["event", "archive"])
+def test_the_breadcrumbs_show_both_items_from_720_px(page, events_blog_content, key, width):
+    page.set_viewport_size({"width": width, "height": 800})
+    site_page = _stage3_pages(page, events_blog_content)[key].open("sr")
+    expect(site_page.current_crumb).to_be_visible()
+    expect(site_page.breadcrumbs.get_by_role("link", name=EVENTS_CRUMB["sr"])).to_be_visible()
