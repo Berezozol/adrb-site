@@ -218,7 +218,7 @@ def test_verdict_badges_on_day_cards_keep_the_contrast(page, forecast_fresh, pag
 
 
 def test_fonts_are_loaded_and_applied_from_our_own_host(page, base_url, society_content):
-    """AC-3: headings in Source Serif 4, body in Source Sans 3, files from the live server."""
+    """AC-3: headings in ADRB Serif, body in ADRB Sans (R5 subsets), files from the live server."""
     own_host = urlsplit(base_url).netloc
     font_requests: list[tuple[str, int]] = []
 
@@ -229,13 +229,13 @@ def test_fonts_are_loaded_and_applied_from_our_own_host(page, base_url, society_
     page.on("response", record)
     HomePage(page).open("sr")
     families = page.evaluate(JS_FONT_FAMILIES)
-    assert "Source Serif 4" in families, families
-    assert "Source Sans 3" in families, families
+    assert "ADRB Serif" in families, families
+    assert "ADRB Sans" in families, families
 
     heading_font = page.locator("h1").first.evaluate("el => getComputedStyle(el).fontFamily")
     body_font = page.locator("body").evaluate("el => getComputedStyle(el).fontFamily")
-    assert heading_font.replace('"', "").startswith("Source Serif 4"), heading_font
-    assert body_font.replace('"', "").startswith("Source Sans 3"), body_font
+    assert heading_font.replace('"', "").startswith("ADRB Serif"), heading_font
+    assert body_font.replace('"', "").startswith("ADRB Sans"), body_font
 
     assert font_requests, "no font file was requested"
     assert all(urlsplit(url).netloc == own_host for url, _status in font_requests), font_requests
@@ -510,7 +510,7 @@ def test_touch_targets_are_at_least_44_px_at_360(page, site_everything, name, la
 def test_home_without_any_day_forecast_shows_one_line_and_no_empty_cards(
     page, forecast_no_days, lang
 ):
-    """Snapshots exist but no night has points: one framed line, the phone, no cards."""
+    """Snapshots exist but no night has points: one framed block, the phone inside, no cards."""
     page.goto(f"/{lang}/")
     widget = page.get_by_test_id("forecast-verdict")
     expect(widget).to_be_visible()
@@ -524,9 +524,11 @@ def test_home_without_any_day_forecast_shows_one_line_and_no_empty_cards(
     expect(widget.get_by_test_id("phone-check")).to_be_visible()
     expect(widget.get_by_test_id("forecast-sources")).to_be_visible()  # the links stay
     if lang == "sr":
-        expect(widget.get_by_test_id("forecast-no-data")).to_have_text(
-            "Прогноза тренутно није доступна."
+        # the real clock decides whether an observatory evening is named before the sentence
+        expect(widget.get_by_test_id("forecast-no-data")).to_contain_text(
+            re.compile("прогноза тренутно није доступна", re.IGNORECASE)
         )
+    expect(widget.get_by_test_id("forecast-no-data").get_by_test_id("phone-check")).to_have_count(1)
 
 
 def test_forecast_page_without_any_day_forecast_has_no_empty_cards(page, forecast_no_days):
@@ -536,22 +538,27 @@ def test_forecast_page_without_any_day_forecast_has_no_empty_cards(page, forecas
     expect(forecast.sources).to_be_visible()
 
 
-def test_one_night_with_data_keeps_its_card_and_the_others_get_a_line_each(
-    page, forecast_friday_only
+@pytest.mark.parametrize("forecast_state", ["first_only"], indirect=True)
+def test_one_night_with_data_keeps_its_verdict_and_the_others_say_there_is_none(
+    page, forecast_state
 ):
-    """The first night has points; the other two are within two days: "not available" lines."""
+    """The first night has points; the other two are observatory evenings (frozen Thursday) within
+    two days: state cards without a verdict badge (N10, AC-84), each saying it is not available.
+
+    Before N10 these were grey lines and the test ran on the real clock; whether a night without
+    data is a card or a line now depends on the weekday, so the clock is frozen.
+    """
     home = HomeForecastPage(page).open("sr")
-    expect(home.day_cards).to_have_count(1)
+    expect(home.day_cards).to_have_count(3)
     expect(home.day_cards.first).to_have_attribute("data-verdict", "go")
-    lines = page.get_by_test_id("forecast-no-data")
-    expect(lines).to_have_count(2)
-    for line in lines.all():
-        expect(line).to_have_attribute("data-reason", "unavailable")
-    expect(page.get_by_test_id("phone-check")).to_have_count(1)
-    # The lines are siblings of the list of cards, never an empty card.
-    expect(page.locator("[data-testid=forecast-day] [data-testid=forecast-no-data]")).to_have_count(
-        0
-    )
+    states = home.day_cards.and_(page.locator(".forecast-day--no-data"))
+    expect(states).to_have_count(2)
+    for state in states.all():
+        expect(state.get_by_test_id("forecast-no-data")).to_have_attribute(
+            "data-reason", "unavailable"
+        )
+        expect(state.get_by_test_id("verdict-badge")).to_have_count(0)
+    expect(home.day_cards.first.get_by_test_id("verdict-badge")).to_have_count(1)
 
 
 # --- AC-5 (nearest event) ----------------------------------------------------------------------

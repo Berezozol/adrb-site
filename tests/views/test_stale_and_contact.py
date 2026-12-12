@@ -199,17 +199,22 @@ def make_observation():
 
 
 @pytest.mark.parametrize("lang", LANGS)
-def test_forecast_page_next_visit_stale_verdict_says_so_right_after_the_badge(client, lang):
-    """The forecast page builds the block from the ready overview: a separate path."""
+def test_forecast_page_next_visit_has_no_verdict_so_no_stale_mark_either(client, lang):
+    """N10 (AC-86): the forecast page does not repeat the verdict in its invitation; the stale
+    mark of the verdict lives in the day cards above (the stale note, AC-69)."""
     cover(stale=True)
-    block = fetch(client, f"/{lang}/prognoza/").one("next-visit")
-    assert_stale_right_after_the_badge(block, VERDICT_STALE[lang])
+    root = fetch(client, f"/{lang}/prognoza/")
+    block = root.one("next-visit")
+    assert block.find_all("next-visit-verdict") == []
+    assert block.find_all("verdict-badge") == []
+    assert block.find_all("verdict-stale") == []
+    assert root.one("forecast-stale")
 
 
-def test_forecast_page_next_visit_fresh_verdict_has_no_stale_mark(client):
+def test_forecast_page_next_visit_fresh_has_no_verdict_and_no_stale_mark(client):
     cover(stale=False)
     block = fetch(client, "/sr/prognoza/").one("next-visit")
-    assert block.find_all("verdict-badge") != []
+    assert block.find_all("verdict-badge") == []
     assert block.find_all("verdict-stale") == []
 
 

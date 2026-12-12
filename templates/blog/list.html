@@ -29,7 +29,7 @@
     {% endif %}
   </div>
   {% if posts %}
-  <ul class="post-list">
+  <ul class="post-list post-list--editorial" data-testid="post-list">
     {% for post in posts %}
     <li>{% include "blog/_post_card.html" %}</li>
     {% endfor %}

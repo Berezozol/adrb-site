@@ -264,12 +264,22 @@ def main_sections(root: Node) -> list[Node]:
     return [n for n in find_by_id(root, "main").descendants() if n.tag == "section"]
 
 
-@pytest.mark.parametrize("name", SKY_PAGES)
+@pytest.mark.parametrize("name", ["nebo", "mars"])
 def test_page_ends_with_the_next_visit_section(client, name):
     root = fetch(client, f"/sr/{name}/")
     sections = main_sections(root)
     assert sections[-1] is root.one("next-visit")
     (heading,) = [n for n in sections[-1].descendants() if n.tag == "h2"]
+    assert heading.text == "Дођите на посматрање"
+
+
+def test_forecast_page_has_the_next_visit_section_before_the_sources_note(client):
+    """N10 (AC-86): on the forecast page the sources go last, as a footnote."""
+    root = fetch(client, "/sr/prognoza/")
+    block = root.one("next-visit")
+    order = list(find_by_id(root, "main").descendants())
+    assert order.index(block) < order.index(root.one("forecast-sources"))
+    (heading,) = [n for n in block.descendants() if n.tag == "h2"]
     assert heading.text == "Дођите на посматрање"
 
 
@@ -306,8 +316,9 @@ def test_next_visit_without_data_says_the_forecast_is_not_available(client):
 
 
 def test_next_visit_far_ahead_says_when_the_forecast_arrives(client):
+    # N10: the forecast page has no verdict line in its invitation any more; the Mars page has
     make_cover([date(2026, 12, 7), date(2026, 12, 8), date(2026, 12, 9)], now=T3)
-    line = fetch(client, "/en/prognoza/", T3).one("next-visit-verdict")
+    line = fetch(client, "/en/mars/", T3).one("next-visit-verdict")
     assert line.text == "The forecast for Friday arrives two days earlier (Wednesday, 9 December)."
 
 

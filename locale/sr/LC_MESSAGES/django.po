@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: adrb\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 11:34+0100\n"
+"POT-Creation-Date: 2026-12-12 11:56+0100\n"
 "PO-Revision-Date: 2026-11-21 00:30+0100\n"
 "Last-Translator: ADRB\n"
 "Language-Team: ADRB\n"
@@ -804,6 +804,76 @@ msgstr "Има преглед"
 msgid "Mars"
 msgstr "Марс"
 
+#: apps/mars/cameras.py:14 apps/mars/cameras.py:28
+msgid "Front hazard camera"
+msgstr "Предња камера за препреке"
+
+#: apps/mars/cameras.py:15 apps/mars/cameras.py:29
+msgid "Rear hazard camera"
+msgstr "Задња камера за препреке"
+
+#: apps/mars/cameras.py:16
+msgid "SHERLOC WATSON camera"
+msgstr "SHERLOC, камера WATSON"
+
+#: apps/mars/cameras.py:17
+msgid "SHERLOC close-up imager"
+msgstr "SHERLOC, камера за детаље"
+
+#: apps/mars/cameras.py:18
+msgid "ChemCam close-up imager"
+msgstr "ChemCam, камера за детаље"
+
+#: apps/mars/cameras.py:19
+msgid "SuperCam close-up imager"
+msgstr "SuperCam, камера за детаље"
+
+#: apps/mars/cameras.py:20
+msgid "PIXL context camera"
+msgstr "PIXL, преглед узорка"
+
+#: apps/mars/cameras.py:21
+msgid "Sample cache camera"
+msgstr "Камера спремника узорака"
+
+#: apps/mars/cameras.py:22 apps/mars/cameras.py:30
+msgid "Navigation camera"
+msgstr "Навигациона камера"
+
+#: apps/mars/cameras.py:23
+msgid "Sky camera (MEDA)"
+msgstr "Камера за небо (MEDA)"
+
+#: apps/mars/cameras.py:24
+msgid "Hand lens imager (MAHLI)"
+msgstr "Камера-лупа (MAHLI)"
+
+#: apps/mars/cameras.py:25
+msgid "Descent camera (MARDI)"
+msgstr "Камера спуштања (MARDI)"
+
+#: apps/mars/cameras.py:26
+msgid "Mast camera"
+msgstr "Камера на јарболу"
+
+#: apps/mars/cameras.py:27
+msgid "Mast zoom camera (Mastcam-Z)"
+msgstr "Зум-камера на јарболу (Mastcam-Z)"
+
+#: apps/mars/cameras.py:31
+msgid "Landing camera"
+msgstr "Камера слетања"
+
+#: apps/mars/cameras.py:53
+#, python-format
+msgid "%(camera)s, left"
+msgstr "%(camera)s, лева"
+
+#: apps/mars/cameras.py:55
+#, python-format
+msgid "%(camera)s, right"
+msgstr "%(camera)s, десна"
+
 #: apps/mars/models.py:20
 msgid "Perseverance"
 msgstr "Персеверанс"
@@ -898,22 +968,22 @@ msgstr "Снимак са Марса"
 msgid "Mars photos"
 msgstr "Снимци са Марса"
 
-#: apps/mars/services.py:444
+#: apps/mars/services.py:446
 #, python-format
 msgid "%(rover)s: no photos yet"
 msgstr "%(rover)s: још нема снимака"
 
-#: apps/mars/services.py:448
+#: apps/mars/services.py:450
 #, python-format
 msgid "%(rover)s: updated %(age)s ago"
 msgstr "%(rover)s: ажурирано пре %(age)s"
 
-#: apps/mars/services.py:473
+#: apps/mars/services.py:476
 #, python-format
 msgid "Sol %(sol)s"
 msgstr "Сол %(sol)s"
 
-#: apps/mars/services.py:483
+#: apps/mars/services.py:487
 #, python-format
 msgid "%(rover)s rover, sol %(sol)s, %(camera)s"
 msgstr "Ровер %(rover)s, сол %(sol)s, %(camera)s"
@@ -948,7 +1018,7 @@ msgstr "Последња прогноза пре посматрања: %(date)s 
 msgid "The forecast may still change until the observing starts at %(time)s."
 msgstr "Прогноза се може променити до почетка посматрања у %(time)s."
 
-#: apps/sky/archive.py:168 apps/sky/services.py:363
+#: apps/sky/archive.py:168 apps/sky/services.py:374
 #, python-format
 msgid "Forecast for %(start)s–%(end)s"
 msgstr "Прогноза за %(start)s–%(end)s"
@@ -1058,8 +1128,8 @@ msgstr ""
 "Облачно: %(cloud)s%% неба (%(source)s), %(other_cloud)s%% "
 "(%(other_source)s). Извори се не слажу; рачуна се већа вредност."
 
-#: apps/sky/formatting.py:133 apps/sky/formatting.py:248
-#: apps/sky/services.py:570
+#: apps/sky/formatting.py:133 apps/sky/formatting.py:257
+#: apps/sky/formatting.py:263 apps/sky/services.py:595
 #, python-format
 msgid "%(weekday)s, %(date)s"
 msgstr "%(weekday)s, %(date)s"
@@ -1074,203 +1144,215 @@ msgstr "%(night)s: прогноза стиже два дана раније (%(f
 msgid "%(night)s: the forecast is not available right now."
 msgstr "%(night)s: прогноза тренутно није доступна."
 
-#: apps/sky/formatting.py:158
+#: apps/sky/formatting.py:154
+#, python-format
+msgid "The forecast arrives two days earlier (%(first)s)."
+msgstr "Прогноза стиже два дана раније (%(first)s)."
+
+#: apps/sky/formatting.py:157 templates/components/next_visit.html:5
+#: templates/components/visit_answer.html:5
+#: templates/sky/_forecast_days.html:39 templates/sky/_home_forecast.html:8
+#: templates/sky/forecast.html:17
+msgid "The forecast is not available right now."
+msgstr "Прогноза тренутно није доступна."
+
+#: apps/sky/formatting.py:167
 #, python-format
 msgid "The forecast for %(day)s arrives two days earlier (%(first)s)."
 msgstr "Прогноза за %(day)s стиже два дана раније (%(first)s)."
 
-#: apps/sky/formatting.py:162
+#: apps/sky/formatting.py:171
 #, python-format
 msgid "The forecast for %(day)s is not available right now."
 msgstr "Прогноза за %(day)s тренутно није доступна."
 
-#: apps/sky/formatting.py:166
+#: apps/sky/formatting.py:175
 msgid "The forecast for tonight is not available right now."
 msgstr "Прогноза за вечерас тренутно није доступна."
 
-#: apps/sky/formatting.py:174
+#: apps/sky/formatting.py:183
 msgctxt "seeing"
 msgid "excellent"
 msgstr "одлична"
 
-#: apps/sky/formatting.py:176
+#: apps/sky/formatting.py:185
 msgctxt "seeing"
 msgid "good"
 msgstr "добра"
-
-#: apps/sky/formatting.py:178
-msgctxt "seeing"
-msgid "average"
-msgstr "просечна"
-
-#: apps/sky/formatting.py:179
-msgctxt "seeing"
-msgid "poor"
-msgstr "лоша"
 
 #: apps/sky/formatting.py:187
+msgctxt "seeing"
+msgid "average"
+msgstr "просечна"
+
+#: apps/sky/formatting.py:188
+msgctxt "seeing"
+msgid "poor"
+msgstr "лоша"
+
+#: apps/sky/formatting.py:196
 msgctxt "transparency"
 msgid "excellent"
 msgstr "одлична"
 
-#: apps/sky/formatting.py:189
+#: apps/sky/formatting.py:198
 msgctxt "transparency"
 msgid "good"
 msgstr "добра"
 
-#: apps/sky/formatting.py:191
+#: apps/sky/formatting.py:200
 msgctxt "transparency"
 msgid "average"
 msgstr "просечна"
 
-#: apps/sky/formatting.py:192
+#: apps/sky/formatting.py:201
 msgctxt "transparency"
 msgid "poor"
 msgstr "лоша"
 
-#: apps/sky/formatting.py:212 apps/sky/models.py:162
+#: apps/sky/formatting.py:221 apps/sky/models.py:162
 msgid "Sunset"
 msgstr "Залазак Сунца"
 
-#: apps/sky/formatting.py:213 apps/sky/models.py:163
+#: apps/sky/formatting.py:222 apps/sky/models.py:163
 msgid "End of civil twilight"
 msgstr "Крај грађанског сумрака"
 
-#: apps/sky/formatting.py:214 apps/sky/models.py:164
+#: apps/sky/formatting.py:223 apps/sky/models.py:164
 msgid "End of nautical twilight"
 msgstr "Крај наутичког сумрака"
 
-#: apps/sky/formatting.py:215 apps/sky/models.py:166
+#: apps/sky/formatting.py:224 apps/sky/models.py:166
 #: templates/sky/_home_sky.html:12
 msgid "End of astronomical twilight"
 msgstr "Крај астрономског сумрака"
 
-#: apps/sky/formatting.py:216 apps/sky/models.py:169
+#: apps/sky/formatting.py:225 apps/sky/models.py:169
 msgid "Start of astronomical twilight"
 msgstr "Почетак астрономског сумрака"
 
-#: apps/sky/formatting.py:217 apps/sky/models.py:171
+#: apps/sky/formatting.py:226 apps/sky/models.py:171
 msgid "Start of nautical twilight"
 msgstr "Почетак наутичког сумрака"
 
-#: apps/sky/formatting.py:218 apps/sky/models.py:172
+#: apps/sky/formatting.py:227 apps/sky/models.py:172
 msgid "Start of civil twilight"
 msgstr "Почетак грађанског сумрака"
 
-#: apps/sky/formatting.py:219 apps/sky/models.py:173
+#: apps/sky/formatting.py:228 apps/sky/models.py:173
 msgid "Sunrise"
 msgstr "Излазак Сунца"
 
-#: apps/sky/formatting.py:220 apps/sky/models.py:174
+#: apps/sky/formatting.py:229 apps/sky/models.py:174
 msgid "Moonrise"
 msgstr "Излазак Месеца"
 
-#: apps/sky/formatting.py:221 apps/sky/models.py:175
+#: apps/sky/formatting.py:230 apps/sky/models.py:175
 msgid "Moonset"
 msgstr "Залазак Месеца"
 
-#: apps/sky/formatting.py:222 apps/sky/models.py:176
+#: apps/sky/formatting.py:231 apps/sky/models.py:176
 msgid "Highest in the sky"
 msgstr "Највиши положај"
 
-#: apps/sky/formatting.py:225
+#: apps/sky/formatting.py:234
 msgid "Does not rise tonight"
 msgstr "Ове ноћи не излази"
 
-#: apps/sky/formatting.py:226
+#: apps/sky/formatting.py:235
 msgid "Does not set tonight"
 msgstr "Ове ноћи не залази"
 
-#: apps/sky/formatting.py:227
+#: apps/sky/formatting.py:236
 msgid "Not at its highest tonight"
 msgstr "Ове ноћи не достиже највиши положај"
 
-#: apps/sky/formatting.py:230
+#: apps/sky/formatting.py:239
 msgid "north"
 msgstr "север"
 
-#: apps/sky/formatting.py:231
+#: apps/sky/formatting.py:240
 msgid "north-east"
 msgstr "североисток"
 
-#: apps/sky/formatting.py:232
+#: apps/sky/formatting.py:241
 msgid "east"
 msgstr "исток"
 
-#: apps/sky/formatting.py:233
+#: apps/sky/formatting.py:242
 msgid "south-east"
 msgstr "југоисток"
 
-#: apps/sky/formatting.py:234
+#: apps/sky/formatting.py:243
 msgid "south"
 msgstr "југ"
 
-#: apps/sky/formatting.py:235
+#: apps/sky/formatting.py:244
 msgid "south-west"
 msgstr "југозапад"
 
-#: apps/sky/formatting.py:236
+#: apps/sky/formatting.py:245
 msgid "west"
 msgstr "запад"
 
-#: apps/sky/formatting.py:237
+#: apps/sky/formatting.py:246
 msgid "north-west"
 msgstr "северозапад"
 
-#: apps/sky/formatting.py:240
+#: apps/sky/formatting.py:249
 msgctxt "sky period"
 msgid "Evening"
 msgstr "Увече"
 
-#: apps/sky/formatting.py:241
+#: apps/sky/formatting.py:250
 msgctxt "sky period"
 msgid "Before dawn"
 msgstr "Пред зору"
 
-#: apps/sky/formatting.py:262 templates/blog/_observation_night.html:13
+#: apps/sky/formatting.py:277 templates/blog/_observation_night.html:13
 #, python-format
 msgid "%(time)s (next day)"
 msgstr "%(time)s (сутрадан)"
 
-#: apps/sky/formatting.py:282
+#: apps/sky/formatting.py:297
 #, python-format
 msgid "%(percent)s%%"
 msgstr "%(percent)s%%"
 
-#: apps/sky/formatting.py:290
+#: apps/sky/formatting.py:305
 msgid "from dusk until dawn"
 msgstr "од сумрака до свитања"
 
-#: apps/sky/formatting.py:292
+#: apps/sky/formatting.py:307
 #, python-format
 msgid "from dusk until %(time)s"
 msgstr "од сумрака до %(time)s"
 
-#: apps/sky/formatting.py:294
+#: apps/sky/formatting.py:309
 #, python-format
 msgid "from %(time)s until dawn"
 msgstr "од %(time)s до свитања"
 
-#: apps/sky/formatting.py:295
+#: apps/sky/formatting.py:310
 #, python-format
 msgid "%(from)s–%(until)s"
 msgstr "%(from)s–%(until)s"
 
-#: apps/sky/formatting.py:299
+#: apps/sky/formatting.py:314
 #, python-format
 msgid "Full darkness from %(time)s."
 msgstr "Потпуни мрак од %(time)s."
 
-#: apps/sky/formatting.py:304
+#: apps/sky/formatting.py:319
 #, python-format
 msgid "Full darkness from %(start)s to %(end)s."
 msgstr "Потпуни мрак од %(start)s до %(end)s."
 
-#: apps/sky/formatting.py:308
+#: apps/sky/formatting.py:323
 msgid "There is no full darkness this night."
 msgstr "Ове ноћи нема потпуног мрака."
 
-#: apps/sky/formatting.py:313
+#: apps/sky/formatting.py:328
 #, python-format
 msgid ""
 "The Moon is up during observing (%(illumination)s%% lit): a fine telescope "
@@ -1279,12 +1361,12 @@ msgstr ""
 "Месец је на небу у време посматрања (осветљен %(illumination)s%%): леп циљ "
 "за телескоп, али се слабији објекти теже виде."
 
-#: apps/sky/formatting.py:316
+#: apps/sky/formatting.py:331
 #, python-format
 msgid "The Moon is up during observing (%(illumination)s%% lit)."
 msgstr "Месец је на небу у време посматрања (осветљен %(illumination)s%%)."
 
-#: apps/sky/formatting.py:317
+#: apps/sky/formatting.py:332
 msgid "The Moon is not up during observing."
 msgstr "Месец није на небу у време посматрања."
 
@@ -1485,6 +1567,7 @@ msgid "Sky tonight"
 msgstr "Небо вечерас"
 
 #: apps/sky/models.py:218 apps/sky/models.py:232
+#: templates/sky/_sky_planets.html:4
 msgid "Planet"
 msgstr "Планета"
 
@@ -1565,25 +1648,31 @@ msgstr "Запис прогнозе"
 msgid "Forecast records"
 msgstr "Записи прогнозе"
 
-#: apps/sky/services.py:120
+#: apps/sky/services.py:122
 msgid "7Timer! (NOAA/NCEP GFS)"
 msgstr "7Timer! (NOAA/NCEP GFS)"
 
-#: apps/sky/services.py:121
+#: apps/sky/services.py:123
 msgid "Weather data by Open-Meteo.com"
 msgstr "Метео подаци: Open-Meteo.com"
 
-#: apps/sky/services.py:333
+#: apps/sky/services.py:344
 #, python-format
 msgid "%(source)s: no data yet"
 msgstr "%(source)s: још нема података"
 
-#: apps/sky/services.py:337
+#: apps/sky/services.py:348
 #, python-format
 msgid "%(source)s: updated %(age)s ago"
 msgstr "%(source)s: ажурирано пре %(age)s"
 
-#: apps/sky/services.py:575
+#: apps/sky/services.py:584
+#, python-format
+msgid ""
+"%(date)s: the observatory is open; the forecast is not available right now."
+msgstr "%(date)s: опсерваторија је отворена; прогноза тренутно није доступна."
+
+#: apps/sky/services.py:600
 #, python-format
 msgid ""
 "Next public observing at the observatory: %(day)s. Its forecast arrives two "
@@ -1686,7 +1775,7 @@ msgstr "За оснивача: године живота. За председн�
 msgid "Year to"
 msgstr "Година до"
 
-#: apps/society/models.py:110 templates/components/person_list.html:8
+#: apps/society/models.py:110 templates/components/person_list.html:7
 msgid "Biography"
 msgstr "Биографија"
 
@@ -2185,13 +2274,6 @@ msgstr "за вечерас"
 msgid "for %(day)s"
 msgstr "за %(day)s"
 
-#: templates/components/next_visit.html:5
-#: templates/components/visit_answer.html:5
-#: templates/sky/_forecast_days.html:29 templates/sky/_home_forecast.html:8
-#: templates/sky/forecast.html:17
-msgid "The forecast is not available right now."
-msgstr "Прогноза тренутно није доступна."
-
 #: templates/components/next_visit.html:8 templates/events/detail.html:66
 #: templates/sky/_home_forecast.html:4
 msgid "Detailed forecast"
@@ -2227,7 +2309,7 @@ msgstr "Питајте нас да ли посматрамо"
 
 #: templates/components/site_footer.html:6
 #: templates/components/site_header.html:3
-msgid "From 1934"
+msgid "Since 1934"
 msgstr "од 1934."
 
 #: templates/components/site_footer.html:20 templates/society/contact.html:26
@@ -2366,7 +2448,8 @@ msgstr ""
 "href=\"%(upcoming_url)s\">Погледајте предстојеће догађаје</a> или <a "
 "href=\"%(calendar_url)s\">претплатите се на календар</a>."
 
-#: templates/events/detail.html:48 templates/sky/_sky_planets.html:8
+#: templates/events/detail.html:48 templates/sky/_sky_planets.html:4
+#: templates/sky/_sky_planets.html:9
 msgid "When"
 msgstr "Када"
 
@@ -2483,11 +2566,11 @@ msgstr "Сол је дан на Марсу; солови се броје од с
 msgid "No photos from this rover yet."
 msgstr "Још нема снимака овог ровера."
 
-#: templates/sky/_forecast_days.html:8
+#: templates/sky/_forecast_days.html:7 templates/sky/_forecast_days.html:17
 msgid "The observatory is open to the public this evening"
 msgstr "Опсерваторија је вечерас отворена за јавност"
 
-#: templates/sky/_forecast_days.html:8
+#: templates/sky/_forecast_days.html:17
 msgid ""
 "The observatory is closed to the public this evening; the estimate is for "
 "the sky only."
@@ -2611,15 +2694,15 @@ msgstr "Следећа ноћ"
 msgid "Tonight"
 msgstr "Вечерас"
 
-#: templates/sky/_sky_planets.html:9
+#: templates/sky/_sky_planets.html:4 templates/sky/_sky_planets.html:10
 msgid "Highest"
 msgstr "Највише"
 
-#: templates/sky/_sky_planets.html:10
+#: templates/sky/_sky_planets.html:4 templates/sky/_sky_planets.html:11
 msgid "Direction"
 msgstr "Правац"
 
-#: templates/sky/_sky_planets.html:17
+#: templates/sky/_sky_planets.html:18
 msgid "Not visible this night"
 msgstr "Ове ноћи се не виде"
 
@@ -2669,7 +2752,7 @@ msgstr ""
 msgid "The next three nights"
 msgstr "Наредне три ноћи"
 
-#: templates/sky/forecast.html:26
+#: templates/sky/forecast.html:27
 msgid "Sources and freshness"
 msgstr "Извори и ажурност"
 
@@ -2895,3 +2978,6 @@ msgstr "Светлосна моћ"
 #: templates/society/telescopes.html:44
 msgid "The list of telescopes is being prepared."
 msgstr "Списак телескопа је у припреми."
+
+#~ msgid "From 1934"
+#~ msgstr "од 1934."

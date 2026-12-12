@@ -46,15 +46,6 @@ JS_BOX = """el => {
     display: s.display,
   };
 }"""
-JS_LEFT_BAR = """el => {
-  const probe = document.createElement('i');
-  probe.style.color = 'var(--act-edge)';
-  document.body.appendChild(probe);
-  const token = getComputedStyle(probe).color;
-  probe.remove();
-  const s = getComputedStyle(el);
-  return {width: s.borderLeftWidth, style: s.borderLeftStyle, color: s.borderLeftColor, token};
-}"""
 JS_BORDERS = """el => {
   const s = getComputedStyle(el);
   return ['Top', 'Right', 'Bottom', 'Left'].map(side => ({
@@ -172,15 +163,18 @@ def test_each_home_event_shows_its_day_and_short_month_left_of_the_body(
 
 
 @pytest.mark.parametrize("width", [360, 1280], ids=lambda w: f"{w}px")
-def test_the_event_list_page_hides_the_date_column(page, polish_world, width):
+def test_the_event_list_page_shows_the_date_column_like_the_home_agenda(page, polish_world, width):
+    """N8 (AC-78): the list is a poster too; the date column stands left of the body."""
     page.set_viewport_size(size_of(width))
     events = EventsListPage(page).open("sr")
     expect(events.cards.first).to_be_visible()
     for card in events.cards.all():
         date = HomeEventAgenda.date_of(card)
         assert date.count() == 1
-        assert date.evaluate("el => getComputedStyle(el).display") == "none"
-        expect(date).to_be_hidden()
+        expect(date).to_be_visible()
+        date_box, body_box = date.bounding_box(), HomeEventAgenda.body_of(card).bounding_box()
+        assert date_box is not None and body_box is not None
+        assert date_box["x"] + date_box["width"] <= body_box["x"] + 1, (date_box, body_box)
 
 
 @pytest.mark.parametrize("scheme", SCHEMES)
@@ -226,7 +220,8 @@ def test_the_home_page_has_no_invite_strip_the_hero_already_says_it(page, polish
 
 @pytest.mark.parametrize("width", [360, 1280], ids=lambda w: f"{w}px")
 @pytest.mark.parametrize("page_class", [EventsListPage, BlogListPage], ids=["events", "blog"])
-def test_the_invite_strip_is_quiet_has_a_bar_and_a_tall_link(page, polish_world, page_class, width):
+def test_the_invite_strip_is_quiet_and_has_a_tall_link(page, polish_world, page_class, width):
+    """The rule on top (N9, AC-82) is in ``test_critique_n7_n11.py``."""
     page.set_viewport_size(size_of(width))
     page_class(page).open("sr")
     strip = InviteStrip(page)
@@ -235,9 +230,6 @@ def test_the_invite_strip_is_quiet_has_a_bar_and_a_tall_link(page, polish_world,
     expect(strip.link).to_be_visible()
     link = strip.link.bounding_box()
     assert link is not None and link["height"] >= TAP_TARGET - 0.5, link
-    bar = strip.root.evaluate(JS_LEFT_BAR)
-    assert bar["style"] == "solid" and float(bar["width"].removesuffix("px")) >= 3, bar
-    assert bar["color"] == bar["token"], bar
 
 
 @pytest.mark.parametrize("page_class", [EventsListPage, BlogListPage], ids=["events", "blog"])
@@ -255,22 +247,18 @@ def test_the_invite_strip_sits_under_the_heading_of_the_list_pages(page, polish_
 
 
 @pytest.mark.parametrize("path", ["prognoza", "nebo", "mars"])
-def test_the_forecast_sky_and_mars_pages_have_no_strip_and_end_with_next_visit(
-    page, polish_world, path
-):
+def test_the_forecast_sky_and_mars_pages_have_no_strip_and_a_next_visit(page, polish_world, path):
+    """N9/N10: no strip; the invitation closes the sky and Mars pages, but on the forecast page
+    the sources come after it (AC-86); its rule on top is in ``test_critique_n7_n11.py``."""
     page.set_viewport_size(size_of(1280))
     page.goto(f"/sr/{path}/")
     visit = NextVisitBlock(page)
     expect(visit.root).to_be_visible()
     expect(page.get_by_test_id("invite-strip")).to_have_count(0)
-    assert visit.last_section_testid() == "next-visit"
-    for border in visit.root.locator(".card").evaluate(JS_BORDERS):
-        if border["side"] == "Left":
-            assert border["style"] == "solid" and float(border["width"].removesuffix("px")) >= 3
-        else:
-            assert border["style"] == "none" or border["width"] == "0px", border
-    for border in visit.root.evaluate(JS_BORDERS):
-        assert border["style"] == "none" or border["width"] == "0px", border
+    if path == "prognoza":
+        assert visit.last_section_testid() != "next-visit"
+    else:
+        assert visit.last_section_testid() == "next-visit"
 
 
 @pytest.mark.parametrize("path", ["nebo", "mars"])
@@ -329,20 +317,16 @@ def test_the_photo_frame_is_hidden_on_a_phone(page, polish_world):
 
 
 @pytest.mark.parametrize("scheme", SCHEMES)
-def test_the_common_price_note_is_a_note_with_a_bar_not_a_dashed_empty_state(
-    page, polish_world, scheme
-):
+def test_the_common_price_note_is_a_plate_not_a_dashed_empty_state(page, polish_world, scheme):
+    """N9 (AC-83): no bar at the side either; the plate itself is in ``test_critique_n7_n11.py``."""
     use_scheme(page, 1280, scheme)
     prices = PricesPage(page).open("sr")
     note = prices.common_note
     expect(note).to_be_visible()
     borders = note.evaluate(JS_BORDERS)
     assert all(b["style"] != "dashed" for b in borders), borders
-    left = next(b for b in borders if b["side"] == "Left")
-    assert left["style"] == "solid" and float(left["width"].removesuffix("px")) >= 3, left
     for border in borders:
-        if border["side"] != "Left":
-            assert border["style"] == "none" or border["width"] == "0px", border
+        assert border["style"] == "none" or border["width"] == "0px", border
     icon = note.locator("svg").first
     expect(icon).to_have_attribute("aria-hidden", "true")
 

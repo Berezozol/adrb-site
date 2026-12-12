@@ -213,3 +213,68 @@ def test_visit_answer_with_a_verdict_has_no_note():
     result = answer(T1)
     assert result.forecast.state == "go"
     assert (result.forecast_note, result.forecast_pending) == ("", "")
+
+
+# --- N10 (NIT-4): the fields that drive the state card and the phone offer ----------------------
+
+
+def test_overview_unavailable_session_label_is_empty_without_any_snapshot():
+    result = overview(T1, "en")
+    assert result.is_empty
+    assert result.unavailable_session_label == ""
+
+
+def test_overview_unavailable_session_label_in_english_has_no_year():
+    make_cover([date(2026, 12, d) for d in (6, 7, 8, 9)], now=utc(2026, 12, 6, 12))
+    result = overview(utc(2026, 12, 12, 15), "en")  # Saturday: nights 12 (evening), 13, 14
+    assert plain(result.unavailable_session_label) == (
+        "Saturday, 12 December: the observatory is open; the forecast is not available right now."
+    )
+
+
+def test_overview_unavailable_session_label_in_serbian_has_no_year():
+    make_cover([date(2026, 12, d) for d in (6, 7, 8, 9)], now=utc(2026, 12, 6, 12))
+    result = overview(utc(2026, 12, 12, 15), "sr")
+    assert plain(result.unavailable_session_label) == (
+        "Субота, 12. децембар: опсерваторија је отворена; прогноза тренутно није доступна."
+    )
+
+
+def test_overview_unavailable_session_label_is_empty_without_an_open_evening():
+    make_cover([date(2026, 12, d) for d in (6, 7, 8, 9)], now=utc(2026, 12, 6, 12))
+    result = overview(utc(2026, 12, 13, 15), "en")  # nights 13-15: no evening among them
+    assert result.all_unavailable
+    assert result.unavailable_session_label == ""
+
+
+def test_overview_has_unavailable_regular_is_false_when_only_evenings_lack_data():
+    make_cover([THU], now=T1)  # Fri and Sat are evenings without data
+    result = overview(T1)
+    assert result.has_unavailable
+    assert not result.has_unavailable_regular
+
+
+def test_overview_has_unavailable_regular_is_true_when_an_ordinary_night_lacks_data():
+    make_cover([FRI, SAT], now=T1)  # Thursday 10 is an ordinary night without data
+    result = overview(T1)
+    assert result.has_unavailable_regular
+    assert result.unavailable_session_label == ""
+
+
+def test_overview_pending_short_of_an_unavailable_night_is_the_bare_sentence():
+    make_cover([THU], now=T1)
+    nights = {d.date: d for d in overview(T1, "en").days}
+    assert nights[FRI].pending_short == "The forecast is not available right now."
+    assert nights[THU].pending_short == ""
+    sr = {d.date: d for d in overview(T1, "sr").days}
+    assert sr[SAT].pending_short == "Прогноза тренутно није доступна."
+
+
+def test_overview_pending_short_of_a_not_yet_night_has_no_date_in_front():
+    make_cover([FRI, SAT], now=T2)
+    sunday = {d.date: d for d in overview(T2, "en").days}[SUN]
+    assert plain(sunday.pending_short) == (
+        "The forecast arrives two days earlier (Friday, 11 December)."
+    )
+    sr = {d.date: d for d in overview(T2, "sr").days}[SUN]
+    assert plain(sr.pending_short) == "Прогноза стиже два дана раније (петак, 11. децембар)."

@@ -186,8 +186,12 @@ def test_sky_pages_keep_the_block_and_have_no_strip(client, name):
     block = root.one("next-visit")
     assert block.tag == "section"
     assert block.one("next-visit-when").text == WHEN["sr"]
-    sections = [n for n in main_of(root).descendants() if n.tag == "section"]
-    assert sections[-1] is block
+    order = list(main_of(root).descendants())
+    sections = [n for n in order if n.tag == "section"]
+    if name == "prognoza":  # N10 (AC-86): the sources note goes after the invitation
+        assert order.index(block) < order.index(root.one("forecast-sources"))
+    else:
+        assert sections[-1] is block
 
 
 # --- 3. the date badge of event cards ------------------------------------------------------------

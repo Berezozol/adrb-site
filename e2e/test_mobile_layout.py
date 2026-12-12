@@ -176,12 +176,12 @@ def test_sky_form_and_night_links_are_big_enough_to_tap_at_360(page, sky_nights,
     assert box is not None and box["height"] >= TAP_TARGET, box
 
 
-def test_sky_page_scales_the_planet_cards_to_one_column_at_360(page, sky_nights):
+def test_sky_page_scales_the_planet_rows_to_one_column_at_360(page, sky_nights):
     page.set_viewport_size(MOBILE)
     sky = SkyPage(page).open("sr")
-    cards = sky.planets.and_(page.locator("[data-visible='true']"))
-    expect(cards).to_have_count(3)
-    lefts = {round(box["x"]) for box in (cards.nth(i).bounding_box() for i in range(3)) if box}
+    rows = sky.visible_planets
+    expect(rows).to_have_count(3)
+    lefts = {round(box["x"]) for box in (rows.nth(i).bounding_box() for i in range(3)) if box}
     assert len(lefts) == 1, lefts
 
 

@@ -58,6 +58,7 @@ class ForecastBlocks:
     def _init_forecast(self, page: Page) -> None:
         self.page = page
         self.day_cards = page.get_by_test_id("forecast-day")
+        self.day_list = page.get_by_test_id("forecast-days")
         self.empty = page.get_by_test_id("forecast-empty")
         self.stale_note = page.get_by_test_id("forecast-stale")
         self.stale_icon = self.stale_note.locator("svg use[href='#i-clock']")

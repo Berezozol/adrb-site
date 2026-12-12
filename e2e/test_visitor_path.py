@@ -227,11 +227,17 @@ def test_the_invitation_closes_the_page_and_names_the_next_evening(page, visitor
     INVITATION_PAGES[key](page).open(lang)
     block = NextVisitBlock(page)
     expect(block.root).to_be_visible()
-    assert block.last_section_testid() == "next-visit"
+    if key == "forecast":
+        # N10 (AC-86): the sources come after the invitation, and the Friday card above it
+        # already carries the verdict, so the invitation does not repeat it.
+        assert block.last_section_testid() != "next-visit"
+        expect(block.verdict).to_have_count(0)
+    else:
+        assert block.last_section_testid() == "next-visit"
+        expect(block.verdict.get_by_test_id("verdict-badge")).to_have_count(1)
+        expect(block.verdict).to_contain_text("за петак" if lang == "sr" else "for Friday")
     expect(block.heading).to_have_text("Дођите на посматрање" if lang == "sr" else "Come observing")
     expect(block.when).to_have_text(WHEN[lang])
-    expect(block.verdict.get_by_test_id("verdict-badge")).to_have_count(1)
-    expect(block.verdict).to_contain_text("за петак" if lang == "sr" else "for Friday")
     expect(block.directions).to_have_text(
         "Адреса и контакт" if lang == "sr" else "Address and contact"
     )

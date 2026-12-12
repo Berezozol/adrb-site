@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 
 import pytest
 from playwright.sync_api import expect
-from scenario_data.forecast_moments import FRIDAY, SATURDAY, SUNDAY, T1, T3, T4
+from scenario_data.forecast_moments import SUNDAY, T1, T3, T4
 
 from apps.sky.sources import OPEN_METEO_LICENSE_URL
 from pages.forecast_pages import (
@@ -207,12 +207,15 @@ def test_no_night_covered_is_one_line_and_a_phone_number(page, forecast_state, p
     expect(forecast.day_cards).to_have_count(0)
     expect(forecast.no_data).to_have_count(1)
     expect(forecast.no_data).to_have_attribute("data-reason", "unavailable")
-    expect(forecast.no_data).to_have_text("Прогноза тренутно није доступна.")
+    # R-1: frozen Thursday, so the first observatory evening is named in the one block.
+    expect(forecast.no_data.get_by_test_id("forecast-empty-session")).to_have_text(
+        "Петак, 11. децембар: опсерваторија је отворена; прогноза тренутно није доступна."
+    )
     expect(forecast.phone_check).to_have_count(1)
     expect(forecast.phone_check.get_by_role("link")).to_have_attribute("href", "tel:+381113032133")
     expect(forecast.phone_check).to_have_text("Да ли посматрамо, питајте телефоном: 011 303-2133")
-    # The phone line follows the "not available" line.
-    assert forecast.no_data.evaluate("el => el.nextElementSibling.dataset.testid") == "phone-check"
+    # The phone line is inside the block (inside its dashed frame), after the sentence.
+    expect(forecast.no_data.get_by_test_id("phone-check")).to_have_count(1)
     expect(forecast.page.locator("body")).not_to_contain_text("три дана унапред")
     expect(forecast.page.locator("body")).not_to_contain_text("three days ahead")
 
@@ -220,7 +223,9 @@ def test_no_night_covered_is_one_line_and_a_phone_number(page, forecast_state, p
 @pytest.mark.parametrize("forecast_state", ["no_days"], indirect=True)
 def test_no_night_covered_in_english(page, forecast_state):
     forecast = ForecastPage(page).open("en")
-    expect(forecast.no_data).to_have_text("The forecast is not available right now.")
+    expect(forecast.no_data.get_by_test_id("forecast-empty-session")).to_have_text(
+        "Friday, 11 December: the observatory is open; the forecast is not available right now."
+    )
     expect(forecast.phone_check).to_have_text("Ask by phone whether we are observing: 011 303-2133")
 
 
@@ -249,19 +254,25 @@ def test_a_night_too_far_ahead_in_english(page, forecast_state):
 
 @pytest.mark.parametrize("forecast_state", ["first_only"], indirect=True)
 @pytest.mark.parametrize("path_class", [HomeForecastPage, ForecastPage], ids=["home", "page"])
-def test_nights_without_data_each_get_a_line_and_one_phone_number(page, forecast_state, path_class):
-    """AC-7: one card and two "not available" lines; one phone line after them."""
+def test_observatory_nights_without_data_are_state_cards_with_a_phone_number(
+    page, forecast_state, path_class
+):
+    """AC-7 after N10 (AC-84): Friday and Saturday are observatory evenings, so instead of two
+    grey lines they are two state cards in place, next to the card of Thursday with data."""
     forecast = path_class(page).open("sr")
-    expect(forecast.day_cards).to_have_count(1)
-    expect(forecast.no_data).to_have_count(2)
-    for day, label in (
-        (FRIDAY, "Петак, 11. децембар 2026"),
-        (SATURDAY, "Субота, 12. децембар 2026"),
-    ):
-        line = forecast.no_data_line(day)
-        expect(line).to_have_attribute("data-reason", "unavailable")
-        expect(line).to_have_text(f"{label}: прогноза тренутно није доступна.")
+    expect(forecast.day_cards).to_have_count(3)
+    states = forecast.day_cards.and_(page.locator(".forecast-day--no-data"))
+    expect(states).to_have_count(2)
+    for index, label in enumerate(("11. децембар", "12. децембар")):
+        card = states.nth(index)
+        expect(card).to_have_attribute("data-reason", "unavailable")
+        expect(card.get_by_test_id("forecast-day-name")).to_contain_text(label)
+        expect(card.get_by_test_id("forecast-no-data")).to_have_text(
+            "Прогноза тренутно није доступна."
+        )
+    # Spec §11: one phone line per days section, inside the first observatory card.
     expect(forecast.phone_check).to_have_count(1)
+    expect(states.nth(0).get_by_test_id("phone-check")).to_have_count(1)
 
 
 # --- the answer card of the home page without a verdict (AC-8, AC-9, AC-10) ---------------------

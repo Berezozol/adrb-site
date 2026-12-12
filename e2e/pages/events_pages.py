@@ -142,6 +142,8 @@ class EventsListPage(PublicPage):
     def __init__(self, page: Page):
         super().__init__(page)
         self.cards = page.get_by_test_id("event-card")
+        self.dates = page.get_by_test_id("event-date")
+        self.poster = page.locator("ul.event-list")
         self.empty = page.get_by_test_id("events-empty")
         self.subscribe = page.get_by_test_id("calendar-subscribe")
         self.event_list = page.get_by_role("list").filter(has=page.get_by_test_id("event-card"))
@@ -157,6 +159,8 @@ class EventsArchivePage(PublicPage):
     def __init__(self, page: Page):
         super().__init__(page)
         self.cards = page.get_by_test_id("event-card")
+        self.dates = page.get_by_test_id("event-date")
+        self.poster = page.locator("ul.event-list")
         self.empty = page.get_by_test_id("events-archive-empty")
         self.event_list = page.get_by_role("list").filter(has=page.get_by_test_id("event-card"))
         self.list_heading = page.get_by_role("heading", level=2).filter(

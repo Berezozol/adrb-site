@@ -29,6 +29,7 @@ from tests.html_helpers import (
     parse,
 )
 from tests.mars_factories import (
+    LANL,
     M1_DISPLAY,
     M1_HOME,
     M1_NO_NASA_LINK,
@@ -68,10 +69,15 @@ DATE_TIME_101 = {
     "en": "7 November 2026, 12:12",
 }
 DATE_101 = {"sr": "7. новембар 2026", "sr-latn": "7. novembar 2026", "en": "7 November 2026"}
+CAMERA_101 = {  # N11: the label of the camera code SKYCAM, not the API name "MEDA Skycam"
+    "sr": "Камера за небо (MEDA)",
+    "sr-latn": "Kamera za nebo (MEDA)",
+    "en": "Sky camera (MEDA)",
+}
 ALT_101 = {
-    "sr": "Ровер Персеверанс, сол 2032, MEDA Skycam",
-    "sr-latn": "Rover Perseverans, sol 2032, MEDA Skycam",
-    "en": "Perseverance rover, sol 2032, MEDA Skycam",
+    "sr": f"Ровер Персеверанс, сол 2032, {CAMERA_101['sr']}",
+    "sr-latn": f"Rover Perseverans, sol 2032, {CAMERA_101['sr-latn']}",
+    "en": f"Perseverance rover, sol 2032, {CAMERA_101['en']}",
 }
 UPDATED_2H = {
     "sr": "Персеверанс: ажурирано пре 2 сата",
@@ -227,7 +233,7 @@ def test_page_photo_101_shows_rover_sol_date_camera_and_credit(client, lang):
     assert inner(photo.one("mars-photo-date"), "time").get("datetime") == (
         "2026-11-07T12:12:25+01:00"
     )
-    assert photo.one("mars-photo-camera").text == "MEDA Skycam"
+    assert photo.one("mars-photo-camera").text == CAMERA_101[lang]
     assert "NASA/JPL-Caltech/CAB" in photo.one("mars-photo-credit").text
 
 
@@ -276,12 +282,104 @@ def test_page_only_the_first_photo_is_loaded_eagerly(client):
     assert all(i.get("decoding") == "async" for i in images)
 
 
-def test_page_cameras_are_shown_by_name_not_by_code(client):
+def test_page_cameras_are_shown_by_label_not_by_code_or_api_name(client):
     make_m1()
     root = fetch(client, PAGE, "en")
     names = {p.one("mars-photo-camera").text for p in root.find_all("mars-photo")}
-    assert "Navigation Camera - Right B" in names
+    assert "Navigation camera, right" in names
+    assert "Navigation Camera - Right B" not in names  # N11: the raw API name is gone
     assert not any(n.isupper() for n in names)
+
+
+# --- N11, AC-90: the caption names the camera in words, the code stays in the data attribute ----
+
+# M1 (English): api_id -> (camera code, label from table 6.1 of the N7-N11 proposal)
+M1_CAMERA_EN = {
+    101: ("SKYCAM", "Sky camera (MEDA)"),
+    103: ("SUPERCAM_RMI", "SuperCam close-up imager"),
+    104: ("MCZ_LEFT", "Mast zoom camera (Mastcam-Z), left"),
+    201: ("NAV_RIGHT_B", "Navigation camera, right"),
+    203: ("FHAZ_RIGHT_B", "Front hazard camera, right"),
+    204: ("CHEMCAM_RMI", "ChemCam close-up imager"),
+    205: ("MAST_LEFT", "Mast camera, left"),
+    206: ("MARDI", "Descent camera (MARDI)"),
+}
+
+
+def test_page_en_every_photo_of_m1_shows_the_label_of_its_camera_code(client):
+    make_m1()
+    shown = photos(fetch(client, PAGE, "en"))
+    assert {
+        api_id: (shown[api_id].get("data-camera"), shown[api_id].one("mars-photo-camera").text)
+        for api_id in M1_CAMERA_EN
+    } == M1_CAMERA_EN
+
+
+@pytest.mark.parametrize(
+    ("lang", "label"),
+    [
+        ("en", "Navigation camera, left"),
+        ("sr", "Навигациона камера, лева"),
+        ("sr-latn", "Navigaciona kamera, leva"),
+    ],
+)
+def test_page_navigation_left_camera_has_the_label_in_the_language_and_the_code_in_data(
+    client, lang, label
+):
+    make_photo(7, camera_code="NAV_LEFT_B")  # the API name is "Navigation Camera - Left B"
+    photo = photos(fetch(client, PAGE, lang))[7]
+    assert photo.get("data-camera") == "NAV_LEFT_B"
+    assert photo.one("mars-photo-camera").text == label
+    img = inner(photo.one("mars-photo-img"), "img")
+    assert label in (img.get("alt") or "")
+    assert (img.get("alt") or "").endswith(label)
+
+
+def test_page_unknown_camera_code_shows_the_api_name_in_the_label_and_the_alt(client):
+    make_photo(8, camera_code="PANCAM", camera_name="Panoramic Camera")
+    photo = photos(fetch(client, PAGE, "en"))[8]
+    assert photo.get("data-camera") == "PANCAM"
+    assert photo.one("mars-photo-camera").text == "Panoramic Camera"
+    assert (inner(photo.one("mars-photo-img"), "img").get("alt") or "").endswith("Panoramic Camera")
+
+
+def test_home_strip_alt_uses_the_camera_label_too(client):
+    make_m1()
+    strip = fetch(client, HOME, "en").one("mars-strip")
+    img = inner(photos(strip)[101].one("mars-photo-img"), "img")
+    assert img.get("alt") == ALT_101["en"]
+
+
+# --- N11, AC-91: a credit breaks at a slash, never inside a word ---------------------------------
+
+
+def test_page_credit_has_a_wbr_after_every_slash(client):
+    make_m1()
+    html = client.get(PAGE.format(lang="en")).content.decode()
+    assert "NASA/<wbr>JPL-Caltech/<wbr>CAB" in html  # photo 101
+    assert "NASA/<wbr>JPL-Caltech/<wbr>LANL/<wbr>CNES/<wbr>IRAP" in html  # photo 103
+
+
+def test_page_credit_text_stays_whole_for_the_reader_and_the_screen_reader(client):
+    make_m1()
+    photo = photos(fetch(client, PAGE, "en"))[103]
+    assert photo.one("mars-photo-credit").text == f"{CREDIT_PREFIX['en']} {LANL}"
+
+
+def test_page_credit_with_markup_is_shown_as_text(client):
+    make_photo(9, credit="<script>alert(1)</script>/Lab")
+    html = client.get(PAGE.format(lang="en")).content.decode()
+    assert "<script>alert(1)" not in html
+    assert "&lt;script&gt;alert(1)&lt;/" in html
+    assert "/<wbr>Lab" in html
+    node = photos(parse(html))[9].one("mars-photo-credit")
+    assert "<script>alert(1)</script>/Lab" in node.text
+
+
+def test_home_strip_credit_has_wbr_too(client):
+    make_m1()
+    html = client.get(HOME.format(lang="en")).content.decode()
+    assert "NASA/<wbr>JPL-Caltech/<wbr>CAB" in html
 
 
 # --- AC-28: the date is in Belgrade time -------------------------------------------------------

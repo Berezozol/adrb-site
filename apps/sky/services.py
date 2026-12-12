@@ -34,8 +34,10 @@ from .formatting import (
     cloud_level,
     darkness_text,
     day_label,
+    day_label_short,
     first_forecast_label,
     pending_night_text,
+    pending_short_text,
     precipitation_label,
     reason_text,
     seeing_label,
@@ -277,6 +279,8 @@ class DayForecast:
     # For a night without a verdict: "not_yet" or "unavailable" (else ""), and its line of text.
     pending: str = ""
     pending_label: str = ""
+    # The same line without the date in front, for the state card of an observatory evening.
+    pending_short: str = ""
     # The verdict was computed while a forecast source is stale (same rule as ``has_stale``).
     stale: bool = False
 
@@ -304,7 +308,14 @@ class ForecastOverview:
     # Every night shown lacks a forecast although it is within the sources' reach.
     all_unavailable: bool = False
     # At least one night shown is ``unavailable`` (also true when all of them are).
+    # Not read by the templates since N10 (they use the two fields below); kept for the API.
     has_unavailable: bool = False
+    # At least one ``unavailable`` night is an ordinary one (not an observatory evening): only
+    # then the page needs a separate "check by phone" block.
+    has_unavailable_regular: bool = False
+    # Line "<date>: the observatory is open; the forecast is not available right now." for the
+    # first ``unavailable`` observatory evening shown; "" when there is none.
+    unavailable_session_label: str = ""
 
 
 def forecast_pending(day: date, today: date) -> str:
@@ -459,6 +470,7 @@ def _day_forecast(
         is_session=is_session,
         pending=pending,
         pending_label=pending_night_text(day, pending) if pending else "",
+        pending_short=pending_short_text(day, pending) if pending else "",
         stale=stale,
     )
 
@@ -558,7 +570,20 @@ def forecast_overview(now: datetime) -> ForecastOverview:
         next_session_note=_next_session_note(sessions, {day for day, _window in planned}),
         all_unavailable=bool(days) and all(day.pending == PENDING_UNAVAILABLE for day in days),
         has_unavailable=any(day.pending == PENDING_UNAVAILABLE for day in days),
+        has_unavailable_regular=any(
+            day.pending == PENDING_UNAVAILABLE and not day.is_session for day in days
+        ),
+        unavailable_session_label=_unavailable_session_label(days),
     )
+
+
+def _unavailable_session_label(days: Sequence[DayForecast]) -> str:
+    for day in days:
+        if day.is_session and day.pending == PENDING_UNAVAILABLE:
+            return gettext(
+                "%(date)s: the observatory is open; the forecast is not available right now."
+            ) % {"date": day_label_short(day.date)}
+    return ""
 
 
 def _next_session_note(sessions: Sequence[date], shown: set[date]) -> str:

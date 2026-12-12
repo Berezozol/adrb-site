@@ -27,7 +27,7 @@
   {% if presidents %}
   <section class="block" data-testid="people-presidents" aria-labelledby="p-presidents">
     <h2 id="p-presidents">{% translate "Presidents of the society" %}</h2>
-    {% include "components/person_list.html" with people=presidents compact=True %}
+    {% include "components/person_list.html" with people=presidents roll=True %}
   </section>
   {% endif %}
   {% if board_members %}

@@ -18,14 +18,14 @@
       {% include "components/phone_check.html" %}
     </div>
     {% else %}
-    {% if forecast.has_stale %}{% translate "Some forecast data is out of date; the latest received data is shown." as stale_text %}{% include "components/stale_note.html" with text=stale_text testid="forecast-stale" %}{% endif %}
+    {% if forecast.has_stale and not forecast.all_unavailable %}{% translate "Some forecast data is out of date; the latest received data is shown." as stale_text %}{% include "components/stale_note.html" with text=stale_text testid="forecast-stale" %}{% endif %}
     {% include "sky/_forecast_days.html" with show_tables=True %}
     {% endif %}
   </section>
+  {% next_visit_invite show_forecast_link=False show_verdict=False forecast=forecast %}
   <section class="block" aria-labelledby="src-title">
     <h2 id="src-title">{% translate "Sources and freshness" %}</h2>
     {% include "sky/_sources.html" %}
   </section>
-  {% next_visit_invite show_forecast_link=False forecast=forecast %}
 </div>
 {% endblock %}

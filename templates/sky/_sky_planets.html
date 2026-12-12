@@ -1,8 +1,9 @@
 {% load i18n %}<section class="block sky-block" aria-labelledby="sky-pl-title" data-testid="sky-planets">
   <h2 id="sky-pl-title">{% translate "Planets" %}</h2>
   {% if night.visible_planets %}
+  <div class="sky-planets-labels" aria-hidden="true"><span>{% translate "Planet" %}</span><span><span>{% translate "When" %}</span><span>{% translate "Highest" %}</span><span>{% translate "Direction" %}</span></span></div>
   <ul class="sky-planets">
-    {% for planet in night.visible_planets %}<li class="card planet" data-testid="sky-planet" data-body="{{ planet.body }}" data-visible="true" data-period="{{ planet.period }}" data-direction="{{ planet.direction }}">
+    {% for planet in night.visible_planets %}<li class="planet" data-testid="sky-planet" data-body="{{ planet.body }}" data-visible="true" data-period="{{ planet.period }}" data-direction="{{ planet.direction }}">
       <div class="head"><h3>{{ planet.name }}</h3><span class="badge">{{ planet.period_label }}</span></div>
       <dl>
         <div class="row"><dt>{% translate "When" %}</dt><dd data-testid="planet-when">{{ planet.when_label }}</dd></div>

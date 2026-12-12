@@ -203,3 +203,20 @@ class SchedulePage(SitePage):
     def __init__(self, page: Page):
         super().__init__(page, "schedule")
         self.hours = page.get_by_test_id("opening-hours")
+        # ``data-current="true"``: the row that is in force now (the season), not "today"
+        self.current_rows = self.hours.locator('.row[data-current="true"]')
+        self.row_today = self.hours.locator(".row-today")
+        self.badge_now = self.current_rows.locator(".badge-now")
+
+
+class AboutPage(SitePage):
+    """``/o-drustvu/``: founders and board as cards, the presidents as a roll (N7)."""
+
+    def __init__(self, page: Page):
+        super().__init__(page, "about")
+        self.founders = page.get_by_test_id("people-founders")
+        self.presidents = page.get_by_test_id("people-presidents")
+        self.board = page.get_by_test_id("people-board")
+        self.president_roll = self.presidents.locator("ol.people-roll")
+        self.president_rows = self.presidents.get_by_test_id("person-card")
+        self.president_summaries = self.presidents.locator("summary")

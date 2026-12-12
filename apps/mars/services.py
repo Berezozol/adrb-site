@@ -25,6 +25,7 @@ from apps.core.dates import BELGRADE, format_long_date
 from apps.core.images import delete_file_after_commit
 from apps.core.models import SourceStatus
 
+from .cameras import camera_label
 from .models import MarsPhoto, Rover, mars_preview_path
 from .previews import make_preview
 from .selection import (
@@ -392,6 +393,7 @@ class PhotoView:
     datetime_label: str
     camera_code: str
     camera_name: str
+    camera_label: str  # human caption by camera code (apps.mars.cameras)
     credit: str
     image_url: str
     width: int
@@ -465,6 +467,7 @@ def _photo_view(photo: MarsPhoto, api_base: str) -> PhotoView:
     taken = photo.taken_at.astimezone(BELGRADE)
     date_label = format_long_date(taken.date())
     label = _rover_label(photo.rover)
+    cam_label = camera_label(photo.camera_code, photo.camera_name)
     return PhotoView(
         api_id=photo.api_id,
         rover=photo.rover,
@@ -476,12 +479,13 @@ def _photo_view(photo: MarsPhoto, api_base: str) -> PhotoView:
         datetime_label=f"{date_label}, {taken:%H:%M}",
         camera_code=photo.camera_code,
         camera_name=photo.camera_name,
+        camera_label=cam_label,
         credit=photo.credit,
         image_url=photo.preview.url,
         width=photo.preview_width or 0,
         height=photo.preview_height or 0,
         alt=gettext("%(rover)s rover, sol %(sol)s, %(camera)s")
-        % {"rover": label, "sol": photo.sol, "camera": photo.camera_name},
+        % {"rover": label, "sol": photo.sol, "camera": cam_label},
         mars_api_url=photo_page_url(api_base, photo.api_id) if api_base else "",
         nasa_url=photo.nasa_url,
     )

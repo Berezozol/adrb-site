@@ -148,6 +148,15 @@ def pending_night_text(night: date, pending: str) -> str:
     }
 
 
+def pending_short_text(night: date, pending: str) -> str:
+    """Line of a night without a forecast inside its own card (the card already names the date)."""
+    if pending == PENDING_NOT_YET:
+        return gettext("The forecast arrives two days earlier (%(first)s).") % {
+            "first": first_forecast_label(night - timedelta(days=FORECAST_LEAD_DAYS)),
+        }
+    return gettext("The forecast is not available right now.")
+
+
 def pending_for_text(day_for: str, pending: str, first: date | None) -> str:
     """Sentence "The forecast for <day_for> ..." for a night without a forecast.
 
@@ -246,6 +255,12 @@ def day_label(day: date) -> str:
     """ "Friday, 4 December 2026" (the weekday capitalised; Serbian: "Петак, 4. децембар 2026")."""
     weekday = capfirst(str(Weekday(day.isoweekday()).label))
     return gettext("%(weekday)s, %(date)s") % {"weekday": weekday, "date": format_long_date(day)}
+
+
+def day_label_short(day: date) -> str:
+    """Return "Saturday, 12 December" (no year; the weekday capitalised)."""
+    weekday = capfirst(str(Weekday(day.isoweekday()).label))
+    return gettext("%(weekday)s, %(date)s") % {"weekday": weekday, "date": format_day_month(day)}
 
 
 def event_label(kind: str) -> str:

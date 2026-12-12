@@ -12,7 +12,7 @@ SKY_NAV_TESTIDS = (*FULL_NAV_TESTIDS[:2], "nav-sky", *FULL_NAV_TESTIDS[2:])
 
 
 class SkyPlanetCard:
-    """One ``sky-planet`` element: a card (visible) or a pill (not visible)."""
+    """One ``sky-planet`` element: a row (visible) or a pill (not visible)."""
 
     def __init__(self, root: Locator):
         self.root = root
@@ -61,6 +61,11 @@ class SkyPage(PublicPage):
         self.moon_phase_at = page.get_by_test_id("moon-phase-at")
         self.planets_section = page.get_by_test_id("sky-planets")
         self.planets = page.get_by_test_id("sky-planet")
+        # N8: the visible planets are ruled rows, the others are pills
+        self.planet_list = self.planets_section.locator("ul.sky-planets")
+        self.planet_labels = self.planets_section.locator(".sky-planets-labels")
+        self.visible_planets = self.planets.and_(page.locator('[data-visible="true"]'))
+        self.hidden_planets = self.planets.and_(page.locator('[data-visible="false"]'))
         self.note = page.get_by_test_id("sky-note")
         self.source_link = page.get_by_test_id("sky-source-link")
 

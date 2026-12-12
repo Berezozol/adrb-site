@@ -182,3 +182,92 @@ JS_FOCUS_RING = (
   return [ratio(ring, bg), hex(ring), hex(bg), style.outlineStyle, parseFloat(style.outlineWidth)];
 }"""
 )
+
+
+# --- critique pass N7-N11: computed styles of plain boxes and token values ---------------------
+
+# ``{--token: computed rgb()}`` for colour tokens, resolved in the current theme.
+JS_VAR_COLORS = """(names) => Object.fromEntries(names.map((name) => {
+  const probe = document.createElement('i');
+  probe.style.color = `var(${name})`;
+  document.body.appendChild(probe);
+  const value = getComputedStyle(probe).color;
+  probe.remove();
+  return [name, value];
+}))"""
+
+# A length token as a computed length of the given property: ``[property, token]`` -> ``"16px"``.
+JS_VAR_LENGTH = """([property, name]) => {
+  const probe = document.createElement('i');
+  probe.style[property] = `var(${name})`;
+  document.body.appendChild(probe);
+  const value = getComputedStyle(probe)[property];
+  probe.remove();
+  return value;
+}"""
+
+# The paint of one element: background, shadow, corner radii and the four borders.
+JS_BOX_STYLE = """el => {
+  const s = getComputedStyle(el);
+  const sides = ['Top', 'Right', 'Bottom', 'Left'];
+  return {
+    background: s.backgroundColor,
+    shadow: s.boxShadow,
+    radii: ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft']
+      .map((corner) => s['border' + corner + 'Radius']),
+    borders: Object.fromEntries(sides.map((side) => [side, {
+      width: s['border' + side + 'Width'],
+      style: s['border' + side + 'Style'],
+      color: s['border' + side + 'Color'],
+    }])),
+  };
+}"""
+
+# The element and its direct children, one paint record each (to find the box that carries a rule).
+JS_BOX_AND_CHILDREN = """el => [el, ...el.children].map((node) => {
+  const s = getComputedStyle(node);
+  const border = (side) => ({
+    width: s['border' + side + 'Width'], style: s['border' + side + 'Style'],
+    color: s['border' + side + 'Color'],
+  });
+  return {
+    name: node.tagName.toLowerCase() + '.' + (node.className.baseVal ?? node.className),
+    background: s.backgroundColor, top: border('Top'), right: border('Right'),
+    bottom: border('Bottom'), left: border('Left'),
+  };
+})"""
+
+# Number of text lines of an element now and with ``overflow-wrap: normal``: if both are equal,
+# no word was broken in the middle (a word longer than the line would add lines when broken).
+JS_WORD_BREAKS = """el => {
+  const lines = (node) => {
+    const lineHeight = parseFloat(getComputedStyle(node).lineHeight)
+      || parseFloat(getComputedStyle(node).fontSize) * 1.5;
+    return Math.round(node.getBoundingClientRect().height / lineHeight);
+  };
+  const before = lines(el);
+  const wrap = el.style.overflowWrap;
+  el.style.overflowWrap = 'normal';
+  const normal = lines(el);
+  el.style.overflowWrap = wrap;
+  return {lines: before, normal, overflow: el.scrollWidth - el.clientWidth};
+}"""
+
+# WCAG 2.5.8 walk at 360 px: every visible interactive element is at least ``minimum`` px high,
+# inline links in running text of a post, a biography or the history are the only exception.
+JS_TOUCH_TARGET_WALK = """(minimum) => {
+  const small = [];
+  const selector = 'a[href], button, summary, input:not([type=hidden]), select';
+  for (const el of document.querySelectorAll(selector)) {
+    if (el.closest('.rich-text, .bio, .history-section, .visually-hidden, .skip')) continue;
+    const box = el.getBoundingClientRect();
+    if (box.width === 0 || box.height === 0) continue;
+    if (getComputedStyle(el).visibility === 'hidden') continue;
+    if (box.height < minimum - 0.5) {
+      const name = (el.textContent || el.name || '').trim().slice(0, 30);
+      small.push(el.tagName.toLowerCase() + ' "' + name + '" '
+        + Math.round(box.width) + 'x' + Math.round(box.height));
+    }
+  }
+  return small;
+}"""

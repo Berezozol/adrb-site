@@ -14,7 +14,7 @@
   {% include "events/_filter.html" %}
   {% if events %}
   <h2>{% translate "Upcoming events" %}</h2>
-  <ul class="event-list">
+  <ul class="event-list event-list--poster" data-testid="event-list">
     {% for event in events %}
     <li>{% include "events/_event_card.html" %}</li>
     {% endfor %}

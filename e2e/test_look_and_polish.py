@@ -15,6 +15,7 @@ import re
 from urllib.parse import urlsplit
 
 import pytest
+from design_checks import JS_VAR_COLORS
 from playwright.sync_api import expect
 
 from pages.blog_pages import BlogListPage
@@ -210,8 +211,10 @@ def test_the_compact_caption_drops_the_camera_on_a_phone(page, mars_fresh, size,
 
 
 @pytest.mark.parametrize("page_class", [ForecastPage, HomeForecastPage], ids=["forecast", "home"])
-@pytest.mark.parametrize("forecast_state", ["first_only", "not_yet"], indirect=True)
+@pytest.mark.parametrize("forecast_state", ["not_yet"], indirect=True)
 def test_the_line_of_one_night_without_data_has_no_dashed_frame(page, forecast_state, page_class):
+    """An ordinary night (Sunday) without a forecast stays a grey line; an observatory night
+    without one is a state card (N10, the next test)."""
     forecast = page_class(page).open("sr")
     lines = forecast.no_data.and_(page.locator("[data-date]"))
     expect(lines.first).to_be_visible()
@@ -221,6 +224,31 @@ def test_the_line_of_one_night_without_data_has_no_dashed_frame(page, forecast_s
         assert line.evaluate("el => getComputedStyle(el).borderTopStyle") != "dashed"
         # The forecast page has no rule; the bulletin of the home page has a hairline (report 1).
         assert line.evaluate("el => getComputedStyle(el).borderTopWidth") in ("0px", "1px")
+
+
+@pytest.mark.parametrize("page_class", [ForecastPage, HomeForecastPage], ids=["forecast", "home"])
+@pytest.mark.parametrize("forecast_state", ["first_only"], indirect=True)
+def test_an_observatory_night_without_data_is_a_dashed_state_card(page, forecast_state, page_class):
+    """N10 (AC-84): Friday and Saturday are open evenings without a forecast: two state cards,
+    a dashed 2 px frame in ``--muted`` (the "no data" frame), no verdict badge."""
+    forecast = page_class(page).open("sr")
+    states = forecast.day_cards.and_(page.locator(".forecast-day--no-data"))
+    expect(states).to_have_count(2)
+    muted = page.evaluate(JS_VAR_COLORS, ["--muted"])["--muted"]
+    for card in states.all():
+        expect(card).to_have_attribute("data-session", "true")
+        expect(card).to_have_attribute("data-reason", "unavailable")
+        expect(card.get_by_test_id("verdict-badge")).to_have_count(0)
+        frame = card.evaluate(
+            "el => { const s = getComputedStyle(el); return [s.borderTopStyle, s.borderTopWidth,"
+            " s.borderTopColor]; }"
+        )
+        assert frame == ["dashed", "2px", muted], frame
+    # They are cards, so no ordinary grey line is left for those nights.
+    loose = page.locator(
+        "xpath=//*[@data-testid='forecast-no-data'][not(ancestor::*[@data-testid='forecast-day'])]"
+    )
+    expect(loose).to_have_count(0)
 
 
 @pytest.mark.parametrize("page_class", [ForecastPage, HomeForecastPage], ids=["forecast", "home"])

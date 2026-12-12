@@ -15,6 +15,7 @@ VOID_TAGS = frozenset(
 )
 SKIP_TEXT_TAGS = frozenset({"script", "style"})
 CYRILLIC = re.compile(r"[Ѐ-ӿ]+")
+WBR_MARK = "﷐"  # a noncharacter that stands for <wbr> while the text is being joined
 
 
 class Node:
@@ -34,8 +35,14 @@ class Node:
             return ""
         parts: list[str] = []
         for child in self.children:
-            parts.append(child if isinstance(child, str) else child.text)
-        return re.sub(r"\s+", " ", " ".join(parts).replace("\xa0", " ")).strip()
+            if isinstance(child, str):
+                parts.append(child)
+            elif child.tag == "wbr":  # a break opportunity inside a word is not a space
+                parts.append(WBR_MARK)
+            else:
+                parts.append(child.text)
+        text = re.sub(r"\s+", " ", " ".join(parts).replace("\xa0", " ")).strip()
+        return re.sub(f" ?{WBR_MARK} ?", "", text)
 
     def descendants(self) -> Iterator[Node]:
         for child in self.children:

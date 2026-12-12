@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: adrb\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 11:34+0100\n"
+"POT-Creation-Date: 2026-12-12 11:56+0100\n"
 "PO-Revision-Date: 2026-11-21 00:30+0100\n"
 "Last-Translator: ADRB\n"
 "Language-Team: ADRB\n"
@@ -791,6 +791,76 @@ msgstr ""
 msgid "Mars"
 msgstr ""
 
+#: apps/mars/cameras.py:14 apps/mars/cameras.py:28
+msgid "Front hazard camera"
+msgstr ""
+
+#: apps/mars/cameras.py:15 apps/mars/cameras.py:29
+msgid "Rear hazard camera"
+msgstr ""
+
+#: apps/mars/cameras.py:16
+msgid "SHERLOC WATSON camera"
+msgstr ""
+
+#: apps/mars/cameras.py:17
+msgid "SHERLOC close-up imager"
+msgstr ""
+
+#: apps/mars/cameras.py:18
+msgid "ChemCam close-up imager"
+msgstr ""
+
+#: apps/mars/cameras.py:19
+msgid "SuperCam close-up imager"
+msgstr ""
+
+#: apps/mars/cameras.py:20
+msgid "PIXL context camera"
+msgstr ""
+
+#: apps/mars/cameras.py:21
+msgid "Sample cache camera"
+msgstr ""
+
+#: apps/mars/cameras.py:22 apps/mars/cameras.py:30
+msgid "Navigation camera"
+msgstr ""
+
+#: apps/mars/cameras.py:23
+msgid "Sky camera (MEDA)"
+msgstr ""
+
+#: apps/mars/cameras.py:24
+msgid "Hand lens imager (MAHLI)"
+msgstr ""
+
+#: apps/mars/cameras.py:25
+msgid "Descent camera (MARDI)"
+msgstr ""
+
+#: apps/mars/cameras.py:26
+msgid "Mast camera"
+msgstr ""
+
+#: apps/mars/cameras.py:27
+msgid "Mast zoom camera (Mastcam-Z)"
+msgstr ""
+
+#: apps/mars/cameras.py:31
+msgid "Landing camera"
+msgstr ""
+
+#: apps/mars/cameras.py:53
+#, python-format
+msgid "%(camera)s, left"
+msgstr ""
+
+#: apps/mars/cameras.py:55
+#, python-format
+msgid "%(camera)s, right"
+msgstr ""
+
 #: apps/mars/models.py:20
 msgid "Perseverance"
 msgstr ""
@@ -884,22 +954,22 @@ msgstr ""
 msgid "Mars photos"
 msgstr ""
 
-#: apps/mars/services.py:444
+#: apps/mars/services.py:446
 #, python-format
 msgid "%(rover)s: no photos yet"
 msgstr ""
 
-#: apps/mars/services.py:448
+#: apps/mars/services.py:450
 #, python-format
 msgid "%(rover)s: updated %(age)s ago"
 msgstr ""
 
-#: apps/mars/services.py:473
+#: apps/mars/services.py:476
 #, python-format
 msgid "Sol %(sol)s"
 msgstr ""
 
-#: apps/mars/services.py:483
+#: apps/mars/services.py:487
 #, python-format
 msgid "%(rover)s rover, sol %(sol)s, %(camera)s"
 msgstr ""
@@ -932,7 +1002,7 @@ msgstr ""
 msgid "The forecast may still change until the observing starts at %(time)s."
 msgstr ""
 
-#: apps/sky/archive.py:168 apps/sky/services.py:363
+#: apps/sky/archive.py:168 apps/sky/services.py:374
 #, python-format
 msgid "Forecast for %(start)s–%(end)s"
 msgstr ""
@@ -1036,8 +1106,8 @@ msgid ""
 "(%(other_source)s). The sources disagree; the higher value counts."
 msgstr ""
 
-#: apps/sky/formatting.py:133 apps/sky/formatting.py:248
-#: apps/sky/services.py:570
+#: apps/sky/formatting.py:133 apps/sky/formatting.py:257
+#: apps/sky/formatting.py:263 apps/sky/services.py:595
 #, python-format
 msgid "%(weekday)s, %(date)s"
 msgstr ""
@@ -1052,215 +1122,227 @@ msgstr ""
 msgid "%(night)s: the forecast is not available right now."
 msgstr ""
 
-#: apps/sky/formatting.py:158
+#: apps/sky/formatting.py:154
+#, python-format
+msgid "The forecast arrives two days earlier (%(first)s)."
+msgstr ""
+
+#: apps/sky/formatting.py:157 templates/components/next_visit.html:5
+#: templates/components/visit_answer.html:5
+#: templates/sky/_forecast_days.html:39 templates/sky/_home_forecast.html:8
+#: templates/sky/forecast.html:17
+msgid "The forecast is not available right now."
+msgstr ""
+
+#: apps/sky/formatting.py:167
 #, python-format
 msgid "The forecast for %(day)s arrives two days earlier (%(first)s)."
 msgstr ""
 
-#: apps/sky/formatting.py:162
+#: apps/sky/formatting.py:171
 #, python-format
 msgid "The forecast for %(day)s is not available right now."
 msgstr ""
 
-#: apps/sky/formatting.py:166
+#: apps/sky/formatting.py:175
 msgid "The forecast for tonight is not available right now."
 msgstr ""
 
-#: apps/sky/formatting.py:174
+#: apps/sky/formatting.py:183
 msgctxt "seeing"
 msgid "excellent"
 msgstr ""
 
-#: apps/sky/formatting.py:176
+#: apps/sky/formatting.py:185
 msgctxt "seeing"
 msgid "good"
-msgstr ""
-
-#: apps/sky/formatting.py:178
-msgctxt "seeing"
-msgid "average"
-msgstr ""
-
-#: apps/sky/formatting.py:179
-msgctxt "seeing"
-msgid "poor"
 msgstr ""
 
 #: apps/sky/formatting.py:187
+msgctxt "seeing"
+msgid "average"
+msgstr ""
+
+#: apps/sky/formatting.py:188
+msgctxt "seeing"
+msgid "poor"
+msgstr ""
+
+#: apps/sky/formatting.py:196
 msgctxt "transparency"
 msgid "excellent"
 msgstr ""
 
-#: apps/sky/formatting.py:189
+#: apps/sky/formatting.py:198
 msgctxt "transparency"
 msgid "good"
 msgstr ""
 
-#: apps/sky/formatting.py:191
+#: apps/sky/formatting.py:200
 msgctxt "transparency"
 msgid "average"
 msgstr ""
 
-#: apps/sky/formatting.py:192
+#: apps/sky/formatting.py:201
 msgctxt "transparency"
 msgid "poor"
 msgstr ""
 
-#: apps/sky/formatting.py:212 apps/sky/models.py:162
+#: apps/sky/formatting.py:221 apps/sky/models.py:162
 msgid "Sunset"
 msgstr ""
 
-#: apps/sky/formatting.py:213 apps/sky/models.py:163
+#: apps/sky/formatting.py:222 apps/sky/models.py:163
 msgid "End of civil twilight"
 msgstr ""
 
-#: apps/sky/formatting.py:214 apps/sky/models.py:164
+#: apps/sky/formatting.py:223 apps/sky/models.py:164
 msgid "End of nautical twilight"
 msgstr ""
 
-#: apps/sky/formatting.py:215 apps/sky/models.py:166
+#: apps/sky/formatting.py:224 apps/sky/models.py:166
 #: templates/sky/_home_sky.html:12
 msgid "End of astronomical twilight"
 msgstr ""
 
-#: apps/sky/formatting.py:216 apps/sky/models.py:169
+#: apps/sky/formatting.py:225 apps/sky/models.py:169
 msgid "Start of astronomical twilight"
 msgstr ""
 
-#: apps/sky/formatting.py:217 apps/sky/models.py:171
+#: apps/sky/formatting.py:226 apps/sky/models.py:171
 msgid "Start of nautical twilight"
 msgstr ""
 
-#: apps/sky/formatting.py:218 apps/sky/models.py:172
+#: apps/sky/formatting.py:227 apps/sky/models.py:172
 msgid "Start of civil twilight"
 msgstr ""
 
-#: apps/sky/formatting.py:219 apps/sky/models.py:173
+#: apps/sky/formatting.py:228 apps/sky/models.py:173
 msgid "Sunrise"
 msgstr ""
 
-#: apps/sky/formatting.py:220 apps/sky/models.py:174
+#: apps/sky/formatting.py:229 apps/sky/models.py:174
 msgid "Moonrise"
 msgstr ""
 
-#: apps/sky/formatting.py:221 apps/sky/models.py:175
+#: apps/sky/formatting.py:230 apps/sky/models.py:175
 msgid "Moonset"
 msgstr ""
 
-#: apps/sky/formatting.py:222 apps/sky/models.py:176
+#: apps/sky/formatting.py:231 apps/sky/models.py:176
 msgid "Highest in the sky"
 msgstr ""
 
-#: apps/sky/formatting.py:225
+#: apps/sky/formatting.py:234
 msgid "Does not rise tonight"
 msgstr ""
 
-#: apps/sky/formatting.py:226
+#: apps/sky/formatting.py:235
 msgid "Does not set tonight"
 msgstr ""
 
-#: apps/sky/formatting.py:227
+#: apps/sky/formatting.py:236
 msgid "Not at its highest tonight"
 msgstr ""
 
-#: apps/sky/formatting.py:230
+#: apps/sky/formatting.py:239
 msgid "north"
 msgstr ""
 
-#: apps/sky/formatting.py:231
+#: apps/sky/formatting.py:240
 msgid "north-east"
 msgstr ""
 
-#: apps/sky/formatting.py:232
+#: apps/sky/formatting.py:241
 msgid "east"
 msgstr ""
 
-#: apps/sky/formatting.py:233
+#: apps/sky/formatting.py:242
 msgid "south-east"
 msgstr ""
 
-#: apps/sky/formatting.py:234
+#: apps/sky/formatting.py:243
 msgid "south"
 msgstr ""
 
-#: apps/sky/formatting.py:235
+#: apps/sky/formatting.py:244
 msgid "south-west"
 msgstr ""
 
-#: apps/sky/formatting.py:236
+#: apps/sky/formatting.py:245
 msgid "west"
 msgstr ""
 
-#: apps/sky/formatting.py:237
+#: apps/sky/formatting.py:246
 msgid "north-west"
 msgstr ""
 
-#: apps/sky/formatting.py:240
+#: apps/sky/formatting.py:249
 msgctxt "sky period"
 msgid "Evening"
 msgstr ""
 
-#: apps/sky/formatting.py:241
+#: apps/sky/formatting.py:250
 msgctxt "sky period"
 msgid "Before dawn"
 msgstr ""
 
-#: apps/sky/formatting.py:262 templates/blog/_observation_night.html:13
+#: apps/sky/formatting.py:277 templates/blog/_observation_night.html:13
 #, python-format
 msgid "%(time)s (next day)"
 msgstr ""
 
-#: apps/sky/formatting.py:282
+#: apps/sky/formatting.py:297
 #, python-format
 msgid "%(percent)s%%"
 msgstr ""
 
-#: apps/sky/formatting.py:290
+#: apps/sky/formatting.py:305
 msgid "from dusk until dawn"
 msgstr ""
 
-#: apps/sky/formatting.py:292
+#: apps/sky/formatting.py:307
 #, python-format
 msgid "from dusk until %(time)s"
 msgstr ""
 
-#: apps/sky/formatting.py:294
+#: apps/sky/formatting.py:309
 #, python-format
 msgid "from %(time)s until dawn"
 msgstr ""
 
-#: apps/sky/formatting.py:295
+#: apps/sky/formatting.py:310
 #, python-format
 msgid "%(from)s–%(until)s"
 msgstr ""
 
-#: apps/sky/formatting.py:299
+#: apps/sky/formatting.py:314
 #, python-format
 msgid "Full darkness from %(time)s."
 msgstr ""
 
-#: apps/sky/formatting.py:304
+#: apps/sky/formatting.py:319
 #, python-format
 msgid "Full darkness from %(start)s to %(end)s."
 msgstr ""
 
-#: apps/sky/formatting.py:308
+#: apps/sky/formatting.py:323
 msgid "There is no full darkness this night."
 msgstr ""
 
-#: apps/sky/formatting.py:313
+#: apps/sky/formatting.py:328
 #, python-format
 msgid ""
 "The Moon is up during observing (%(illumination)s%% lit): a fine telescope "
 "target, but faint objects are harder to see."
 msgstr ""
 
-#: apps/sky/formatting.py:316
+#: apps/sky/formatting.py:331
 #, python-format
 msgid "The Moon is up during observing (%(illumination)s%% lit)."
 msgstr ""
 
-#: apps/sky/formatting.py:317
+#: apps/sky/formatting.py:332
 msgid "The Moon is not up during observing."
 msgstr ""
 
@@ -1461,6 +1543,7 @@ msgid "Sky tonight"
 msgstr ""
 
 #: apps/sky/models.py:218 apps/sky/models.py:232
+#: templates/sky/_sky_planets.html:4
 msgid "Planet"
 msgstr ""
 
@@ -1541,25 +1624,31 @@ msgstr ""
 msgid "Forecast records"
 msgstr ""
 
-#: apps/sky/services.py:120
+#: apps/sky/services.py:122
 msgid "7Timer! (NOAA/NCEP GFS)"
 msgstr ""
 
-#: apps/sky/services.py:121
+#: apps/sky/services.py:123
 msgid "Weather data by Open-Meteo.com"
 msgstr ""
 
-#: apps/sky/services.py:333
+#: apps/sky/services.py:344
 #, python-format
 msgid "%(source)s: no data yet"
 msgstr ""
 
-#: apps/sky/services.py:337
+#: apps/sky/services.py:348
 #, python-format
 msgid "%(source)s: updated %(age)s ago"
 msgstr ""
 
-#: apps/sky/services.py:575
+#: apps/sky/services.py:584
+#, python-format
+msgid ""
+"%(date)s: the observatory is open; the forecast is not available right now."
+msgstr ""
+
+#: apps/sky/services.py:600
 #, python-format
 msgid ""
 "Next public observing at the observatory: %(day)s. Its forecast arrives two "
@@ -1656,7 +1745,7 @@ msgstr ""
 msgid "Year to"
 msgstr ""
 
-#: apps/society/models.py:110 templates/components/person_list.html:8
+#: apps/society/models.py:110 templates/components/person_list.html:7
 msgid "Biography"
 msgstr ""
 
@@ -2152,13 +2241,6 @@ msgstr ""
 msgid "for %(day)s"
 msgstr ""
 
-#: templates/components/next_visit.html:5
-#: templates/components/visit_answer.html:5
-#: templates/sky/_forecast_days.html:29 templates/sky/_home_forecast.html:8
-#: templates/sky/forecast.html:17
-msgid "The forecast is not available right now."
-msgstr ""
-
 #: templates/components/next_visit.html:8 templates/events/detail.html:66
 #: templates/sky/_home_forecast.html:4
 msgid "Detailed forecast"
@@ -2193,7 +2275,7 @@ msgstr ""
 
 #: templates/components/site_footer.html:6
 #: templates/components/site_header.html:3
-msgid "From 1934"
+msgid "Since 1934"
 msgstr ""
 
 #: templates/components/site_footer.html:20 templates/society/contact.html:26
@@ -2323,7 +2405,8 @@ msgid ""
 "calendar</a>."
 msgstr ""
 
-#: templates/events/detail.html:48 templates/sky/_sky_planets.html:8
+#: templates/events/detail.html:48 templates/sky/_sky_planets.html:4
+#: templates/sky/_sky_planets.html:9
 msgid "When"
 msgstr ""
 
@@ -2436,11 +2519,11 @@ msgstr ""
 msgid "No photos from this rover yet."
 msgstr ""
 
-#: templates/sky/_forecast_days.html:8
+#: templates/sky/_forecast_days.html:7 templates/sky/_forecast_days.html:17
 msgid "The observatory is open to the public this evening"
 msgstr ""
 
-#: templates/sky/_forecast_days.html:8
+#: templates/sky/_forecast_days.html:17
 msgid ""
 "The observatory is closed to the public this evening; the estimate is for "
 "the sky only."
@@ -2563,15 +2646,15 @@ msgstr ""
 msgid "Tonight"
 msgstr ""
 
-#: templates/sky/_sky_planets.html:9
+#: templates/sky/_sky_planets.html:4 templates/sky/_sky_planets.html:10
 msgid "Highest"
 msgstr ""
 
-#: templates/sky/_sky_planets.html:10
+#: templates/sky/_sky_planets.html:4 templates/sky/_sky_planets.html:11
 msgid "Direction"
 msgstr ""
 
-#: templates/sky/_sky_planets.html:17
+#: templates/sky/_sky_planets.html:18
 msgid "Not visible this night"
 msgstr ""
 
@@ -2617,7 +2700,7 @@ msgstr ""
 msgid "The next three nights"
 msgstr ""
 
-#: templates/sky/forecast.html:26
+#: templates/sky/forecast.html:27
 msgid "Sources and freshness"
 msgstr ""
 

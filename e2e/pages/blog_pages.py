@@ -31,6 +31,7 @@ class BlogTagPage(PublicPage):
         self.path_template = f"/{{lang}}/blog/tag/{slug}/"
         super().__init__(page)
         self.cards = page.get_by_test_id("post-card")
+        self.post_list = page.locator("ul.post-list")
 
 
 class BlogPostPage(PublicPage):
@@ -89,6 +90,7 @@ class BlogObservationsPage(PublicPage):
     def __init__(self, page: Page):
         super().__init__(page)
         self.cards = page.get_by_test_id("post-card")
+        self.post_list = page.locator("ul.post-list")
         self.empty = page.get_by_test_id("blog-observations-empty")
         self.filter = page.get_by_test_id("blog-filter")
         self.filter_all = page.get_by_test_id("blog-filter-all")

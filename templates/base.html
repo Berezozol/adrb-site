@@ -21,8 +21,8 @@
 if(t!=='dark'&&t!=='light'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
 d.dataset.theme=t})();
 </script>
-<link rel="preload" href="{% static 'fonts/SourceSerif4Variable-Roman.ttf.woff2' %}" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{% static 'fonts/SourceSans3VF-Upright.ttf.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{% static 'fonts/adrb-serif-roman.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{% static 'fonts/adrb-sans-upright.woff2' %}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{% static 'css/main.css' %}">
 <script type="application/ld+json">{{ site_jsonld }}</script>
 {% if page_jsonld %}<script type="application/ld+json">{{ page_jsonld }}</script>

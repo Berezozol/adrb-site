@@ -234,7 +234,9 @@ def test_page_after_the_weekend_names_the_next_observatory_evening(client, s1, l
     assert list(days(root)) == []  # S1 has no data past Saturday
     # all three nights are within the sources' reach (29-30 Nov, 1 Dec) yet have no data
     (line,) = root.find_all("forecast-no-data")
-    assert (line.get("data-reason"), line.text) == ("unavailable", EMPTY[lang])
+    assert line.get("data-reason") == "unavailable"
+    assert line.tag == "div"  # R-1: one block with the phone offer inside
+    assert next(p.text for p in line.find_all(tag="p")) == EMPTY[lang]
     assert root.one("forecast-next-session").text == NEXT_SESSION[lang]
 
 
@@ -594,19 +596,21 @@ PHONE_CHECK = {
 
 @pytest.mark.parametrize("lang", LANGS)
 def test_page_short_forecast_saturday_has_no_data_yet(client, lang):
-    """D3: a day without data is not a card; one line says the forecast has not arrived."""
+    """N10 (AC-84): Saturday is an observatory evening, so without data it is a state card in its
+    place by date (it used to be a grey line); the phone offer sits inside the card, once."""
     make_s1(short=True)
     make_site_settings()
     root = fetch(client, PAGE, lang)
     shown = days(root)
-    assert list(shown) == ["2026-11-26", "2026-11-27"]  # Saturday has no data: not a card
+    assert list(shown) == ["2026-11-26", "2026-11-27", "2026-11-28"]
     assert shown["2026-11-27"].get("data-verdict") == "go"
-    assert [n for n in root.find_all("forecast-day") if n.get("data-verdict") == "no_data"] == []
-    (line,) = root.find_all("forecast-no-data")
-    assert line.get("data-date") == "2026-11-28"
-    assert line.get("data-reason") == "unavailable"
-    assert line.text == SATURDAY_UNAVAILABLE[lang]
+    saturday = shown["2026-11-28"]
+    assert "forecast-day--no-data" in (saturday.get("class") or "").split()
+    assert (saturday.get("data-session"), saturday.get("data-reason")) == ("true", "unavailable")
+    assert saturday.find_all("verdict-badge") == []
+    assert saturday.one("forecast-no-data").text == EMPTY[lang]
     (phone,) = root.find_all("phone-check")  # an "unavailable" night offers the phone, once
+    assert phone in saturday.descendants()
     assert phone.text == PHONE_CHECK[lang]
     assert href_of(phone) == "tel:+381113032133"
 

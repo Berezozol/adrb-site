@@ -1,12 +1,20 @@
-{% load i18n %}<ul class="people-list{% if compact %} people-list--compact{% endif %}">
+{% load i18n %}{% if roll %}<ol class="people-roll" data-testid="people-roll">
+{% for person in people %}  <li data-testid="person-card">
+    <div class="person-line">
+      <h3>{{ person.name }}</h3>
+      {% if person.years_label %}<p class="person-years" data-testid="person-years">{{ person.years_label }}</p>{% endif %}
+    </div>
+    {% if person.bio %}<details class="bio-details" data-testid="person-bio-details"><summary>{% translate "Biography" %}</summary><div class="bio">{{ person.bio|linebreaks }}</div></details>{% endif %}
+  </li>
+{% endfor %}</ol>{% else %}<ul class="people-list">
 {% for person in people %}  <li>
-    <article class="card person-card{% if compact %} person-card--compact{% endif %}{% if not person.photo %} no-photo{% endif %}" data-testid="person-card">
+    <article class="card person-card{% if not person.photo %} no-photo{% endif %}" data-testid="person-card">
       {% if person.photo %}<img class="photo" src="{{ person.photo.url }}" alt="{{ person.name }}"{% if person.photo_width %} width="{{ person.photo_width }}"{% endif %}{% if person.photo_height %} height="{{ person.photo_height }}"{% endif %} loading="lazy">{% endif %}
       <div>
         <h3>{{ person.name }}</h3>
         {% if person.years_label %}<p class="person-years" data-testid="person-years">{{ person.years_label }}</p>{% endif %}
-        {% if person.bio %}{% if compact %}<details class="bio-details" data-testid="person-bio-details"><summary>{% translate "Biography" %}</summary><div class="bio">{{ person.bio|linebreaks }}</div></details>{% else %}<div class="bio">{{ person.bio|linebreaks }}</div>{% endif %}{% endif %}
+        {% if person.bio %}<div class="bio">{{ person.bio|linebreaks }}</div>{% endif %}
       </div>
     </article>
   </li>
-{% endfor %}</ul>
+{% endfor %}</ul>{% endif %}

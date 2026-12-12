@@ -9,7 +9,7 @@
     {% include "components/phone_check.html" %}
   </div>
   {% else %}
-  {% if forecast.has_stale %}{% translate "Some forecast data is out of date; the latest received data is shown." as stale_text %}{% include "components/stale_note.html" with text=stale_text testid="forecast-stale" %}{% endif %}
+  {% if forecast.has_stale and not forecast.all_unavailable %}{% translate "Some forecast data is out of date; the latest received data is shown." as stale_text %}{% include "components/stale_note.html" with text=stale_text testid="forecast-stale" %}{% endif %}
   {% include "sky/_forecast_days.html" %}
   {% endif %}
   {% include "sky/_sources.html" with compact=True %}

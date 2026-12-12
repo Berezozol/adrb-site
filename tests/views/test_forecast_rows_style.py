@@ -13,6 +13,7 @@ from datetime import date
 import pytest
 import time_machine
 
+from apps.society.models import OpeningHours
 from tests.html_helpers import Node, classes, parse
 from tests.sky_factories import (
     T1,
@@ -43,6 +44,10 @@ def fetch(client, path: str, at=T1) -> Node:
 
 @pytest.mark.parametrize("path", ["/sr/prognoza/", "/en/prognoza/", "/sr/"])
 def test_not_available_night_rows_have_no_dashed_frame_class(client, path):
+    # Mondays only: nights 11 and 12 are ordinary (an observatory evening without data is a
+    # state card since N10, not a row)
+    OpeningHours.objects.all().delete()
+    make_observatory_hours(weekdays=(1,))
     make_cover([date(2026, 12, 10)], now=T1)  # nights 11 and 12 are "unavailable"
     rows = fetch(client, path).find_all("forecast-no-data")
     assert [r.get("data-date") for r in rows] == ["2026-12-11", "2026-12-12"]

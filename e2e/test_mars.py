@@ -50,7 +50,9 @@ def test_home_link_opens_the_mars_page_with_every_rover(page, mars_fresh):
     first = mars.card(101)
     expect(first.rover).to_have_text("Персеверанс")
     expect(first.sol).to_have_text("Сол 2032")
-    expect(first.camera).to_have_text("MEDA Skycam")
+    # AC-90: the caption names the camera in words of the language (code SKYCAM), not the raw name.
+    expect(first.camera).to_have_text("Камера за небо (MEDA)")
+    expect(first.camera).not_to_have_text("MEDA Skycam")
     expect(first.date).to_have_attribute("datetime", "2026-11-07T12:12:25+01:00")
     expect(first.date).to_have_text("7. новембар 2026, 12:12")
     expect(first.credit).to_contain_text("NASA/JPL-Caltech/CAB")
@@ -68,8 +70,10 @@ def test_mars_page_in_english_has_translated_title_and_alt(page, mars_fresh):
     mars = MarsPage(page).open("en")
     expect(mars.heading).to_have_text("Mars today")
     expect(mars.card(101).image).to_have_attribute(
-        "alt", "Perseverance rover, sol 2032, MEDA Skycam"
+        "alt", "Perseverance rover, sol 2032, Sky camera (MEDA)"
     )
+    expect(mars.card(101).camera).to_have_text("Sky camera (MEDA)")
+    expect(mars.card(101).root).to_have_attribute("data-camera", "SKYCAM")
     expect(mars.card(101).rover).to_have_text("Perseverance")
     expect(mars.card(101).sol).to_have_text("Sol 2032")
     assert mars.html_lang() == "en"
@@ -79,7 +83,7 @@ def test_mars_page_alt_text_in_serbian(page, mars_fresh):
     mars = MarsPage(page).open("sr")
     expect(mars.heading).to_have_text("Марс данас")
     expect(mars.card(101).image).to_have_attribute(
-        "alt", "Ровер Персеверанс, сол 2032, MEDA Skycam"
+        "alt", "Ровер Персеверанс, сол 2032, Камера за небо (MEDA)"
     )
 
 

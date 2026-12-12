@@ -74,8 +74,12 @@ def next_visit_invite(
     show_forecast_link: bool = True,
     forecast: ForecastOverview | None = None,
     variant: str = "block",
+    show_verdict: bool = True,
 ) -> dict[str, Any]:
     """The "Come observing" closing block of the sky, forecast and Mars pages.
+
+    ``show_verdict=False`` (the forecast page, which already shows that night) is passed to the
+    template as ``show_verdict`` so it omits the ``next-visit-verdict`` line.
 
     ``answer`` is ``None`` without observatory hours (the template then renders nothing).
     ``forecast`` is the overview the page has already computed; its nights are reused.
@@ -100,6 +104,7 @@ def next_visit_invite(
         **_contact_links(_settings_from(context)),
         "forecast_url": reverse("sky:forecast"),
         "show_forecast_link": show_forecast_link,
+        "show_verdict": show_verdict,
         "variant": variant if variant in ("block", "strip") else "block",
     }
     if request is not None:

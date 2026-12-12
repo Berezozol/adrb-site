@@ -162,6 +162,13 @@ PHONE_CHECK = {
 }
 
 
+SESSION_DATE = {
+    "sr": "Петак, 11. децембар:",
+    "sr-latn": "Petak, 11. decembar:",
+    "en": "Friday, 11 December:",
+}
+
+
 def cover_nothing() -> None:
     """Snapshots exist (from 6 December) but their points end on 9 December."""
     make_cover([date(2026, 12, d) for d in (6, 7, 8, 9)], now=utc(2026, 12, 6, 12))
@@ -174,8 +181,11 @@ def test_page_when_no_night_is_covered_says_not_available_once_and_offers_the_ph
     assert cards(root) == {}
     (line,) = rows(root)
     assert line.get("data-reason") == "unavailable"
-    assert line.text == UNAVAILABLE[lang]
+    assert line.tag == "div"  # R-1: one block; the phone offer is inside it
+    # Friday 11 is an observatory evening among the nights: the block names it
+    assert next(p.text for p in line.find_all(tag="p")).startswith(SESSION_DATE[lang])
     (phone,) = root.find_all("phone-check")
+    assert phone in line.descendants()
     assert phone.text == PHONE_CHECK[lang]
     assert href_of(phone) == "tel:+381113032133"
     assert order(root, "forecast-no-data", "phone-check") == ["forecast-no-data", "phone-check"]
@@ -228,6 +238,9 @@ def test_page_not_yet_line_in_english(client):
 def test_page_when_only_the_first_night_is_covered_each_missing_night_has_its_own_line(
     client, lang, friday, saturday
 ):
+    """Ordinary nights only (N10: an observatory evening without data is a card, not a line)."""
+    OpeningHours.objects.all().delete()
+    make_observatory_hours(weekdays=(1,))  # Mondays: Fri 11 and Sat 12 are ordinary nights
     make_cover([THU], now=T1)
     root = fetch(client, PAGE, lang)
     assert list(cards(root)) == ["2026-12-10"]
@@ -244,16 +257,23 @@ def test_page_when_only_the_first_night_is_covered_each_missing_night_has_its_ow
     ]
 
 
-def test_home_widget_shows_the_same_lines_as_the_page(client):
+def test_home_widget_shows_the_same_state_cards_as_the_page(client):
     make_cover([THU], now=T1)
     widget = fetch(client, HOME, "en").one("forecast-verdict")
+    # N10: Friday and Saturday are observatory evenings, so the widget shows them as state cards
+    # (the shared `_forecast_days` partial); the date is on the card, not on its line.
     assert [
-        (r.get("data-date"), r.get("data-reason")) for r in widget.find_all("forecast-no-data")
+        (d.get("data-date"), d.get("data-reason"))
+        for d in widget.find_all("forecast-day")
+        if d.get("data-reason")
     ] == [
         ("2026-12-11", "unavailable"),
         ("2026-12-12", "unavailable"),
     ]
-    assert len(widget.find_all("phone-check")) == 1
+    (phone,) = widget.find_all("phone-check")  # exactly one, in the first state card
+    cards = {d.get("data-date"): d for d in widget.find_all("forecast-day")}
+    assert phone in cards["2026-12-11"].descendants()
+    assert cards["2026-12-12"].find_all("phone-check") == []
 
 
 def test_page_with_every_night_covered_has_no_line_and_no_phone_offer(client):
