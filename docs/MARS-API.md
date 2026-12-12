@@ -9,7 +9,7 @@ Mars API — отдельный сервис автора (`Berezozol/mars-rover
 - Ссылки для посетителя («снимок в Mars API») строятся от `MARS_API_PUBLIC_URL` — публичного адреса Mars API; пустая — от `MARS_API_BASE_URL`. Нужна, когда `refresh_mars` ходит во внутренний адрес (демо, этап 7).
 - Ключ не нужен, `api_key` не передаём. Лимит Mars API — 60 запросов в минуту и 2000 в час с одного IP; сверх лимита — `429 rate_limited`.
 - В Mars API ходят только: команда `refresh_mars` (раз в 3 часа), запись фикстур (`/record-fixtures mars-api`) и живые контрактные тесты (`/mars-contract`). Страницы в Mars API не ходят.
-- Заголовки запроса: `User-Agent: adrb-site/<версия из pyproject.toml>`, `Accept: application/json`. Таймаут — 5 с на соединение, 10 с на запрос. Редиректы не выполняем. Тело ответа больше 2 000 000 байт — нарушение контракта, без повтора.
+- Заголовки запроса: `User-Agent: adrb-site/<версия из pyproject.toml>`, `Accept: application/json`, `Accept-Encoding: identity`. Таймаут — 5 с на соединение, 10 с на запрос. Редиректы не выполняем. Прокси из окружения не используем. Тело ответа больше 2 000 000 байт или ответ с `Content-Encoding`, отличным от `identity`, — нарушение контракта, без повтора. Адрес, в который резолвится хост Mars API, должен быть публичным, если не задан `MARS_API_ALLOW_PRIVATE_ADDRESS=true` (ADR 0013).
 - Не используем: `ETag`/`If-None-Match`/`304`, `Cache-Control`, `X-RateLimit-*`.
 
 ## Используемые ручки

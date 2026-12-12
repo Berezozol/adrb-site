@@ -165,3 +165,17 @@ def freeze_observation_now():
     """Freeze the clock at OBSERVATION_NOW: 2026-12-05 21:00Z (22:00 Europe/Belgrade)."""
     with time_machine.travel(OBSERVATION_NOW, tick=False):
         yield OBSERVATION_NOW
+
+
+# --- Stage 9: outbound-address guard (ADR 0013) --------------------------------------------------
+
+
+@pytest.fixture
+def outbound_net(monkeypatch):
+    """Fake DNS (`apps.core.outbound.resolve_host`) and fake TCP connect (`SyncBackend`).
+
+    Nothing leaves the process: the fake connect returns a stream whose TLS handshake is refused.
+    """
+    from tests.outbound_helpers import install_outbound_net
+
+    return install_outbound_net(monkeypatch)

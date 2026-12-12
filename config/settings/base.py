@@ -5,19 +5,25 @@ import os
 import re
 import tomllib
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlsplit
 
 import environ
 from django.core.exceptions import ImproperlyConfigured
 from django.templatetags.static import static
+from django.utils.csp import CSP
 from django.utils.translation import gettext_lazy as _
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 env = environ.Env()
-# Tests must be reproducible, so they never read the local .env.
-if (BASE_DIR / ".env").exists() and not os.environ.get("DJANGO_SETTINGS_MODULE", "").endswith(
-    ".test"
+_FALSE_VALUES = {"false", "0", "no", "off", "n", "f"}
+# Tests must be reproducible, so they never read the local .env. DJANGO_READ_ENV_FILE=false
+# does the same for any settings module (checks of the production settings in a dev container).
+if (
+    (BASE_DIR / ".env").exists()
+    and not os.environ.get("DJANGO_SETTINGS_MODULE", "").endswith(".test")
+    and os.environ.get("DJANGO_READ_ENV_FILE", "true").strip().lower() not in _FALSE_VALUES
 ):
     environ.Env.read_env(BASE_DIR / ".env")
 
@@ -49,6 +55,9 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "apps.core.middleware.PermissionsPolicyMiddleware",
+    # Replaces django.middleware.csp.ContentSecurityPolicyMiddleware (a subclass of it).
+    "apps.core.middleware.SiteContentSecurityPolicyMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
@@ -152,6 +161,9 @@ MARS_IMAGE_HOSTS: list[str] = [
     for host in env("MARS_IMAGE_HOSTS", default="mars.nasa.gov").split(",")
     if host.strip()
 ]
+# Set to true only when MARS_API_BASE_URL is an internal address (the demo, ADR 0013). Never
+# applies to photo previews or the forecast sources.
+MARS_API_ALLOW_PRIVATE_ADDRESS: bool = env.bool("MARS_API_ALLOW_PRIVATE_ADDRESS", default=False)
 # Forecast sources (apps/sky). 7Timer: HTTPS verified, TLS check is on.
 SEVENTIMER_BASE_URL = env("SEVENTIMER_BASE_URL", default="https://www.7timer.info")
 OPEN_METEO_BASE_URL = env("OPEN_METEO_BASE_URL", default="https://api.open-meteo.com")
@@ -198,6 +210,46 @@ if not MARS_IMAGE_HOSTS or not all(_HOST_NAME_RE.fullmatch(host) for host in MAR
         "MARS_IMAGE_HOSTS must be a non-empty comma-separated list of host names "
         f"(no scheme, port or wildcard); got {MARS_IMAGE_HOSTS!r}."
     )
+
+# --- Security headers ----------------------------------------------------------
+# Permissions-Policy (no Django setting exists): every feature listed is denied for everyone.
+PERMISSIONS_POLICY: dict[str, list[str]] = {
+    feature: []
+    for feature in (
+        "accelerometer",
+        "browsing-topics",
+        "camera",
+        "display-capture",
+        "geolocation",
+        "gyroscope",
+        "hid",
+        "magnetometer",
+        "microphone",
+        "midi",
+        "payment",
+        "screen-wake-lock",
+        "serial",
+        "usb",
+        "xr-spatial-tracking",
+    )
+}
+# CSP of the public site: Report-Only until the policy is proven in browsers. /admin/ gets no CSP
+# (Unfold needs its own policy, a separate task); /media/ gets MEDIA_CSP.
+SECURE_CSP: dict[str, Any] = {}
+SECURE_CSP_REPORT_ONLY: dict[str, Any] = {
+    "default-src": [CSP.SELF],
+    "script-src": [CSP.SELF],
+    "style-src": [CSP.SELF],
+    "img-src": [CSP.SELF],
+    "font-src": [CSP.SELF],
+    "connect-src": [CSP.SELF],
+    "object-src": [CSP.NONE],
+    "base-uri": [CSP.NONE],
+    "form-action": [CSP.SELF],
+    "frame-ancestors": [CSP.NONE],
+}
+# Uploaded files are data, never pages: no script, no framing, sandboxed if opened directly.
+MEDIA_CSP: dict[str, Any] = {"default-src": [CSP.NONE], "sandbox": True}
 
 # --- E-mail ------------------------------------------------------------------
 # Django 6.1+: MAILERS replaces the legacy EMAIL_* settings. Dev uses Mailpit on 1025.

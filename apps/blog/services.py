@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date, datetime
+from typing import Any
 
 from django.core.exceptions import ObjectDoesNotExist
 from django.db.models import QuerySet
@@ -83,11 +84,14 @@ def post_author(post: Post) -> PostAuthor | None:
     if english:
         name = cyr_to_lat(name)
     try:
-        profile = user.profile  # type: ignore[attr-defined]
+        profile = user.profile
     except ObjectDoesNotExist:
         profile = None
     role = ""
     if profile is not None:
-        role = str((profile.role_en if english else profile.role_sr) or "").strip()
+        # role_en / role_sr are added by modeltranslation, which mypy cannot see.
+        translated: Any = profile
+        raw_role: str | None = translated.role_en if english else translated.role_sr
+        role = str(raw_role or "").strip()
     label = gettext("%(name)s (%(role)s)") % {"name": name, "role": role} if role else name
     return PostAuthor(name=name, role=role, label=label)

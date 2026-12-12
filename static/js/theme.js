@@ -1,4 +1,4 @@
-/* Theme toggle. The initial data-theme is set by the inline script in <head> (base.html). */
+/* Theme toggle. The initial data-theme is set by `theme-init.js` (loaded in <head> by base.html). */
 (function () {
   var root = document.documentElement;
   var button = document.querySelector('[data-testid="theme-toggle"]');

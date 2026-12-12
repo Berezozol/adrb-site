@@ -126,6 +126,7 @@ def test_recent_full_photos_any_rover_sends_one_exact_get_request(
     assert request.url.query == b"sample_type=full&per_page=50"
     assert request.headers["User-Agent"] == f"adrb-site/{settings.APP_VERSION}"
     assert request.headers["Accept"] == "application/json"
+    assert request.headers["Accept-Encoding"] == "identity"
     assert "if-none-match" not in request.headers
     assert b"api_key" not in request.url.query
 
@@ -813,3 +814,64 @@ def test_recent_full_photos_body_that_arrives_in_time_is_not_affected_by_the_dea
     with MarsApiClient(BASE_URL, backoff_seconds=0, clock=clock, deadline=60.0) as client:
         assert len(client.recent_full_photos("perseverance").items) == 50
     assert route.call_count == 1
+
+
+# --- Stage 9: no compression, no internal addresses (ADR 0013; AC-9 .. AC-12) -------------------
+
+
+def test_recent_full_photos_compressed_response_is_a_contract_error_without_a_retry(
+    client, photos_route, fixture_json
+):
+    import gzip
+    import json
+
+    route = photos_route("perseverance").mock(
+        return_value=httpx.Response(
+            200,
+            content=gzip.compress(
+                json.dumps(fixture_json("photos_full_perseverance.json")).encode()
+            ),
+            headers={"Content-Type": "application/json", "Content-Encoding": "gzip"},
+        )
+    )
+    with pytest.raises(MarsApiContractError) as caught:
+        client.recent_full_photos("perseverance")
+    assert "Content-Encoding" in str(caught.value)
+    assert route.call_count == 1
+
+
+@pytest.mark.parametrize("encoding", ["identity", ""], ids=["identity", "empty"])
+def test_recent_full_photos_identity_or_empty_content_encoding_is_accepted(
+    client, photos_route, fixture_json, encoding
+):
+    photos_route("perseverance").mock(
+        return_value=_json(
+            200, fixture_json("photos_full_perseverance.json"), **{"Content-Encoding": encoding}
+        )
+    )
+    assert len(client.recent_full_photos("perseverance").items) == 50
+
+
+def test_recent_full_photos_host_resolving_privately_is_a_blocked_request_error(
+    outbound_net, settings
+):
+    settings.MARS_API_ALLOW_PRIVATE_ADDRESS = False
+    outbound_net.resolve_to("10.0.0.5")
+    with MarsApiClient.from_settings() as client, pytest.raises(MarsApiRequestError) as caught:
+        client.recent_full_photos("perseverance")
+    assert caught.value.code == "blocked_address"
+    assert outbound_net.resolve_calls == [("mars-api.test", 443)]
+    assert outbound_net.connect_calls == []
+
+
+def test_recent_full_photos_private_address_allowed_by_the_flag_connects_to_the_named_host(
+    outbound_net, settings, no_sleep
+):
+    settings.MARS_API_ALLOW_PRIVATE_ADDRESS = True
+    outbound_net.resolve_to("10.0.0.5")
+    with MarsApiClient.from_settings() as client, pytest.raises(MarsApiError) as caught:
+        client.recent_full_photos("perseverance")
+    assert caught.value.code != "blocked_address"  # the fake TLS handshake fails, not the guard
+    assert outbound_net.resolve_calls == []
+    assert outbound_net.connect_calls
+    assert {call["host"] for call in outbound_net.connect_calls} == {"mars-api.test"}

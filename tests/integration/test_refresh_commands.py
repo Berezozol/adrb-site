@@ -536,3 +536,37 @@ def test_settings_with_invalid_source_base_url_fail_fast_with_improperly_configu
 def test_settings_with_valid_source_base_url_load(variable, value):
     result = _django_setup(**{variable: value})
     assert result.returncode == 0, result.stderr
+
+
+# --- Stage 9: a source that resolves to a non-public address (ADR 0013; AC-14) -----------------
+
+
+@pytest.mark.parametrize("key", list(SOURCES))
+def test_refresh_blocked_address_fails_counts_the_failure_and_keeps_the_cache(outbound_net, key):
+    import respx
+
+    spec = SOURCES[key]
+    body = json.dumps(load_json(spec["dir"], spec["fixture"]))
+    with respx.mock(assert_all_mocked=True) as router:
+        router.get(f"{spec['base']}{spec['path']}").mock(
+            return_value=httpx.Response(200, content=body, headers=spec["headers"])
+        )
+        with time_machine.travel(T0, tick=False):
+            call_command(spec["command"], stdout=io.StringIO())
+    before = _state()
+    status_before = SourceStatus.objects.get(source=key)
+    assert before[0] == 1
+
+    outbound_net.resolve_to("127.0.0.1")
+    with time_machine.travel(T0 + HOUR, tick=False), pytest.raises(CommandError) as caught:
+        call_command(spec["command"], stdout=io.StringIO())
+
+    assert "non-public address" in str(caught.value)
+    assert len(outbound_net.resolve_calls) == 1  # no retries for a blocked address
+    assert outbound_net.connect_calls == []
+    assert _state() == before
+    status = SourceStatus.objects.get(source=key)
+    assert status.consecutive_failures == status_before.consecutive_failures + 1
+    assert "non-public address" in status.last_error
+    assert status.last_error_at == T0 + HOUR
+    assert status.last_success_at == T0

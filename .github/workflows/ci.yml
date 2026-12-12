@@ -130,16 +130,19 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-  pip-audit:
+  audit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
-      # Runtime dependencies only, exactly as locked; pip-audit is not a project dependency.
-      - run: uv export --frozen --no-dev --no-hashes --no-emit-project > requirements-runtime.txt
-      - run: uvx pip-audit -r requirements-runtime.txt --no-deps --disable-pip --strict --desc
+          enable-cache: true
+      # pip-audit comes from the dev group of uv.lock (same version as locally).
+      - run: uv sync --frozen
+      # Runtime dependencies only, exactly as locked; any known vulnerability fails the job.
+      - run: uv export --frozen --no-dev --format requirements-txt -o /tmp/req-audit.txt
+      - run: uv run --frozen python -m pip_audit --disable-pip --require-hashes -r /tmp/req-audit.txt --progress-spinner off
 
   docker:
     runs-on: ubuntu-latest

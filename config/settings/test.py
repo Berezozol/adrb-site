@@ -14,6 +14,7 @@ ALLOWED_HOSTS = ["*"]
 CSRF_TRUSTED_ORIGINS = []
 MARS_API_BASE_URL = "https://mars-api.test"
 MARS_API_PUBLIC_URL = ""
+MARS_API_ALLOW_PRIVATE_ADDRESS = False
 MARS_IMAGE_HOSTS = ["mars.nasa.gov"]
 SEVENTIMER_BASE_URL = "https://www.7timer.info"
 OPEN_METEO_BASE_URL = "https://api.open-meteo.com"

@@ -863,6 +863,7 @@ def test_fetch_sends_user_agent_with_application_version_and_json_accept(
     request = _sent_request(forecast_mock, name)
     assert request.headers["User-Agent"] == f"adrb-site/{settings.APP_VERSION}"
     assert request.headers["Accept"] == "application/json"
+    assert request.headers["Accept-Encoding"] == "identity"
 
 
 def test_from_settings_7timer_takes_base_address_from_setting(forecast_mock, settings):
@@ -1085,3 +1086,71 @@ def test_fetch_body_read_slower_than_sixty_seconds_raises_unavailable(
     _route(forecast_mock, name).mock(return_value=_ok(name))
     with pytest.raises(SourceUnavailable):
         _fetch(name)
+
+
+# --- Stage 9: no compression, no internal addresses (ADR 0013; AC-9, AC-10, AC-11) -------------
+
+
+@pytest.mark.parametrize("name", list(CLIENTS))
+def test_fetch_compressed_response_is_refused_at_once_naming_the_content_encoding(
+    forecast_mock, name
+):
+    import gzip
+
+    spec = CLIENTS[name]
+    route = _route(forecast_mock, name).mock(
+        return_value=httpx.Response(
+            200,
+            content=gzip.compress(spec["ok_body"]().encode()),
+            headers={**spec["ok_headers"], "Content-Encoding": "gzip"},
+        )
+    )
+    with pytest.raises(SourceFormatError) as caught:
+        _fetch(name)
+    assert "Content-Encoding" in str(caught.value)
+    assert "gzip" in str(caught.value)
+    assert caught.value.status == 200
+    assert route.call_count == 1
+
+
+@pytest.mark.parametrize("encoding", ["identity", ""], ids=["identity", "empty"])
+@pytest.mark.parametrize("name", list(CLIENTS))
+def test_fetch_response_with_identity_or_empty_content_encoding_is_accepted(
+    forecast_mock, name, encoding
+):
+    spec = CLIENTS[name]
+    _route(forecast_mock, name).mock(
+        return_value=httpx.Response(
+            200,
+            content=spec["ok_body"](),
+            headers={**spec["ok_headers"], "Content-Encoding": encoding},
+        )
+    )
+    assert len(_fetch(name).points) == spec["points"]
+
+
+@pytest.mark.parametrize("name", list(CLIENTS))
+def test_fetch_host_resolving_to_a_private_address_raises_blocked_without_a_retry(
+    outbound_net, name
+):
+    outbound_net.resolve_to("10.0.0.5")
+    with (
+        pytest.raises(SourceRequestError) as caught,
+        CLIENTS[name]["cls"].from_settings() as client,
+    ):
+        client.fetch(LAT, LON)
+    assert caught.value.reason == "blocked_address"
+    assert "non-public address" in str(caught.value)
+    assert len(outbound_net.resolve_calls) == 1
+    assert outbound_net.connect_calls == []
+
+
+def test_fetch_7timer_proxy_variables_of_the_environment_are_not_used(monkeypatch, outbound_net):
+    monkeypatch.setenv("HTTPS_PROXY", "http://proxy.invalid:3128")
+    monkeypatch.setenv("ALL_PROXY", "http://proxy.invalid:3128")
+    outbound_net.resolve_to("10.0.0.5")
+    with pytest.raises(SourceRequestError) as caught, SevenTimerClient.from_settings() as client:
+        client.fetch(LAT, LON)
+    # The guard resolved the source host itself: the request did not go to the proxy.
+    assert caught.value.reason == "blocked_address"
+    assert outbound_net.resolve_calls == [("www.7timer.info", 443)]

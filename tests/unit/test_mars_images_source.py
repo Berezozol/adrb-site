@@ -43,6 +43,7 @@ def test_fetch_allowed_host_returns_the_body_and_sends_the_user_agent(router, do
     assert downloader.fetch(URL) == BODY
     assert route.call_count == 1
     assert route.calls[0].request.headers["User-Agent"] == "adrb-site/test"
+    assert route.calls[0].request.headers["Accept-Encoding"] == "identity"
 
 
 def test_fetch_explicit_port_443_is_allowed(router, downloader):
@@ -284,3 +285,74 @@ def test_fetch_after_a_deadline_error_the_same_downloader_serves_the_next_pictur
         assert caught.value.message == "image download is too slow"
         assert downloader.fetch(f"https://{HOST}/b.jpg") == BODY
     assert (slow.call_count, fast.call_count) == (1, 1)
+
+
+# --- Stage 9: no compression, no internal addresses (ADR 0013; AC-9 .. AC-13) -------------------
+
+
+def test_fetch_sends_the_image_accept_and_identity_encoding_headers(router, downloader):
+    route = router.get(URL).mock(return_value=httpx.Response(200, content=BODY))
+    downloader.fetch(URL)
+    headers = route.calls[0].request.headers
+    assert headers["Accept"] == "image/jpeg,image/png"
+    assert headers["Accept-Encoding"] == "identity"
+
+
+def test_from_settings_downloader_sends_the_versioned_user_agent_and_identity_encoding(
+    router, settings
+):
+    route = router.get(URL).mock(return_value=httpx.Response(200, content=BODY))
+    with ImageDownloader.from_settings() as downloader:
+        downloader.fetch(URL)
+    headers = route.calls[0].request.headers
+    assert headers["User-Agent"] == f"adrb-site/{settings.APP_VERSION}"
+    assert headers["Accept-Encoding"] == "identity"
+
+
+def test_fetch_compressed_response_is_refused_naming_the_content_encoding(router, downloader):
+    import gzip
+
+    route = router.get(URL).mock(
+        return_value=httpx.Response(
+            200, content=gzip.compress(BODY), headers={"Content-Encoding": "gzip"}
+        )
+    )
+    with pytest.raises(MarsImageError) as caught:
+        downloader.fetch(URL)
+    assert caught.value.message == "image response has Content-Encoding gzip"
+    assert caught.value.status == 200
+    assert route.call_count == 1
+
+
+@pytest.mark.parametrize("encoding", ["identity", ""], ids=["identity", "empty"])
+def test_fetch_identity_or_empty_content_encoding_is_accepted(router, downloader, encoding):
+    router.get(URL).mock(
+        return_value=httpx.Response(200, content=BODY, headers={"Content-Encoding": encoding})
+    )
+    assert downloader.fetch(URL) == BODY
+
+
+def test_fetch_redirect_is_followed_by_hand_and_both_steps_send_identity_encoding(
+    router, downloader
+):
+    first = router.get(URL).mock(return_value=_redirect(f"https://{HOST}/b.jpg"))
+    second = router.get(f"https://{HOST}/b.jpg").mock(
+        return_value=httpx.Response(200, content=BODY)
+    )
+    assert downloader.fetch(URL) == BODY
+    assert (first.call_count, second.call_count) == (1, 1)
+    assert first.calls[0].request.headers["Accept-Encoding"] == "identity"
+    assert second.calls[0].request.headers["Accept-Encoding"] == "identity"
+
+
+@pytest.mark.parametrize("flag", [False, True], ids=["flag-off", "flag-on"])
+def test_fetch_host_resolving_to_a_private_address_is_refused_whatever_the_mars_api_flag(
+    outbound_net, settings, flag
+):
+    settings.MARS_API_ALLOW_PRIVATE_ADDRESS = flag
+    outbound_net.resolve_to("10.0.0.5")
+    with ImageDownloader.from_settings() as downloader, pytest.raises(MarsImageError) as caught:
+        downloader.fetch(URL)
+    assert caught.value.message == "image host resolves to a non-public address"
+    assert outbound_net.connect_calls == []
+    assert len(outbound_net.resolve_calls) == 1

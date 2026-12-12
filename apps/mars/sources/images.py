@@ -17,6 +17,8 @@ from urllib.parse import urljoin, urlsplit
 import httpx
 from django.conf import settings
 
+from apps.core.outbound import BlockedAddressError, check_content_encoding, make_source_http_client
+
 PREVIEW_MAX_BYTES = 10_000_000
 # Total time for one image: all redirect steps and the body together (httpx timeouts are per read).
 PREVIEW_DEADLINE_SECONDS = 30.0
@@ -54,10 +56,9 @@ class ImageDownloader:
         self._allowed_hosts = frozenset(host.strip().lower() for host in allowed_hosts)
         self._max_bytes = max_bytes
         self._max_redirects = max_redirects
-        self._http = httpx.Client(
+        self._http = make_source_http_client(
             headers={"User-Agent": user_agent, "Accept": "image/jpeg,image/png"},
             timeout=httpx.Timeout(timeout, connect=connect_timeout),
-            follow_redirects=False,
         )
 
     @classmethod
@@ -108,9 +109,16 @@ class ImageDownloader:
                         continue
                     if status != 200:
                         raise MarsImageError(f"image host returned HTTP {status}", status=status)
+                    encoding = check_content_encoding(response)
+                    if encoding is not None:
+                        raise MarsImageError(
+                            f"image response has Content-Encoding {encoding}", status=status
+                        )
                     return self._read_body(response, deadline)
             except MarsImageError:
                 raise
+            except BlockedAddressError as exc:
+                raise MarsImageError("image host resolves to a non-public address") from exc
             except (httpx.HTTPError, httpx.InvalidURL) as exc:
                 raise MarsImageError(f"image request failed: {type(exc).__name__}") from exc
         raise MarsImageError("too many redirects")  # pragma: no cover - the loop always returns

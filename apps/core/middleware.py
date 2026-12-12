@@ -5,12 +5,62 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
+from django.conf import settings
 from django.http import HttpRequest, HttpResponse
+from django.middleware.csp import ContentSecurityPolicyMiddleware
+from django.urls import get_script_prefix, reverse
 from django.utils import translation
+from django.utils.csp import build_policy
 
 from .transliteration import cyr_to_lat
 
 LATIN_LANGUAGE = "sr-latn"
+PERMISSIONS_POLICY_HEADER = "Permissions-Policy"
+CSP_HEADER = "Content-Security-Policy"
+
+
+class PermissionsPolicyMiddleware:
+    """Add ``Permissions-Policy`` from ``settings.PERMISSIONS_POLICY`` unless a view set it."""
+
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
+        self.get_response = get_response
+
+    def __call__(self, request: HttpRequest) -> HttpResponse:
+        response = self.get_response(request)
+        if PERMISSIONS_POLICY_HEADER not in response and settings.PERMISSIONS_POLICY:
+            response[PERMISSIONS_POLICY_HEADER] = ", ".join(
+                f"{feature}=({' '.join(origins)})"
+                for feature, origins in settings.PERMISSIONS_POLICY.items()
+            )
+        return response
+
+
+class SiteContentSecurityPolicyMiddleware(ContentSecurityPolicyMiddleware):
+    """Django's CSP middleware with two path rules.
+
+    ``/admin/`` gets no CSP header at all (Unfold needs its own policy, a separate task);
+    ``MEDIA_URL`` gets the blocking ``settings.MEDIA_CSP`` and ``nosniff``, never Report-Only.
+    Everything else follows the parent: ``SECURE_CSP`` / ``SECURE_CSP_REPORT_ONLY``, and a header
+    already set by a view is kept.
+    """
+
+    def process_response(self, request: HttpRequest, response: HttpResponse) -> HttpResponse:
+        path = request.path_info
+        # path_info has no script prefix (FORCE_SCRIPT_NAME), so strip it from the reversed URL.
+        admin_path = reverse("admin:index")
+        script_prefix = get_script_prefix()
+        if admin_path.startswith(script_prefix):
+            admin_path = "/" + admin_path[len(script_prefix) :]
+        if path.startswith(admin_path):
+            return response
+        if path.startswith(settings.MEDIA_URL):
+            if CSP_HEADER not in response:
+                response[CSP_HEADER] = build_policy(settings.MEDIA_CSP)
+            if "X-Content-Type-Options" not in response:
+                response["X-Content-Type-Options"] = "nosniff"
+            return response
+        return super().process_response(request, response)
+
 
 # Attributes whose values are human-readable text.
 _TEXT_ATTRS = frozenset({"title", "alt", "aria-label", "placeholder"})

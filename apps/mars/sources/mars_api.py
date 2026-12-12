@@ -26,6 +26,8 @@ from tenacity import (
     wait_exponential,
 )
 
+from apps.core.outbound import BlockedAddressError, check_content_encoding, make_source_http_client
+
 logger = logging.getLogger(__name__)
 
 ROVERS: tuple[str, ...] = ("perseverance", "curiosity")
@@ -319,6 +321,7 @@ class MarsApiClient:
         backoff_seconds: float = 2.0,
         clock: Callable[[], float] = time.monotonic,
         deadline: float = ATTEMPT_DEADLINE_SECONDS,
+        public_only: bool = True,
     ) -> None:
         self._clock = clock
         self._attempt_deadline = deadline
@@ -327,17 +330,21 @@ class MarsApiClient:
         self._base_url = base_url.rstrip("/")
         self._max_attempts = max_attempts
         self._backoff_seconds = backoff_seconds
-        self._http = httpx.Client(
+        self._http = make_source_http_client(
             headers={"User-Agent": user_agent, "Accept": "application/json"},
             timeout=httpx.Timeout(timeout, connect=connect_timeout),
-            follow_redirects=False,
+            public_only=public_only,
         )
 
     @classmethod
     def from_settings(cls) -> MarsApiClient:
         if not settings.MARS_API_BASE_URL:
             raise ImproperlyConfigured("MARS_API_BASE_URL is not set")
-        return cls(settings.MARS_API_BASE_URL, user_agent=f"adrb-site/{settings.APP_VERSION}")
+        return cls(
+            settings.MARS_API_BASE_URL,
+            user_agent=f"adrb-site/{settings.APP_VERSION}",
+            public_only=not settings.MARS_API_ALLOW_PRIVATE_ADDRESS,
+        )
 
     def recent_full_photos(
         self, rover: str, *, per_page: int = DEFAULT_PER_PAGE
@@ -390,8 +397,15 @@ class MarsApiClient:
                 status = response.status_code
                 if self._clock() >= deadline:
                     raise _too_slow()
+                encoding = check_content_encoding(response)
+                if encoding is not None:
+                    raise MarsApiContractError(
+                        f"response has Content-Encoding {encoding}", status=status
+                    )
                 body = _read_limited(response, self._clock, deadline)
                 retry_after = _retry_after(response)
+        except BlockedAddressError as exc:
+            raise MarsApiRequestError(str(exc), code="blocked_address") from exc
         except (httpx.UnsupportedProtocol, httpx.InvalidURL) as exc:
             # A broken base URL is a configuration error; retrying cannot help.
             raise MarsApiRequestError(f"Mars API URL is invalid: {exc}") from exc

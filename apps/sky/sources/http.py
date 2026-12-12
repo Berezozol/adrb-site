@@ -21,6 +21,8 @@ from tenacity import (
     wait_exponential,
 )
 
+from apps.core.outbound import BlockedAddressError, check_content_encoding, make_source_http_client
+
 logger = logging.getLogger(__name__)
 
 RETRYABLE_STATUSES = frozenset({500, 502, 503, 504})
@@ -97,10 +99,9 @@ class BaseSourceClient:
         self._max_attempts = max_attempts
         self._backoff_seconds = backoff_seconds
         self._max_bytes = max_bytes
-        self._http = httpx.Client(
+        self._http = make_source_http_client(
             headers={"User-Agent": user_agent, "Accept": "application/json"},
             timeout=httpx.Timeout(timeout, connect=connect_timeout),
-            follow_redirects=False,
         )
 
     def _error_reason(self, body: object) -> str | None:
@@ -154,8 +155,15 @@ class BaseSourceClient:
         try:
             with self._http.stream("GET", f"{self._base_url}{path}", params=params) as response:
                 status = response.status_code
+                encoding = check_content_encoding(response)
+                if encoding is not None:
+                    raise SourceFormatError(
+                        f"{self.name} response has Content-Encoding {encoding}", status=status
+                    )
                 body = self._read_body(response)
                 retry_after = _retry_after(response)
+        except BlockedAddressError as exc:
+            raise SourceRequestError(f"{self.name} {exc}", reason="blocked_address") from exc
         except (httpx.UnsupportedProtocol, httpx.InvalidURL) as exc:
             # A broken base URL is a configuration error; retrying cannot help.
             raise SourceRequestError(f"{self.name} URL is invalid: {exc}") from exc

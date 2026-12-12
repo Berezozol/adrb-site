@@ -1,0 +1,191 @@
+"""Security headers of the public site (spec stage 9, AC-22 .. AC-27; values in section 6.3).
+
+The expected strings are written out here on purpose: a change of a header must be a visible
+change of the test, not only of the settings.
+"""
+
+from __future__ import annotations
+
+import json
+from html.parser import HTMLParser
+
+import pytest
+
+from tests.views.security_urls import PRESET_CSP_REPORT_ONLY, PRESET_PERMISSIONS_POLICY
+
+pytestmark = [pytest.mark.views, pytest.mark.django_db]
+
+PERMISSIONS_POLICY_HEADER = (
+    "accelerometer=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), "
+    "gyroscope=(), hid=(), magnetometer=(), microphone=(), midi=(), payment=(), "
+    "screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=()"
+)
+CSP_REPORT_ONLY_HEADER = (
+    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; "
+    "connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; "
+    "frame-ancestors 'none'"
+)
+MEDIA_CSP_HEADER = "default-src 'none'; sandbox"
+
+PUBLIC_PAGES = ["/sr/", "/en/", "/sr-latn/", "/sr/mars/", "/sr/nepostoji/"]
+PUBLIC_PAGE_IDS = ["home-sr", "home-en", "home-sr-latn", "mars", "not-found"]
+
+
+# --- AC-22: Permissions-Policy -----------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "path",
+    [*PUBLIC_PAGES, "/health", "/robots.txt", "/admin/login/"],
+    ids=[*PUBLIC_PAGE_IDS, "health", "robots", "admin-login"],
+)
+def test_permissions_policy_every_response_carries_the_full_deny_list(client, path):
+    response = client.get(path)
+
+    assert response.headers["Permissions-Policy"] == PERMISSIONS_POLICY_HEADER
+
+
+def test_permissions_policy_header_is_a_single_comma_separated_list_in_alphabetical_order(client):
+    value = client.get("/sr/").headers["Permissions-Policy"]
+
+    features = [part.split("=", 1)[0] for part in value.split(", ")]
+    assert features == sorted(features)
+    assert all(part.endswith("=()") for part in value.split(", "))
+
+
+# --- AC-23: Content-Security-Policy-Report-Only on the public site -----------------------------
+
+
+@pytest.mark.parametrize("path", PUBLIC_PAGES, ids=PUBLIC_PAGE_IDS)
+def test_csp_public_page_is_report_only_with_the_exact_policy(client, path):
+    response = client.get(path)
+
+    assert response.headers["Content-Security-Policy-Report-Only"] == CSP_REPORT_ONLY_HEADER
+    assert "Content-Security-Policy" not in response.headers
+
+
+def test_csp_report_only_policy_has_no_report_uri(client):
+    value = client.get("/sr/").headers["Content-Security-Policy-Report-Only"]
+
+    assert "report-uri" not in value
+    assert "report-to" not in value
+
+
+# --- AC-24: the admin gets no CSP --------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("path", "status"), [("/admin/login/", 200), ("/admin/", 302)], ids=["login", "index-redirect"]
+)
+def test_csp_admin_pages_carry_no_csp_headers(client, path, status):
+    response = client.get(path)
+
+    assert response.status_code == status
+    assert "Content-Security-Policy" not in response.headers
+    assert "Content-Security-Policy-Report-Only" not in response.headers
+
+
+# --- AC-25: /media/ sandbox --------------------------------------------------------------------
+
+
+def test_media_path_gets_the_sandbox_policy_and_no_report_only_policy(client):
+    response = client.get("/media/blog/nepostoji.jpg")
+
+    assert response.status_code == 404
+    assert response.headers["Content-Security-Policy"] == MEDIA_CSP_HEADER
+    assert response.headers["X-Content-Type-Options"] == "nosniff"
+    assert "Content-Security-Policy-Report-Only" not in response.headers
+
+
+# --- AC-26: headers set by a view are not overwritten ------------------------------------------
+
+
+@pytest.mark.urls("tests.views.security_urls")
+def test_preset_headers_of_a_view_are_kept_as_they_are(client):
+    response = client.get("/test-preset-headers/")
+
+    assert response.headers["Permissions-Policy"] == PRESET_PERMISSIONS_POLICY
+    assert response.headers["Content-Security-Policy-Report-Only"] == PRESET_CSP_REPORT_ONLY
+
+
+@pytest.mark.urls("tests.views.security_urls")
+def test_plain_view_in_the_same_urlconf_still_gets_the_default_headers(client):
+    response = client.get("/test-plain/")
+
+    assert response.headers["Permissions-Policy"] == PERMISSIONS_POLICY_HEADER
+    assert response.headers["Content-Security-Policy-Report-Only"] == CSP_REPORT_ONLY_HEADER
+
+
+# --- headers of Django that must stay as they are ----------------------------------------------
+
+
+def test_other_security_headers_are_unchanged(client):
+    headers = client.get("/sr/").headers
+
+    assert headers["Referrer-Policy"] == "same-origin"
+    assert headers["Cross-Origin-Opener-Policy"] == "same-origin"
+    assert headers["X-Content-Type-Options"] == "nosniff"
+
+
+# --- AC-27: the page works under script-src 'self' ---------------------------------------------
+
+
+class HeadScan(HTMLParser):
+    """Collect the scripts, stylesheets and meta tags in document order."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.scripts: list[dict[str, str | None]] = []
+        self.stylesheets: list[int] = []
+        self.metas: list[dict[str, str | None]] = []
+        self.position = 0
+        self.script_positions: list[int] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.position += 1
+        data = dict(attrs)
+        if tag == "script":
+            self.scripts.append(data)
+            self.script_positions.append(self.position)
+        elif tag == "link" and data.get("rel") == "stylesheet":
+            self.stylesheets.append(self.position)
+        elif tag == "meta":
+            self.metas.append(data)
+
+
+@pytest.fixture(params=["/sr/", "/sr-latn/"])
+def scan(request, client) -> HeadScan:
+    parser = HeadScan()
+    parser.feed(client.get(request.param).content.decode())
+    return parser
+
+
+def test_html_every_inline_script_is_json_ld_data(scan):
+    inline = [script for script in scan.scripts if not script.get("src")]
+
+    assert inline, "the page has JSON-LD"
+    assert all(script.get("type") == "application/ld+json" for script in inline)
+
+
+def test_html_theme_script_is_an_external_blocking_file_before_the_stylesheet(scan):
+    theme = [
+        (position, script)
+        for position, script in zip(scan.script_positions, scan.scripts, strict=True)
+        if script.get("src") == "/static/js/theme-init.js"
+    ]
+
+    assert len(theme) == 1
+    position, script = theme[0]
+    assert "defer" not in script
+    assert "async" not in script
+    assert position < min(scan.stylesheets)
+
+
+def test_html_htmx_config_meta_forbids_inline_styles_eval_and_script_tags(scan):
+    configs = [meta for meta in scan.metas if meta.get("name") == "htmx-config"]
+
+    assert len(configs) == 1
+    config = json.loads(configs[0]["content"] or "")
+    assert config["includeIndicatorStyles"] is False
+    assert config["allowEval"] is False
+    assert config["allowScriptTags"] is False

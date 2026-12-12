@@ -10,7 +10,7 @@ dependencies = [
     "django-modeltranslation>=0.19",
     "whitenoise>=6.9",
     "gunicorn>=23",
-    "httpx>=0.28",
+    "httpx>=0.28,<0.29",
     "tenacity>=9",
     "pillow>=13.0.0",
     "nh3>=0.3.8",
@@ -32,6 +32,7 @@ dev = [
     "pytest-playwright>=0.7",
     "axe-playwright-python>=0.1.4",
     "time-machine>=2.16",
+    "pip-audit>=2.9",
 ]
 
 [tool.uv]

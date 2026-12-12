@@ -6,3 +6,6 @@
 41 */3 * * *  python /app/manage.py refresh_mars
 # Sky over Belgrade: local Skyfield calculation, no network (ADR 0011).
 17 1 * * *    python /app/manage.py refresh_sky
+# Deletes orphaned media files older than the grace window (stage 9). The first run on the
+# demo host is done by hand with `cleanup_media --dry-run` and its output is reviewed first.
+53 2 * * *    python /app/manage.py cleanup_media
