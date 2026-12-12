@@ -291,3 +291,14 @@
   - **Ревью.** `reviewer` APPROVE; `security-reviewer` PASS, три LOW закрыты. Не закрыт один nit: `Content-Encoding` в ответах с ошибкой — поведение намеренное, записано в ADR 0013.
   - **Не проверено.** Синтаксис workflow (actionlint нет); Caddy вживую: `caddy validate` прошёл на `caddy:2.10-alpine`, а в compose `caddy:2-alpine`.
   - **Этапу 7.** Первый `cleanup_media` на демо — с `--dry-run`. Внутренний `MARS_API_BASE_URL` — включить флаг и изолировать сеть. Caddy на `:80` перезапишет `X-Forwarded-Proto` → бесконечный редирект за Funnel. HSTS, CSP админки, блокирующий CSP, ограничение исходящего трафика. Если в защите ветки required check `pip-audit` — заменить на `audit`.
+  - **Закоммичено** `84c8736`.
+- 2026-12-12 — **аудит Impeccable и доработка P2: разработка завершена** (ждёт коммита; «ок» владельца — «Да, исправь P2 из аудита»).
+  - **Аудит** (`.impeccable/audit/2026-12-12T17-50-30Z__project.md`): 18/20, P0/P1 нет, P2 — 4, P3 — 1 (тире на «Ценах», не делалось). Ложные срабатывания детектора — кремовый фон (решение «Клуба») и `cramped-padding` полос главной (полосы во всю ширину).
+  - **Спецификация** `docs/proposals/2026-12-12-audit-p2.md` (тимлид, AC-A1…A12; уточнения после ревью — Р2а, Р5, AC-A8).
+  - **A1:** `.history-section p{max-width:68ch}` — на 1280 px ≈ 60 знаков в строке.
+  - **A2:** превью Марса — WebP 800 и 400 (`MarsPhoto.preview_small`, миграция `mars.0002`, обратима, ограничение `mars_photo_small_needs_preview`); `refresh_mars` достраивает уменьшенные копии из локальных файлов без сети (`previews_small: N built, M failed`, сбой не аварийный); в dev построены 7 копий. `srcset` с настоящими ширинами файлов (`photo.image_small_width`), `sizes` по сетке, у единственного кадра — до 48rem. Старые JPEG-превью остаются до смены кадра.
+  - **A3:** htmx вынесен в `templates/components/_htmx.html` и блок `head_scripts`; на страницах не грузится, файл и защита partial сохранены.
+  - **A4:** `static/img/favicon.svg` (купол из шапки, светлая и тёмная схемы) — временный знак до решения общества; `/favicon.ico` → 301 на нехешированный `STATIC_URL + "img/favicon.svg"`.
+  - **Документы:** `ARCHITECTURE.md` (architect, +<1% бюджета), `design/README.md` и `DESIGN.md` (designer).
+  - **Проверки:** ruff, format (460), mypy (133), `makemigrations --check`, compilemessages; pytest 4649; e2e одним полным прогоном — 1569 passed (+24 штатных пропуска), 0 failed. Детектор повторно: находка `line-length` исчезла, остальное — прежние ложные срабатывания и P3. Вживую: htmx не грузится, значок на месте, при 846 px грузятся копии `-400.webp`.
+  - **Ревью:** `reviewer` CHANGES REQUESTED без блокеров → закрыты все 11 пунктов (MAJOR — `ARCHITECTURE.md`; MINOR — `sizes` одного кадра, настоящие ширины, нехешированный редирект, views-тест AC-A8, строгость теста прозрачности, тесты `make_small_preview`; NIT — 4). Повторно не запускался.

@@ -167,7 +167,7 @@ table.price-table{width:100%;border-collapse:collapse;background:var(--surface);
 .price-table td.amount{text-align:right;font-weight:700;white-space:nowrap}
 .price-table .note{display:block}
 .history-section{max-width:42em}
-.history-section p{margin:0 0 var(--s4)}
+.history-section p{margin:0 0 var(--s4);max-width:68ch}
 .people-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--s4)}
 .person-card{display:grid;grid-template-columns:72px 1fr;gap:var(--s4);align-items:start;height:100%}
 .person-card.no-photo{grid-template-columns:1fr}

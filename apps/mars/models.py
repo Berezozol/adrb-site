@@ -13,7 +13,7 @@ from apps.core.images import delete_file_after_commit
 
 from .sources.mars_api import ROVERS
 
-__all__ = ["MarsPhoto", "Rover", "mars_preview_path"]
+__all__ = ["MarsPhoto", "Rover", "mars_preview_path", "mars_preview_small_path"]
 
 
 class Rover(models.TextChoices):
@@ -31,8 +31,13 @@ _check_rovers()
 
 
 def mars_preview_path(instance: MarsPhoto, filename: str) -> str:
-    """Preview path ``mars/<rover>/<api_id>.jpg``: built from the data, never from a URL."""
-    return f"mars/{instance.rover}/{instance.api_id}.jpg"
+    """Preview path ``mars/<rover>/<api_id>.webp``: built from the data, never from a URL."""
+    return f"mars/{instance.rover}/{instance.api_id}.webp"
+
+
+def mars_preview_small_path(instance: MarsPhoto, filename: str) -> str:
+    """Small preview path ``mars/<rover>/<api_id>-400.webp``."""
+    return f"mars/{instance.rover}/{instance.api_id}-400.webp"
 
 
 class MarsPhoto(models.Model):
@@ -57,6 +62,9 @@ class MarsPhoto(models.Model):
     source_link = models.URLField(_("Source page"), max_length=1000, blank=True)
     preview = models.ImageField(
         _("Preview"), upload_to=mars_preview_path, max_length=200, blank=True
+    )
+    preview_small = models.ImageField(
+        _("Small preview"), upload_to=mars_preview_small_path, max_length=200, blank=True
     )
     preview_width = models.PositiveSmallIntegerField(_("Preview width"), null=True, blank=True)
     preview_height = models.PositiveSmallIntegerField(_("Preview height"), null=True, blank=True)
@@ -94,6 +102,10 @@ class MarsPhoto(models.Model):
                 ),
                 name="mars_photo_preview_dims",
             ),
+            models.CheckConstraint(
+                condition=Q(preview_small="") | ~Q(preview=""),
+                name="mars_photo_small_needs_preview",
+            ),
         ]
 
     def __str__(self) -> str:
@@ -113,5 +125,6 @@ class MarsPhoto(models.Model):
 
 @receiver(post_delete, sender=MarsPhoto)
 def delete_preview_file(sender: type[MarsPhoto], instance: MarsPhoto, **kwargs: object) -> None:
-    """Remove the preview file once the deleting transaction commits."""
+    """Remove both preview files once the deleting transaction commits."""
     delete_file_after_commit(instance.preview.storage, instance.preview.name or "")
+    delete_file_after_commit(instance.preview_small.storage, instance.preview_small.name or "")

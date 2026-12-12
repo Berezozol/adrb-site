@@ -2,7 +2,7 @@ import logging
 
 from django.conf import settings
 from django.db import connection
-from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.http import HttpRequest, HttpResponse, HttpResponsePermanentRedirect, JsonResponse
 from django.shortcuts import render
 
 from .seo import absolute_url
@@ -32,6 +32,11 @@ def health(request: HttpRequest) -> JsonResponse:
     if database_is_available():
         return JsonResponse({"status": "ok", "database": True})
     return JsonResponse({"status": "degraded", "database": False}, status=503)
+
+
+def favicon(request: HttpRequest) -> HttpResponsePermanentRedirect:
+    """Old clients ask for /favicon.ico: send them to the unhashed SVG icon (301)."""
+    return HttpResponsePermanentRedirect(settings.STATIC_URL.rstrip("/") + "/img/favicon.svg")
 
 
 def robots_txt(request: HttpRequest) -> HttpResponse:

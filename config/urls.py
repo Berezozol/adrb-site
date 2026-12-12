@@ -9,7 +9,7 @@ from django.urls import include, path
 
 from apps.blog.sitemaps import PostsSitemap
 from apps.core.sitemaps import StaticSitemap
-from apps.core.views import health, home, robots_txt
+from apps.core.views import favicon, health, home, robots_txt
 from apps.events.sitemaps import EventsSitemap
 
 sitemaps = {
@@ -22,6 +22,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("health", health, name="health"),
     path("robots.txt", robots_txt, name="robots_txt"),
+    path("favicon.ico", favicon, name="favicon"),
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap"),
 ]
 

@@ -21,6 +21,7 @@ from django.db import transaction
 from apps.blog.models import ObservationPhoto, Post
 from tests.blog_factories import make_post
 from tests.events_factories import make_event
+from tests.mars_factories import C
 from tests.mars_factories import make_photo as make_mars_photo
 from tests.observation_factories import make_observation, png_bytes
 from tests.society_factories import make_person
@@ -115,6 +116,34 @@ def test_cleanup_media_young_file_other_directory_and_dot_file_are_not_touched(m
     assert "blog/c.jpg" in remaining
     assert "other/z.jpg" in remaining
     assert ".gitkeep" in remaining
+
+
+# --- AC-A6: the small Mars previews are referenced files ---------------------------------------
+
+
+def test_cleanup_media_keeps_the_small_preview_of_a_mars_row_and_deletes_a_stray_one():
+    for name in ("mars/perseverance/5.jpg", "mars/perseverance/5-400.webp"):
+        put(name, 48)
+    put("mars/perseverance/6-400.webp", 48)  # no row points at it
+    make_mars_photo(5, small=True)
+
+    assert run("--dry-run") == ["mars/perseverance/6-400.webp", "would delete 1 file(s)"]
+    assert run() == ["mars/perseverance/6-400.webp", "deleted 1 file(s)"]
+
+    assert stored_files("mars/perseverance/") == [
+        "mars/perseverance/5-400.webp",
+        "mars/perseverance/5.jpg",
+    ]
+
+
+def test_cleanup_media_old_small_preview_is_kept_when_only_the_small_field_names_it():
+    """The small file is referenced through `preview_small` alone, not through the main one."""
+    put("mars/curiosity/9.webp", 48)
+    put("mars/curiosity/9-400.webp", 48)
+    make_mars_photo(9, C, small=True)
+    # the main field names a different file: the main .webp is an orphan, the small one is not
+    assert run() == ["mars/curiosity/9.webp", "deleted 1 file(s)"]
+    assert stored_files("mars/curiosity/") == ["mars/curiosity/9-400.webp"]
 
 
 # --- AC-30: deleting ---------------------------------------------------------------------------

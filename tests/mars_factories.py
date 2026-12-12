@@ -134,6 +134,10 @@ def preview_name(rover: str, api_id: int) -> str:
     return f"mars/{rover}/{api_id}.jpg"
 
 
+def preview_small_name(rover: str, api_id: int) -> str:
+    return f"mars/{rover}/{api_id}-400.webp"
+
+
 def make_photo(
     api_id: int,
     rover: str = P,
@@ -145,11 +149,16 @@ def make_photo(
     credit: str = JPL,
     source_link: str | None = None,
     preview: bool = True,
+    small: bool = False,
     hidden: bool = False,
     fetched_at: datetime | None = None,
     image_url: str | None = None,
 ) -> MarsPhoto:
-    """A `MarsPhoto` row. `preview=True` only names the file (800x600), it is not written."""
+    """A `MarsPhoto` row. `preview=True` only names the file (800x600), it is not written.
+
+    The named preview is a legacy `.jpg`; `small=True` also names a `-400.webp` file (needs
+    `preview=True`: the database refuses a small preview without the main one).
+    """
     taken_at = taken_at or utc(2026, 11, 7, 11, 12, 25)
     return MarsPhoto.objects.create(
         api_id=api_id,
@@ -164,6 +173,7 @@ def make_photo(
         full_image_url=f"{IMAGE_HOST}/img/{api_id}.png",
         source_link=f"{IMAGE_HOST}/raw/{api_id}" if source_link is None else source_link,
         preview=preview_name(rover, api_id) if preview else "",
+        preview_small=preview_small_name(rover, api_id) if small else "",
         preview_width=800 if preview else None,
         preview_height=600 if preview else None,
         is_hidden=hidden,
@@ -236,12 +246,42 @@ def image_bytes(
     return buffer.getvalue()
 
 
-def attach_preview(photo: MarsPhoto, size: tuple[int, int] = (800, 600)) -> str:
-    """Write a real preview file to the media storage and point the row at it; returns the name."""
-    photo.preview.save("any-name.jpg", ContentFile(image_bytes("JPEG", size)), save=False)
+def attach_preview(
+    photo: MarsPhoto, size: tuple[int, int] = (800, 600), *, small: bool = False
+) -> str:
+    """Write a real preview file to the media storage and point the row at it; returns the name.
+
+    With `small=True` a real `preview_small` file is written too (use `photo.preview_small.name`).
+    """
+    photo.preview.save("any-name.webp", ContentFile(image_bytes("WEBP", size)), save=False)
     photo.preview_width, photo.preview_height = size
+    if small:
+        photo.preview_small.save(
+            "any-name.webp",
+            ContentFile(image_bytes("WEBP", (size[0] // 2, size[1] // 2))),
+            save=False,
+        )
     photo.save()
     return photo.preview.name
+
+
+def make_legacy_preview(photo: MarsPhoto, size: tuple[int, int] = (800, 600)) -> str:
+    """Give the row a pre-WebP preview: a real JPEG at `mars/<rover>/<id>.jpg`, no small copy.
+
+    The old files are removed first, so the row looks exactly like one made before decision R1.
+    """
+    storage = photo.preview.storage
+    for old in (photo.preview.name, photo.preview_small.name):
+        if old and storage.exists(old):
+            storage.delete(old)
+    name = storage.save(
+        preview_name(photo.rover, photo.api_id), ContentFile(image_bytes("JPEG", size))
+    )
+    photo.preview = name
+    photo.preview_small = ""
+    photo.preview_width, photo.preview_height = size
+    photo.save()
+    return name
 
 
 # --- recorded fixtures (read-only) -------------------------------------------------------------

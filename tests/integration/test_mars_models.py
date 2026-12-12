@@ -11,6 +11,7 @@ from django.apps import apps
 from django.core.files.storage import default_storage
 from django.core.management import call_command
 from django.db import IntegrityError, connection, transaction
+from django.db.migrations.executor import MigrationExecutor
 from django.utils import translation
 
 from apps.mars.models import MarsPhoto, Rover
@@ -42,6 +43,39 @@ T1 = T0 + timedelta(hours=3)
 def _tables() -> set[str]:
     with connection.cursor() as cursor:
         return set(connection.introspection.table_names(cursor))
+
+
+def _columns() -> set[str]:
+    with connection.cursor() as cursor:
+        description = connection.introspection.get_table_description(cursor, "mars_marsphoto")
+    return {column.name for column in description}
+
+
+def _constraints() -> set[str]:
+    with connection.cursor() as cursor:
+        return set(connection.introspection.get_constraints(cursor, "mars_marsphoto"))
+
+
+@pytest.mark.django_db(transaction=True, serialized_rollback=True)
+def test_preview_small_migration_is_reversible_and_can_be_applied_again():
+    """AC-A7: the migration of `preview_small` rolls back and forward, the rows survive."""
+    graph = MigrationExecutor(connection).loader.graph
+    (leaf,) = graph.leaf_nodes("mars")
+    (parent,) = graph.node_map[leaf].parents
+    assert "preview_small" in _columns()
+    photo = make_photo(1)
+    try:
+        call_command("migrate", "mars", parent[1], verbosity=0)
+        assert "preview_small" not in _columns()
+        assert "mars_photo_small_needs_preview" not in _constraints()
+        assert MarsPhoto.objects.filter(api_id=1).exists()
+    finally:
+        call_command("migrate", verbosity=0)
+    assert "preview_small" in _columns()
+    assert "mars_photo_small_needs_preview" in _constraints()
+    restored = MarsPhoto.objects.get(api_id=1)
+    assert restored.preview.name == photo.preview.name
+    assert restored.preview_small.name == ""
 
 
 @pytest.mark.django_db(transaction=True, serialized_rollback=True)
@@ -123,6 +157,23 @@ def test_preview_with_both_sizes_is_saved_and_has_a_preview():
     assert (photo.preview_width, photo.preview_height) == (800, 600)
 
 
+def test_small_preview_without_a_main_preview_violates_mars_photo_small_needs_preview():
+    photo = make_photo(1, preview=False)
+    with pytest.raises(IntegrityError) as caught, transaction.atomic():
+        MarsPhoto.objects.filter(pk=photo.pk).update(preview_small="mars/perseverance/1-400.webp")
+    assert "mars_photo_small_needs_preview" in str(caught.value)
+
+
+def test_preview_with_a_small_one_is_saved_and_a_row_without_small_is_valid():
+    with_small = make_photo(1, small=True)
+    legacy = make_photo(2)
+    with_small.refresh_from_db()
+    legacy.refresh_from_db()
+    assert with_small.preview_small.name == "mars/perseverance/1-400.webp"
+    assert legacy.preview_small.name == ""
+    assert legacy.has_preview is True
+
+
 # --- model details -----------------------------------------------------------------------------
 
 
@@ -164,9 +215,11 @@ def test_default_ordering_is_rover_then_sol_taken_at_and_api_id_descending():
 
 def test_preview_path_is_built_from_rover_and_api_id_not_from_the_upload_name():
     photo = make_photo(1723130, preview=False)
-    name = attach_preview(photo)
-    assert name == "mars/perseverance/1723130.jpg"
-    assert default_storage.exists("mars/perseverance/1723130.jpg")
+    name = attach_preview(photo, small=True)
+    assert name == "mars/perseverance/1723130.webp"
+    assert photo.preview_small.name == "mars/perseverance/1723130-400.webp"
+    assert default_storage.exists("mars/perseverance/1723130.webp")
+    assert default_storage.exists("mars/perseverance/1723130-400.webp")
 
 
 def test_app_verbose_name_follows_the_language():
@@ -189,6 +242,58 @@ def test_admin_index_in_serbian_lists_the_section_mars(admin_client):
 def test_deleting_a_row_removes_its_preview_file_after_commit(django_capture_on_commit_callbacks):
     photo = make_photo(7, preview=False)
     name = attach_preview(photo)
+    with django_capture_on_commit_callbacks(execute=True):
+        photo.delete()
+    assert not default_storage.exists(name)
+
+
+def test_deleting_a_row_removes_both_preview_files_after_commit(django_capture_on_commit_callbacks):
+    """AC-A5."""
+    photo = make_photo(7, preview=False)
+    name = attach_preview(photo, small=True)
+    small_name = photo.preview_small.name
+    assert default_storage.exists(name) and default_storage.exists(small_name)
+    with django_capture_on_commit_callbacks(execute=True):
+        photo.delete()
+    assert not default_storage.exists(name)
+    assert not default_storage.exists(small_name)
+
+
+def test_both_files_are_kept_until_the_transaction_commits(django_capture_on_commit_callbacks):
+    photo = make_photo(7, preview=False)
+    name = attach_preview(photo, small=True)
+    small_name = photo.preview_small.name
+    with django_capture_on_commit_callbacks(execute=False) as callbacks:
+        photo.delete()
+        assert default_storage.exists(name)
+        assert default_storage.exists(small_name)
+    for callback in callbacks:
+        callback()
+    assert not default_storage.exists(name)
+    assert not default_storage.exists(small_name)
+
+
+def test_queryset_delete_removes_both_files_of_each_row_and_keeps_the_others(
+    django_capture_on_commit_callbacks,
+):
+    doomed = [make_photo(n, preview=False) for n in (7, 8)]
+    kept = make_photo(9, preview=False)
+    for photo in (*doomed, kept):
+        attach_preview(photo, small=True)
+    gone = [f.name for p in doomed for f in (p.preview, p.preview_small)]
+    with django_capture_on_commit_callbacks(execute=True):
+        MarsPhoto.objects.filter(api_id__in=[7, 8]).delete()
+    assert not any(default_storage.exists(n) for n in gone)
+    assert default_storage.exists(kept.preview.name)
+    assert default_storage.exists(kept.preview_small.name)
+
+
+def test_deleting_a_legacy_row_without_a_small_preview_removes_its_one_file(
+    django_capture_on_commit_callbacks,
+):
+    photo = make_photo(7, preview=False)
+    name = attach_preview(photo)
+    assert photo.preview_small.name == ""
     with django_capture_on_commit_callbacks(execute=True):
         photo.delete()
     assert not default_storage.exists(name)
@@ -296,12 +401,14 @@ def test_store_changed_set_removes_the_dropped_photos_with_their_files(
     assert default_storage.exists(kept)
 
 
-def test_store_changed_preview_source_resets_the_preview_and_deletes_its_file(
+def test_store_changed_preview_source_resets_both_previews_and_deletes_their_files(
     django_capture_on_commit_callbacks,
 ):
+    """AC-A5: a changed frame drops the main and the small preview."""
     store_rover_photos(P, accepted_from(P), T0)
     row = MarsPhoto.objects.get(api_id=1723130)
-    name = attach_preview(row)
+    name = attach_preview(row, small=True)
+    small_name = row.preview_small.name
     payload = load_photos(P)
     medium = payload["items"][0]["images"]["medium"]
     payload["items"][0]["images"]["medium"] = medium.replace("_800.jpg", "_801.jpg")
@@ -312,8 +419,37 @@ def test_store_changed_preview_source_resets_the_preview_and_deletes_its_file(
     row.refresh_from_db()
     assert row.image_url.endswith("_801.jpg")
     assert not row.preview
+    assert not row.preview_small
     assert (row.preview_width, row.preview_height) == (None, None)
     assert not default_storage.exists(name)
+    assert not default_storage.exists(small_name)
+
+
+def test_store_unchanged_source_keeps_both_previews_and_their_files():
+    store_rover_photos(P, accepted_from(P), T0)
+    row = MarsPhoto.objects.get(api_id=1723130)
+    name = attach_preview(row, small=True)
+    small_name = row.preview_small.name
+
+    store_rover_photos(P, accepted_from(P), T1)
+
+    row.refresh_from_db()
+    assert (row.preview.name, row.preview_small.name) == (name, small_name)
+    assert default_storage.exists(name) and default_storage.exists(small_name)
+
+
+def test_store_dropped_photo_loses_both_files(django_capture_on_commit_callbacks):
+    store_rover_photos(P, accepted_from(P), T0)
+    payload = load_photos(P)
+    dropped = MarsPhoto.objects.get(api_id=payload["items"][-1]["id"])
+    attach_preview(dropped, small=True)
+    names = [dropped.preview.name, dropped.preview_small.name]
+    payload["items"] = payload["items"][:-1]
+
+    with django_capture_on_commit_callbacks(execute=True):
+        store_rover_photos(P, accepted_from(P, payload), T1)
+
+    assert not any(default_storage.exists(n) for n in names)
 
 
 def test_store_does_not_touch_the_other_rover():

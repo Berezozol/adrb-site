@@ -26,8 +26,8 @@ from apps.core.images import delete_file_after_commit
 from apps.core.models import SourceStatus
 
 from .cameras import camera_label
-from .models import MarsPhoto, Rover, mars_preview_path
-from .previews import make_preview
+from .models import MarsPhoto, Rover, mars_preview_path, mars_preview_small_path
+from .previews import PREVIEW_SMALL_MAX_SIZE, make_preview, make_small_preview
 from .selection import (
     HOME_PER_ROVER,
     HOME_TOTAL,
@@ -195,6 +195,7 @@ _UPDATED_FIELDS = (
     "full_image_url",
     "source_link",
     "preview",
+    "preview_small",
     "preview_width",
     "preview_height",
     "fetched_at",
@@ -222,7 +223,11 @@ def store_rover_photos(rover: str, photos: list[AcceptedPhoto], now: datetime) -
                 to_update.append(row)
                 if row.image_url != photo.preview_source:
                     delete_file_after_commit(row.preview.storage, row.preview.name or "")
+                    delete_file_after_commit(
+                        row.preview_small.storage, row.preview_small.name or ""
+                    )
                     row.preview = ""
+                    row.preview_small = ""
                     row.preview_width = None
                     row.preview_height = None
             row.rover = photo.rover
@@ -256,6 +261,8 @@ class RefreshReport:
     errors: list[str] = field(default_factory=list)
     previews_downloaded: int = 0
     previews_failed: int = 0
+    previews_small_built: int = 0
+    previews_small_failed: int = 0
 
 
 class _Downloader(Protocol):
@@ -323,6 +330,7 @@ def refresh_mars(
         SourceStatus.record_success(SOURCE, REFRESH_INTERVAL, now)
 
     _download_previews(now, downloader_factory, report)
+    build_missing_small_previews(report)
     return report
 
 
@@ -359,20 +367,71 @@ def _download_previews(
 
 
 def _store_preview(photo: MarsPhoto, downloader: _Downloader) -> None:
-    """Download, shrink and save the preview of one photo (file first, then the row)."""
-    preview = make_preview(downloader.fetch(photo.image_url))
+    """Download, shrink and save both previews of one photo (files first, then the row)."""
+    previews = make_preview(downloader.fetch(photo.image_url))
     storage = photo.preview.storage
     path = mars_preview_path(photo, "")
+    small_path = mars_preview_small_path(photo, "")
+    for stale in (path, small_path):
+        if storage.exists(stale):
+            storage.delete(stale)
+    saved: list[str] = []
+    try:
+        for wanted, content in (
+            (path, previews.main.content),
+            (small_path, previews.small.content),
+        ):
+            name = storage.save(wanted, ContentFile(content))
+            saved.append(name)
+            if name != wanted:
+                raise OSError(f"preview was stored as {name!r}, not {wanted!r}")
+        photo.preview = path
+        photo.preview_small = small_path
+        photo.preview_width = previews.main.width
+        photo.preview_height = previews.main.height
+        photo.save(update_fields=["preview", "preview_small", "preview_width", "preview_height"])
+    except Exception:
+        for name in saved:
+            storage.delete(name)
+        raise
+
+
+def build_missing_small_previews(report: RefreshReport) -> None:
+    """Build ``preview_small`` from the local ``preview`` file for rows that lack it (no network).
+
+    One failing row does not stop the others; failures are counted in the report line and logged.
+    """
+    built = 0
+    failed = 0
+    for photo in MarsPhoto.objects.exclude(preview="").filter(preview_small=""):
+        try:
+            _store_small_preview(photo)
+        except (MarsImageError, OSError) as exc:
+            logger.warning("Small preview of Mars photo %s failed: %s", photo.api_id, exc)
+            failed += 1
+        except Exception:
+            logger.exception("Small preview of Mars photo %s failed", photo.api_id)
+            failed += 1
+        else:
+            built += 1
+    report.previews_small_built = built
+    report.previews_small_failed = failed
+    report.lines.append(f"previews_small: {built} built, {failed} failed")
+
+
+def _store_small_preview(photo: MarsPhoto) -> None:
+    storage = photo.preview.storage
+    with storage.open(photo.preview.name or "", "rb") as source:
+        small = make_small_preview(source.read())
+    path = mars_preview_small_path(photo, "")
     if storage.exists(path):
         storage.delete(path)
-    saved = storage.save(path, ContentFile(preview.content))
+    saved = storage.save(path, ContentFile(small.content))
     try:
         if saved != path:
-            raise OSError(f"preview was stored as {saved!r}, not {path!r}")
-        photo.preview = saved
-        photo.preview_width = preview.width
-        photo.preview_height = preview.height
-        photo.save(update_fields=["preview", "preview_width", "preview_height"])
+            raise OSError(f"small preview was stored as {saved!r}, not {path!r}")
+        photo.preview_small = saved
+        photo.save(update_fields=["preview_small"])
     except Exception:
         storage.delete(saved)
         raise
@@ -396,6 +455,8 @@ class PhotoView:
     camera_label: str  # human caption by camera code (apps.mars.cameras)
     credit: str
     image_url: str
+    image_small_url: str  # "" when there is no small preview
+    image_small_width: int  # real width of the small copy; 0 when there is none
     width: int
     height: int
     alt: str
@@ -463,6 +524,15 @@ def _mars_api_base() -> str:
     return base if base.startswith("https://") else ""
 
 
+def _small_width(photo: MarsPhoto) -> int:
+    """Width of the small copy: the main preview scaled to fit 400 px (never enlarged)."""
+    width = photo.preview_width or 0
+    height = photo.preview_height or 0
+    if not width or not height:
+        return 0
+    return max(1, round(width * min(1, PREVIEW_SMALL_MAX_SIZE / max(width, height))))
+
+
 def _photo_view(photo: MarsPhoto, api_base: str) -> PhotoView:
     taken = photo.taken_at.astimezone(BELGRADE)
     date_label = format_long_date(taken.date())
@@ -482,6 +552,8 @@ def _photo_view(photo: MarsPhoto, api_base: str) -> PhotoView:
         camera_label=cam_label,
         credit=photo.credit,
         image_url=photo.preview.url,
+        image_small_url=photo.preview_small.url if photo.preview_small else "",
+        image_small_width=_small_width(photo) if photo.preview_small else 0,
         width=photo.preview_width or 0,
         height=photo.preview_height or 0,
         alt=gettext("%(rover)s rover, sol %(sol)s, %(camera)s")

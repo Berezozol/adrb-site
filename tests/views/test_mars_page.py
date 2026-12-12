@@ -665,17 +665,26 @@ def test_page_shows_at_most_twelve_photos_per_rover(client):
 def test_pages_make_no_external_requests_and_load_images_from_media_only(
     client, forecast_mock, template
 ):
-    make_m1()
+    for photo in make_m1():
+        if photo.preview:
+            MarsPhoto.objects.filter(pk=photo.pk).update(
+                preview_small=f"mars/{photo.rover}/{photo.api_id}-400.webp"
+            )
     html = client.get(template.format(lang="sr")).content.decode()
     assert forecast_mock.calls.call_count == 0
     root = parse(html)
-    sources = [n.get("src") or "" for n in root.find_all(tag="img")]
+    images = root.find_all(tag="img")
+    sources = [n.get("src") or "" for n in images]
     mars_images = [s for s in sources if "/mars/" in s]
     assert mars_images
     assert all(s.startswith("/media/") for s in mars_images)
     assert "mars.nasa.gov" not in " ".join(sources)
-    assert all(n.get("srcset") is None for n in root.find_all(tag="img"))
-    assert "srcset" not in html
+    srcsets = [n.get("srcset") for n in images if n.get("srcset")]
+    assert srcsets  # the small copies are in use, and they are local too
+    for srcset in srcsets:
+        urls = [candidate.split()[0] for candidate in (srcset or "").split(",")]
+        assert urls
+        assert all(url.startswith("/media/") for url in urls)
 
 
 def _queries(client, path: str) -> int:

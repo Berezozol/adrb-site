@@ -6,7 +6,6 @@ change of the test, not only of the settings.
 
 from __future__ import annotations
 
-import json
 from html.parser import HTMLParser
 
 import pytest
@@ -181,11 +180,11 @@ def test_html_theme_script_is_an_external_blocking_file_before_the_stylesheet(sc
     assert position < min(scan.stylesheets)
 
 
-def test_html_htmx_config_meta_forbids_inline_styles_eval_and_script_tags(scan):
-    configs = [meta for meta in scan.metas if meta.get("name") == "htmx-config"]
+def test_html_htmx_is_not_loaded_on_pages_that_do_not_use_it(scan):
+    """AC-A10 (was: the htmx meta forbids eval): no htmx script and no config meta at all.
 
-    assert len(configs) == 1
-    config = json.loads(configs[0]["content"] or "")
-    assert config["includeIndicatorStyles"] is False
-    assert config["allowEval"] is False
-    assert config["allowScriptTags"] is False
+    The hardening of htmx (no inline styles, no eval, no script tags) lives in
+    `templates/components/_htmx.html` and applies to the first page that includes it.
+    """
+    assert [m for m in scan.metas if m.get("name") == "htmx-config"] == []
+    assert [s for s in scan.scripts if "htmx" in (s.get("src") or "")] == []

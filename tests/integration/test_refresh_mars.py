@@ -8,6 +8,7 @@ not wait (`no_sleep`), media goes to a fresh in-memory storage.
 
 from __future__ import annotations
 
+import contextlib
 import io
 from collections.abc import Iterator
 from datetime import timedelta
@@ -40,6 +41,7 @@ from tests.mars_factories import (
     image_bytes,
     json_response,
     load_photos,
+    make_legacy_preview,
     source_url,
 )
 
@@ -59,6 +61,7 @@ SUCCESS_LINES = [
     "perseverance: 50 received, 50 accepted (50 new, 0 updated, 0 removed)",
     "curiosity: 50 received, 50 accepted (50 new, 0 updated, 0 removed)",
     "previews: 9 downloaded, 0 failed",
+    "previews_small: 0 built, 0 failed",  # built together with the main ones: nothing left to do
 ]
 ERR_503 = "synthetic_error_503.json"
 
@@ -98,6 +101,13 @@ class Run:
     def run(self, now=NOW) -> list[str]:
         out = io.StringIO()
         with time_machine.travel(now, tick=False):
+            call_command("refresh_mars", stdout=out)
+        return out.getvalue().splitlines()
+
+    def run_any(self, now=NOW) -> list[str]:
+        """Run and return the lines whether or not the command ends with an error."""
+        out = io.StringIO()
+        with time_machine.travel(now, tick=False), contextlib.suppress(CommandError):
             call_command("refresh_mars", stdout=out)
         return out.getvalue().splitlines()
 
@@ -163,16 +173,58 @@ def test_first_run_downloads_one_preview_per_camera_group_and_no_more(run):
     assert len(set(run.image_urls())) == 9
 
 
-def test_first_run_previews_are_files_of_at_most_800_px_with_matching_sizes(run):
+def _stored_image(name: str) -> Image.Image:
+    with default_storage.open(name) as handle:
+        image = Image.open(handle)
+        image.load()
+    return image
+
+
+def _line(lines: list[str], prefix: str) -> str:
+    found = [line for line in lines if line.startswith(prefix)]
+    assert len(found) == 1, f"expected one {prefix!r} line in {lines}"
+    return found[0]
+
+
+def test_first_run_previews_are_webp_files_of_at_most_800_px_with_matching_sizes(run):
     run.run()
     for photo in MarsPhoto.objects.exclude(preview=""):
-        assert photo.preview.name == f"mars/{photo.rover}/{photo.api_id}.jpg"
-        with default_storage.open(photo.preview.name) as handle:
-            image = Image.open(handle)
-            image.load()
-        assert image.format == "JPEG"
+        assert photo.preview.name == f"mars/{photo.rover}/{photo.api_id}.webp"
+        image = _stored_image(photo.preview.name)
+        assert image.format == "WEBP"
         assert image.width <= 800
         assert (photo.preview_width, photo.preview_height) == image.size == (800, 600)
+
+
+def test_first_run_every_row_with_a_preview_also_has_a_400_px_webp_small_preview(run):
+    """AC-A3."""
+    run.run()
+    rows = list(MarsPhoto.objects.exclude(preview=""))
+    assert len(rows) == 9
+    for photo in rows:
+        assert photo.preview_small.name != ""
+        assert photo.preview_small.name != photo.preview.name
+        assert photo.preview_small.name.endswith(".webp")
+        assert photo.preview_small.name.startswith(f"mars/{photo.rover}/{photo.api_id}")
+        small = _stored_image(photo.preview_small.name)
+        assert small.format == "WEBP"
+        assert small.size == (400, 300)
+        # the stored sizes describe the main preview, not the small one
+        assert (photo.preview_width, photo.preview_height) == (800, 600)
+    assert not MarsPhoto.objects.filter(preview="").exclude(preview_small="").exists()
+
+
+def test_first_run_stores_no_files_but_the_two_previews_of_each_downloaded_photo(run):
+    run.run()
+    names = set()
+    for rover in (P, C):
+        _, files = default_storage.listdir(f"mars/{rover}")
+        names.update(f"mars/{rover}/{name}" for name in files)
+    expected = {p.preview.name for p in MarsPhoto.objects.exclude(preview="")} | {
+        p.preview_small.name for p in MarsPhoto.objects.exclude(preview_small="")
+    }
+    assert names == expected
+    assert len(names) == 18
 
 
 def test_first_run_photos_without_a_preview_have_an_empty_preview_and_no_sizes(run):
@@ -228,10 +280,12 @@ def test_second_run_downloads_nothing_and_stores_nothing_new(run):
         "perseverance: 50 received, 50 accepted (0 new, 50 updated, 0 removed)",
         "curiosity: 50 received, 50 accepted (0 new, 50 updated, 0 removed)",
         "previews: 0 downloaded, 0 failed",
+        "previews_small: 0 built, 0 failed",
     ]
     assert MarsPhoto.objects.count() == 100
     assert fetched(P) == fetched(C) == {LATER}
     assert MarsPhoto.objects.exclude(preview="").count() == 9
+    assert MarsPhoto.objects.exclude(preview_small="").count() == 9
     assert status().last_success_at == LATER
     assert status("mars-images").last_success_at == LATER
 
@@ -249,7 +303,7 @@ def test_hidden_photo_keeps_its_flag_and_the_next_one_of_the_camera_is_downloade
     lines = run.run(LATER)
 
     assert run.image_urls()[before:] == [source_url(P, 1723131)]
-    assert lines[-1] == "previews: 1 downloaded, 0 failed"
+    assert _line(lines, "previews:") == "previews: 1 downloaded, 0 failed"
     assert MarsPhoto.objects.get(api_id=1723130).is_hidden is True
     assert MarsPhoto.objects.get(api_id=1723131).has_preview is True
     with time_machine.travel(LATER, tick=False):
@@ -269,20 +323,24 @@ def test_hidden_photo_keeps_its_flag_and_the_next_one_of_the_camera_is_downloade
 # --- section 12.4: the preview path is stable --------------------------------------------------
 
 
-def test_file_already_at_the_preview_path_is_replaced_not_suffixed(run):
-    old = default_storage.save("mars/perseverance/1723130.jpg", ContentFile(b"OLD"))
-    assert old == "mars/perseverance/1723130.jpg"
+@pytest.mark.parametrize("suffix", ["", "-400"], ids=["main", "small"])
+def test_file_already_at_a_preview_path_is_replaced_not_suffixed(run, suffix):
+    path = f"mars/perseverance/1723130{suffix}.webp"
+    assert default_storage.save(path, ContentFile(b"OLD")) == path
 
     run.run()
 
     photo = MarsPhoto.objects.get(api_id=1723130)
-    assert photo.preview.name == "mars/perseverance/1723130.jpg"
-    with default_storage.open(photo.preview.name) as handle:
+    assert photo.preview.name == "mars/perseverance/1723130.webp"
+    assert photo.preview_small.name.startswith("mars/perseverance/1723130")
+    with default_storage.open(path) as handle:
         content = handle.read()
     assert content != b"OLD"
-    assert Image.open(io.BytesIO(content)).size == (800, 600)
+    assert Image.open(io.BytesIO(content)).format == "WEBP"
     _, files = default_storage.listdir("mars/perseverance")
-    assert sorted(files) == sorted(f"{i}.jpg" for i in FIRST_RUN_IDS[P])
+    stems = sorted({name.split(".")[0].split("-")[0] for name in files})
+    assert stems == sorted(str(i) for i in FIRST_RUN_IDS[P])
+    assert len(files) == 2 * len(FIRST_RUN_IDS[P])  # no "_abc123" copies
 
 
 # --- AC-13: Mars API down ----------------------------------------------------------------------
@@ -549,6 +607,8 @@ def test_five_kinds_of_picture_errors_leave_empty_previews_and_keep_the_other_fo
     assert status("mars").last_error == ""
     assert status("mars").last_success_at == NOW
     assert "previews: 4 downloaded, 5 failed" in lines
+    assert all(p.preview_small.name == "" for p in MarsPhoto.objects.filter(preview=""))
+    assert MarsPhoto.objects.exclude(preview_small="").count() == 4
 
 
 def test_failed_pictures_are_tried_again_by_the_next_run(run):
@@ -560,7 +620,7 @@ def test_failed_pictures_are_tried_again_by_the_next_run(run):
     lines = run.run(LATER)
 
     assert MarsPhoto.objects.get(api_id=1723130).has_preview is True
-    assert lines[-1] == "previews: 1 downloaded, 0 failed"
+    assert _line(lines, "previews:") == "previews: 1 downloaded, 0 failed"
     assert status("mars-images").consecutive_failures == 0
 
 
@@ -634,7 +694,8 @@ def test_slow_picture_hits_the_deadline_leaves_no_file_and_the_next_one_is_proce
     run.fail()
 
     assert MarsPhoto.objects.get(api_id=SLOW_ID).preview.name == ""
-    assert not default_storage.exists(f"mars/perseverance/{SLOW_ID}.jpg")
+    assert not default_storage.exists(f"mars/perseverance/{SLOW_ID}.webp")
+    assert not default_storage.exists(f"mars/perseverance/{SLOW_ID}-400.webp")
     assert {p.api_id for p in MarsPhoto.objects.exclude(preview="")} == (
         set(ALL_FIRST_RUN_IDS) - {SLOW_ID}
     )
@@ -650,7 +711,7 @@ def test_same_picture_in_the_same_pieces_is_fine_while_the_clock_stands_still(ru
     lines = run.run()
 
     assert MarsPhoto.objects.get(api_id=SLOW_ID).has_preview is True
-    assert lines[-1] == "previews: 9 downloaded, 0 failed"
+    assert _line(lines, "previews:") == "previews: 9 downloaded, 0 failed"
     assert status("mars-images").last_error == ""
 
 
@@ -672,3 +733,97 @@ def test_preview_source_on_a_foreign_host_is_accepted_but_never_requested(run):
     assert status("mars-images").last_error.startswith("MarsImageError: 1 of 9 previews failed")
     assert status("mars").last_error == ""
     assert MarsPhoto.objects.exclude(preview="").count() == 8
+
+
+# --- AC-A4: the small copy of an old preview, built without the network ------------------------
+
+
+def _make_all_legacy(run: Run) -> list[MarsPhoto]:
+    """A first run, then every preview becomes a pre-WebP one: a JPEG file and no small copy."""
+    run.run()
+    rows = list(MarsPhoto.objects.exclude(preview=""))
+    for row in rows:
+        make_legacy_preview(row)
+    return rows
+
+
+def test_old_jpeg_previews_get_a_small_webp_built_from_the_local_file_without_any_image_request(
+    run,
+):
+    rows = _make_all_legacy(run)
+    requests_before = len(run.image_urls())
+
+    lines = run.run(LATER)
+
+    assert len(run.image_urls()) == requests_before  # AC-A4: the images are not requested again
+    assert _line(lines, "previews_small:") == "previews_small: 9 built, 0 failed"
+    assert _line(lines, "previews:") == "previews: 0 downloaded, 0 failed"
+    for row in rows:
+        row.refresh_from_db()
+        assert row.preview.name == f"mars/{row.rover}/{row.api_id}.jpg"  # R2: the main one stays
+        assert _stored_image(row.preview.name).format == "JPEG"
+        small = _stored_image(row.preview_small.name)
+        assert small.format == "WEBP"
+        assert small.size == (400, 300)
+        assert row.preview_small.name.endswith(".webp")
+
+
+def test_small_previews_step_is_idempotent_and_reports_zero_when_nothing_is_missing(run):
+    _make_all_legacy(run)
+    run.run(LATER)
+    before = {p.api_id: p.preview_small.name for p in MarsPhoto.objects.exclude(preview_small="")}
+
+    lines = run.run(LATER + INTERVAL)
+
+    assert _line(lines, "previews_small:") == "previews_small: 0 built, 0 failed"
+    assert {
+        p.api_id: p.preview_small.name for p in MarsPhoto.objects.exclude(preview_small="")
+    } == before
+
+
+def test_small_previews_step_skips_rows_without_a_preview(run):
+    run.run()
+    lines = run.run(LATER)
+    assert MarsPhoto.objects.filter(preview="").count() == 91
+    assert _line(lines, "previews_small:") == "previews_small: 0 built, 0 failed"
+    assert not MarsPhoto.objects.filter(preview="").exclude(preview_small="").exists()
+
+
+def test_small_preview_of_one_broken_local_file_fails_alone_and_the_others_are_built(run):
+    rows = _make_all_legacy(run)
+    broken = rows[0]
+    default_storage.delete(broken.preview.name)
+    default_storage.save(broken.preview.name, ContentFile(b"not an image at all"))
+    requests_before = len(run.image_urls())
+
+    lines = run.run_any(LATER)
+
+    assert len(run.image_urls()) == requests_before
+    assert _line(lines, "previews_small:") == "previews_small: 8 built, 1 failed"
+    assert MarsPhoto.objects.exclude(preview_small="").count() == 8
+    broken.refresh_from_db()
+    assert broken.preview_small.name == ""
+    assert broken.preview.name != ""  # the main preview is not touched by the failure
+
+
+def test_small_preview_missing_local_file_is_counted_as_failed_not_a_crash(run):
+    rows = _make_all_legacy(run)
+    default_storage.delete(rows[1].preview.name)
+
+    lines = run.run_any(LATER)
+
+    assert _line(lines, "previews_small:") == "previews_small: 8 built, 1 failed"
+    assert MarsPhoto.objects.exclude(preview_small="").count() == 8
+
+
+def test_small_preview_is_built_even_when_the_mars_api_is_down(run):
+    """The step needs no network at all: a failing API must not skip it."""
+    _make_all_legacy(run)
+    down = [httpx.ConnectError("down")] * 3
+    run.reply(P, *down)
+    run.reply(C, *down)
+
+    lines = run.run_any(LATER)
+
+    assert _line(lines, "previews_small:") == "previews_small: 9 built, 0 failed"
+    assert MarsPhoto.objects.exclude(preview_small="").count() == 9
