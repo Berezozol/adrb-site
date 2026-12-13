@@ -218,7 +218,7 @@ def test_verdict_badges_on_day_cards_keep_the_contrast(page, forecast_fresh, pag
 
 
 def test_fonts_are_loaded_and_applied_from_our_own_host(page, base_url, society_content):
-    """AC-3: headings in ADRB Serif, body in ADRB Sans (R5 subsets), files from the live server."""
+    """AC-3: headings in Unbounded, body in Alegreya Sans, files from the live server."""
     own_host = urlsplit(base_url).netloc
     font_requests: list[tuple[str, int]] = []
 
@@ -229,13 +229,13 @@ def test_fonts_are_loaded_and_applied_from_our_own_host(page, base_url, society_
     page.on("response", record)
     HomePage(page).open("sr")
     families = page.evaluate(JS_FONT_FAMILIES)
-    assert "ADRB Serif" in families, families
-    assert "ADRB Sans" in families, families
+    assert "Unbounded" in families, families
+    assert "Alegreya Sans" in families, families
 
     heading_font = page.locator("h1").first.evaluate("el => getComputedStyle(el).fontFamily")
     body_font = page.locator("body").evaluate("el => getComputedStyle(el).fontFamily")
-    assert heading_font.replace('"', "").startswith("ADRB Serif"), heading_font
-    assert body_font.replace('"', "").startswith("ADRB Sans"), body_font
+    assert heading_font.replace('"', "").startswith("Unbounded"), heading_font
+    assert body_font.replace('"', "").startswith("Alegreya Sans"), body_font
 
     assert font_requests, "no font file was requested"
     assert all(urlsplit(url).netloc == own_host for url, _status in font_requests), font_requests

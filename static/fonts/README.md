@@ -1,32 +1,36 @@
 # Fonts
 
-Self-hosted, no CDN. Chosen with design direction 04 "Klub" (owner, 2026-12-01). Subset and renamed in stage R5 (owner, 2026-12-12; `docs/proposals/2026-12-11-r5-weight.md`).
+Self-hosted, no CDN. Pair "A" of the "Klub uzivo" refinement (owner, 2026-12-13; `docs/proposals/2026-12-13-klub-ziv.md`): Unbounded for headings and big numbers, Alegreya Sans for text, labels and buttons. They replaced ADRB Serif and ADRB Sans (subsets of Source Serif 4 and Source Sans 3, stage R5); the old files are in git history.
 
-| File | Family | Built from | Axes kept | Size | sha256 |
+| File | Family | Style, weight | Axes kept | Size | sha256 |
 |---|---|---|---|---|---|
-| `adrb-serif-roman.woff2` | ADRB Serif, normal | `SourceSerif4Variable-Roman.ttf.woff2` | `wght` pinned to 700, `opsz` 8–60 | 138,064 B | `e3ed4f892c5cae1d7fb134a767b62deff3db156f177d3a25d1c1101aa778cb7e` |
-| `adrb-serif-italic.woff2` | ADRB Serif, italic | `SourceSerif4Variable-Italic.ttf.woff2` | `wght` 400–700, `opsz` 8–60 | 172,132 B | `5747049fa1813691faf0c24ca2a1d5dedb751c879b5451d8767815ea34a96e10` |
-| `adrb-sans-upright.woff2` | ADRB Sans, normal | `SourceSans3VF-Upright.ttf.woff2` | `wght` 200–900 | 80,444 B | `d4700c177043e325c1f92fba463a620bb2a964c962da8dc3416830f6bc380e9d` |
-| `adrb-sans-italic.woff2` | ADRB Sans, italic | `SourceSans3VF-Italic.ttf.woff2` | `wght` 200–900 | 63,464 B | `65125e5f7f54b0aeb62033609fc6707f70b75c6bfad5abdb4796d64d505fe8c2` |
+| `unbounded.woff2` | Unbounded | normal, 500-600 | variable `wght` 500-600 (upstream 200-900) | 75,716 B | `6a88cb953a881ccbe816fbdbce4a39168c22c07f49bbec0028c7bf7a0917661f` |
+| `alegreya-sans-regular.woff2` | Alegreya Sans | normal, 400 | static, no axes | 31,976 B | `c495e308c0e630300a45d3781ffdf62481257169a34bc2df87cb77ca03a13b77` |
+| `alegreya-sans-medium.woff2` | Alegreya Sans | normal, 500 | static, no axes | 32,048 B | `22265853fc15ed431250188aa09c17d29b2cd49e8b2ec0023b6eb2db093ce2ee` |
+| `alegreya-sans-bold.woff2` | Alegreya Sans | normal, 700 | static, no axes | 32,032 B | `2b49b503d56c1f8c8ed05ee90fae20bd3d4190499bea71751798de4a24efb36a` |
+| `alegreya-sans-italic.woff2` | Alegreya Sans | italic, 400 | static, no axes | 33,480 B | `561ca41b124b389a92358ac65d70840c3e609e303d07b1db9a4c8407ee9ce1b1` |
+
+Total 205,252 B. A normal page loads two files (the preloaded `unbounded.woff2` and `alegreya-sans-regular.woff2`); medium, bold and italic load on demand. Unbounded has no weight below 500 or above 600 and no italic: headings are never lighter than 500, and italic text (blog quotes) is Alegreya Sans italic.
 
 ## Upstream sources
 
-| Upstream file | Version | Source | sha256 |
-|---|---|---|---|
-| `SourceSerif4Variable-Roman.ttf.woff2` | 4.005 | github.com/adobe-fonts/source-serif release `4.005R`, `source-serif-4.005_WOFF2.zip`, `VAR/` | `940a76eda1388de39d38c8e7a79bf6ea058a387faee0a9f33c8d25c6ba05e1be` |
-| `SourceSerif4Variable-Italic.ttf.woff2` | 4.005 | same | `9d28b5749a1ad096a295cb607c521bd1af4cd9979b6f37332daf70143149fb44` |
-| `SourceSans3VF-Upright.ttf.woff2` | 3.052 | github.com/adobe-fonts/source-sans release `3.052R`, `WOFF2-source-sans-3.052R.zip`, `WOFF2/VF/` | `5f16566f7a40d39b339ad26be151fa5a1ab1f0c2574c7a2e619765584a1acbd8` |
-| `SourceSans3VF-Italic.ttf.woff2` | 3.052 | same | `b4959abc0569392f87c6c6ac612f90e3fe0104d283724189b7d8b6f61af347d3` |
+Downloaded 2026-12-13 from github.com/google/fonts, branch `main`, folders `ofl/unbounded` and `ofl/alegreyasans` (the owner's answer to question 9 of the proposal).
 
-The upstream files were committed here until stage R5 and remain in git history (commit `df4addc`).
+| Upstream file | Version (`name` ID 5) | sha256 |
+|---|---|---|
+| `unbounded_Unboundedwght.ttf` (`wght` 200-900) | 1.701;gftools[0.9.28.dev5+ged2979d] | `323b511be380c8d474ef030686b71aedde501f8d9cd46da558b7c40454372c3f` |
+| `alegreyasans_AlegreyaSans-Regular.ttf` | 2.004; ttfautohint (v1.6) | `8fab634196007afca839f1e5a6fb300976daff55d8528b590ef032f01b14ea10` |
+| `alegreyasans_AlegreyaSans-Medium.ttf` | 2.004; ttfautohint (v1.6) | `4b89fe7804fd1485ec2757795a53ffdb66e1206dd56f844c2d72b3c944815b43` |
+| `alegreyasans_AlegreyaSans-Bold.ttf` | 2.004; ttfautohint (v1.6) | `a3055a1893759bdbd7504bb22abc583769e7974c49353176eac0b03792c9fb8e` |
+| `alegreyasans_AlegreyaSans-Italic.ttf` | 2.004; ttfautohint (v1.6) | `f49f6f2bdd84df850b25b0f8185d8a051e1d1eb2dd08e2f91b8c7b86d9a9e1a6` |
 
 ## License
 
-SIL Open Font License 1.1 (`LICENSE-SourceSerif4.md`, `LICENSE-SourceSans3.md`). Both fonts use the Reserved Font Name "Source". A subset is a Modified Version, so it may not use that name: every `name` record except copyright (ID 0), trademark (ID 7) and license (IDs 13, 14) was renamed to "ADRB Serif" / "ADRB Sans". Adobe's copyright and the license text are kept. The subsets remain under the OFL.
+SIL Open Font License 1.1: `OFL-Unbounded.txt` and `OFL-AlegreyaSans.txt` are byte-for-byte the upstream license files. Neither declares a Reserved Font Name (the first line is only the copyright), so the subsets keep the family names "Unbounded" and "Alegreya Sans" and no renaming is needed. The files remain under the OFL.
 
-## What is in a subset
+## What is in the files
 
-Unicode range (the same string is the `unicode-range` of every `@font-face` in `static/css/main.css`):
+Every `@font-face` in `static/css/main.css` carries the same `unicode-range` (the files were subset to it):
 
 ```
 U+0000-017F, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0300-0301,
@@ -34,118 +38,26 @@ U+0400-045F, U+0490-0491, U+2000-206F, U+20AC, U+2116, U+2122, U+2190-2193, U+22
 U+2215, U+2248, U+2260, U+2264-2265, U+FEFF, U+FFFD
 ```
 
-That is Basic Latin, Latin-1, Latin Extended-A (Serbian Latin č ć đ š ž), Cyrillic U+0400–045F (Serbian ђ ј љ њ ћ џ), general punctuation (– — „ “ ” …), the arrows, minus sign, euro, numero and some math signs. Text outside this range falls back to the next font in the CSS stack. All OpenType features and language systems are kept, including `locl` for `cyrl/SRB` (Serbian italic б г д п т with `lang="sr"`).
+That is Basic Latin, Latin-1, Latin Extended-A (Serbian Latin), Cyrillic U+0400-045F (Serbian ђ ј љ њ ћ џ), general punctuation, arrows, minus, euro and numero. Characters outside the range fall back to the next font of the stack. All OpenType features are kept; the checks of the build (coverage, `locl` for `cyrl/SRB`, `lnum`, `tnum`) are in `design/redesign-2026-12/_fonts/build/BUILD.md`.
+
+Things to know:
+
+- Alegreya Sans draws old-style proportional digits by default. `body` sets `font-variant-numeric: lining-nums tabular-nums`; `main.css` repeats it for elements whose `font` shorthand would reset it. Unbounded has lining digits already.
+- `locl` for `cyrl/SRB` substitutes only the Serbian `б` (in Alegreya Italic the forms of г д п т have no separate substitution).
+- Do not use weight 700 with Unbounded: the file stops at 600.
+- The admin (Unfold) does not use these fonts (its own Inter and Material Symbols).
 
 ## Rebuilding
 
-fontTools is not a project dependency. Install it for the session only, into the web container:
+The build tools live in `design/redesign-2026-12/_fonts/build/tools/` (`build_fonts.py`: `varLib.instancer` `wght=500:600` for Unbounded, then `fontTools.subset` by the range above for all five; `check_fonts.py`: size, sha256, `name`, axes, GSUB features, coverage). fontTools is not a project dependency; install it for the session only, in the container:
+
 
 ```
-docker compose -f docker-compose.dev.yml exec -T web pip install --target /tmp/ft fonttools==4.69.1 brotli==1.2.1
+MSYS_NO_PATHCONV=1 docker run --rm -e SOURCE_DATE_EPOCH=1765584000 -v "$T:/t:ro" -v "$F:/f:ro" -v "$O:/o" adrb-dev-web sh -c \
+  "pip install -q --target /tmp/ft fonttools==4.69.1 brotli==1.2.1; PYTHONPATH=/tmp/ft python /t/build_fonts.py"
 ```
 
-The build is byte-for-byte reproducible (fontTools 4.69.1, brotli 1.2.1; `head.modified` is kept from upstream): two runs give the sha256 above. Put the four upstream files (`git show df4addc:static/fonts/<file>`) in a folder inside the container (for example `/tmp/src`), save the script below as `/tmp/build_subset.py` and run `PYTHONPATH=/tmp/ft python /tmp/build_subset.py /tmp/src /app/static/fonts`.
+Pinned: `fonttools==4.69.1`, `brotli==1.2.1`; `recalcTimestamp=False` in every `TTFont(...)` and `SOURCE_DATE_EPOCH=1765584000` make the build byte-for-byte reproducible (the five sha256 above). `$T` is the `tools/` folder, `$F` the folder of upstream TTFs, `$O` the output folder.
 
-```python
-"""Build ADRB subsets of Source Serif 4 / Source Sans 3 (OFL 1.1, RFN "Source" -> renamed).
-
-Run in the web container: PYTHONPATH=/tmp/ft python build_subset.py SRC_DIR OUT_DIR
-"""
-
-import io
-import sys
-from pathlib import Path
-
-from fontTools import subset
-from fontTools.ttLib import TTFont
-from fontTools.varLib import instancer
-
-# The same string is the unicode-range of every @font-face in static/css/main.css.
-UNICODES = (
-    "U+0000-017F,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0300-0301,"
-    "U+0400-045F,U+0490-0491,U+2000-206F,U+20AC,U+2116,U+2122,U+2190-2193,U+2212,"
-    "U+2215,U+2248,U+2260,U+2264-2265,U+FEFF,U+FFFD"
-)
-# (upstream file, output file, family, style name, axis limits)
-JOBS = [
-    (
-        "SourceSerif4Variable-Roman.ttf.woff2",
-        "adrb-serif-roman.woff2",
-        "ADRB Serif",
-        "Bold",
-        {"wght": 700},
-    ),
-    (
-        "SourceSerif4Variable-Italic.ttf.woff2",
-        "adrb-serif-italic.woff2",
-        "ADRB Serif",
-        "Italic",
-        {"wght": (400, 700)},
-    ),
-    ("SourceSans3VF-Upright.ttf.woff2", "adrb-sans-upright.woff2", "ADRB Sans", "Regular", {}),
-    ("SourceSans3VF-Italic.ttf.woff2", "adrb-sans-italic.woff2", "ADRB Sans", "Italic", {}),
-]
-# Longest first. IDs 0 (copyright), 7 (trademark), 13-14 (license) keep Adobe's text (OFL).
-REPLACE = [
-    ("Source Serif 4 Variable", "ADRB Serif"),
-    ("SourceSerif4Variable", "ADRBSerif"),
-    ("Source Serif 4", "ADRB Serif"),
-    ("SourceSerif4", "ADRBSerif"),
-    ("Source Sans 3 VF", "ADRB Sans"),
-    ("SourceSans3VF", "ADRBSans"),
-    ("Source Sans 3", "ADRB Sans"),
-    ("SourceSans3", "ADRBSans"),
-]
-KEEP_IDS = {0, 7, 13, 14}
-
-
-def rename(font: TTFont, family: str, style: str) -> None:
-    full = family if style == "Regular" else f"{family} {style}"
-    fixed = {1: family, 2: style, 4: full, 16: family, 17: style}
-    for rec in font["name"].names:
-        if rec.nameID in KEEP_IDS:
-            continue
-        text = rec.toUnicode()
-        for old, new in REPLACE:
-            text = text.replace(old, new)
-        if rec.nameID == 5:
-            text = text.split(";")[0] + "; ADRB subset (renamed under OFL 1.1)"
-        rec.string = fixed.get(rec.nameID, text)
-    for rec in font["name"].names:
-        if rec.nameID not in KEEP_IDS and "Source" in rec.toUnicode():
-            raise SystemExit(f"name ID {rec.nameID} still says Source: {rec.toUnicode()}")
-    if style == "Bold":
-        font["OS/2"].fsSelection = (font["OS/2"].fsSelection & ~0x40) | 0x20
-        font["head"].macStyle |= 0x1
-
-
-def build(src: Path, dst: Path, family: str, style: str, limits: dict[str, object]) -> int:
-    font = TTFont(src, recalcTimestamp=False)  # keep head.modified: reproducible bytes
-    if limits:
-        font = instancer.instantiateVariableFont(font, limits)
-        buf = io.BytesIO()
-        font.flavor = None
-        font.save(buf)
-        buf.seek(0)
-        font = TTFont(buf, recalcTimestamp=False)
-    opt = subset.Options()
-    opt.flavor = "woff2"
-    opt.layout_features = ["*"]
-    opt.layout_scripts = ["*"]
-    opt.name_IDs = ["*"]
-    opt.name_languages = ["*"]
-    opt.notdef_outline = True
-    sub = subset.Subsetter(opt)
-    sub.populate(unicodes=subset.parse_unicodes(UNICODES))
-    sub.subset(font)
-    rename(font, family, style)
-    font.flavor = "woff2"
-    font.save(dst)
-    return dst.stat().st_size
-
-
-if __name__ == "__main__":
-    src_dir, out_dir = Path(sys.argv[1]), Path(sys.argv[2])
-    for src, dst, family, style, limits in JOBS:
-        print(dst, build(src_dir / src, out_dir / dst, family, style, limits))
-```
+When the fonts change, recompute the metrics of the fallback faces in `static/css/fonts-fallback.css`.
+Details and the exact `docker run` line: `design/redesign-2026-12/_fonts/build/BUILD.md`.

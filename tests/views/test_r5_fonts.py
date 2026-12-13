@@ -1,9 +1,11 @@
-"""R5 page weight: subset fonts, @font-face with unicode-range, preload in <head>
-(docs/proposals/2026-12-11-r5-weight.md, AC-1, AC-2, AC-3, AC-7).
+"""Fonts of the "Klub uživo" refinement: Unbounded (headings) and Alegreya Sans (text)
+(docs/proposals/2026-12-13-klub-ziv.md, AC-1, AC-2, AC-3, AC-4; the unicode-range text check
+comes from R5, docs/proposals/2026-12-11-r5-weight.md).
 """
 
 from __future__ import annotations
 
+import hashlib
 import re
 from pathlib import Path
 
@@ -20,20 +22,30 @@ FONTS = BASE / "static" / "fonts"
 CSS = BASE / "static" / "css" / "main.css"
 
 FONT_FILES = {
-    "adrb-serif-roman.woff2",
-    "adrb-serif-italic.woff2",
-    "adrb-sans-upright.woff2",
-    "adrb-sans-italic.woff2",
+    "unbounded.woff2",
+    "alegreya-sans-regular.woff2",
+    "alegreya-sans-medium.woff2",
+    "alegreya-sans-bold.woff2",
+    "alegreya-sans-italic.woff2",
 }
-# (family, file, style, weight) — weights match the axes kept in each file (static/fonts/README.md).
+LICENSES = {"OFL-Unbounded.txt", "OFL-AlegreyaSans.txt"}
+# (family, file, style, weight): Unbounded is one variable file narrowed to 500-600.
 FACES = [
-    ("ADRB Serif", "adrb-serif-roman.woff2", "normal", "700"),
-    ("ADRB Serif", "adrb-serif-italic.woff2", "italic", "400 700"),
-    ("ADRB Sans", "adrb-sans-upright.woff2", "normal", "200 900"),
-    ("ADRB Sans", "adrb-sans-italic.woff2", "italic", "200 900"),
+    ("Alegreya Sans", "alegreya-sans-bold.woff2", "normal", "700"),
+    ("Alegreya Sans", "alegreya-sans-italic.woff2", "italic", "400"),
+    ("Alegreya Sans", "alegreya-sans-medium.woff2", "normal", "500"),
+    ("Alegreya Sans", "alegreya-sans-regular.woff2", "normal", "400"),
+    ("Unbounded", "unbounded.woff2", "normal", "500 600"),
 ]
-# Not in Source Serif 4 / Source Sans 3 even before subsetting: drawn by the system font.
+# The unicode-range of the R5 subsets: the new faces must keep it as it was ("the same as now").
+R5_UNICODE_RANGE = (
+    "U+0000-017F,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0300-0301,"
+    "U+0400-045F,U+0490-0491,U+2000-206F,U+20AC,U+2116,U+2122,U+2190-2193,U+2212,"
+    "U+2215,U+2248,U+2260,U+2264-2265,U+FEFF,U+FFFD"
+)
+# Not in the fonts even before subsetting: drawn by the system font.
 KNOWN_FALLBACK = {"✓", "✕"}
+PRELOADED = {"unbounded.woff2", "alegreya-sans-regular.woff2"}
 
 
 def font_faces() -> list[dict[str, str]]:
@@ -61,37 +73,45 @@ def in_ranges(char: str, ranges: list[tuple[int, int]]) -> bool:
     return any(low <= ord(char) <= high for low, high in ranges)
 
 
-# --- AC-1: files --------------------------------------------------------------------------------
+# --- AC-2: files --------------------------------------------------------------------------------
 
 
-def test_fonts_folder_holds_only_the_four_subsets_with_their_licenses():
-    woff2 = {p.name for p in FONTS.glob("*.woff2")}
-    assert woff2 == FONT_FILES
-    assert {p.name for p in FONTS.glob("LICENSE-*.md")} == {
-        "LICENSE-SourceSerif4.md",
-        "LICENSE-SourceSans3.md",
-    }
+def test_fonts_folder_holds_exactly_the_new_files_and_no_adrb_or_rubik_leftovers():
+    names = {p.name for p in FONTS.iterdir()}
+    assert names == FONT_FILES | LICENSES | {"README.md"}
+
+
+def test_font_files_are_woff2_and_unbounded_is_lighter_than_the_full_variable_file():
     for name in FONT_FILES:
-        data = (FONTS / name).read_bytes()
-        assert data[:4] == b"wOF2", name
-        assert len(data) < 200_000, (name, len(data))
-    assert sum((FONTS / n).stat().st_size for n in FONT_FILES) <= 500_000
+        assert (FONTS / name).read_bytes()[:4] == b"wOF2", name
+    assert (FONTS / "unbounded.woff2").stat().st_size < 117_132  # narrowed by wght
+    assert sum((FONTS / n).stat().st_size for n in FONT_FILES) <= 250 * 1024
 
 
-def test_fonts_readme_documents_the_rename_and_every_file():
+@pytest.mark.parametrize("license_name", sorted(LICENSES))
+def test_license_files_hold_the_ofl_text(license_name):
+    text = (FONTS / license_name).read_text(encoding="utf-8")
+    assert "sil open font license" in text.lower()
+    assert "version 1.1" in text.lower()
+
+
+@pytest.mark.parametrize("name", sorted(FONT_FILES))
+def test_fonts_readme_names_each_file_with_size_sha256_and_axis(name):
     readme = (FONTS / "README.md").read_text(encoding="utf-8")
-    assert "Reserved Font Name" in readme
-    assert "ADRB Serif" in readme and "ADRB Sans" in readme
-    for name in FONT_FILES:
-        assert f"`{name}`" in readme, name
+    assert f"`{name}`" in readme
+    data = (FONTS / name).read_bytes()
+    assert hashlib.sha256(data).hexdigest() in readme, f"sha256 of {name}"
+    size = len(data)
+    assert f"{size:,} B" in readme or f"{size} B" in readme, f"size of {name} in bytes"
+    assert "wght" in readme
 
 
-# --- AC-2: @font-face ---------------------------------------------------------------------------
+# --- AC-3: @font-face ---------------------------------------------------------------------------
 
 
-def test_font_faces_use_the_renamed_families_with_unicode_range():
+def test_font_faces_declare_the_new_families_weights_and_files():
     faces = font_faces()
-    got = [
+    got = sorted(
         (
             f["font-family"].strip('"'),
             re.search(r"fonts/([\w.-]+)", f["src"]).group(1),  # type: ignore[union-attr]
@@ -99,19 +119,34 @@ def test_font_faces_use_the_renamed_families_with_unicode_range():
             f["font-weight"],
         )
         for f in faces
-    ]
+    )
     assert got == FACES
-    ranges = {f["unicode-range"] for f in faces}
-    assert len(ranges) == 1, "all four faces share one unicode-range"
     assert all(f["font-display"] == "swap" for f in faces)
-    assert "Source" not in "".join(f["font-family"] for f in faces)
 
 
-def test_font_stacks_start_with_the_renamed_families():
+def test_font_faces_share_the_unicode_range_of_the_r5_subsets():
+    ranges = {f["unicode-range"].replace(" ", "") for f in font_faces()}
+    assert ranges == {R5_UNICODE_RANGE}
+
+
+def test_font_faces_do_not_mention_adrb_rubik_or_source():
+    joined = " ".join(f"{f['font-family']} {f['src']}" for f in font_faces())
+    for word in ("ADRB", "Rubik", "Source", "adrb-"):
+        assert word.lower() not in joined.lower(), word
+
+
+# --- AC-4: stacks -------------------------------------------------------------------------------
+
+
+def test_font_stacks_start_with_the_new_families():
     css = CSS.read_text(encoding="utf-8")
-    assert re.search(r'--font:"ADRB Sans",', css)
-    assert re.search(r'--font-head:"ADRB Serif",', css)
-    assert '"Source Serif 4"' not in css and '"Source Sans 3"' not in css
+    assert re.search(r'--font-display:\s*"Unbounded",', css)
+    assert re.search(r'--font-body:\s*"Alegreya Sans",', css)
+    assert re.search(r'--font-accent:\s*"Alegreya Sans",', css)  # Р2: no Rubik
+    assert re.search(r"--font-head:\s*var\(--font-display\)", css)
+    assert re.search(r"--font:\s*var\(--font-body\)", css)
+    for gone in ("ADRB Serif", "ADRB Sans", "Rubik", "Source Serif 4", "Source Sans 3"):
+        assert gone not in css, gone
 
 
 def test_unicode_range_covers_serbian_cyrillic_latin_and_punctuation():
@@ -124,31 +159,28 @@ def test_unicode_range_covers_serbian_cyrillic_latin_and_punctuation():
         assert in_ranges(char, ranges), char
 
 
-# --- AC-3: preload ------------------------------------------------------------------------------
+# --- AC-1: preload ------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("lang", ["sr", "sr-latn", "en"])
-def test_head_preloads_the_two_upright_subsets_only(client, lang):
-    response = client.get(f"/{lang}/")
+@pytest.mark.usefixtures("forecast_mock")
+@pytest.mark.parametrize("path", ["/sr/", "/en/", "/sr-latn/", "/sr/prognoza/"])
+def test_head_preloads_unbounded_and_alegreya_regular_only(client, path):
+    response = client.get(path)
     assert response.status_code == 200
-    preloads = [
-        n for n in link_tags(parse(response.content.decode()), "preload") if n.get("as") == "font"
-    ]
+    html = response.content.decode()
+    preloads = [n for n in link_tags(parse(html), "preload") if n.get("as") == "font"]
     hrefs = [n.get("href") or "" for n in preloads]
-    assert [h.rsplit("/", 1)[-1] for h in hrefs] == [
-        "adrb-serif-roman.woff2",
-        "adrb-sans-upright.woff2",
-    ]
+    assert sorted(h.rsplit("/", 1)[-1] for h in hrefs) == sorted(PRELOADED)
     for node in preloads:
         assert node.get("type") == "font/woff2"
         assert "crossorigin" in node.attrs
     for href in hrefs:
-        found = finders.find(href.removeprefix(settings.STATIC_URL))
-        assert found, href
-        assert Path(str(found)).name in FONT_FILES
+        assert finders.find(href.removeprefix(settings.STATIC_URL)), href
+    assert "adrb-" not in html
+    assert "rubik" not in html.lower()
 
 
-# --- AC-7: site texts stay inside the subset ----------------------------------------------------
+# --- site texts stay inside the subset ----------------------------------------------------------
 
 
 def test_texts_in_content_locale_and_templates_stay_inside_unicode_range():

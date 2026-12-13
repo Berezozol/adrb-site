@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: adrb\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 11:56+0100\n"
+"POT-Creation-Date: 2026-12-13 17:35+0100\n"
 "PO-Revision-Date: 2026-11-21 00:30+0100\n"
 "Last-Translator: ADRB\n"
 "Language-Team: ADRB\n"
@@ -229,7 +229,7 @@ msgstr ""
 msgid "Order"
 msgstr ""
 
-#: apps/blog/services.py:92
+#: apps/blog/services.py:96
 #, python-format
 msgid "%(name)s (%(role)s)"
 msgstr ""
@@ -778,7 +778,7 @@ msgstr ""
 msgid "ADRB events"
 msgstr ""
 
-#: apps/mars/admin.py:50 apps/mars/models.py:59
+#: apps/mars/admin.py:50 apps/mars/models.py:64
 msgid "Preview"
 msgstr ""
 
@@ -787,7 +787,7 @@ msgid "Has preview"
 msgstr ""
 
 #: apps/mars/apps.py:8 apps/sky/models.py:141
-#: templates/components/_nav_items.html:5
+#: templates/components/_nav_items.html:5 templates/sky/_home_sky.html:21
 msgid "Mars"
 msgstr ""
 
@@ -869,107 +869,111 @@ msgstr ""
 msgid "Curiosity"
 msgstr ""
 
-#: apps/mars/models.py:43
+#: apps/mars/models.py:48
 msgid "API id"
 msgstr ""
 
-#: apps/mars/models.py:44
+#: apps/mars/models.py:49
 msgid "Rover"
 msgstr ""
 
-#: apps/mars/models.py:45
+#: apps/mars/models.py:50
 msgid "Sol"
 msgstr ""
 
-#: apps/mars/models.py:46
+#: apps/mars/models.py:51
 msgid "Earth date"
 msgstr ""
 
-#: apps/mars/models.py:47
+#: apps/mars/models.py:52
 msgid "Taken at"
 msgstr ""
 
-#: apps/mars/models.py:47
+#: apps/mars/models.py:52
 msgid "Time of the shot (UTC)."
 msgstr ""
 
-#: apps/mars/models.py:48
+#: apps/mars/models.py:53
 msgid "Camera code"
 msgstr ""
 
-#: apps/mars/models.py:49
+#: apps/mars/models.py:54
 msgid "Camera"
 msgstr ""
 
-#: apps/mars/models.py:50
+#: apps/mars/models.py:55
 msgid "Credit"
 msgstr ""
 
-#: apps/mars/models.py:52
+#: apps/mars/models.py:57
 msgid "Preview source"
 msgstr ""
 
-#: apps/mars/models.py:54
+#: apps/mars/models.py:59
 msgid "Address the preview is downloaded from."
 msgstr ""
 
-#: apps/mars/models.py:56
+#: apps/mars/models.py:61
 msgid "Full image"
 msgstr ""
 
-#: apps/mars/models.py:57
+#: apps/mars/models.py:62
 msgid "Source page"
 msgstr ""
 
-#: apps/mars/models.py:61
+#: apps/mars/models.py:67
+msgid "Small preview"
+msgstr ""
+
+#: apps/mars/models.py:69
 msgid "Preview width"
 msgstr ""
 
-#: apps/mars/models.py:62
+#: apps/mars/models.py:70
 msgid "Preview height"
 msgstr ""
 
-#: apps/mars/models.py:64
+#: apps/mars/models.py:72
 msgid "Hidden"
 msgstr ""
 
-#: apps/mars/models.py:66
+#: apps/mars/models.py:74
 msgid ""
 "A hidden photo is not shown on the site and its preview is not downloaded."
 msgstr ""
 
-#: apps/mars/models.py:69 apps/sky/models.py:32
+#: apps/mars/models.py:77 apps/sky/models.py:32
 msgid "Fetched at"
 msgstr ""
 
-#: apps/mars/models.py:69
+#: apps/mars/models.py:77
 msgid "The last successful response that contained the photo (UTC)."
 msgstr ""
 
-#: apps/mars/models.py:73
+#: apps/mars/models.py:81
 msgid "Mars photo"
 msgstr ""
 
-#: apps/mars/models.py:74
+#: apps/mars/models.py:82
 msgid "Mars photos"
 msgstr ""
 
-#: apps/mars/services.py:446
+#: apps/mars/services.py:507
 #, python-format
 msgid "%(rover)s: no photos yet"
 msgstr ""
 
-#: apps/mars/services.py:450
+#: apps/mars/services.py:511
 #, python-format
 msgid "%(rover)s: updated %(age)s ago"
 msgstr ""
 
-#: apps/mars/services.py:476
+#: apps/mars/services.py:546
 #, python-format
 msgid "Sol %(sol)s"
 msgstr ""
 
-#: apps/mars/services.py:487
+#: apps/mars/services.py:559
 #, python-format
 msgid "%(rover)s rover, sol %(sol)s, %(camera)s"
 msgstr ""
@@ -984,7 +988,7 @@ msgstr ""
 msgid "Points"
 msgstr ""
 
-#: apps/sky/admin.py:101 templates/sky/_home_sky.html:11
+#: apps/sky/admin.py:101 templates/sky/_home_sky.html:12
 msgid "Visible planets"
 msgstr ""
 
@@ -1201,7 +1205,7 @@ msgid "End of nautical twilight"
 msgstr ""
 
 #: apps/sky/formatting.py:224 apps/sky/models.py:166
-#: templates/sky/_home_sky.html:12
+#: templates/sky/_home_sky.html:13
 msgid "End of astronomical twilight"
 msgstr ""
 
@@ -1478,15 +1482,16 @@ msgstr ""
 msgid "Mercury"
 msgstr ""
 
-#: apps/sky/models.py:140
+#: apps/sky/models.py:140 templates/sky/_home_sky.html:19
 msgid "Venus"
 msgstr ""
 
-#: apps/sky/models.py:142
+#: apps/sky/models.py:142 templates/sky/_home_sky.html:22
 msgid "Jupiter"
 msgstr ""
 
-#: apps/sky/models.py:143
+#: apps/sky/models.py:143 templates/sky/_home_sky.html:23
+#: templates/society/_home_first_visit.html:22
 msgid "Saturn"
 msgstr ""
 
@@ -2024,7 +2029,7 @@ msgstr ""
 msgid "Sunday"
 msgstr ""
 
-#: config/settings/base.py:230 config/settings/base.py:231
+#: config/settings/base.py:300 config/settings/base.py:301
 msgid "ADRB administration"
 msgstr ""
 
@@ -2058,7 +2063,7 @@ msgstr ""
 msgid "Please try again in a few minutes."
 msgstr ""
 
-#: templates/base.html:35
+#: templates/base.html:32
 msgid "Skip to content"
 msgstr ""
 
@@ -2455,13 +2460,17 @@ msgstr ""
 msgid "Download the calendar (.ics)"
 msgstr ""
 
-#: templates/home.html:7
+#: templates/home.html:9
+msgid "ISS"
+msgstr ""
+
+#: templates/home.html:12
 msgid ""
 "Fridays and Saturdays, when the sky is clear, we open the telescope for "
 "everyone"
 msgstr ""
 
-#: templates/home.html:8
+#: templates/home.html:13
 msgid "The oldest astronomical society in the Balkans, since 1934."
 msgstr ""
 
@@ -2490,6 +2499,28 @@ msgstr ""
 
 #: templates/mars/_home_mars.html:9 templates/mars/today.html:18
 msgid "See tonight's sky over Belgrade"
+msgstr ""
+
+#: templates/mars/_home_mars.html:12
+msgid ""
+"The rover drives across the surface of Mars. Press to make it stop and take "
+"pictures."
+msgstr ""
+
+#: templates/mars/_home_mars.html:27
+msgid ""
+"The rover drives across the surface; hover or tap and it stops to take "
+"pictures."
+msgstr ""
+
+#: templates/mars/_home_mars.html:27
+msgid ""
+"It has stopped to take pictures. The pictures are below, with the name of "
+"their author."
+msgstr ""
+
+#: templates/mars/_home_mars.html:27
+msgid "Illustration, not to scale."
 msgstr ""
 
 #: templates/mars/_photo.html:7
@@ -2546,15 +2577,45 @@ msgstr ""
 msgid "More about tonight's sky"
 msgstr ""
 
-#: templates/sky/_home_sky.html:10
+#: templates/sky/_home_sky.html:8
+msgid ""
+"Diagram: Venus, Earth, Mars, Jupiter and Saturn orbit the Sun (an "
+"illustration, not the real positions)"
+msgstr ""
+
+#: templates/sky/_home_sky.html:11
 msgid "Moon"
 msgstr ""
 
 #: templates/sky/_home_sky.html:11
+msgid "Tap to watch a whole lunar month"
+msgstr ""
+
+#: templates/sky/_home_sky.html:11
+msgid "One lunar month in a few seconds…"
+msgstr ""
+
+#: templates/sky/_home_sky.html:12
 msgid "No planets are visible tonight."
 msgstr ""
 
-#: templates/sky/_home_sky.html:17 templates/sky/tonight.html:23
+#: templates/sky/_home_sky.html:20
+msgid "Earth"
+msgstr ""
+
+#: templates/sky/_home_sky.html:25
+msgid "Speed up time"
+msgstr ""
+
+#: templates/sky/_home_sky.html:25
+msgid "Normal speed"
+msgstr ""
+
+#: templates/sky/_home_sky.html:25
+msgid "The diagram is an illustration, not the real positions of the planets."
+msgstr ""
+
+#: templates/sky/_home_sky.html:30 templates/sky/tonight.html:23
 msgid "Sky data for this date is not available right now."
 msgstr ""
 
@@ -2760,8 +2821,20 @@ msgstr ""
 msgid "Come to the observatory"
 msgstr ""
 
-#: templates/society/_home_first_visit.html:11
+#: templates/society/_home_first_visit.html:9
+msgid "Observatory dome and a telescope turning towards Saturn"
+msgstr ""
+
+#: templates/society/_home_first_visit.html:33
 msgid "Photo with the society's permission"
+msgstr ""
+
+#: templates/society/_home_first_visit.html:34
+msgid "Point the telescope at Saturn"
+msgstr ""
+
+#: templates/society/_home_first_visit.html:34
+msgid "Turn the telescope back"
 msgstr ""
 
 #: templates/society/_home_membership.html:2

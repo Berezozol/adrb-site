@@ -2,10 +2,10 @@
 
 AC-47 the member panel in two columns; AC-50 the measure of the price table; AC-53 the grid of the
 Mars photos; AC-54 the compact caption of the home strip; AC-57 the 404 page; AC-58 the pills of
-the blog; AC-60 the menu that does not move; AC-61 the outline of the skyline in the dark theme;
-AC-65 no spaced em dash in the phrases; AC-67 axe, 360 px, three languages and two themes,
-no request to a foreign host. Plus the decisions of the team lead after stages E1/E2: the line
-of a night without data has no dashed frame, the date button of the sky page is secondary.
+the blog; AC-60 the menu that does not move; AC-65 no spaced em dash in the phrases; AC-67 axe,
+360 px, three languages and two themes, no request to a foreign host. Plus the decisions of the
+team lead after stages E1/E2: the line of a night without data has no dashed frame, the date
+button of the sky page is secondary.
 
 The clock is frozen at Thursday 10 December 2026, 16:00 Belgrade (``T1``), like in
 ``test_visitor_path.py``: the nearest public observing is Friday 11 December, 20:00.
@@ -36,8 +36,6 @@ SCHEMES = ["light", "dark"]
 MOBILE = {"width": 360, "height": 780}
 TABLET = {"width": 720, "height": 900}
 DESKTOP = {"width": 1280, "height": 800}
-DARK_HORIZON_LINE = "rgb(144, 125, 120)"  # --horizon-line #907D78 of the dark theme (report A1)
-DARK_HORIZON_WIDTH = "1.5px"  # --hz-w
 
 JS_ROOT_FONT = "parseFloat(getComputedStyle(document.documentElement).fontSize)"
 JS_MOSAIC = """el => {
@@ -67,15 +65,6 @@ JS_NAV_ITEMS = """el => [...el.querySelectorAll('a')].map(a => {
     current: a.getAttribute('aria-current') === 'page', shadow: s.boxShadow,
   };
 })"""
-JS_STROKE = """el => {
-  const probe = document.createElement('i');
-  probe.style.color = 'var(--horizon-line)';
-  document.body.appendChild(probe);
-  const token = getComputedStyle(probe).color;
-  probe.remove();
-  const s = getComputedStyle(el);
-  return {stroke: s.stroke, width: s.strokeWidth, display: s.display, token};
-}"""
 JS_PHRASES = """() => {
   const copy = document.body.cloneNode(true);
   copy.querySelectorAll('td, th, script, style, svg, noscript, .visually-hidden')
@@ -323,27 +312,6 @@ def test_the_current_menu_item_changes_neither_weight_nor_place(page, forecast_f
         weights = {row["weight"] for row in rows}
         assert len(weights) == 1, (key, weights)
         assert re.search(r"0px -3px 0px(?: 0px)? inset", current[0]["shadow"]), current[0]
-
-
-# --- AC-61: the outline of the skyline in the dark theme ----------------------------------------
-
-
-def test_the_skyline_has_a_warm_grey_outline_in_the_dark_theme(page, home_sections):
-    """Report A1: ``--horizon-line`` #907D78, 1.5 px (4.37:1 to the page background)."""
-    page.emulate_media(color_scheme="dark")
-    HomePage(page).open("sr")
-    edge = page.locator("svg.skyline path.skyline-edge").first
-    expect(edge).to_be_visible()
-    measured = edge.evaluate(JS_STROKE)
-    assert measured["stroke"] == measured["token"] == DARK_HORIZON_LINE, measured
-    assert measured["width"] == DARK_HORIZON_WIDTH, measured
-
-
-def test_the_skyline_outline_is_hidden_in_the_light_theme(page, home_sections):
-    page.emulate_media(color_scheme="light")
-    HomePage(page).open("sr")
-    edge = page.locator("svg.skyline path.skyline-edge").first
-    assert edge.evaluate("el => getComputedStyle(el).display") == "none"
 
 
 # --- AC-65: no spaced em dash in the phrases ----------------------------------------------------

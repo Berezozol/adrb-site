@@ -1,0 +1,12 @@
+/* Metric-compatible fallbacks for the web fonts (no layout shift when Unbounded / Alegreya Sans arrive).
+   Each face is a local system font scaled to the width and the vertical metrics of the web font:
+   size-adjust = mean advance of the web font / mean advance of the local font (measured on the site's
+   Serbian Cyrillic, Serbian Latin and English texts); the overrides are the web font's hhea metrics
+   divided by size-adjust. Unbounded: wght 500 and 600 against Georgia / Georgia Bold; Alegreya Sans
+   against Arial (Liberation Sans on Linux). Recompute when the fonts change (static/fonts/README.md). */
+@font-face{font-family:"Unbounded Fallback";src:local("Georgia");font-weight:500;font-style:normal;size-adjust:138.4%;ascent-override:71.9%;descent-override:17.7%;line-gap-override:0%}
+@font-face{font-family:"Unbounded Fallback";src:local("Georgia Bold"),local("Georgia-Bold");font-weight:600;font-style:normal;size-adjust:120.9%;ascent-override:82.3%;descent-override:20.3%;line-gap-override:0%}
+@font-face{font-family:"Alegreya Sans Fallback";src:local("Arial"),local("ArialMT"),local("Liberation Sans");font-weight:400;font-style:normal;size-adjust:86%;ascent-override:104.7%;descent-override:34.9%;line-gap-override:0%}
+@font-face{font-family:"Alegreya Sans Fallback";src:local("Arial"),local("ArialMT"),local("Liberation Sans");font-weight:500;font-style:normal;size-adjust:86.9%;ascent-override:103.5%;descent-override:34.5%;line-gap-override:0%}
+@font-face{font-family:"Alegreya Sans Fallback";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold");font-weight:700;font-style:normal;size-adjust:82.6%;ascent-override:109%;descent-override:36.3%;line-gap-override:0%}
+@font-face{font-family:"Alegreya Sans Fallback";src:local("Arial Italic"),local("Arial-ItalicMT"),local("Liberation Sans Italic");font-weight:400;font-style:italic;size-adjust:77.9%;ascent-override:115.5%;descent-override:38.5%;line-gap-override:0%}

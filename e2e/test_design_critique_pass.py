@@ -1,8 +1,7 @@
 """Design pass after the critique (report ``docs/reports/design-critique-pass.md``, variants A).
 
 The rhythm of the home page (full-bleed bands, the agenda of events), the quiet invitation strip
-``invite-strip`` and the ``next-visit`` block, the warm outline of the skyline (A1, the dark
-theme is in ``test_look_and_polish.py``), the photo frame of "First time with us?", the price
+``invite-strip`` and the ``next-visit`` block, the photo frame of "First time with us?", the price
 note, and axe + scrolling for every page the pass touched. The Mars mosaic (AC-53) is in
 ``test_look_and_polish.py``.
 
@@ -73,6 +72,17 @@ def rgb(text: str) -> tuple[int, int, int]:
     return int(channels[0]), int(channels[1]), int(channels[2])
 
 
+def rgba(text: str) -> tuple[tuple[int, int, int], float]:
+    """Channels and alpha of ``rgb()/rgba()`` or ``color(srgb r g b / a)`` computed values."""
+    if text.startswith("color(srgb"):
+        numbers = [float(n) for n in re.findall(r"[\d.]+", text.split("srgb", 1)[1])]
+        channels = tuple(round(n * 255) for n in numbers[:3])
+        alpha = numbers[3] if len(numbers) > 3 else 1.0
+        return channels, alpha  # type: ignore[return-value]
+    numbers = [float(n) for n in re.findall(r"[\d.]+", text)]
+    return rgb(text), numbers[3] if len(numbers) > 3 else 1.0
+
+
 def edge_pixels(page, band) -> tuple[tuple[int, int, int], tuple[int, int, int]]:
     """The colours of the first and the last pixel of the window at the middle of the band."""
     spot = band.evaluate(
@@ -120,10 +130,16 @@ def test_the_bands_are_painted_over_the_whole_window_and_the_content_stays_in_th
         expect(band).to_have_class(re.compile(r"\bband\b"))
         background = band.evaluate(JS_BOX)["background"]
         assert background != "rgba(0, 0, 0, 0)", name
-        painted = rgb(background)
+        painted, alpha = rgba(background)
+        # Dark home: the bands are 0.92 over the sky, so an edge pixel is the composite of the
+        # band colour over the sky (any channel value 0..255): off by at most (1 - alpha) * 255.
+        expected = {"membership": 0.92, "mars": 0.93}[name] if scheme == "dark" else 1.0
+        assert alpha == pytest.approx(expected, abs=0.005), (name, alpha)
+        tolerance = 0 if alpha == 1.0 else round((1 - alpha) * 255) + 1
         first, last = edge_pixels(page, band)
-        assert first == painted, (name, "left edge", first, painted)
-        assert last == painted, (name, "right edge", last, painted)
+        for edge, pixel in (("left edge", first), ("right edge", last)):
+            drift = max(abs(a - b) for a, b in zip(pixel, painted, strict=True))
+            assert drift <= tolerance, (name, edge, pixel, painted, alpha)
         # The content is not stretched: the section box and its heading sit inside the column.
         client = page.evaluate("document.documentElement.clientWidth")
         box = band.bounding_box()
@@ -268,21 +284,6 @@ def test_the_sky_and_mars_pages_have_exactly_one_filled_button_in_main(page, pol
     filled = page.locator("main .btn:not(.secondary)")
     expect(filled).to_have_count(1)
     expect(filled).to_have_attribute("data-testid", "next-visit-directions")
-
-
-# --- 4. the skyline in the light theme (the dark theme: test_look_and_polish.py) -----------------
-
-
-def test_the_skyline_outline_in_the_light_theme_follows_the_tokens(page, home_sections):
-    """The report: light keeps no outline (hidden); the code decides, the test pins it down."""
-    page.emulate_media(color_scheme="light")
-    HomePage(page).open("sr")
-    edge = page.locator("svg.skyline path.skyline-edge").first
-    assert edge.evaluate("el => getComputedStyle(el).display") == "none"
-    width = page.evaluate(
-        "getComputedStyle(document.documentElement).getPropertyValue('--hz-w').trim()"
-    )
-    assert width == "1px", width  # light: --horizon-line is --border at 1px (unused while hidden)
 
 
 # --- 5. the photo frame of "First time with us?" ------------------------------------------------

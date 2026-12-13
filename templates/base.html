@@ -18,9 +18,10 @@
 {% endif %}{% endfor %}{% if rss_url %}<link rel="alternate" type="application/rss+xml" title="{% translate 'Blog' %} — {{ site_settings.society_name }}" href="{{ rss_url }}">
 {% endif %}<link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
 <script src="{% static 'js/theme-init.js' %}"></script>
-<link rel="preload" href="{% static 'fonts/adrb-serif-roman.woff2' %}" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{% static 'fonts/adrb-sans-upright.woff2' %}" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{% static 'css/main.css' %}">
+<link rel="preload" href="{% static 'fonts/unbounded.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{% static 'fonts/alegreya-sans-regular.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% static 'css/fonts-fallback.css' %}">
+<link rel="stylesheet" href="{% static 'css/main.css' %}">{% block head_styles %}{% endblock %}
 <script type="application/ld+json">{{ site_jsonld }}</script>
 {% if page_jsonld %}<script type="application/ld+json">{{ page_jsonld }}</script>
 {% endif %}{% block extra_head %}{% endblock %}

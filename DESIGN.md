@@ -41,34 +41,34 @@ colors:
   horizon-line-dark: "#907D78"
 typography:
   display:
-    fontFamily: "\"ADRB Serif\", Georgia, \"Noto Serif\", \"Times New Roman\", serif"
-    fontSize: "3.2rem"
-    fontWeight: 700
-    lineHeight: 1.15
+    fontFamily: "\"Unbounded\", \"Unbounded Fallback\", Georgia, serif"
+    fontSize: "2.7rem"
+    fontWeight: 600
+    lineHeight: 1.2
   headline:
-    fontFamily: "\"ADRB Serif\", Georgia, \"Noto Serif\", \"Times New Roman\", serif"
-    fontSize: "2.8rem"
-    fontWeight: 700
-    lineHeight: 1.15
+    fontFamily: "\"Unbounded\", \"Unbounded Fallback\", Georgia, serif"
+    fontSize: "2.6rem"
+    fontWeight: 600
+    lineHeight: 1.2
   title:
-    fontFamily: "\"ADRB Serif\", Georgia, \"Noto Serif\", \"Times New Roman\", serif"
-    fontSize: "1.5rem"
-    fontWeight: 700
-    lineHeight: 1.15
+    fontFamily: "\"Unbounded\", \"Unbounded Fallback\", Georgia, serif"
+    fontSize: "1.7rem"
+    fontWeight: 600
+    lineHeight: 1.2
   subtitle:
-    fontFamily: "\"ADRB Serif\", Georgia, \"Noto Serif\", \"Times New Roman\", serif"
-    fontSize: "1.15rem"
-    fontWeight: 700
-    lineHeight: 1.15
+    fontFamily: "\"Unbounded\", \"Unbounded Fallback\", Georgia, serif"
+    fontSize: "1.05rem"
+    fontWeight: 600
+    lineHeight: 1.2
   body:
-    fontFamily: "\"ADRB Sans\", \"Segoe UI\", system-ui, -apple-system, Roboto, \"Helvetica Neue\", Arial, sans-serif"
-    fontSize: "1.0625rem"
+    fontFamily: "\"Alegreya Sans\", \"Alegreya Sans Fallback\", \"Segoe UI\", system-ui, sans-serif"
+    fontSize: "1.15rem"
     fontWeight: 400
     lineHeight: 1.55
   label:
-    fontFamily: "\"ADRB Sans\", \"Segoe UI\", system-ui, -apple-system, Roboto, \"Helvetica Neue\", Arial, sans-serif"
+    fontFamily: "\"Alegreya Sans\", \"Alegreya Sans Fallback\", \"Segoe UI\", system-ui, sans-serif"
     fontSize: "0.9rem"
-    fontWeight: 600
+    fontWeight: 500
     lineHeight: 1.4
 rounded:
   sm: "8px"
@@ -171,7 +171,7 @@ components:
 
 ## Overview
 
-**Creative North Star: «Дом на Калемегдану»** (рабочее имя для Impeccable; владелец имя не утверждал). Сайт приглашает, а не информирует: «Дођите у петак — отворићемо вам телескоп». Тёмно-зелёный «дом» с силуэтом купола на горизонте, кремовая бумага, оранжевая кнопка-действие. Ночью — «вечер на террасе»: тёплый сливово-коричневый, не синий. Научная строгость держится на серифе в заголовках, цифрах и честных пометках («пример», «није потврђено», «ажурирано пре 5 сати»); источники и `credit` видны всегда.
+**Creative North Star: «Дом на Калемегдану»** (рабочее имя для Impeccable; владелец имя не утверждал). Сайт приглашает, а не информирует: «Дођите у петак — отворићемо вам телескоп». Тёмно-зелёный «дом» с силуэтом купола на горизонте, кремовая бумага, оранжевая кнопка-действие. Ночью — «вечер на террасе»: тёплый сливово-коричневый, не синий. Научная строгость держится на заголовках Unbounded, цифрах и честных пометках («пример», «није потврђено», «ажурирано пре 5 сати»); источники и `credit` видны всегда.
 
 Плотность — средняя: контейнер до 1120 px, шкала отступов кратна 4, один столбец на 360 px, 2–4 колонки карточек шире. Mobile-first: правила без медиазапросов — это 360 px. Первый экран главной отвечает на три вопроса: «смотрим сегодня?», «когда и сколько?», «что ближайшее?».
 
@@ -211,20 +211,20 @@ components:
 
 ## Typography
 
-**Заголовки:** ADRB Serif (700, переменный по `opsz`), стек `"ADRB Serif", Georgia, "Noto Serif", "Times New Roman", serif` (`--font-head`).
-**Текст:** ADRB Sans (400 / 600 / 700, переменный), стек `"ADRB Sans", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif` (`--font`).
-Это урезанные Source Serif 4 и Source Sans 3 (Adobe, OFL 1.1); Reserved Font Name «Source» требует другого имени у изменённой версии, поэтому семейства переименованы (решение владельца 2026-12-12, Р5). Свои WOFF2 из `static/fonts/`: `adrb-serif-roman`, `adrb-serif-italic`, `adrb-sans-upright`, `adrb-sans-italic`; набор — латиница с расширенной A, кириллица U+0400–045F и знаки препинания, остальное рисует системный шрифт из стека. Серифный прямой есть только в весе 700. Подробности и сборка — `static/fonts/README.md`. `font-display: swap`. Внешних хостов нет.
+**Заголовки:** Unbounded (OFL 1.1, переменный, `wght` 500–600), стек: основной шрифт → метрико-совместимый запасной @font-face («Unbounded Fallback» на Georgia и «Alegreya Sans Fallback» на Arial, с `size-adjust`, `static/css/fonts-fallback.css`) (против сдвига вёрстки; точный список — `static/css/main.css`, `--font-display`) → системный хвост (сейчас `Georgia, serif`) (`--font-display`, `--font-head`).
+**Текст и метки:** Alegreya Sans (OFL 1.1; 400 / 500 / 700 и курсив 400), стек: основной шрифт → метрико-совместимый запасной @font-face («Unbounded Fallback» на Georgia и «Alegreya Sans Fallback» на Arial, с `size-adjust`, `static/css/fonts-fallback.css`) (точный список — `static/css/main.css`, `--font-body`) → системный хвост (сейчас `"Segoe UI", system-ui, sans-serif`) (`--font-body`, `--font`, `--font-accent`; Rubik не используется). Свои WOFF2 из `static/fonts/`: `unbounded`, `alegreya-sans-{regular,medium,bold,italic}` (всего 205 252 B); набор — латиница с расширенной A, кириллица U+0400–045F и знаки препинания, остальное рисует системный шрифт из стека. Сочетание A «Клуб уживо» (решение владельца 2026-12-13) заменило ADRB Serif/Sans. Происхождение и сборка — `design/redesign-2026-12/_fonts/build/BUILD.md`. `font-display: swap`. Внешних хостов нет.
 
 ### Hierarchy
-- **Display** (700, `clamp(1.8rem, 8.4vw, 3.2rem)`, 1,15): только `h1` героя главной.
-- **Headline** (700, `clamp(1.7rem, 7.6vw, 2.8rem)`, 1,15): `h1` страниц.
-- **Title** (700, 1,5 rem): `h2` блоков. **Subtitle** (700, 1,15 rem): `h3` карточек.
-- **Body** (400, 1,0625 rem, с 720 px 1,125 rem, 1,55); `.lead` до 42em; абзацы истории на «О друштву» — `max-width: 68ch`; `.rich-text` — line-height 1,7, до 42em, цитата — серифный курсив.
-- **Label** (600, 0,85–0,95 rem): `.note`, подписи, `.badge`.
-- Цифры: `lining-nums tabular-nums` на `body`. Заголовки `text-wrap: balance`, абзацы `pretty`, `overflow-wrap: break-word` + `hyphens: manual` на заголовках (слово рвётся, только если длиннее строки; `anywhere` убран) и `break-word` на `body`; автоматические переносы не включать.
+- **Display** (Unbounded 600, `clamp(1.4rem, 6.2vw, 2.7rem)`, 1,2): `h1` героя главной.
+- **Headline** (600, `clamp(1.4rem, 6vw, 2.6rem)`, 1,2): `h1` страниц.
+- **Title** (600, `clamp(1.2rem, 4.8vw, 1.7rem)`): `h2` блоков. **Subtitle** (600, 1,05 rem): `h3` карточек.
+- Крупные цифры (даты афиши, время в карточке неба, номера шагов) и `.answer .today` — Unbounded 500.
+- **Body** (Alegreya Sans 400, 1,15 rem, 1,55); `.lead` до 42em; абзацы истории на «О друштву» — `max-width: 68ch`; `.rich-text` — line-height 1,7, до 42em, цитата — курсив Alegreya Sans, на `lang="sr"` прямой вес 500 (у Unbounded курсива нет, синтетический наклон запрещён).
+- **Label** (Alegreya Sans 500, 0,85–0,95 rem): `.note`, подписи, `.badge`, кнопки.
+- Цифры: `lining-nums tabular-nums` на `body` (умолчание Alegreya — старостильные пропорциональные). Заголовки `text-wrap: balance`, абзацы `pretty`, `overflow-wrap: break-word` + `hyphens: manual` на заголовках; автоматические переносы не включать.
 
 ### Named Rules
-**The Serbian-Italic Rule.** При `lang="sr"` курсив кириллицы — сербские формы б г д п т. `lang` стоит на `<html>`; `locl` не отключать, `font-feature-settings` вслепую не задавать. Проверка — глазами (строка «бгдпт»).
+**The Serbian-Italic Rule.** Решение владельца 2026-12-13: у Alegreya Sans Italic нет сербских форм г д п т, поэтому при `lang="sr"` (кириллица) цитаты и любой курсив набираются прямым Alegreya Sans, акцент — весом 500, не наклоном, без синтетического курсива; на `sr-Latn` и `en` курсив Alegreya Sans остаётся. `lang` стоит на `<html>`; `locl` не отключать, `font-feature-settings` вслепую не задавать. Проверка — глазами (строка «бгдпт»). В Unbounded и Alegreya Sans `locl` SRB подменяет только `б`; сербских г д п т в курсиве Alegreya нет — это свойство шрифта, не повод для CSS-обхода.
 
 **The Long-Word Rule.** Сербские и английские строки разной длины не ломают сетку: без фиксированной ширины под текст, кнопки переносят строку (`line-height: 1,25`).
 
@@ -316,6 +316,17 @@ components:
 ### Tables, empty/stale states
 `price-table`, `forecast-table`: настоящие `<table>`, заголовки `surface-2`; `price-table` не шире 46rem, первая колонка «Услуга»; примечание, повторяющееся у двух и более цен, — одна плашка `price-notice` над таблицами (подложка `surface-2`, без рамки, радиус 16 со всех сторон, значок `#i-maybe` цвета `text`; штриховая рамка: означает «данных нет»; единственное исключение — `first-visit-photo-slot` (место под фото), пока владелец не решит про вариант B); полоска облачности 6 px (`.cloud-cell`). `.empty-state`: штриховая 2 px `muted`. Устарело — компонент `stale-note` (рядом `phone_check`, `freshness_icon`: SVG-значок fresh/stale/missing → `#i-ok`/`#i-clock`/`#i-dash`, `aria-hidden`) (`mars-stale`, `forecast-stale`): строка без рамки, `#i-clock` цвета `maybe` + текст 700; в списках свежести слово «(застарело)». `forecast-stale` стоит в секции вердикта перед списком ночей, не в блоке источников, и не выводится при «недоступны все ночи»; рядом со значком вердикта по устаревшим данным — `verdict-stale` («по застарелим подацима», мелкий `muted`, без заливки, >= 5,8:1). `#i-maybe` — только вердикт «под знаком питања» и `sky-notice`.
 
+## Motion (небо и модели, «Клуб уживо», 2026-12-13)
+
+Небо — фон для людей и данных, а не заставка. Только главная (остальные страницы — позже). Тёмная тема: фиксированный `canvas.sky--page` на всё окно, панели над ним почти плотные; светлая: `canvas.sky--hero` только в герое, остальное — кремовая бумага. Метеор редкий (первый через 2,5–5 с, затем через 8–15 с, полёт 0,65–1,1 с); звёзды мерцают (~40 штук). Модели: Луна по фазе ночи, орбиты (иллюстрация, подпись «не прави положаји»), купол с телескопом, марсоход, МКС — декоративные, `aria-hidden`.
+
+**Named Rules.**
+**The Motion-Carries-No-Data Rule.** Движение не передаёт данных: текст Луны — сегодняшний, орбиты и МКС — иллюстрации с видимой пометкой; вердикт, `credit` снимков и ссылки на источники никогда не уезжают и не прячутся.
+**The Pause Rule.** Вкладка скрыта или элемент вне экрана — кадры и циклы стоят (`paused`); `prefers-reduced-motion: reduce` — один статичный кадр, МКС скрыта, переходы и CSS-анимации выключены; без JS — Луна спрайтом, кнопок управления нет.
+**The Panel-Over-Sky Rule.** Текст лежит только на панелях со столь плотной заливкой, что в худшем случае (панель поверх белого пикселя) контраст >= 5,8:1: шапка `--bg` 93 %, `section.block` `--bg` 90 %, `band-hero` `--hero` 92 %, `band-s2` `--surface-2` 93 %, подвал `--hero` 94 %; в тёмном герое затемнение равномерное `rgba(10,7,12,.74)`. Таблица — `design/README.md`.
+
+Подробности (таблица условий §6.4, расчёт контраста AC-28) — `design/README.md`, «Небо, модели и движение».
+
 ## Do's and Don'ts
 
 ### Do:
@@ -325,15 +336,17 @@ components:
 - **Do** держать цель касания >= 44 px и фокус 3 px с offset 3 px; на `hero` и в подвале фокус — `on-hero`.
 - **Do** проверять правку на `sr`, `sr-latn`, `en`, в обеих темах, на 360 px; запас по длине строк — в вёрстке.
 - **Do** оставлять датам `date`, кнопке — `act`, ссылкам — `pri`.
+- **Do** держать движение по правилам «Небо, модели и движение» (`design/README.md`): пауза вне экрана и при скрытой вкладке, `prefers-reduced-motion` — статичный кадр, движение не несёт данных, кнопки >= 44 px с `aria-pressed`.
+- **Do** считать контраст текста на панелях над небом в худшем случае (панель поверх белого пикселя) >= 5,8:1; прозрачность панелей ниже границ из таблицы `design/README.md` не опускать.
 
 ### Don't:
-- **Don't** вводить звёздные фоны, «космические» градиенты, неон, стекло, рамки-заглушки под фото (единственное исключение — честная рамка `first-visit-photo-slot`, скрыта на телефоне).
+- **Don't** вводить неон, стекло, цветные туманности и свечение, рамки-заглушки под фото (единственное исключение — честная рамка `first-visit-photo-slot`, скрыта на телефоне). Звёздное небо (`canvas.sky`) и модели на главной **разрешены** (2026-12-13, доработка «Клуб уживо»; только в границах правил ниже и «Motion»); «космические» градиенты — только небо, не фон блоков.
 - **Don't** подключать внешние шрифты, CDN, иконки и скрипты с чужих хостов; шрифты — только свои woff2.
 - **Don't** ставить `ok/maybe/no` на `surface-2`, `pri` и `text` на `hero` (светлая).
 - **Don't** передавать вердикт или предупреждение только цветом; **don't** вводить логотипы NASA/JPL, JS-фреймворки и сборщики.
 - **Don't** использовать тени для иерархии, убирать `:focus-visible` и `prefers-reduced-motion`.
 - **Don't** делать боковые полосы-акценты (`border-left`/`inset N px 0 0` толще 1 px): акцент — линия 3 px `text` сверху или подложка `surface-2`; штриховая рамка — только «данных нет».
-- **Don't** отключать `locl` и не подменять сербский курсив через CSS.
+- **Don't** отключать `locl` и не подменять сербский курсив через CSS; **don't** ставить курсив на сербской кириллице (`lang="sr"`): прямой шрифт, вес 500.
 
 ## Расхождения и пробелы (на 2026-12-02)
 
@@ -342,4 +355,5 @@ components:
 3. Разделы наброска «Први пут», «Постаните део друштва», «Наши телескопи» перенесены в Д3.2 (решение владельца 2026-12-02) — только из данных сайта; тексты не выдумываются, пустой раздел не рисуется.
 4. Шрифты: решение 2026-12-02 «файлы целиком, subset не делаем» снято в Р5 (владелец, 2026-12-12): шрифты урезаны по набору знаков и осям и переименованы в «ADRB Serif» / «ADRB Sans» (OFL, RFN «Source»); см. `design/README.md`, «Шрифты».
 5. `--r-lg` (24 px) объявлен как резерв; ни одно правило его пока не использует.
+5а. Небо, модели и шрифты A (2026-12-13): `design/README.md`, «Шрифты» и «Небо, модели и движение», перекрывают прежние ADRB Serif/Sans и «без звёзд»; описание компонентов выше (серифом, 700) читать с этой поправкой.
 6. Логотип — набросок значка купола и текст «АДРБ»; векторный логотип общества — вопрос владельцу. Значок сайта `static/img/favicon.svg` (купол в круге; `#1E4D3B` на `#FBF4E6`, тёмная схема `#A7D6B4` на `#221A1C`; `/favicon.ico` → 301 на SVG) — временный, не фирменный знак.

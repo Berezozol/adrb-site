@@ -465,11 +465,23 @@ def test_the_current_row_of_the_hours_is_a_plate_without_an_inset_stripe(
 
 
 @pytest.mark.parametrize("scheme", SCHEMES)
-def test_the_quote_is_an_indented_serif_italic_with_a_big_opening_mark(
-    page, polish_world, events_blog_content, assert_no_serious_a11y_violations, scheme
+@pytest.mark.parametrize(
+    ("lang", "font_style", "weight"),
+    [("sr", "normal", "500"), ("sr-latn", "italic", "400"), ("en", "italic", "400")],
+)
+def test_the_quote_is_indented_alegreya_sans_with_a_big_opening_mark(
+    page,
+    polish_world,
+    events_blog_content,
+    assert_no_serious_a11y_violations,
+    scheme,
+    lang,
+    font_style,
+    weight,
 ):
+    """Cyrillic: upright Alegreya Sans 500; Latin pages: italic (klub-ziv §11 item 1)."""
     use_scheme(page, MOBILE, scheme)
-    body = BlogPostPage(page, events_blog_content.post_slug).open("sr").body
+    body = BlogPostPage(page, events_blog_content.post_slug).open(lang).body
     quote = body.locator("blockquote")
     expect(quote).to_be_visible()
     style = quote.evaluate(
@@ -477,13 +489,15 @@ def test_the_quote_is_an_indented_serif_italic_with_a_big_opening_mark(
           const s = getComputedStyle(el);
           return {
             left: s.borderLeftWidth, start: s.borderInlineStartWidth, style: s.fontStyle,
-            family: s.fontFamily, indent: s.paddingLeft,
+            family: s.fontFamily, indent: s.paddingLeft, weight: s.fontWeight,
           };
         }"""
     )
     assert style["left"] == "0px" and style["start"] == "0px", style
-    assert style["style"] == "italic", style
-    assert style["family"].replace('"', "").startswith("ADRB Serif"), style
+    assert style["style"] == font_style, style
+    if lang == "sr":
+        assert style["weight"] == weight, style
+    assert style["family"].replace('"', "").startswith("Alegreya Sans"), style
     assert style["indent"] == token_length(page, "paddingLeft", "--s5"), style
     mark = quote.evaluate(JS_PSEUDO, "::before")
     assert "“" in mark["content"], mark

@@ -233,7 +233,7 @@ The license does not cover:
 - other texts of the society;
 - Mars photos: they have their own authorship (`credit`).
 
-Fonts in `static/fonts/` are under the SIL Open Font License ([`LICENSE-SourceSans3.md`](static/fonts/LICENSE-SourceSans3.md), [`LICENSE-SourceSerif4.md`](static/fonts/LICENSE-SourceSerif4.md)).
+Fonts in `static/fonts/` (Unbounded and Alegreya Sans) are under the SIL Open Font License 1.1 ([`OFL-Unbounded.txt`](static/fonts/OFL-Unbounded.txt), [`OFL-AlegreyaSans.txt`](static/fonts/OFL-AlegreyaSans.txt)).
 
 `.claude/skills/impeccable/` is a third-party package, [Impeccable](https://github.com/pbakaus/impeccable), under the Apache License 2.0.
 

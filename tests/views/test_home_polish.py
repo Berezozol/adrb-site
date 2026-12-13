@@ -41,7 +41,7 @@ def test_home_sky_block_still_shows_its_content_after_the_icon_is_gone(client):
     make_night(date(2026, 12, 4))
     block = home(client).one("sky-tonight")
     assert "Небо изнад Београда вечерас" in block.text
-    assert block.one("sky-tonight-moon").text.endswith("Растући Месец, 78%")
+    assert block.one("moon-summary").text == "Растући Месец, 78%"
 
 
 def test_home_page_does_not_draw_the_saturn_symbol_anywhere(client):

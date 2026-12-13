@@ -133,7 +133,15 @@ def test_stale_source_error_text_never_reaches_the_visitor(page, forecast_stale,
     forecast = path_class(page).open("sr")
     expect(forecast.stale_note).to_be_visible()
     html = page.content()
-    for secret in ("503", "SourceUnavailable"):
+    # The exact error the fixture stores, its exception name and the status code in error context.
+    # A bare "503" is not searched: it collides with canvas width/height attributes.
+    for secret in (
+        "SourceUnavailable: 7Timer returned HTTP 503",
+        "SourceUnavailable",
+        "returned HTTP",
+        "HTTP 503",
+        "503 Service",
+    ):
         assert secret not in forecast.visible_text()
         assert secret not in html
     assert errors == []

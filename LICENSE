@@ -25,4 +25,4 @@ not cover the content of the Astronomical Society "Ruđer Bošković" (texts,
 biographies and data in content/), screenshots in docs/presentation/,
 docs/reports/ and design/concepts/, or Mars photos, which keep their own
 credits. The fonts in static/fonts/ are licensed under the SIL Open Font
-License (see static/fonts/LICENSE-*).
+License (see static/fonts/OFL-*.txt).

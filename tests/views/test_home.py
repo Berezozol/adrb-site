@@ -397,7 +397,7 @@ def test_home_sky_block_n1_shows_moon_planets_and_darkness_in_serbian(client):
     root = _sky_home(client)
     block = root.one("sky-tonight")
     assert "Небо изнад Београда вечерас" in block.text
-    assert root.one("sky-tonight-moon").text.endswith("Растући Месец, 78%")
+    assert root.one("moon-summary").text == "Растући Месец, 78%"
     assert "Венера, Сатурн, Јупитер" in root.one("sky-tonight-planets").text
     assert "18:23" in root.one("sky-tonight-darkness").text
     assert root.find_all("sky-tonight-empty") == []
@@ -407,11 +407,11 @@ def test_home_sky_block_n1_shows_moon_planets_and_darkness_in_serbian(client):
 def test_home_sky_block_n1_in_english_and_latin(client):
     _make_n1()
     en = _sky_home(client, "en")
-    assert "Waxing gibbous, 78%" in en.one("sky-tonight-moon").text
+    assert en.one("moon-summary").text == "Waxing gibbous, 78%"
     assert "Venus, Saturn, Jupiter" in en.one("sky-tonight-planets").text
     assert "Sky over Belgrade tonight" in en.one("sky-tonight").text
     latn = _sky_home(client, "sr-latn")
-    assert "Rastući Mesec, 78%" in latn.one("sky-tonight-moon").text
+    assert latn.one("moon-summary").text == "Rastući Mesec, 78%"
     assert "Venera, Saturn, Jupiter" in latn.one("sky-tonight-planets").text
 
 
@@ -432,6 +432,7 @@ def test_home_sky_block_without_a_row_shows_the_empty_notice_and_the_link(client
     assert root.one("sky-tonight-empty") is not None
     assert href_of(root.one("sky-link")).removeprefix("http://testserver") == "/sr/nebo/"
     assert root.find_all("sky-tonight-moon") == []
+    assert root.find_all("moon-model") == []
 
 
 def test_home_sky_block_follows_the_night_rollover_at_six_in_the_morning(client):
@@ -447,9 +448,9 @@ def test_home_sky_block_follows_the_night_rollover_at_six_in_the_morning(client)
         before = _stage3_home(client)
     with time_machine.travel(datetime(2026, 12, 5, 5, 0, tzinfo=UTC), tick=False):
         after = _stage3_home(client)
-    assert "78%" in before.one("sky-tonight-moon").text
-    assert "66%" in after.one("sky-tonight-moon").text
-    assert "Пун Месец" in after.one("sky-tonight-moon").text
+    assert before.one("moon-summary").text == "Растући Месец, 78%"
+    assert after.one("moon-summary").text == "Пун Месец, 66%"
+    assert after.one("moon-model").get("data-moon-illumination") == "66"
 
 
 # --- Stage D3: the answer card of the hero (AC-6, AC-7, AC-8, AC-9) ----------------------------

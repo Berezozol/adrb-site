@@ -129,7 +129,14 @@ def test_stale_photos_stay_with_a_note_and_without_error_text(page, mars_stale, 
     expect(site_page.stale_icon.first).to_have_count(1)
     expect(perseverance).to_contain_text("(застарело)")
     html = page.content()
-    for secret in ("503", "MarsApi"):
+    # No bare "503": it collides with canvas width/height attributes.
+    for secret in (
+        "MarsApiUnavailable: perseverance: Mars API returned HTTP 503 (db_unavailable)",
+        "MarsApi",
+        "db_unavailable",
+        "HTTP 503",
+        "503 Service",
+    ):
         assert secret not in site_page.visible_text()
         assert secret not in html
     assert errors == []

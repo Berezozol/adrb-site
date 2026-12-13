@@ -3,7 +3,7 @@
 import re
 
 import pytest
-from design_checks import JS_SELF_RATIO, JS_TEXT_RATIOS, JS_TOKENS, MIN_TEXT_CONTRAST
+from design_checks import _JS_LIB, JS_SELF_RATIO, JS_TOKENS, MIN_TEXT_CONTRAST
 from playwright.sync_api import expect
 
 from pages.society_pages import HomeMembershipBlock, HomeTelescopesBlock
@@ -29,6 +29,57 @@ JS_TOP = "el => el.getBoundingClientRect().top + scrollY"
 JS_CANONICAL = (
     "(value) => { const c = document.createElement('canvas').getContext('2d');"
     " c.fillStyle = value; return c.fillStyle.toUpperCase(); }"
+)
+
+
+# Colour of a computed background as ``{hex, alpha}`` (alpha-aware: canvas would flatten it).
+JS_BAND_COLOR = """(value) => {
+  // "rgb(r, g, b)", "rgba(r, g, b, a)" or "color(srgb r g b / a)" (channels 0..1)
+  const nums = value.match(/[\\d.]+/g).map(Number);
+  const scale = value.startsWith('color(') ? 255 : 1;
+  const [r, g, b] = nums.slice(0, 3).map((n) => Math.round(n * scale));
+  const alpha = nums.length > 3 ? nums[3] : 1;
+  const hex = '#' + [r, g, b].map((c) => c.toString(16).padStart(2, '0')).join('').toUpperCase();
+  return {hex, alpha};
+}"""
+
+# Text contrast in the worst case: every translucent layer under the text, up to the first opaque
+# one (the page background), is composited over a white pixel (a star), as in design/README.md.
+JS_WORST_CASE_RATIOS = (
+    "(root) => {"
+    + _JS_LIB
+    + """
+  const over = (top, under) => ({
+    r: top.r * top.a + under.r * (1 - top.a),
+    g: top.g * top.a + under.g * (1 - top.a),
+    b: top.b * top.a + under.b * (1 - top.a),
+    a: 1,
+  });
+  const worstBackdrop = (el) => {
+    const layers = [];
+    let base = null;
+    for (let node = el; node; node = node.parentElement) {
+      const color = toRgb(getComputedStyle(node).backgroundColor);
+      if (color.a === 0) continue;
+      if (color.a === 1) { base = color; break; }
+      layers.push(color);
+    }
+    if (layers.length) base = {r: 255, g: 255, b: 255, a: 1};
+    base = base || toRgb(getComputedStyle(document.documentElement).backgroundColor);
+    for (const layer of layers.reverse()) base = over(layer, base);
+    return base;
+  };
+  const rows = [];
+  for (const el of [root, ...root.querySelectorAll('*')]) {
+    if (!ownText(el) || !visible(el)) continue;
+    const bg = worstBackdrop(el);
+    const fg = toRgb(getComputedStyle(el).color);
+    const label = el.tagName.toLowerCase() + '.' + (el.className.baseVal ?? el.className)
+      + ' "' + el.textContent.trim().slice(0, 30) + '"';
+    rows.push([label, ratio(over(fg, bg), bg), hex(fg), hex(bg)]);
+  }
+  return rows;
+}"""
 )
 
 
@@ -163,8 +214,16 @@ def test_the_photo_frame_is_visible_on_desktop(page, home_sections):
     page.goto("/sr/")
     slot = page.get_by_test_id("first-visit-photo-slot")
     expect(slot).to_be_visible()
-    expect(slot).to_have_text("Фотографија по одобрењу Друштва")  # AC-64: no dash in the caption
-    expect(slot.locator("svg")).to_have_attribute("aria-hidden", "true")
+    # AC-64: no dash in the caption
+    expect(slot.locator("figcaption")).to_have_text("Фотографија по одобрењу Друштва")
+    # AC-21: the frame holds the dome-and-telescope scene, not a decorative placeholder
+    scene = slot.get_by_role(
+        "img", name="Купола опсерваторије и телескоп који се окреће ка Сатурну"
+    )
+    expect(scene).to_be_visible()
+    expect(scene).to_have_class(re.compile(r"\bscene\b"))
+    expect(slot.locator(".model-note")).to_have_text("Илустрација, није у размери.")
+    expect(slot.get_by_test_id("scope-aim")).to_be_attached()
 
 
 def test_the_photo_frame_is_hidden_and_out_of_the_a11y_tree_at_360(page, home_sections):
@@ -212,8 +271,9 @@ def test_new_sections_keep_the_contrast(page, home_sections, scheme, size):
     page.set_viewport_size(size)
     page.emulate_media(color_scheme=scheme)
     page.goto("/sr/")
+    # Worst case (AC-28): translucent panels over the sky are measured over a pure white pixel.
     for testid in NEW_SECTIONS:
-        rows = page.get_by_test_id(testid).evaluate(JS_TEXT_RATIOS)
+        rows = page.get_by_test_id(testid).evaluate(JS_WORST_CASE_RATIOS)
         assert rows, testid
         weak = [row for row in rows if row[1] < MIN_TEXT_CONTRAST]
         assert not weak, (testid, weak)
@@ -228,7 +288,11 @@ def test_new_sections_keep_the_contrast(page, home_sections, scheme, size):
     )
     tokens = page.evaluate(JS_TOKENS, ["--hero", "--bg", "--pri"])
     assert panel_bg == "rgba(0, 0, 0, 0)", panel_bg
-    assert page.evaluate(JS_CANONICAL, band_bg) == tokens["--hero"]
+    # design/README.md "Небо, модели и движение": band-hero is --hero at 92 % over the dark sky,
+    # opaque in the light theme.
+    band = page.evaluate(JS_BAND_COLOR, band_bg)
+    assert band["hex"] == tokens["--hero"], band
+    assert band["alpha"] == pytest.approx(0.92 if scheme == "dark" else 1.0, abs=0.005), band
 
     # The step number is a ::before pill: --bg text on --pri.
     number = page.get_by_test_id("first-visit-step").first.evaluate(

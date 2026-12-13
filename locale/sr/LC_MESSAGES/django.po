@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: adrb\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 11:56+0100\n"
+"POT-Creation-Date: 2026-12-13 17:35+0100\n"
 "PO-Revision-Date: 2026-11-21 00:30+0100\n"
 "Last-Translator: ADRB\n"
 "Language-Team: ADRB\n"
@@ -230,7 +230,7 @@ msgstr "Аутор снимка"
 msgid "Order"
 msgstr "Редослед"
 
-#: apps/blog/services.py:92
+#: apps/blog/services.py:96
 #, python-format
 msgid "%(name)s (%(role)s)"
 msgstr "%(name)s (%(role)s)"
@@ -791,7 +791,7 @@ msgstr "Сви"
 msgid "ADRB events"
 msgstr "АДРБ — догађаји"
 
-#: apps/mars/admin.py:50 apps/mars/models.py:59
+#: apps/mars/admin.py:50 apps/mars/models.py:64
 msgid "Preview"
 msgstr "Преглед"
 
@@ -800,7 +800,7 @@ msgid "Has preview"
 msgstr "Има преглед"
 
 #: apps/mars/apps.py:8 apps/sky/models.py:141
-#: templates/components/_nav_items.html:5
+#: templates/components/_nav_items.html:5 templates/sky/_home_sky.html:21
 msgid "Mars"
 msgstr "Марс"
 
@@ -882,108 +882,112 @@ msgstr "Персеверанс"
 msgid "Curiosity"
 msgstr "Кјуриосити"
 
-#: apps/mars/models.py:43
+#: apps/mars/models.py:48
 msgid "API id"
 msgstr "API ознака"
 
-#: apps/mars/models.py:44
+#: apps/mars/models.py:49
 msgid "Rover"
 msgstr "Ровер"
 
-#: apps/mars/models.py:45
+#: apps/mars/models.py:50
 msgid "Sol"
 msgstr "Сол"
 
-#: apps/mars/models.py:46
+#: apps/mars/models.py:51
 msgid "Earth date"
 msgstr "Датум на Земљи"
 
-#: apps/mars/models.py:47
+#: apps/mars/models.py:52
 msgid "Taken at"
 msgstr "Снимљено"
 
-#: apps/mars/models.py:47
+#: apps/mars/models.py:52
 msgid "Time of the shot (UTC)."
 msgstr "Време снимања (UTC)."
 
-#: apps/mars/models.py:48
+#: apps/mars/models.py:53
 msgid "Camera code"
 msgstr "Шифра камере"
 
-#: apps/mars/models.py:49
+#: apps/mars/models.py:54
 msgid "Camera"
 msgstr "Камера"
 
-#: apps/mars/models.py:50
+#: apps/mars/models.py:55
 msgid "Credit"
 msgstr "Аутор снимка"
 
-#: apps/mars/models.py:52
+#: apps/mars/models.py:57
 msgid "Preview source"
 msgstr "Извор прегледа"
 
-#: apps/mars/models.py:54
+#: apps/mars/models.py:59
 msgid "Address the preview is downloaded from."
 msgstr "Адреса са које се преузима преглед."
 
-#: apps/mars/models.py:56
+#: apps/mars/models.py:61
 msgid "Full image"
 msgstr "Пуна слика"
 
-#: apps/mars/models.py:57
+#: apps/mars/models.py:62
 msgid "Source page"
 msgstr "Страница извора"
 
-#: apps/mars/models.py:61
+#: apps/mars/models.py:67
+msgid "Small preview"
+msgstr "Мали преглед"
+
+#: apps/mars/models.py:69
 msgid "Preview width"
 msgstr "Ширина прегледа"
 
-#: apps/mars/models.py:62
+#: apps/mars/models.py:70
 msgid "Preview height"
 msgstr "Висина прегледа"
 
-#: apps/mars/models.py:64
+#: apps/mars/models.py:72
 msgid "Hidden"
 msgstr "Сакривено"
 
-#: apps/mars/models.py:66
+#: apps/mars/models.py:74
 msgid ""
 "A hidden photo is not shown on the site and its preview is not downloaded."
 msgstr ""
 "Сакривен снимак се не приказује на сајту и његов преглед се не преузима."
 
-#: apps/mars/models.py:69 apps/sky/models.py:32
+#: apps/mars/models.py:77 apps/sky/models.py:32
 msgid "Fetched at"
 msgstr "Преузето"
 
-#: apps/mars/models.py:69
+#: apps/mars/models.py:77
 msgid "The last successful response that contained the photo (UTC)."
 msgstr "Последњи успешан одговор који је садржао снимак (UTC)."
 
-#: apps/mars/models.py:73
+#: apps/mars/models.py:81
 msgid "Mars photo"
 msgstr "Снимак са Марса"
 
-#: apps/mars/models.py:74
+#: apps/mars/models.py:82
 msgid "Mars photos"
 msgstr "Снимци са Марса"
 
-#: apps/mars/services.py:446
+#: apps/mars/services.py:507
 #, python-format
 msgid "%(rover)s: no photos yet"
 msgstr "%(rover)s: још нема снимака"
 
-#: apps/mars/services.py:450
+#: apps/mars/services.py:511
 #, python-format
 msgid "%(rover)s: updated %(age)s ago"
 msgstr "%(rover)s: ажурирано пре %(age)s"
 
-#: apps/mars/services.py:476
+#: apps/mars/services.py:546
 #, python-format
 msgid "Sol %(sol)s"
 msgstr "Сол %(sol)s"
 
-#: apps/mars/services.py:487
+#: apps/mars/services.py:559
 #, python-format
 msgid "%(rover)s rover, sol %(sol)s, %(camera)s"
 msgstr "Ровер %(rover)s, сол %(sol)s, %(camera)s"
@@ -1000,7 +1004,7 @@ msgstr ""
 msgid "Points"
 msgstr "Тачке"
 
-#: apps/sky/admin.py:101 templates/sky/_home_sky.html:11
+#: apps/sky/admin.py:101 templates/sky/_home_sky.html:12
 msgid "Visible planets"
 msgstr "Видљиве планете"
 
@@ -1223,7 +1227,7 @@ msgid "End of nautical twilight"
 msgstr "Крај наутичког сумрака"
 
 #: apps/sky/formatting.py:224 apps/sky/models.py:166
-#: templates/sky/_home_sky.html:12
+#: templates/sky/_home_sky.html:13
 msgid "End of astronomical twilight"
 msgstr "Крај астрономског сумрака"
 
@@ -1502,15 +1506,16 @@ msgstr "Опадајући срп"
 msgid "Mercury"
 msgstr "Меркур"
 
-#: apps/sky/models.py:140
+#: apps/sky/models.py:140 templates/sky/_home_sky.html:19
 msgid "Venus"
 msgstr "Венера"
 
-#: apps/sky/models.py:142
+#: apps/sky/models.py:142 templates/sky/_home_sky.html:22
 msgid "Jupiter"
 msgstr "Јупитер"
 
-#: apps/sky/models.py:143
+#: apps/sky/models.py:143 templates/sky/_home_sky.html:23
+#: templates/society/_home_first_visit.html:22
 msgid "Saturn"
 msgstr "Сатурн"
 
@@ -2054,7 +2059,7 @@ msgstr "субота"
 msgid "Sunday"
 msgstr "недеља"
 
-#: config/settings/base.py:230 config/settings/base.py:231
+#: config/settings/base.py:300 config/settings/base.py:301
 msgid "ADRB administration"
 msgstr "Администрација АДРБ"
 
@@ -2088,7 +2093,7 @@ msgstr "АДРБ"
 msgid "Please try again in a few minutes."
 msgstr "Покушајте поново за неколико минута."
 
-#: templates/base.html:35
+#: templates/base.html:32
 msgid "Skip to content"
 msgstr "Пређи на садржај"
 
@@ -2500,13 +2505,17 @@ msgstr "Претплатите се на календар"
 msgid "Download the calendar (.ics)"
 msgstr "Преузми календар (.ics)"
 
-#: templates/home.html:7
+#: templates/home.html:9
+msgid "ISS"
+msgstr "МКС"
+
+#: templates/home.html:12
 msgid ""
 "Fridays and Saturdays, when the sky is clear, we open the telescope for "
 "everyone"
 msgstr "Петком и суботом, кад је ведро, отварамо телескоп за све"
 
-#: templates/home.html:8
+#: templates/home.html:13
 msgid "The oldest astronomical society in the Balkans, since 1934."
 msgstr "Најстарије астрономско друштво на Балкану, од 1934."
 
@@ -2536,6 +2545,28 @@ msgstr "Снимци са Марса тренутно нису доступни.
 #: templates/mars/_home_mars.html:9 templates/mars/today.html:18
 msgid "See tonight's sky over Belgrade"
 msgstr "Погледајте небо над Београдом вечерас"
+
+#: templates/mars/_home_mars.html:12
+msgid ""
+"The rover drives across the surface of Mars. Press to make it stop and take "
+"pictures."
+msgstr "Марсоход вози по површи Марса. Притисните да застане и сними."
+
+#: templates/mars/_home_mars.html:27
+msgid ""
+"The rover drives across the surface; hover or tap and it stops to take "
+"pictures."
+msgstr "Марсоход вози по површи; наведите или додирните и он стаје да снима."
+
+#: templates/mars/_home_mars.html:27
+msgid ""
+"It has stopped to take pictures. The pictures are below, with the name of "
+"their author."
+msgstr "Стао је да снима. Снимци су испод, са именом аутора."
+
+#: templates/mars/_home_mars.html:27
+msgid "Illustration, not to scale."
+msgstr "Илустрација, није у размери."
 
 #: templates/mars/_photo.html:7
 #, python-format
@@ -2594,15 +2625,47 @@ msgstr "Небо изнад Београда вечерас"
 msgid "More about tonight's sky"
 msgstr "Више о вечерашњем небу"
 
-#: templates/sky/_home_sky.html:10
+#: templates/sky/_home_sky.html:8
+msgid ""
+"Diagram: Venus, Earth, Mars, Jupiter and Saturn orbit the Sun (an "
+"illustration, not the real positions)"
+msgstr ""
+"Шема: Венера, Земља, Марс, Јупитер и Сатурн круже око Сунца (илустрација, не "
+"прави положаји)"
+
+#: templates/sky/_home_sky.html:11
 msgid "Moon"
 msgstr "Месец"
 
 #: templates/sky/_home_sky.html:11
+msgid "Tap to watch a whole lunar month"
+msgstr "Додирните да видите читав лунарни месец"
+
+#: templates/sky/_home_sky.html:11
+msgid "One lunar month in a few seconds…"
+msgstr "Један лунарни месец за неколико секунди…"
+
+#: templates/sky/_home_sky.html:12
 msgid "No planets are visible tonight."
 msgstr "Вечерас се не виде планете."
 
-#: templates/sky/_home_sky.html:17 templates/sky/tonight.html:23
+#: templates/sky/_home_sky.html:20
+msgid "Earth"
+msgstr "Земља"
+
+#: templates/sky/_home_sky.html:25
+msgid "Speed up time"
+msgstr "Убрзај време"
+
+#: templates/sky/_home_sky.html:25
+msgid "Normal speed"
+msgstr "Нормалан ход"
+
+#: templates/sky/_home_sky.html:25
+msgid "The diagram is an illustration, not the real positions of the planets."
+msgstr "Шема је илустрација, не прави положаји планета."
+
+#: templates/sky/_home_sky.html:30 templates/sky/tonight.html:23
 msgid "Sky data for this date is not available right now."
 msgstr "Подаци о небу за овај датум тренутно нису доступни."
 
@@ -2817,9 +2880,21 @@ msgstr "Дођите на адресу: %(address)s"
 msgid "Come to the observatory"
 msgstr "Дођите у опсерваторију"
 
-#: templates/society/_home_first_visit.html:11
+#: templates/society/_home_first_visit.html:9
+msgid "Observatory dome and a telescope turning towards Saturn"
+msgstr "Купола опсерваторије и телескоп који се окреће ка Сатурну"
+
+#: templates/society/_home_first_visit.html:33
 msgid "Photo with the society's permission"
 msgstr "Фотографија по одобрењу Друштва"
+
+#: templates/society/_home_first_visit.html:34
+msgid "Point the telescope at Saturn"
+msgstr "Усмери телескоп на Сатурн"
+
+#: templates/society/_home_first_visit.html:34
+msgid "Turn the telescope back"
+msgstr "Врати телескоп"
 
 #: templates/society/_home_membership.html:2
 msgid "Become part of the society"
@@ -2978,6 +3053,3 @@ msgstr "Светлосна моћ"
 #: templates/society/telescopes.html:44
 msgid "The list of telescopes is being prepared."
 msgstr "Списак телескопа је у припреми."
-
-#~ msgid "From 1934"
-#~ msgstr "од 1934."

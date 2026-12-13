@@ -4,6 +4,12 @@
     {
       "name": "adrb-dev",
       "url": "http://localhost:8100"
+    },
+    {
+      "name": "design-mockups",
+      "runtimeExecutable": "docker",
+      "runtimeArgs": ["run", "--rm", "--name", "adrb-design-mockups", "-p", "127.0.0.1:8190:8190", "-v", "C:/Users/alexa/PycharmProjects/adrb-site/design:/srv/design:ro", "-v", "C:/Users/alexa/PycharmProjects/adrb-site/static:/srv/static:ro","-w", "/srv", "adrb-dev-web", "python", "-m", "http.server", "8190", "--bind", "0.0.0.0"],
+      "port": 8190
     }
   ]
 }
