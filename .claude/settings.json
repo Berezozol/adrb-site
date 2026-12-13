@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(docker compose -f docker-compose.dev.yml ps)",
+      "Bash(docker compose -f docker-compose.dev.yml exec -T web python -m pytest *)",
+      "Bash(docker compose -f docker-compose.dev.yml exec -T web ruff check .)",
+      "Bash(docker compose -f docker-compose.dev.yml exec -T web ruff format --check .)",
+      "Bash(docker compose -f docker-compose.dev.yml exec -T web mypy .)",
+      "Bash(docker compose -f docker-compose.dev.yml exec -T web python manage.py makemigrations --check --dry-run)",
+      "Bash(git status)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "MSYS_NO_PATHCONV=1 docker compose -f \"$CLAUDE_PROJECT_DIR/docker-compose.dev.yml\" exec -T web python /app/.claude/hooks/zone_guard.py \"$CLAUDE_PROJECT_DIR\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "MSYS_NO_PATHCONV=1 docker compose -f \"$CLAUDE_PROJECT_DIR/docker-compose.dev.yml\" exec -T web python /app/.claude/hooks/format_on_write.py \"$CLAUDE_PROJECT_DIR\"",
+            "timeout": 40
+          }
+        ]
+      }
+    ]
+  }
+}
