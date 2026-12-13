@@ -1,12 +1,25 @@
 # ADRB website
 
+[![CI](https://github.com/Berezozol/adrb-site/actions/workflows/ci.yml/badge.svg)](https://github.com/Berezozol/adrb-site/actions/workflows/ci.yml)
+
 A new website for the Astronomical Society "Ruđer Bošković" (Belgrade, founded 1934). A Django monolith, edited by volunteers in Django admin.
 
 This is an independent project and not an official site of the society yet.
 
 ## Status
 
-Stages 0 to 5 are done (skeleton, Mars API client, society pages, events and blog, observing forecast, Mars today):
+Done (see [docs/PLAN.md](docs/PLAN.md)):
+
+- Stages 0 to 6: skeleton, Mars API client, society pages, events and blog, observing forecast, Mars today, sky over Belgrade.
+- Stage D (design pass) and the polishing stages R1 to R5 (live local site, admin and content, observation posts, quality).
+- R6: the materials for showing the site to the club (Serbian, in `docs/presentation/` and `docs/guide/`).
+- Stage 9 (hardening and test showcase): hardened outbound requests, production settings and security headers, a blocking CSP for the admin, accessibility and Lighthouse checks, a test report in CI. The showcase part is still in progress.
+
+Next: showing the site to the club, then stage 7 (public demo deployment) and stage 8 (move to the society's hosting). There is no public deployment yet.
+
+What the site has now:
+
+- Sky page (`/<lang>/nebo/`): what is visible over Belgrade tonight (Moon, planets, twilight), computed with Skyfield from a local ephemeris excerpt; filled by `refresh_sky`.
 
 - Mars today page (`/<lang>/mars/`) and a block on the home page: the newest frame from each camera of the Perseverance and Curiosity rovers, with sol, date, camera, credit and a link to the frame in [Mars Rover API](https://github.com/Berezozol/mars-rover-api). Data comes from the database, filled by `refresh_mars` (see "Mars data" below); the pages never call Mars API. Previews are downloaded and stored locally in the media folder, so a visitor's browser never contacts NASA. A volunteer can hide a frame in admin ("Mars photos", field "Hidden").
 
@@ -22,12 +35,6 @@ Stages 0 to 5 are done (skeleton, Mars API client, society pages, events and blo
 - Django admin at `/admin/` in the [Unfold](https://github.com/unfoldadmin/django-unfold) theme ([ADR 0008](docs/adr/0008-admin-theme-unfold.md)): light or dark theme that follows the system, with a switcher; usable on a phone; `sr` and `en` language tabs on translated fields; rich-text editor for event and post bodies.
 - Health check at `/health`.
 - Docker setup for development and for a production-like stack, tests and CI.
-
-Planned, by stage (see [docs/PLAN.md](docs/PLAN.md)):
-
-| Feature | Stage |
-|---|---|
-| Sky over Belgrade tonight (Skyfield) | 6 |
 
 ## Stack
 
@@ -134,7 +141,24 @@ Layers (pytest markers):
 | `contract_live` | real external APIs; manual, not run in CI |
 | e2e (`e2e/`) | Playwright in a real browser, with axe accessibility checks |
 
-Commands:
+### What the tests check
+
+About 4,650 pytest tests (`unit`, `integration`, `views`, `contract`) and about 1,570 e2e tests, at the end of stage 9 development. The full pytest run takes about 11 minutes and the e2e run about 27 minutes on the author's machine. Coverage is not stated here: it will be added after the first green CI run.
+
+- Forecast: values from recorded 7Timer and Open-Meteo responses, and the rules of the "observe or not" verdict ([docs/DATA-SOURCES.md](docs/DATA-SOURCES.md)).
+- Sky: Skyfield calculations compared with reference values.
+- Mars API: contract tests against recorded fixtures, written from [docs/MARS-API.md](docs/MARS-API.md); `contract_live` repeats them against the real service by hand.
+- Security: response headers and the Content-Security-Policy (including the admin), outbound request rules, production settings.
+- Accessibility: axe-core with WCAG 2.2 A and AA tags on the pages, in a real browser.
+- Performance and quality: Lighthouse on mobile, median of 3 runs per page, at least 90 in performance, accessibility, best practices and SEO (config: `infra/lighthouse/lighthouserc.json`).
+
+### Test report
+
+CI (`.github/workflows/ci.yml`) uploads these artifacts to each run: `test-report` (pytest and coverage), `e2e-report` (e2e, with traces of failures), `lighthouse-report` and `public-report` (a short version without source code). There is no public report page yet: it will appear after the decision on opening the code. To build the report locally, see `scripts/test-report.sh`.
+
+### Commands
+
+Run them inside the container:
 
 ```bash
 docker compose -f docker-compose.dev.yml exec -T web python -m pytest -q tests
@@ -175,7 +199,9 @@ cp .env.example .env    # then replace the placeholder values
 docker compose up -d --build
 ```
 
-Open http://127.0.0.1:8180 (change the port with `ADRB_HTTP_PORT` in `.env`). Services: `web` (gunicorn), `db`, `scheduler`, `caddy`. Only Caddy publishes a port. `.env` is never committed.
+Open http://127.0.0.1:8180 (change the port with `ADRB_HTTP_PORT` in `.env`). Services: `web` (gunicorn), `db`, `scheduler`, `caddy`. Only Caddy publishes a port, bound to `127.0.0.1`. `.env` is never committed.
+
+This stack runs with `DJANGO_DEBUG=false`, and the settings validator then requires `https://` origins. The values in `.env.example` (`SITE_URL=https://localhost:8180`, `DJANGO_CSRF_TRUSTED_ORIGINS=https://localhost:8180`, `DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1`) let it start locally over plain HTTP, with `DJANGO_SECURE_SSL_REDIRECT=false`. If you change `ADRB_HTTP_PORT`, change the port in those two origins too. Replace them with the real address in production.
 
 ## Public address and indexing
 
@@ -195,6 +221,21 @@ UI strings go through gettext: `locale/sr` (Cyrillic) and `locale/en`. Translata
 - [docs/adr/](docs/adr/): architecture decisions.
 - [docs/MARS-API.md](docs/MARS-API.md): what the site uses from Mars API (the basis of the contract tests).
 - [docs/DATA-SOURCES.md](docs/DATA-SOURCES.md): forecast and sky data sources.
+
+## License
+
+The code is released under the [MIT License](LICENSE).
+
+The license does not cover:
+
+- `content/`: texts and data of the society;
+- screenshots in `docs/presentation/` and `docs/reports/`, and `design/concepts/`;
+- other texts of the society;
+- Mars photos: they have their own authorship (`credit`).
+
+Fonts in `static/fonts/` are under the SIL Open Font License ([`LICENSE-SourceSans3.md`](static/fonts/LICENSE-SourceSans3.md), [`LICENSE-SourceSerif4.md`](static/fonts/LICENSE-SourceSerif4.md)).
+
+`.claude/skills/impeccable/` is a third-party package, [Impeccable](https://github.com/pbakaus/impeccable), under the Apache License 2.0.
 
 ## Credits
 

@@ -1,0 +1,39 @@
+{
+  "ci": {
+    "collect": {
+      "url": [
+        "http://localhost:8180/sr/",
+        "http://localhost:8180/en/",
+        "http://localhost:8180/sr-latn/",
+        "http://localhost:8180/sr/prognoza/",
+        "http://localhost:8180/sr/nebo/",
+        "http://localhost:8180/sr/mars/",
+        "http://localhost:8180/sr/dogadjaji/",
+        "http://localhost:8180/sr/dogadjaji/primer-informativni-sastanak-prolecni-kurs-2027-01-30/",
+        "http://localhost:8180/sr/blog/",
+        "http://localhost:8180/sr/blog/nebo-meseca/",
+        "http://localhost:8180/sr/o-drustvu/",
+        "http://localhost:8180/sr/teleskopi/",
+        "http://localhost:8180/sr/cene/",
+        "http://localhost:8180/sr/raspored/",
+        "http://localhost:8180/sr/kontakt/"
+      ],
+      "numberOfRuns": 3,
+      "settings": {
+        "chromeFlags": "--no-sandbox --headless=new"
+      }
+    },
+    "assert": {
+      "assertions": {
+        "categories:performance": ["error", {"minScore": 0.9, "aggregationMethod": "median-run"}],
+        "categories:accessibility": ["error", {"minScore": 0.9, "aggregationMethod": "median-run"}],
+        "categories:best-practices": ["error", {"minScore": 0.9, "aggregationMethod": "median-run"}],
+        "categories:seo": ["error", {"minScore": 0.9, "aggregationMethod": "median-run"}]
+      }
+    },
+    "upload": {
+      "target": "filesystem",
+      "outputDir": "reports/lighthouse"
+    }
+  }
+}

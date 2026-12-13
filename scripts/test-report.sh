@@ -5,11 +5,11 @@
 # Usage (Git Bash, project root, dev stack already up):
 #   scripts/test-report.sh            # tests + coverage + e2e
 #   scripts/test-report.sh --no-e2e   # skip Playwright
-#   scripts/test-report.sh --no-cov   # skip coverage (no download of pytest-cov)
+#   scripts/test-report.sh --no-cov   # skip coverage
 #   scripts/test-report.sh --audit    # also run pip-audit over the locked runtime dependencies
 #
-# Network: --cov downloads pytest-cov/coverage into the container's uv cache on first use;
-# --audit downloads pip-audit and queries the PyPI vulnerability service.
+# Network: only --audit (downloads pip-audit and queries the PyPI vulnerability service).
+# Lighthouse is not run here (no Node locally); CI does it.
 # The dev stack is never restarted or rebuilt. A separate test database is used so the run
 # does not collide with other sessions' pytest runs.
 set -euo pipefail
@@ -33,9 +33,10 @@ status=0
 
 pytest_cmd=(python -m pytest -q tests -m "not contract_live" --junitxml=reports/junit/tests.xml)
 if [ "$cov" = 1 ]; then
-  exec_web uv run --no-sync --with pytest-cov "${pytest_cmd[@]}" \
-    --cov=apps --cov=config --cov-report=term:skip-covered \
-    --cov-report=html:reports/coverage --cov-report=xml:reports/coverage.xml || status=1
+  # Sources, branch mode, omit and the fail_under threshold come from [tool.coverage] in pyproject.toml.
+  exec_web "${pytest_cmd[@]}" --cov --cov-report=term:skip-covered \
+    --cov-report=html:reports/coverage --cov-report=xml:reports/coverage.xml \
+    --cov-report=json:reports/coverage.json || status=1
 else
   exec_web "${pytest_cmd[@]}" || status=1
 fi
@@ -52,7 +53,9 @@ fi
 links=()
 [ -d reports/coverage ] && links+=(--link "Coverage=coverage/index.html")
 [ -d reports/e2e-failures ] && links+=(--link "Failed e2e traces and screenshots=e2e-failures/")
-exec_web python scripts/test-report-html.py reports/index.html "${junits[@]}" "${links[@]}"
+cov_args=()
+[ -f reports/coverage.json ] && cov_args+=(--coverage-json reports/coverage.json)
+exec_web python scripts/test-report-html.py reports/index.html "${junits[@]}" "${links[@]}" "${cov_args[@]}"
 
 if [ "$audit" = 1 ]; then
   exec_web sh -c 'uv export --frozen --no-dev --no-hashes --no-emit-project > reports/requirements-runtime.txt \

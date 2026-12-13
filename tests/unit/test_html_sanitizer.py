@@ -162,3 +162,43 @@ def test_allowed_attributes_are_only_href_on_links():
 
 def test_allowed_url_schemes_are_http_https_mailto_tel():
     assert set(ALLOWED_URL_SCHEMES) == {"http", "https", "mailto", "tel"}
+
+
+ATTACK_ATTRIBUTES = [
+    'x-init="steal()"',
+    'x-data="{a: 1}"',
+    'hx-on:click="steal()"',
+    'hx-get="/admin/"',
+    'onclick="steal()"',
+    'style="position:fixed"',
+]
+
+
+@pytest.mark.parametrize("tag", ["p", "strong", "li", "blockquote", "a", "div", "span", "img"])
+@pytest.mark.parametrize("attribute", ATTACK_ATTRIBUTES, ids=lambda a: a.split("=")[0])
+def test_sanitize_html_strips_alpine_htmx_and_inline_attributes(tag, attribute):
+    result = sanitize_html(f"<{tag} {attribute}>text</{tag}>")
+
+    name = attribute.split("=")[0]
+    assert name not in result
+    assert "steal" not in result
+    assert "text" in result
+
+
+def test_sanitize_html_keeps_href_and_drops_attack_attributes_on_the_same_link():
+    result = sanitize_html(
+        '<a href="https://example.org/" x-init="steal()" hx-get="/a" onclick="x()">t</a>'
+    )
+
+    assert canonical(result) == [
+        ("<", "a", (("href", "https://example.org/"), ("rel", "noopener noreferrer"))),
+        ("text", "t"),
+        (">", "a"),
+    ]
+
+
+def test_sanitize_html_drops_javascript_href():
+    result = sanitize_html('<a href="javascript:steal()">t</a>')
+
+    assert "javascript" not in result
+    assert "href" not in result

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites name="pytest e2e">
+  <testsuite name="pytest" errors="0" failures="1" skipped="0" tests="6" time="12.000">
+    <testcase classname="e2e.test_forecast" name="test_verdict_good_night" time="2.000" />
+    <testcase classname="e2e.test_forecast" name="test_verdict_bad_night" time="2.000" />
+    <testcase classname="e2e.test_forecast" name="test_verdict_stale_data" time="2.000" />
+    <testcase classname="e2e.test_forecast" name="test_forecast_table_order" time="3.000">
+      <failure message="AssertionError: expected 5 rows, got 4">def test_forecast_table_order(page):
+&gt;       assert rows == 5
+E       AssertionError: expected 5 rows, got 4</failure>
+    </testcase>
+    <testcase classname="e2e.test_mars" name="test_gallery_shows_credit" time="1.500" />
+    <testcase classname="e2e.test_mars" name="test_gallery_empty_state" time="1.500" />
+  </testsuite>
+</testsuites>

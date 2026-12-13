@@ -9,21 +9,8 @@ import json
 from datetime import date
 
 import pytest
-from conftest import make_observation_post
+from conftest import COLLECTOR, make_observation_post
 from playwright.sync_api import expect
-
-COLLECTOR = """
-window.__cspViolations = [];
-document.addEventListener('securitypolicyviolation', (e) => {
-  window.__cspViolations.push({
-    violatedDirective: e.violatedDirective,
-    blockedURI: e.blockedURI,
-    sourceFile: e.sourceFile,
-    lineNumber: e.lineNumber,
-    disposition: e.disposition,
-  });
-});
-"""
 
 THEME_SETTER = "try { localStorage.setItem('adrb-theme', %s); } catch (e) {}"
 

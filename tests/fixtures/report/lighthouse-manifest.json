@@ -1,0 +1,44 @@
+[
+  {
+    "url": "http://localhost:8180/sr/",
+    "isRepresentativeRun": false,
+    "htmlPath": "/repo/reports/lighthouse/sr-run1.report.html",
+    "jsonPath": "/repo/reports/lighthouse/sr-run1.report.json",
+    "summary": {"performance": 0.51, "accessibility": 0.52, "best-practices": 0.53, "seo": 0.54}
+  },
+  {
+    "url": "http://localhost:8180/sr/",
+    "isRepresentativeRun": true,
+    "htmlPath": "/repo/reports/lighthouse/sr-run2.report.html",
+    "jsonPath": "/repo/reports/lighthouse/sr-run2.report.json",
+    "summary": {"performance": 0.95, "accessibility": 1, "best-practices": 0.96, "seo": 0.92}
+  },
+  {
+    "url": "http://localhost:8180/sr/",
+    "isRepresentativeRun": false,
+    "htmlPath": "/repo/reports/lighthouse/sr-run3.report.html",
+    "jsonPath": "/repo/reports/lighthouse/sr-run3.report.json",
+    "summary": {"performance": 0.61, "accessibility": 0.62, "best-practices": 0.63, "seo": 0.64}
+  },
+  {
+    "url": "http://localhost:8180/sr/mars/",
+    "isRepresentativeRun": false,
+    "htmlPath": "/repo/reports/lighthouse/mars-run1.report.html",
+    "jsonPath": "/repo/reports/lighthouse/mars-run1.report.json",
+    "summary": {"performance": 0.71, "accessibility": 0.72, "best-practices": 0.73, "seo": 0.74}
+  },
+  {
+    "url": "http://localhost:8180/sr/mars/",
+    "isRepresentativeRun": false,
+    "htmlPath": "/repo/reports/lighthouse/mars-run2.report.html",
+    "jsonPath": "/repo/reports/lighthouse/mars-run2.report.json",
+    "summary": {"performance": 0.81, "accessibility": 0.82, "best-practices": 0.83, "seo": 0.84}
+  },
+  {
+    "url": "http://localhost:8180/sr/mars/",
+    "isRepresentativeRun": true,
+    "htmlPath": "/repo/reports/lighthouse/mars-run3.report.html",
+    "jsonPath": "/repo/reports/lighthouse/mars-run3.report.json",
+    "summary": {"performance": 0.87, "accessibility": 0.98, "best-practices": 1, "seo": 0.9}
+  }
+]

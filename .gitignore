@@ -36,3 +36,6 @@ tasteshift/
 /reports/
 # Raw JPL Horizons responses: rebuilt by scripts/sky_horizons.py; tests use references.json
 tests/fixtures/sky/raw/
+
+# Lighthouse CI dependencies (npm ci in infra/lighthouse)
+node_modules/

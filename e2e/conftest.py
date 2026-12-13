@@ -18,6 +18,29 @@ from pages.forecast_pages import CLEAR_NIGHT, OVERCAST_NIGHT
 
 ARTIFACTS_DIR = Path(os.environ.get("E2E_ARTIFACTS_DIR", "test-results"))
 BLOCKING_IMPACTS = ("serious", "critical")
+# AC-11: the WCAG success criteria A and AA up to 2.2; best-practice rules are out of scope.
+WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
+
+# Records ``securitypolicyviolation`` events into ``window.__cspViolations``; install it with
+# ``page.add_init_script`` before the first navigation. The list restarts per top document; a
+# same-origin frame (a related-object modal) reports into the top list, so its events survive
+# the frame being closed (``popup_response`` closes it at once).
+COLLECTOR = """
+window.__cspViolations = [];
+const cspSink = () => {
+  try { return window.top.__cspViolations || window.__cspViolations; }
+  catch (error) { return window.__cspViolations; }
+};
+document.addEventListener('securitypolicyviolation', (e) => {
+  cspSink().push({
+    violatedDirective: e.violatedDirective,
+    blockedURI: e.blockedURI,
+    sourceFile: e.sourceFile,
+    lineNumber: e.lineNumber,
+    disposition: e.disposition,
+  });
+});
+"""
 
 
 @pytest.hookimpl(tryfirst=True, hookwrapper=True)
@@ -58,6 +81,25 @@ def format_violations(violations: list[dict]) -> str:
             lines.append(f"    target: {node['target']}")
             lines.append(f"    html:   {node['html'][:160]}")
     return "\n".join(lines)
+
+
+@pytest.fixture
+def assert_no_wcag_violations(page):
+    """Returns a callable running axe-core on the current page against WCAG A/AA (2.0-2.2).
+
+    Violations of any impact fail the test (``WCAG_TAGS``). Use
+    ``assert_no_serious_a11y_violations`` only where the check is limited on purpose.
+    """
+    from axe_playwright_python.sync_playwright import Axe
+
+    def check() -> None:
+        options = {"runOnly": {"type": "tag", "values": WCAG_TAGS}, "resultTypes": ["violations"]}
+        violations = Axe().run(page, options=options).response["violations"]
+        assert not violations, (
+            f"{len(violations)} WCAG violation(s) on {page.url}:\n" + format_violations(violations)
+        )
+
+    return check
 
 
 @pytest.fixture

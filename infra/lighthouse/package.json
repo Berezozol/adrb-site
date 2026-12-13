@@ -1,0 +1,8 @@
+{
+  "name": "adrb-lighthouse-ci",
+  "private": true,
+  "description": "Lighthouse CI runner for the ADRB site (CI only; see ADR 0014).",
+  "devDependencies": {
+    "@lhci/cli": "0.17.0"
+  }
+}

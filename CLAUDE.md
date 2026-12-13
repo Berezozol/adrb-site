@@ -76,9 +76,9 @@ Python запускается **только в контейнере**: на э�
 - `designer` — `design/`, `DESIGN.md` (сводка для Impeccable; расходится с `design/README.md` — прав `design/README.md`), `docs/reports/design-*.md`;
 - `qa-engineer` — `tests/`, `scripts/record_fixtures.py`;
 - `e2e-qa` — `e2e/`;
-- `data-engineer` — `docs/DATA-SOURCES.md`, `docs/reports/` (кроме `design-*.md`), `scripts/` (кроме `record_fixtures.py`);
+- `data-engineer` — `docs/DATA-SOURCES.md`, `docs/reports/` (кроме `design-*.md`), `scripts/` (кроме `record_fixtures.py` и `test-report*`);
 - `content-editor` — `content/`, `locale/`;
-- `devops` — `Dockerfile`, `.dockerignore`, `docker-compose*.yml`, `infra/`, `.github/`, `deploy/`;
+- `devops` — `Dockerfile`, `.dockerignore`, `docker-compose*.yml`, `infra/`, `.github/`, `deploy/`, `scripts/test-report*`;
 - `architect` — `docs/ARCHITECTURE.md`, `docs/adr/`, `docs/proposals/`;
 - `tech-writer` — `README.md`, `docs/guide/` (инструкции для волонтёров), `docs/presentation/` (материалы для правления);
 - тимлид (основная сессия) — остальное в `docs/`, `CLAUDE.md`, `.claude/`, `PRODUCT.md`, `.impeccable/`;

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites name="pytest tests">
+  <testsuite name="pytest" errors="0" failures="0" skipped="0" tests="4" time="0.400">
+    <testcase classname="tests.unit.test_translit" name="test_cyr_to_lat_digraph_lj" time="0.010" />
+    <testcase classname="tests.unit.test_translit" name="test_cyr_to_lat_digraph_nj" time="0.020" />
+    <testcase classname="tests.views.test_home" name="test_home_sr_shows_title" time="0.150" />
+    <testcase classname="tests.views.test_home" name="test_home_en_shows_title" time="0.220" />
+  </testsuite>
+</testsuites>

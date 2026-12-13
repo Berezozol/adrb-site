@@ -10,8 +10,12 @@ docker compose -f docker-compose.dev.yml exec web python -m pytest e2e -q
 Debug: add `--headed`; single file: `... pytest e2e/test_theme.py`.
 
 ## Structure
-- `conftest.py` - `base_url` (live server), axe helpers `assert_no_serious_a11y_violations` and `run_axe`,
-  failure artifacts, admin fixtures `admin_language`, `admin_content`, `new_user_password`.
+- `conftest.py` - `base_url` (live server), axe helpers `assert_no_wcag_violations` (WCAG A/AA 2.0-2.2 by
+  `WCAG_TAGS`, any impact fails), `assert_no_serious_a11y_violations` (serious/critical only, for
+  deliberately limited checks) and `run_axe`; `COLLECTOR`, an init script that records
+  `securitypolicyviolation` events into `window.__cspViolations` (a same-origin frame, such as a
+  related-object modal, reports into the top list); failure artifacts; admin fixtures
+  `admin_language`, `admin_content`, `new_user_password`.
 - `scenario_data/` - data sets for scenarios (`mars_set.py`: the Mars photo set M1; `sky.py`: sky nights N1 shifted to any date, label helpers computed with `zoneinfo`).
 - `pages/` - Page Objects (selectors: public pages - `data-testid` and roles; admin - the selectors of the Admin conventions section):
   `forecast_pages.py` (forecast page, home widget, `ForecastDay`),
@@ -83,6 +87,17 @@ Debug: add `--headed`; single file: `... pytest e2e/test_theme.py`.
 - `test_admin_screens.py`: screenshots for review, skipped unless `E2E_SCREENSHOTS_DIR` is set:
   `E2E_SCREENSHOTS_DIR=/tmp/adrb-shots python -m pytest e2e/test_admin_screens.py` writes 24 PNG
   (6 pages x 2 themes x 360/1280 px, `sr`).
+- `test_admin_csp.py` (ADR 0015, AC-25/AC-27): `COLLECTOR` must stay empty on every admin page: lists,
+  add/change forms, editors, the command panel (Ctrl+K), photo upload, the related-object modal
+  (open, and save with `popup_response`), `delete_confirmation`, plus the admins outside
+  `TranslatedModelAdmin` (`SourceStatus`, `MarsPhoto`, `ForecastSnapshot`, `SkyTonight`,
+  `ForecastRecord`, `Group`, `SiteSettings`; read-only models only as list/view pages). Light/dark x
+  `sr`/`en`. `test_collector_sees_a_violation` is the canary; `test_policy_is_enforced` demands the
+  blocking `Content-Security-Policy` header (no skip: a fallback to Report-Only fails).
+- `test_csp_report_only.py`: the public pages' Report-Only policy produces no violations.
+- `test_admin_a11y_known.py`: full axe (all rules, any impact) on the admin login and signed-in
+  pages. It blocks: any rule outside `KNOWN_ADMIN_AXE_RULES` fails the test, so a new finding of
+  the theme or of our code shows up at once; the known rules are listed there with the reason.
 - Event/post data comes from the ORM fixtures `lecture_event` and `events_blog_content`
   (real "today" + 7 days, 19:00-21:00 Belgrade; time is not frozen in e2e).
 
@@ -99,8 +114,9 @@ Debug: add `--headed`; single file: `... pytest e2e/test_theme.py`.
 - Theme: `use_admin_theme(page, "light"|"dark")` before the first admin page
   (`emulate_media`; `html.dark` marks the dark theme, `expect_admin_theme` waits for it).
   Fallback: `via="storage"` sets Unfold's `localStorage['adminTheme']`.
-- Full axe on admin forms is not blocking (the theme's markup cannot be changed without own
-  templates); only `color-contrast` on tabs and editor is asserted.
+- Full axe on the admin blocks only for a rule outside `KNOWN_ADMIN_AXE_RULES`
+  (`test_admin_a11y_known.py`: the theme's markup cannot be changed without own templates, so the
+  known rules are tolerated); `color-contrast` on tabs and editor is asserted separately.
 
 ## Reports
 On failure, `test-results/<test id>/` holds `trace.zip` and `failure.png`

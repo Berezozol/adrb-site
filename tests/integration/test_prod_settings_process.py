@@ -108,3 +108,24 @@ def test_check_deploy_with_correct_settings_leaves_only_the_hsts_warning():
     assert result.returncode == 0, result.stderr
     ids = set(re.findall(r"\((\w+\.[A-Z]\d+)\)", result.stdout + result.stderr))
     assert ids == {"security.W004"}, result.stdout + result.stderr
+
+
+def test_check_deploy_fail_level_warning_reports_exactly_the_hsts_warning():
+    """Stage 9 AC-29: the new admin CSP settings must not add a deploy warning or error."""
+    result = _run(
+        [
+            "manage.py",
+            "check",
+            "--deploy",
+            "--settings",
+            "config.settings.prod",
+            "--fail-level",
+            "WARNING",
+        ],
+        _env(SITE_URL="https://adrb.example", DJANGO_ALLOWED_HOSTS="adrb.example"),
+    )
+
+    output = result.stdout + result.stderr
+    ids = re.findall(r"\((\w+\.[A-Z]\d+)\)", output)
+    assert ids == ["security.W004"], output
+    assert result.returncode != 0, "W004 is a warning, so --fail-level WARNING must fail on it"

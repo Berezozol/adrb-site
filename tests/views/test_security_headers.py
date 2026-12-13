@@ -70,18 +70,7 @@ def test_csp_report_only_policy_has_no_report_uri(client):
     assert "report-to" not in value
 
 
-# --- AC-24: the admin gets no CSP --------------------------------------------------------------
-
-
-@pytest.mark.parametrize(
-    ("path", "status"), [("/admin/login/", 200), ("/admin/", 302)], ids=["login", "index-redirect"]
-)
-def test_csp_admin_pages_carry_no_csp_headers(client, path, status):
-    response = client.get(path)
-
-    assert response.status_code == status
-    assert "Content-Security-Policy" not in response.headers
-    assert "Content-Security-Policy-Report-Only" not in response.headers
+# The admin policy (stage 9 AC-18 ..) lives in test_admin_csp.py; the admin used to get no CSP.
 
 
 # --- AC-25: /media/ sandbox --------------------------------------------------------------------

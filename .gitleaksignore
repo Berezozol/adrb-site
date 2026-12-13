@@ -1,0 +1,2 @@
+# Test-only password of a user created in the throwaway test database (AC-30 review, 2026-12-13).
+1524ab92c1cecd3b9b45cec2dc6a74615b733bc0:tests/integration/test_admin_theme.py:generic-api-key:268

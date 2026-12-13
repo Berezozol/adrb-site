@@ -233,8 +233,8 @@ PERMISSIONS_POLICY: dict[str, list[str]] = {
         "xr-spatial-tracking",
     )
 }
-# CSP of the public site: Report-Only until the policy is proven in browsers. /admin/ gets no CSP
-# (Unfold needs its own policy, a separate task); /media/ gets MEDIA_CSP.
+# CSP of the public site: Report-Only until the policy is proven in browsers. /admin/ gets its own
+# policy (ADMIN_CSP*, ADR 0015); /media/ gets MEDIA_CSP.
 SECURE_CSP: dict[str, Any] = {}
 SECURE_CSP_REPORT_ONLY: dict[str, Any] = {
     "default-src": [CSP.SELF],
@@ -248,6 +248,24 @@ SECURE_CSP_REPORT_ONLY: dict[str, Any] = {
     "form-action": [CSP.SELF],
     "frame-ancestors": [CSP.NONE],
 }
+# CSP of /admin/ (ADR 0015). 'unsafe-eval' is for Alpine/htmx, style 'unsafe-inline' for inline
+# <style> and style attributes; CSP.NONCE is for the importmap of the rich-text editor
+# (CSPNonceMediaMixin). Step B: blocking. Rollback to step A (Report-Only) is a swap of the two
+# values: ADMIN_CSP = {}, ADMIN_CSP_REPORT_ONLY = <the dict below>.
+ADMIN_CSP: dict[str, Any] = {
+    "default-src": [CSP.SELF],
+    "script-src": [CSP.SELF, CSP.UNSAFE_EVAL, CSP.NONCE],
+    "style-src": [CSP.SELF, CSP.UNSAFE_INLINE],
+    "img-src": [CSP.SELF],
+    "font-src": [CSP.SELF],
+    "connect-src": [CSP.SELF],
+    "frame-src": [CSP.SELF],
+    "frame-ancestors": [CSP.SELF],
+    "form-action": [CSP.SELF],
+    "object-src": [CSP.NONE],
+    "base-uri": [CSP.NONE],
+}
+ADMIN_CSP_REPORT_ONLY: dict[str, Any] = {}
 # Uploaded files are data, never pages: no script, no framing, sandboxed if opened directly.
 MEDIA_CSP: dict[str, Any] = {"default-src": [CSP.NONE], "sandbox": True}
 

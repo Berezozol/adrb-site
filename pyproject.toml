@@ -33,6 +33,7 @@ dev = [
     "axe-playwright-python>=0.1.4",
     "time-machine>=2.16",
     "pip-audit>=2.9",
+    "pytest-cov>=6",
 ]
 
 [tool.uv]
@@ -72,6 +73,16 @@ ignore_missing_imports = true
 
 [tool.django-stubs]
 django_settings_module = "config.settings.test"
+
+[tool.coverage.run]
+source = ["apps", "config"]
+branch = true
+omit = ["*/migrations/*"]
+
+[tool.coverage.report]
+# fail_under is set by devops from the first green CI run (AC-3): measured value minus 1.
+skip_covered = true
+show_missing = true
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings.test"

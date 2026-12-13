@@ -311,3 +311,11 @@ html.dark .prose-editor-dialog button:hover {
 fieldset.module {
   min-width: 0;
 }
+
+/* ---------- 4. Login page, dark theme contrast ---------- */
+/* Unfold sets the title and the "back to site" link to primary-500 on the dark background
+   (4.31:1, axe color-contrast needs 4.5:1). primary-400 passes. Scoped to body.login. */
+html.dark body.login h1 span.tracking-tight,
+html.dark body.login a[href="/"] {
+  color: var(--color-primary-400);
+}

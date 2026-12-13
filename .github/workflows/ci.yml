@@ -21,6 +21,8 @@ jobs:
       DATABASE_URL: sqlite:///ci.sqlite3
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
@@ -51,6 +53,8 @@ jobs:
       DATABASE_URL: postgres://adrb:adrb@localhost:5432/adrb
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
@@ -59,19 +63,23 @@ jobs:
       - run: uv sync --frozen
       - run: uv run python manage.py compilemessages
       # Contract tests against the live Mars API do not run in CI.
-      # pytest-cov is added for this run only (not a project dependency).
+      # Coverage sources, branch mode, omit and the fail_under threshold (AC-3) live in
+      # [tool.coverage] of pyproject.toml, the only place to change them.
       - env:
           COVERAGE_FILE: reports/.coverage
         run: >-
-          uv run --with pytest-cov python -m pytest -q tests -m "not contract_live"
+          uv run python -m pytest -q tests -m "not contract_live"
           --junitxml=reports/junit/tests.xml
-          --cov=apps --cov=config --cov-report=term:skip-covered
+          --cov --cov-report=term:skip-covered
           --cov-report=html:reports/coverage --cov-report=xml:reports/coverage.xml
+          --cov-report=json:reports/coverage.json
       - name: HTML summary
         if: ${{ !cancelled() }}
-        run: >-
-          uv run python scripts/test-report-html.py reports/index.html reports/junit/tests.xml
-          --title "ADRB tests" --link "Coverage=coverage/index.html"
+        run: |
+          cov=()
+          if [ -f reports/coverage.json ]; then cov=(--coverage-json reports/coverage.json); fi
+          uv run python scripts/test-report-html.py reports/index.html reports/junit/tests.xml \
+            --title "ADRB tests" --link "Coverage=coverage/index.html" "${cov[@]}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: ${{ !cancelled() }}
         with:
@@ -99,6 +107,8 @@ jobs:
       DJANGO_ALLOW_ASYNC_UNSAFE: "true"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
@@ -134,6 +144,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
@@ -148,10 +160,14 @@ jobs:
     runs-on: ubuntu-latest
     needs: [lint, tests]
     strategy:
+      # One failing target must not cancel the other (dev was cancelled by prod before).
+      fail-fast: false
       matrix:
         target: [dev, prod]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
       - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
@@ -160,3 +176,222 @@ jobs:
           push: false
           cache-from: type=gha,scope=${{ matrix.target }}
           cache-to: type=gha,mode=max,scope=${{ matrix.target }}
+
+  lighthouse:
+    # Production-like stack (web + db + caddy, no scheduler: nothing here may call 7Timer,
+    # Open-Meteo or the Mars API). Forecast and Mars pages are measured empty (ADR 0014).
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COMPOSE_PROJECT_NAME: adrb
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Write .env (values exist only for this run)
+        run: |
+          secret_key="$(openssl rand -base64 48 | tr -d '\n')"
+          db_password="$(openssl rand -hex 16)"
+          echo "::add-mask::$secret_key"
+          echo "::add-mask::$db_password"
+          {
+            echo "DJANGO_SECRET_KEY=$secret_key"
+            echo "DJANGO_DEBUG=false"
+            echo "SITE_URL=https://localhost:8180"
+            echo "DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1"
+            echo "DJANGO_CSRF_TRUSTED_ORIGINS=https://localhost:8180"
+            echo "DJANGO_SECURE_SSL_REDIRECT=false"
+            # robots.txt must allow indexing, or the SEO category measures the closed demo mode.
+            echo "SITE_ALLOW_INDEXING=true"
+            echo "POSTGRES_DB=adrb"
+            echo "POSTGRES_USER=adrb"
+            echo "POSTGRES_PASSWORD=$db_password"
+            echo "DATABASE_URL=postgres://adrb:$db_password@db:5432/adrb"
+          } > .env
+      - name: Start web, db, caddy
+        run: docker compose up -d --build web db caddy
+      - name: Wait for the site
+        run: |
+          for _ in $(seq 1 60); do
+            if curl -fsS -o /dev/null http://localhost:8180/health; then exit 0; fi
+            sleep 3
+          done
+          docker compose ps
+          docker compose logs --tail=80 web
+          echo "the site did not become healthy in 180 s" >&2
+          exit 1
+      - name: Load content and sky (no network)
+        run: |
+          docker compose exec -T web python manage.py load_content
+          docker compose exec -T web python manage.py load_content --demo
+          docker compose exec -T web python manage.py refresh_sky
+      - name: No scheduler and no calls to external sources (AC-15)
+        run: |
+          services="$(docker compose ps --services)"
+          echo "$services"
+          if echo "$services" | grep -qx scheduler; then
+            echo "scheduler must not run in this job" >&2
+            exit 1
+          fi
+          if docker compose logs web | grep -E 'refresh_(openmeteo|7timer|mars)'; then
+            echo "web ran a refresh command that calls an external source" >&2
+            exit 1
+          fi
+      - name: Find Chrome
+        run: |
+          chrome="$(command -v google-chrome || command -v chromium || true)"
+          if [ -z "$chrome" ]; then echo "no Chrome on the runner" >&2; exit 1; fi
+          echo "CHROME_PATH=$chrome" >> "$GITHUB_ENV"
+      # Mobile preset, 3 runs per URL, median of each category must be >= 0.9 (lighthouserc.json).
+      # @lhci/cli comes from the committed infra/lighthouse/package-lock.json (npm ci).
+      - run: npm ci --ignore-scripts --no-audit --no-fund --prefix infra/lighthouse
+      - run: infra/lighthouse/node_modules/.bin/lhci autorun --config=infra/lighthouse/lighthouserc.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ !cancelled() }}
+        with:
+          name: lighthouse-report
+          path: reports/lighthouse/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Stack logs on failure
+        if: ${{ failure() }}
+        run: docker compose logs --tail=100 web caddy db
+
+  report:
+    # Public part of the report: summary tables, coverage percents (no source), Lighthouse, badges.
+    # The full reports stay in the test-report and e2e-report artifacts (they hold source code).
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [tests, e2e, lighthouse]
+    if: ${{ !cancelled() }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: "*-report"
+          path: in
+      - name: Build reports/public
+        run: |
+          mkdir -p reports/public/badges
+          args=()
+          if [ -f in/test-report/coverage.json ]; then
+            args+=(--coverage-json in/test-report/coverage.json)
+          fi
+          # Only the score table: the Lighthouse HTML reports hold page screenshots and stay
+          # in the lighthouse-report artifact.
+          if [ -f in/lighthouse-report/manifest.json ]; then
+            args+=(--lighthouse in/lighthouse-report/manifest.json)
+          fi
+          junit=()
+          for f in in/test-report/junit/tests.xml in/e2e-report/junit/e2e.xml; do
+            if [ -f "$f" ]; then junit+=("$f"); fi
+          done
+          python3 scripts/test-report-html.py reports/public/index.html "${junit[@]}" \
+            --title "ADRB tests" --public --badges reports/public/badges "${args[@]}"
+      - name: Public report holds no source code or traces
+        run: |
+          pattern=( \( -name '*.py' -o -name 'trace.zip' -o -name 'coverage.xml' -o -path '*/coverage/*' -o -path '*/lighthouse/*.html' -o -name 'lhr-*' \) )
+          if find reports/public "${pattern[@]}" | grep -q .; then
+            find reports/public "${pattern[@]}"
+            echo "reports/public must not contain source code, traces, the HTML coverage report or Lighthouse HTML reports" >&2
+            exit 1
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: public-report
+          path: reports/public/
+          retention-days: 30
+
+  pages:
+    # Off until the owner sets the repository variable PUBLISH_TEST_REPORT=true (ADR 0014).
+    # Publishes only the public report. Needs Pages enabled in the repository settings.
+    runs-on: ubuntu-latest
+    # Only a green run is published: every needed job must have succeeded.
+    needs: [tests, e2e, lighthouse, report]
+    if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PUBLISH_TEST_REPORT == 'true' }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: public-report
+          path: site
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  secrets:
+    # gitleaks over the commits of the push or pull request; a new finding fails the job.
+    # Image pinned by digest (gitleaks v8.30.1). Nothing is uploaded.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The ignore list changes only with the owner's approval
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          base=""
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            base="$PR_BASE"
+          elif [ -n "$PUSH_BEFORE" ] && [ "${PUSH_BEFORE//0/}" != "" ]; then
+            base="$PUSH_BEFORE"
+          fi
+          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            exit 0
+          fi
+          if git diff --name-only "$base" "$HEAD_SHA" | grep -qx '.gitleaksignore'; then
+            if [ "$EVENT_NAME" = "pull_request" ]; then
+              case ",$PR_LABELS," in
+                *,secrets-ignore-approved,*) echo ".gitleaksignore changed; approved by label" ;;
+                *)
+                  echo "::error::.gitleaksignore changed. Ask the owner to review the new entries and add the label secrets-ignore-approved to this pull request, then re-run the job."
+                  exit 1
+                  ;;
+              esac
+            else
+              echo "::warning::.gitleaksignore changed in a push to main; check the new entries."
+            fi
+          fi
+      - name: Scan commits
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          base=""
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            base="$PR_BASE"
+          elif [ -n "$PUSH_BEFORE" ] && [ "${PUSH_BEFORE//0/}" != "" ]; then
+            base="$PUSH_BEFORE"
+          fi
+          opts=()
+          if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null; then
+            opts=(--log-opts="$base..$HEAD_SHA")
+          fi
+          # Without a usable base (new branch, forced push) the whole history is scanned.
+          docker run --rm -v "$PWD:/repo:ro" \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
+            "$GITLEAKS_IMAGE" git /repo --redact --no-banner --exit-code 1 "${opts[@]}"

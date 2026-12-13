@@ -58,10 +58,14 @@ FROM base AS prod
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY . .
-# Build-only dummy secret (>= 50 chars); it is never used at runtime.
+# Build-only dummy values; none is used at runtime. config.settings.prod refuses to load
+# without an https SITE_URL whose host is in ALLOWED_HOSTS and https CSRF_TRUSTED_ORIGINS.
 RUN export DJANGO_SETTINGS_MODULE=config.settings.prod \
         DJANGO_SECRET_KEY=build-only-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \
         DATABASE_URL=sqlite:////tmp/build.sqlite3 \
+        SITE_URL=https://build.invalid \
+        DJANGO_ALLOWED_HOSTS=build.invalid \
+        DJANGO_CSRF_TRUSTED_ORIGINS=https://build.invalid \
     && python manage.py collectstatic --noinput \
     && python manage.py compilemessages
 RUN useradd --system --uid 10001 --home-dir /app --shell /usr/sbin/nologin app \

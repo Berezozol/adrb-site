@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
+from typing import Any
 
 from django.conf import settings
 from django.http import HttpRequest, HttpResponse
-from django.middleware.csp import ContentSecurityPolicyMiddleware
+from django.middleware.csp import ContentSecurityPolicyMiddleware, get_nonce
 from django.urls import get_script_prefix, reverse
 from django.utils import translation
-from django.utils.csp import build_policy
+from django.utils.csp import CSP, build_policy
 
 from .transliteration import cyr_to_lat
 
@@ -38,10 +39,13 @@ class PermissionsPolicyMiddleware:
 class SiteContentSecurityPolicyMiddleware(ContentSecurityPolicyMiddleware):
     """Django's CSP middleware with two path rules.
 
-    ``/admin/`` gets no CSP header at all (Unfold needs its own policy, a separate task);
-    ``MEDIA_URL`` gets the blocking ``settings.MEDIA_CSP`` and ``nosniff``, never Report-Only.
-    Everything else follows the parent: ``SECURE_CSP`` / ``SECURE_CSP_REPORT_ONLY``, and a header
-    already set by a view is kept.
+    ``/admin/`` gets its own policy from ``settings.ADMIN_CSP`` (blocking) and
+    ``settings.ADMIN_CSP_REPORT_ONLY`` (ADR 0015), with the request nonce. A header already set
+    by a view is kept, ``csp_override`` / ``csp_report_only_override`` on a view take precedence
+    over the settings, and an empty dict means no header. ``MEDIA_URL`` gets the blocking
+    ``settings.MEDIA_CSP`` and ``nosniff``, never Report-Only. Everything else follows the
+    parent: ``SECURE_CSP`` / ``SECURE_CSP_REPORT_ONLY``, and a header already set by a view is
+    kept.
     """
 
     def process_response(self, request: HttpRequest, response: HttpResponse) -> HttpResponse:
@@ -52,6 +56,26 @@ class SiteContentSecurityPolicyMiddleware(ContentSecurityPolicyMiddleware):
         if admin_path.startswith(script_prefix):
             admin_path = "/" + admin_path[len(script_prefix) :]
         if path.startswith(admin_path):
+            nonce = get_nonce(request)
+            if nonce is not None:
+                # LazyNonce is falsy until used; force it so the policy always carries a nonce
+                # (also when the page has no inline script of its own, e.g. the login page).
+                str(nonce)
+            # Same semantics as the parent: csp_override / csp_report_only_override set
+            # response._csp_config / _csp_ro_config; absent means "use the admin settings".
+            sentinel: Any = object()
+            csp_config: Any
+            csp_ro_config: Any
+            if (csp_config := getattr(response, "_csp_config", sentinel)) is sentinel:
+                csp_config = settings.ADMIN_CSP
+            if (csp_ro_config := getattr(response, "_csp_ro_config", sentinel)) is sentinel:
+                csp_ro_config = settings.ADMIN_CSP_REPORT_ONLY
+            for header, config in (
+                (CSP.HEADER_ENFORCE, csp_config),
+                (CSP.HEADER_REPORT_ONLY, csp_ro_config),
+            ):
+                if config and str(header) not in response:
+                    response[str(header)] = build_policy(config, nonce)
             return response
         if path.startswith(settings.MEDIA_URL):
             if CSP_HEADER not in response:
