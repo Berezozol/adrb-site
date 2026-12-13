@@ -1,6 +1,6 @@
 """The prices page shows a repeated note once (critique fixes, stage E3: AC-49).
 
-`content/prices.json` repeats "Цена није потврђена — проверите телефоном." on four rows. The page
+`content/prices.json` repeats "Цена није потврђена. Проверите телефоном." on four rows. The page
 shows it once above the tables; a note that is not repeated stays in its row; the first column
 header is "Услуга" (en "Item"). Time is frozen in summer.
 """
@@ -23,8 +23,8 @@ pytestmark = [
 ]
 
 UNCONFIRMED = {
-    "sr": "Цена није потврђена — проверите телефоном.",
-    "en": "Price not confirmed — please check by phone.",
+    "sr": "Цена није потврђена. Проверите телефоном.",
+    "en": "Price not confirmed. Please check by phone.",
 }
 RESERVATION_SR = "Резервације нису потребне; дођите 15 минута раније да купите карте."
 GROUP_BOOKING_START_SR = "Заказивање унапред"
@@ -79,6 +79,15 @@ def test_real_prices_group_booking_note_stays_in_its_row(client, real_prices):
     root = prices(client)
     (groups,) = [t for t in root.find_all("price-table") if t.get("data-category") == "groups"]
     assert GROUP_BOOKING_START_SR in groups.text
+
+
+@pytest.mark.parametrize("lang", ["sr", "en"])
+def test_real_prices_main_text_has_no_em_dash(client, real_prices, lang):
+    """Finding P3: no long dash in the price names and notes (the <title> separator is exempt)."""
+    (main,) = prices(client, lang).find_all(tag="main")
+    assert main.text  # guard: the main part is not empty
+    assert "—" not in main.text
+    assert main.find_all("price-table")  # the rows really come from content/prices.json
 
 
 def test_real_prices_keep_every_price_and_row_after_the_note_is_moved(client, real_prices):

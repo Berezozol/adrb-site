@@ -29,7 +29,7 @@ LANGS = ["sr", "sr-latn", "en"]
 SCHEMES = ["light", "dark"]
 MOBILE = {"width": 360, "height": 780}
 TAP_TARGET = 44  # px (design/README.md)
-PRICE_NOTE_SR = "Цена није потврђена — проверите телефоном."
+PRICE_NOTE_SR = "Цена није потврђена. Проверите телефоном."
 PRICE_NOTE_EN = "The price is not confirmed. Check by phone."
 
 JS_CONTENT_WIDTH = """el => {

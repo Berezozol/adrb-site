@@ -990,7 +990,7 @@ def _utc_evening(night):
 
 # --- design pass after the critique: shared world and the Mars-rover factory ---------------------
 
-SHARED_NOTE_SR = "Цена није потврђена — проверите телефоном."
+SHARED_NOTE_SR = "Цена није потврђена. Проверите телефоном."
 SHARED_NOTE_EN = "The price is not confirmed. Check by phone."
 
 
