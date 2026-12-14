@@ -1,7 +1,8 @@
 """Scenarios 9 and 10: "Sky over Belgrade tonight" and the Moon note of the forecast.
 
 Rows come from the ORM (``scenario_data/sky.py``, the set N1 shifted to the date of the night).
-Time is not frozen: ``D0`` is the real tonight, and every expected clock label is derived with
+The fixtures freeze the clock at ``DEFAULT_MOMENT``: ``D0`` is the tonight of that moment, and
+every expected clock label is derived with
 ``zoneinfo`` from the stored UTC moments.
 """
 

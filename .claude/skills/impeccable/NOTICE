@@ -1,0 +1,7 @@
+Impeccable (version 4.13.1)
+https://github.com/pbakaus/impeccable
+
+This directory is a third-party package vendored into the ADRB site repository as a
+Claude Code skill. It is licensed under the Apache License, Version 2.0; the full text
+is in the LICENSE file next to this one. The project's own MIT license (LICENSE in the
+repository root) does not cover this directory.

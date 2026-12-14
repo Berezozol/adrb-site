@@ -16,6 +16,12 @@ T3 = datetime(2026, 12, 7, 9, 0, tzinfo=UTC)
 # Friday 16:00 Belgrade: tonight is an observatory evening.
 T4 = datetime(2026, 12, 11, 15, 0, tzinfo=UTC)
 
+# The clock of every scenario that does not care which day it is (fresh/stale forecast, Mars
+# photos, sky nights): the same as T1, so the whole suite shares one "today" (Thursday 10 December
+# 2026, 16:00 Belgrade; tonight is the night of the 10th). Checked on 2026-12-14: the tests pass
+# unchanged at 23:30 and 00:30 Sunday/Monday, 02:00 Monday and 13:00 Saturday Belgrade time.
+DEFAULT_MOMENT = T1
+
 THURSDAY = date(2026, 12, 10)
 FRIDAY = date(2026, 12, 11)
 SATURDAY = date(2026, 12, 12)

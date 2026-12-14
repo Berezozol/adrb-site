@@ -8,7 +8,7 @@ import secrets
 os.environ.setdefault("DJANGO_ALLOW_ASYNC_UNSAFE", "true")
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -311,6 +311,9 @@ def events_blog_content(lecture_event) -> EventsBlogContent:
         slug="novi-teleskop-e2e",
         kind="news",
         status="published",
+        # Dated before every frozen moment (T3 is 7 December): a post "from the future" is a 404,
+        # and the default would be the real "now", which lies after the frozen clock.
+        published_at=datetime(2026, 12, 1, 10, 0, tzinfo=UTC),
         author_name_sr="Ана Јовановић",
         author_name_en="Ana Jovanovic",
         excerpt_sr="Добили смо нови телескоп.",
@@ -405,7 +408,7 @@ def run_axe(page):
     return run
 
 
-# --- stage 4: forecast data (spec 6.8; real "now", tests never compute which days show) -------
+# --- stage 4: forecast data (spec 6.8; frozen clock, tests never compute which days show) -----
 
 # Spec 6.4.1: 7Timer cloud code -> percent.
 SEVENTIMER_CLOUD_PERCENT = {2: 13, 5: 50, 7: 75}
@@ -419,7 +422,8 @@ def _seed_forecast(
 ) -> None:
     """Two snapshots covering nine days from the start of today (UTC).
 
-    The nights are those the site shows now (``forecast_nights``), by position:
+    The nights are those the site shows at the current (frozen) "now" (``forecast_nights``),
+    by position:
     the first night: clear (10 % / code 2, seeing 3, transparency 3, wind 3.0 / code 2, dry);
     the second: overcast (85 % / code 7); other days: 50 % / code 5.
     ``nights`` (positions) limits the points to those nights: the snapshots exist, but the
@@ -516,14 +520,19 @@ def _seed_forecast(
 
 
 @pytest.fixture
-def forecast_fresh(site_settings) -> None:
-    """Scenario 1: both sources fetched 30 minutes ago."""
+def forecast_fresh(request, site_settings) -> None:
+    """Scenario 1: both sources fetched 30 minutes ago (clock: ``DEFAULT_MOMENT``)."""
+    _freeze_default_clock(request)
     _seed_forecast()
 
 
 @pytest.fixture
-def forecast_stale(site_settings) -> None:
-    """Scenario 6, variant A: 7Timer fetched 10 hours ago, its latest attempt failed (503)."""
+def forecast_stale(request, site_settings) -> None:
+    """Scenario 6, variant A: 7Timer fetched 10 hours ago, its latest attempt failed (503).
+
+    The clock is frozen at ``DEFAULT_MOMENT``.
+    """
+    _freeze_default_clock(request)
     _seed_forecast(seventimer_age_hours=10, seventimer_failed=True)
 
 
@@ -562,6 +571,21 @@ def _freeze_clock(request, moment: datetime) -> None:
     traveller = time_machine.travel(moment, tick=True)
     traveller.start()
     request.addfinalizer(traveller.stop)
+    request.node.e2e_clock_frozen = True
+
+
+def _freeze_default_clock(request) -> None:
+    """Freeze "now" at ``DEFAULT_MOMENT`` unless the test already froze it at another moment.
+
+    For fixtures that do not care which day it is, but must not depend on the real clock: the
+    nights, "tonight" and the observatory evenings are then the same on every run. A fixture that
+    needs a specific moment (``_freeze_clock``) wins whichever fixture runs first: it travels
+    again, and the default is skipped when the clock is already frozen.
+    """
+    from scenario_data.forecast_moments import DEFAULT_MOMENT
+
+    if not getattr(request.node, "e2e_clock_frozen", False):
+        _freeze_clock(request, DEFAULT_MOMENT)
 
 
 def _ensure_observatory_hours() -> None:
@@ -593,7 +617,7 @@ def frozen_forecast(request, site_settings):
     return scene
 
 
-# State -> (moment, seed arguments or None for "no snapshots"); the real clock is used otherwise.
+# State -> (moment, seed arguments); ``fresh`` / ``stale`` / ``empty`` use ``DEFAULT_MOMENT``.
 FROZEN_FORECAST_STATES = {
     # AC-1/AC-3: Thursday 10th closed, Friday and Saturday observatory evenings.
     "session": ("T1", {}),
@@ -612,12 +636,14 @@ FROZEN_FORECAST_STATES = {
 def forecast_state(request, site_settings) -> str:
     """The state of the forecast cache; use indirectly.
 
-    ``fresh`` | ``stale`` | ``empty`` (no snapshots, scenario 6 variant B) run on the real clock;
-    the states of ``FROZEN_FORECAST_STATES`` run on a frozen one.
+    ``fresh`` | ``stale`` | ``empty`` (no snapshots, scenario 6 variant B) run at
+    ``DEFAULT_MOMENT``; the states of ``FROZEN_FORECAST_STATES`` run at the moment they name.
     """
     from scenario_data import forecast_moments
 
     state = request.param
+    if state in ("fresh", "stale", "empty"):
+        _freeze_default_clock(request)
     if state == "fresh":
         _seed_forecast()
     elif state == "stale":
@@ -656,7 +682,10 @@ def _serve_mars_previews(page) -> None:
 
 
 def _seed_mars(*, age_hours: float, failed: bool = False) -> None:
-    """The set M1 without frame 106; ``fetched_at`` of every row is ``now - age_hours``."""
+    """The set M1 without frame 106; ``fetched_at`` of every row is ``now - age_hours``.
+
+    "Now" is the frozen clock: the callers freeze it first (``_freeze_default_clock``).
+    """
     from datetime import UTC, timedelta
 
     from scenario_data.mars_set import M1_ROWS
@@ -700,15 +729,20 @@ def _seed_mars(*, age_hours: float, failed: bool = False) -> None:
 
 
 @pytest.fixture
-def mars_fresh(site_settings, page) -> None:
-    """Scenario 7: M1, fetched 30 minutes ago."""
+def mars_fresh(request, site_settings, page) -> None:
+    """Scenario 7: M1, fetched 30 minutes ago (clock: ``DEFAULT_MOMENT``)."""
+    _freeze_default_clock(request)
     _serve_mars_previews(page)
     _seed_mars(age_hours=0.5)
 
 
 @pytest.fixture
-def mars_stale(site_settings, page) -> None:
-    """Scenario 8, variant A: M1 fetched 12 hours ago; the latest refresh failed with a 503."""
+def mars_stale(request, site_settings, page) -> None:
+    """Scenario 8, variant A: M1 fetched 12 hours ago; the latest refresh failed with a 503.
+
+    The clock is frozen at ``DEFAULT_MOMENT``.
+    """
+    _freeze_default_clock(request)
     _serve_mars_previews(page)
     _seed_mars(age_hours=12, failed=True)
 
@@ -717,6 +751,7 @@ def mars_stale(site_settings, page) -> None:
 def mars_state(request, site_settings, page) -> str:
     """``fresh`` | ``stale`` | ``empty`` (no rows, scenario 8 variant B); use indirectly."""
     state = request.param
+    _freeze_default_clock(request)
     _serve_mars_previews(page)
     if state == "fresh":
         _seed_mars(age_hours=0.5)
@@ -727,12 +762,16 @@ def mars_state(request, site_settings, page) -> str:
     return state
 
 
-# --- stage 6: sky nights (spec 6.8; rows by ORM, real "now", labels computed with zoneinfo) ----
+# --- stage 6: sky nights (spec 6.8; rows by ORM, frozen clock, labels computed with zoneinfo) --
 
 
 @pytest.fixture
-def sky_nights(site_settings):
-    """Scenario 9: nights D0, D0+1, D0+2 and D0-30 (set N1 shifted); D0+3 and D0-31 have none."""
+def sky_nights(request, site_settings):
+    """Scenario 9: nights D0, D0+1, D0+2 and D0-30 (set N1 shifted); D0+3 and D0-31 have none.
+
+    The clock is frozen at ``DEFAULT_MOMENT``, so D0 is Thursday 10 December 2026.
+    """
+    _freeze_default_clock(request)
     from scenario_data.sky import make_night, sky_dates
 
     dates = sky_dates()
@@ -747,6 +786,7 @@ def sky_state(request, site_settings):
     from scenario_data.sky import make_night, sky_dates
 
     state = request.param
+    _freeze_default_clock(request)
     dates = sky_dates()
     if state == "night":
         for night in (dates.tonight, dates.next_night, dates.after_next, dates.past):
@@ -762,6 +802,7 @@ def forecast_with_moon(forecast_fresh) -> None:
 
     The Moon is up the whole night and 80 % lit, so whichever nights the site shows
     get the note ``moon_bright``; the test never computes which days those are.
+    The clock is frozen at ``DEFAULT_MOMENT`` by ``forecast_fresh``.
     """
     from datetime import timedelta
 

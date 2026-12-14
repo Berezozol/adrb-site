@@ -97,17 +97,17 @@ def test_author_with_an_incomplete_name_is_none_and_the_login_is_never_used(firs
 
 
 def test_guest_author_name_is_shown_as_is_without_a_role():
-    result = author_of(make_post(author_name_sr="Бранко Миловановић"))
+    result = author_of(make_post(author_name_sr="Петар Петровић"))
     assert (result.name, result.role, result.label) == (
-        "Бранко Миловановић",
+        "Петар Петровић",
         "",
-        "Бранко Миловановић",
+        "Петар Петровић",
     )
 
 
 def test_guest_author_in_english_uses_the_english_name_when_there_is_one():
-    post = make_post(author_name_sr="Бранко Миловановић", author_name_en="Branko Milovanović")
-    assert author_of(post, "en").label == "Branko Milovanović"
+    post = make_post(author_name_sr="Петар Петровић", author_name_en="Petar Petrović")
+    assert author_of(post, "en").label == "Petar Petrović"
 
 
 @pytest.mark.parametrize("lang", ["sr", "en"])
@@ -118,7 +118,7 @@ def test_post_without_author_and_guest_name_has_no_author(lang):
 def test_row_with_both_author_and_guest_name_shows_the_registered_author_only():
     # A row that bypasses the model check (AC-17) still shows one author, the registered one.
     post = make_post(author=make_member())
-    Post.objects.filter(pk=post.pk).update(author_name_sr="Бранко Миловановић")
+    Post.objects.filter(pk=post.pk).update(author_name_sr="Петар Петровић")
     assert author_of(post).label == "Петар Петровић (члан друштва)"
 
 
@@ -129,7 +129,7 @@ def test_full_clean_with_a_saved_author_and_a_guest_name_is_rejected():
     from django.core.exceptions import ValidationError
 
     post = make_post(author=make_member())
-    post.author_name_sr = "Бранко Миловановић"
+    post.author_name_sr = "Петар Петровић"
     with pytest.raises(ValidationError) as caught:
         post.full_clean()
     codes = [e.code for errs in caught.value.error_dict.values() for e in errs]

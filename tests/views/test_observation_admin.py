@@ -188,7 +188,7 @@ def test_admin_future_night_is_a_field_error_and_saves_nothing(admin_client):
 
 def test_admin_author_and_guest_name_together_are_rejected(admin_client):
     member = make_member("petar2", is_staff=True)
-    payload = post_payload(author=str(member.pk), author_name_sr="Бранко Миловановић")
+    payload = post_payload(author=str(member.pk), author_name_sr="Петар Петровић")
     response = admin_client.post(reverse(ADD), payload)
     assert response.status_code == 200
     errors = response.context["adminform"].form.errors.as_data()

@@ -91,10 +91,10 @@ def test_post_page_without_a_role_shows_the_name_only(client):
 
 
 def test_post_page_and_card_of_a_guest_author_show_the_guest_name(client):
-    make_post(slug="zapis", author_name_sr="Бранко Миловановић")
-    assert "Бранко Миловановић" in post_page(client).one("post-author").text
+    make_post(slug="zapis", author_name_sr="Петар Петровић")
+    assert "Петар Петровић" in post_page(client).one("post-author").text
     card = fetch(client, LIST_URL.format(lang="sr")).find_all("post-card")[0]
-    assert "Бранко Миловановић" in card.one("post-card-author").text
+    assert "Петар Петровић" in card.one("post-card-author").text
 
 
 @pytest.mark.parametrize("lang", LANGS)
@@ -145,8 +145,8 @@ def test_jsonld_author_without_a_role_has_no_job_title(client):
 
 
 def test_jsonld_author_of_a_guest_is_a_person_without_a_job_title(client):
-    make_post(slug="zapis", author_name_sr="Бранко Миловановић")
-    assert ld(client)["author"] == {"@type": "Person", "name": "Бранко Миловановић"}
+    make_post(slug="zapis", author_name_sr="Петар Петровић")
+    assert ld(client)["author"] == {"@type": "Person", "name": "Петар Петровић"}
 
 
 def test_jsonld_author_without_a_displayable_author_is_the_organization(client):

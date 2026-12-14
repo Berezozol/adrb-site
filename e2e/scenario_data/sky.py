@@ -87,7 +87,7 @@ def last_selectable_night(today: date) -> date:
 
 @dataclass(frozen=True)
 class SkyDates:
-    """The nights of scenario 9 relative to the real tonight ``D0``."""
+    """The nights of scenario 9 relative to the tonight ``D0`` of the (frozen) clock."""
 
     tonight: date  # D0
     next_night: date  # D0 + 1

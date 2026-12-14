@@ -49,15 +49,16 @@ Debug: add `--headed`; single file: `... pytest e2e/test_theme.py`.
   reasons, hour tables, source links), a stale 7Timer (note, no error text), an empty cache,
   and no browser requests outside the live server. Data: ORM fixtures `forecast_fresh`,
   `forecast_stale`, `forecast_state` (indirect: `fresh`/`stale`/`empty`) with points for nine days
-  from today; time is not frozen, so days are read from `data-date` and matched by weekday.
+  from today; the clock is frozen at `DEFAULT_MOMENT` (Thursday 10 December 2026, 16:00 Belgrade),
+  and the tests still read days from `data-date` and match them by weekday.
 - 7 and 8 `test_mars.py`: the home strip (4 photos, credit, sol, decoded previews) -> `mars-link` ->
   `/mars/` (3 + 5 photos, caption, date with the Belgrade offset, Mars API link `.../photos/101`,
   `en` title and `alt`); Mars API down: an old cache keeps the photos with a "stale" note and no
   "503"/"MarsApi" text (variant A), an empty cache shows `mars-empty` (variant B); the browser
   never leaves the live server (no exception for `mars.nasa.gov`: previews are our own `/media/`).
   Data: ORM fixtures `mars_fresh`, `mars_stale`, `mars_state` (indirect: `fresh`/`stale`/`empty`) with
-  the set M1 of the spec (`scenario_data/mars_set.py`, no frame 106); `fetched_at` counts back from the real
-  now. `live_server` does not serve media (and tests use an in-memory storage), so the fixtures
+  the set M1 of the spec (`scenario_data/mars_set.py`, no frame 106); `fetched_at` counts back from the
+  frozen `DEFAULT_MOMENT`. `live_server` does not serve media (and tests use an in-memory storage), so the fixtures
   answer `**/media/mars/**` with a generated 800x600 JPEG through `page.route`.
 - `test_accessibility.py` / `test_mobile_layout.py` also cover `/mars/` and the home strip (fresh, stale, empty x `sr`/`en` x 360/1280 px x light/dark; 360 px without horizontal scroll); the menu has eleven items (`nav-sky` third, `nav-mars` fourth).
 - 9 and 10 `test_sky.py`: home `sky-tonight` -> `sky-link` -> `/nebo/` (8 `sky-event`, 3 `sky-moon-event`,
@@ -68,7 +69,7 @@ Debug: add `--headed`; single file: `... pytest e2e/test_theme.py`.
   Friday of the home widget and `/prognoza/`, verdict stays `go`, Saturday `no_go` has no note.
   Data: ORM fixtures `sky_nights` (D0, D0+1, D0+2, D0-30), `sky_state` (indirect: `night`/`empty`),
   `forecast_with_moon` (scenario 1 + a night with the Moon up all night for every day around
-  today). D0 is the real tonight (06:00 Belgrade rollover); expected times come from `zoneinfo`.
+  today). D0 is the tonight of the frozen clock (`DEFAULT_MOMENT`; 06:00 Belgrade rollover); expected times come from `zoneinfo`.
   `data-time` of `sky-event` is the minute-rounded moment, like the shown label.
 - `test_accessibility.py` / `test_mobile_layout.py` also cover `/nebo/` (tonight, past, empty, invalid date;
   `sr`/`en` x 360/1280 px x light/dark), the home sky block (with data and empty), the forecast

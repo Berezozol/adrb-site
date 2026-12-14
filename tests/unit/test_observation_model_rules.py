@@ -141,7 +141,7 @@ def with_author(**kwargs) -> Post:
 
 
 @pytest.mark.parametrize(
-    "guest", [{"author_name_sr": "Бранко Миловановић"}, {"author_name_en": "Branko Milovanovic"}]
+    "guest", [{"author_name_sr": "Петар Петровић"}, {"author_name_en": "Petar Petrovic"}]
 )
 def test_post_with_author_and_guest_author_name_is_an_error_with_code_author_conflict(guest):
     codes = [code for found in errors_of(with_author(**guest)).values() for code in found]
@@ -150,7 +150,7 @@ def test_post_with_author_and_guest_author_name_is_an_error_with_code_author_con
 
 @pytest.mark.parametrize(
     "kwargs",
-    [{"author_name_sr": "Бранко Миловановић"}, {}],
+    [{"author_name_sr": "Петар Петровић"}, {}],
     ids=["guest-only", "no-author-at-all"],
 )
 def test_post_without_registered_author_may_have_a_guest_name_or_none(kwargs):

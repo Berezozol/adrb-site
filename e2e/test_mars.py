@@ -2,7 +2,7 @@
 
 The rows come from the ORM fixtures ``mars_fresh`` / ``mars_stale`` / ``mars_state`` (the set M1,
 spec 6.3.4, without frame 106). Preview files are served by ``page.route`` in the fixtures.
-Time is not frozen: ``fetched_at`` is counted back from the real "now".
+The fixtures freeze the clock at ``DEFAULT_MOMENT``: ``fetched_at`` is counted back from it.
 """
 
 import re
