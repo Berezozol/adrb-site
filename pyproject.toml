@@ -90,7 +90,10 @@ show_missing = true
 DJANGO_SETTINGS_MODULE = "config.settings.test"
 pythonpath = ["."]
 testpaths = ["tests"]
-addopts = "-ra --strict-markers --ds=config.settings.test"
+# Short output to save tokens: only failures and errors in the summary, short tracebacks,
+# no header and no warnings summary. Pass -q on the command line (one -q, not two: -qq drops
+# the "N passed" line). To see warnings: -o addopts="--ds=config.settings.test".
+addopts = "-rfE --tb=short --no-header --disable-warnings --strict-markers --ds=config.settings.test"
 filterwarnings = ["ignore:No directory at:UserWarning"]
 markers = [
     "unit: pure logic tests without database or network",

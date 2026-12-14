@@ -12,17 +12,17 @@
 - `docs/CONTENT.md` — разделы старого adrb.org, известные факты, вопросы к обществу.
 - `docs/adr/` — архитектурные решения.
 
-Перед работой прочитай раздел, который касается задачи. Документ и код расходятся — сообщи, сам не выбирай.
+Перед работой прочитай раздел, который касается задачи. Документ и код расходятся — сообщи, сам не выбирай. Документ больше 30 КБ (ARCHITECTURE, PLAN, `design/README.md`, спецификации этапов) не читается целиком: `node .claude/tools/doc_index.js <файл>` даёт заголовки с номерами строк, дальше Read с `offset`/`limit` или Grep; хук `big_doc_guard.js` отклоняет чтение такого `.md` без `limit`. Закрытые этапы и старый журнал — в `docs/archive/PLAN-2026.md`.
 
 ## Стек
 Python 3.13, Django 6.1, PostgreSQL 17, Django admin + тема Unfold (`django-unfold`, ADR 0008), `django-modeltranslation`, Django templates + HTMX, чистый CSS. Фоновые обновления — management-команды в контейнере `scheduler` (supercronic). `httpx` + `tenacity`, Skyfield, `icalendar`. Тесты: pytest, pytest-django, respx, Playwright (`pytest-playwright`), axe-core. Инструменты: uv, ruff, mypy. Docker Compose: `web`, `db`, `scheduler`, `caddy`.
 
 ## Команды
-Python запускается **только в контейнере**: на этой машине Windows Application Control блокирует бинарные модули из venv (psycopg, mypy) и Python, скачанный uv. Префикс — `docker compose -f docker-compose.dev.yml exec web`.
+Python запускается **только в контейнере**: на этой машине Windows Application Control блокирует бинарные модули из venv (psycopg, mypy) и Python, скачанный uv. Префикс — `docker compose -f docker-compose.dev.yml exec web`. Python на хосте не падает, а виснет на часы вместе с вызвавшим его агентом, поэтому хук `.claude/hooks/host_python_guard.js` (Node) отклоняет в Bash и PowerShell `python`, `py`, `pip`, `uv run`, `pytest`, `mypy` без `docker`.
 - поднять: `docker compose -f docker-compose.dev.yml up -d --build` → сайт `http://localhost:8100/sr/`, админка `http://localhost:8100/admin/`. **Порт 8000 на этой машине занят production-сервером Mars API (его публикует Tailscale Funnel) — ADRB никогда не слушает 8000.**
 - миграции: `… exec web python manage.py migrate`; новая — `makemigrations <app>`
 - все проверки: скилл `/check`
-- тесты: `… exec web python -m pytest -q tests` (слои: `-m unit`, `integration`, `views`, `contract`); e2e — `… exec web python -m pytest -q e2e`
+- тесты: `… exec web python -m pytest -q tests` (слои: `-m unit`, `integration`, `views`, `contract`); e2e — `… exec web python -m pytest -q e2e`. Вывод краткий (`addopts` в `pyproject.toml`): только падения и ошибки, `--tb=short`, без предупреждений; `-q` — один раз, `-qq` теряет строку «N passed»
 - линтер: `… exec web ruff check .` и `ruff format .`; типы — `mypy .`
 - переводы: скилл `/translations`
 - обновить данные вручную: `… exec web python manage.py refresh_<7timer|openmeteo|mars|sky>`
@@ -49,7 +49,7 @@ Python запускается **только в контейнере**: на э�
 
 ## Команда ролей
 - `/stage <N>` — провести этап из `docs/PLAN.md`: спецификация (`/spec`) → моё «ок» → пары ролей параллельно → `/check` → `reviewer` (+ `security-reviewer`) → интерфейс глазами → итог, расход по ролям и сообщение коммита.
-- Роли: `@agent-architect` (спецификация этапа, модель данных, правила, ADR — до разработки), `@agent-backend-dev`, `@agent-frontend-dev`, `@agent-designer` (HTML-макеты), `@agent-qa-engineer` (pytest: unit, integration, views, contract; фикстуры), `@agent-e2e-qa` (Playwright, доступность), `@agent-data-engineer` (проверка источников и эталонов), `@agent-content-editor` (перенос с adrb.org, переводы), `@agent-tech-writer` (README, инструкция для волонтёров, тексты для правления), `@agent-devops` (Docker, CI, демо-выкладка, дежурство), `@agent-reviewer`, `@agent-security-reviewer`. Модели: opus — у тех, кто планирует и принимает (`architect`, `reviewer`, `security-reviewer`), sonnet — у исполнителей.
+- Роли: `@agent-architect` (спецификация этапа, модель данных, правила, ADR — до разработки), `@agent-backend-dev`, `@agent-frontend-dev`, `@agent-designer` (HTML-макеты), `@agent-qa-engineer` (pytest: unit, integration, views, contract; фикстуры), `@agent-e2e-qa` (Playwright, доступность), `@agent-data-engineer` (проверка источников и эталонов), `@agent-content-editor` (перенос с adrb.org, переводы), `@agent-tech-writer` (README, инструкция для волонтёров, тексты для правления), `@agent-devops` (Docker, CI, демо-выкладка, дежурство), `@agent-reviewer`, `@agent-security-reviewer`. Модели: opus — у тех, кто планирует и принимает (`architect`, `reviewer`, `security-reviewer`), sonnet — у исполнителей; у `tech-writer` и `content-editor` — sonnet с `effort: medium`.
 - Скиллы проекта: `/spec <задача>` (спецификация с критериями `AC-N` по `docs/proposals/_TEMPLATE.md`), `/check` (все проверки), `/commit-msg` (сообщение коммита), `/record-fixtures <источник>`, `/mars-contract` (контракт с Mars API), `/content-import <раздел>` (перенос с adrb.org), `/translations`, `/budget before|after`, `/usage-by-role` (расход токенов субагентов по ролям). `/release` появится на этапе 7.
 
 Общие правила ролей:

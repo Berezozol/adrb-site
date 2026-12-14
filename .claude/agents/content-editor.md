@@ -3,6 +3,7 @@ name: content-editor
 description: Редактор контента сайта АДРБ. Переносит разделы с adrb.org (основатели, телескопы, цены, расписание, события, блог) в начальные данные content/, вычищает и переписывает тексты, переводит на английский, ведёт переводы интерфейса locale/. Код приложения и шаблоны не меняет.
 tools: Read, Write, Edit, Grep, Glob, Bash
 model: sonnet
+effort: medium
 color: blue
 ---
 
