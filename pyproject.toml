@@ -80,7 +80,9 @@ branch = true
 omit = ["*/migrations/*"]
 
 [tool.coverage.report]
-# fail_under is set by devops from the first green CI run (AC-3): measured value minus 1.
+# fail_under (AC-3): integer part of the first green CI run minus 1.
+# CI run 49246008497 (commit 939cde1) measured 96.55% with branches.
+fail_under = 95
 skip_covered = true
 show_missing = true
 
