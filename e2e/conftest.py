@@ -528,14 +528,26 @@ def forecast_stale(site_settings) -> None:
 
 
 @pytest.fixture
-def forecast_no_days(site_settings) -> None:
-    """Both sources fetched, but no point covers any day: every day is ``no_data`` (AC-15)."""
+def forecast_no_days(request, site_settings) -> None:
+    """Both sources fetched, but no point covers any day: every day is ``no_data`` (AC-15).
+
+    The clock is frozen (``NO_DAYS_MOMENT``): whether the no-data nights collapse into one line
+    depends on the time of day and the weekday, so the real clock made the tests flaky.
+    """
+    from scenario_data.forecast_moments import T3 as NO_DAYS_MOMENT  # Monday: nights 7-9 Dec
+
+    _freeze_clock(request, NO_DAYS_MOMENT)
+    _ensure_observatory_hours()
     _seed_forecast(nights=frozenset())
 
 
 @pytest.fixture
-def forecast_friday_only(site_settings) -> None:
+def forecast_friday_only(request, site_settings) -> None:
     """Both sources fetched; only the first night shown has points, the others are ``no_data``."""
+    from scenario_data.forecast_moments import T3 as NO_DAYS_MOMENT
+
+    _freeze_clock(request, NO_DAYS_MOMENT)
+    _ensure_observatory_hours()
     _seed_forecast(nights=frozenset({CLEAR_NIGHT}))
 
 
