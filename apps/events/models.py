@@ -27,6 +27,14 @@ from apps.core.images import (
     validate_photo_image,
     validate_photo_size,
 )
+from apps.core.licenses import (
+    PhotoAttribution,
+    credit_field,
+    license_field,
+    source_url_field,
+    validate_photo_credit,
+)
+from apps.core.licenses import photo_attribution as build_attribution
 from apps.core.slugs import slug_base, unique_slug
 
 from .formatting import format_event_when
@@ -133,6 +141,9 @@ class Event(models.Model):
         blank=True,
         help_text=_("For screen readers. Leave empty if the picture is only decoration."),
     )
+    cover_credit = credit_field()
+    cover_license = license_field()
+    cover_source_url = source_url_field()
     uid = models.UUIDField(_("Calendar ID"), default=uuid.uuid4, unique=True, editable=False)
     sequence = models.PositiveIntegerField(_("Revision"), default=0, editable=False)
     created_at = models.DateTimeField(_("Created"), auto_now_add=True)
@@ -188,6 +199,23 @@ class Event(models.Model):
 
     def get_absolute_url(self) -> str:
         return reverse("events:detail", kwargs={"slug": self.slug})
+
+    def clean(self) -> None:
+        super().clean()
+        errors = validate_photo_credit(
+            bool(self.cover),
+            self.cover_credit,
+            self.cover_license,
+            self.cover_source_url,
+            prefix="cover_",
+        )
+        if errors:
+            raise ValidationError(errors)
+
+    @property
+    def cover_attribution(self) -> PhotoAttribution | None:
+        """Author and licence of the cover; ``None`` without an author."""
+        return build_attribution(self.cover_credit, self.cover_license, self.cover_source_url)
 
     # --- derived values --------------------------------------------------------------------
 

@@ -1,5 +1,5 @@
 {% load i18n blog_tags %}{% post_author post as author %}<article class="card post-card" data-testid="post-card" data-kind="{{ post.kind }}"{% if post.observed_night %} data-observation="true"{% endif %}>
-  {% if post.cover %}<img class="cover" src="{{ post.cover.url }}" alt="{{ post.cover_alt }}"{% if post.cover_width %} width="{{ post.cover_width }}"{% endif %}{% if post.cover_height %} height="{{ post.cover_height }}"{% endif %} loading="lazy">{% endif %}
+  {% if post.cover %}<img class="cover" src="{{ post.cover.url }}" alt="{{ post.cover_alt }}"{% if post.cover_width %} width="{{ post.cover_width }}"{% endif %}{% if post.cover_height %} height="{{ post.cover_height }}"{% endif %} loading="lazy">{% include "components/photo_credit.html" with attr=post.cover_attribution short=True %}{% endif %}
   <div class="body">
     <ul class="badges"><li class="badge badge-kind">{{ post.get_kind_display }}</li>{% if post.observed_night %}<li class="badge badge-observation"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg>{% translate "Observation" %}</li>{% endif %}</ul>
     <h3><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h3>

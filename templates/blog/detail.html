@@ -21,6 +21,7 @@
     {% if post.cover %}
     <figure class="cover-figure" data-testid="post-cover">
       <img class="cover" src="{{ post.cover.url }}" alt="{{ post.cover_alt }}"{% if post.cover_width %} width="{{ post.cover_width }}"{% endif %}{% if post.cover_height %} height="{{ post.cover_height }}"{% endif %} loading="lazy">
+      {% include "components/photo_credit.html" with attr=post.cover_attribution %}
     </figure>
     {% endif %}
     <h1>{{ post.title }}</h1>
@@ -41,7 +42,7 @@
             <img src="{{ photo.image.url }}" alt="{{ photo.alt }}" width="{{ photo.image_width }}" height="{{ photo.image_height }}" loading="lazy">
             <figcaption>
               {% if photo.caption %}<p class="obs-photo-caption" data-testid="observation-photo-caption">{{ photo.caption }}</p>{% endif %}
-              <p class="obs-photo-credit" data-testid="observation-photo-credit">{% blocktranslate with credit=photo.credit %}Photo by {{ credit }}{% endblocktranslate %}</p>
+              <p class="obs-photo-credit" data-testid="observation-photo-credit">{% blocktranslate with credit=photo.credit %}Photo by {{ credit }}{% endblocktranslate %}{% with a=photo.attribution %}{% if a.license_url %} · <a rel="license" href="{{ a.license_url }}">{{ a.license_label }}</a>{% elif a.license_label and a.license != "adrb" %} · {{ a.license_label }}{% endif %}{% if a.source_url %} · <a rel="nofollow ugc noopener noreferrer" href="{{ a.source_url }}">{% translate "source" %}</a>{% endif %}{% endwith %}</p>
             </figcaption>
           </figure>
         </li>

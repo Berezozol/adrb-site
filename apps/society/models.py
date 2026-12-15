@@ -24,6 +24,14 @@ from apps.core.images import (
     validate_photo_image,
     validate_photo_size,
 )
+from apps.core.licenses import (
+    PhotoAttribution,
+    credit_field,
+    license_field,
+    source_url_field,
+    validate_photo_credit,
+)
+from apps.core.licenses import photo_attribution as build_attribution
 
 from .formatting import format_time_range, format_weekdays
 from .weekdays import Weekday
@@ -62,6 +70,19 @@ def _photo_field() -> models.ImageField:
         ],
         help_text=_("JPG, PNG or WebP, up to 5 MB."),
     )
+
+
+def _clean_photo_credit(obj: Person | Telescope) -> None:
+    """Authorship rules of the photo (6.2): errors go to the author and source fields."""
+    errors = validate_photo_credit(
+        bool(obj.photo),
+        obj.photo_credit,
+        obj.photo_license,
+        obj.photo_source_url,
+        prefix="photo_",
+    )
+    if errors:
+        raise ValidationError(errors)
 
 
 class HistorySection(models.Model):
@@ -111,6 +132,9 @@ class Person(models.Model):
     photo = _photo_field()
     photo_width = models.PositiveIntegerField(null=True, editable=False)
     photo_height = models.PositiveIntegerField(null=True, editable=False)
+    photo_credit = credit_field()
+    photo_license = license_field()
+    photo_source_url = source_url_field()
     order = models.PositiveSmallIntegerField(_("Order"), default=0)
 
     class Meta:
@@ -136,6 +160,15 @@ class Person(models.Model):
         super().save(*args, **kwargs)
         if old_name and old_name != (self.photo.name or ""):
             delete_file_after_commit(self.photo.storage, old_name)
+
+    def clean(self) -> None:
+        super().clean()
+        _clean_photo_credit(self)
+
+    @property
+    def photo_attribution(self) -> PhotoAttribution | None:
+        """Author and licence of the photo; ``None`` without an author."""
+        return build_attribution(self.photo_credit, self.photo_license, self.photo_source_url)
 
     @property
     def years_label(self) -> str:
@@ -192,6 +225,9 @@ class Telescope(models.Model):
     photo = _photo_field()
     photo_width = models.PositiveIntegerField(null=True, editable=False)
     photo_height = models.PositiveIntegerField(null=True, editable=False)
+    photo_credit = credit_field()
+    photo_license = license_field()
+    photo_source_url = source_url_field()
     order = models.PositiveSmallIntegerField(_("Order"), default=0)
 
     class Meta:
@@ -208,6 +244,15 @@ class Telescope(models.Model):
         super().save(*args, **kwargs)
         if old_name and old_name != (self.photo.name or ""):
             delete_file_after_commit(self.photo.storage, old_name)
+
+    def clean(self) -> None:
+        super().clean()
+        _clean_photo_credit(self)
+
+    @property
+    def photo_attribution(self) -> PhotoAttribution | None:
+        """Author and licence of the photo; ``None`` without an author."""
+        return build_attribution(self.photo_credit, self.photo_license, self.photo_source_url)
 
     @property
     def focal_ratio(self) -> Decimal | None:

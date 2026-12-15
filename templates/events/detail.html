@@ -37,6 +37,7 @@
       {% if event.cover %}
       <figure class="cover-figure" data-testid="event-cover">
         <img class="cover" src="{{ event.cover.url }}" alt="{{ event.cover_alt }}"{% if event.cover_width %} width="{{ event.cover_width }}"{% endif %}{% if event.cover_height %} height="{{ event.cover_height }}"{% endif %} loading="lazy">
+        {% include "components/photo_credit.html" with attr=event.cover_attribution %}
       </figure>
       {% endif %}
       <ul class="badges">

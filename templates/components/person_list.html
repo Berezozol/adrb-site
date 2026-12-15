@@ -1,10 +1,14 @@
 {% load i18n %}{% if roll %}<ol class="people-roll" data-testid="people-roll">
-{% for person in people %}  <li data-testid="person-card">
-    <div class="person-line">
-      <h3>{{ person.name }}</h3>
-      {% if person.years_label %}<p class="person-years" data-testid="person-years">{{ person.years_label }}</p>{% endif %}
+{% for person in people %}  <li data-testid="person-card"{% if person.photo %} class="has-photo"{% endif %}>
+    {% if person.photo %}<figure class="person-fig"><img class="person-photo" data-testid="person-photo" src="{{ person.photo.url }}" alt="{{ person.name }}" width="64" height="80" loading="lazy"></figure>{% endif %}
+    <div class="person-main">
+      <div class="person-line">
+        <h3>{{ person.name }}</h3>
+        {% if person.years_label %}<p class="person-years" data-testid="person-years">{{ person.years_label }}</p>{% endif %}
+      </div>
+      {% if person.photo %}{% include "components/photo_credit.html" with attr=person.photo_attribution short=True %}{% endif %}
+      {% if person.bio %}<details class="bio-details" data-testid="person-bio-details"><summary>{% translate "Biography" %}</summary><div class="bio">{{ person.bio|linebreaks }}</div></details>{% endif %}
     </div>
-    {% if person.bio %}<details class="bio-details" data-testid="person-bio-details"><summary>{% translate "Biography" %}</summary><div class="bio">{{ person.bio|linebreaks }}</div></details>{% endif %}
   </li>
 {% endfor %}</ol>{% else %}<ul class="people-list">
 {% for person in people %}  <li>
@@ -14,6 +18,7 @@
         <h3>{{ person.name }}</h3>
         {% if person.years_label %}<p class="person-years" data-testid="person-years">{{ person.years_label }}</p>{% endif %}
         {% if person.bio %}<div class="bio">{{ person.bio|linebreaks }}</div>{% endif %}
+        {% if person.photo %}{% include "components/photo_credit.html" with attr=person.photo_attribution %}{% endif %}
       </div>
     </article>
   </li>

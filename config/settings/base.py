@@ -164,6 +164,9 @@ MARS_IMAGE_HOSTS: list[str] = [
 # Set to true only when MARS_API_BASE_URL is an internal address (the demo, ADR 0013). Never
 # applies to photo previews or the forecast sources.
 MARS_API_ALLOW_PRIVATE_ADDRESS: bool = env.bool("MARS_API_ALLOW_PRIVATE_ADDRESS", default=False)
+# Demo content (photos of the demo set, `load_demo_media`): off by default; true only on the demo
+# server, never on the production site.
+DEMO_CONTENT_ENABLED: bool = env.bool("DEMO_CONTENT_ENABLED", default=False)
 # Forecast sources (apps/sky). 7Timer: HTTPS verified, TLS check is on.
 SEVENTIMER_BASE_URL = env("SEVENTIMER_BASE_URL", default="https://www.7timer.info")
 OPEN_METEO_BASE_URL = env("OPEN_METEO_BASE_URL", default="https://api.open-meteo.com")

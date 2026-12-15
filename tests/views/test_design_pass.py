@@ -334,9 +334,11 @@ def test_prices_plaque_text_is_still_escaped(client):
 
 # --- 6. queries of the home page: no N+1 in the events, posts and Mars blocks ---------------------
 
-# Measured on the first run of the filled home page; the tests catch growth only.
-HOME_QUERIES_MAX = 19
-SKY_TONIGHT_QUERIES_MAX = 2
+# Measured on the first run of the filled home page; the tests catch growth only. +1 query of each
+# (total and `sky_skytonight`) is the "next four moon phases" line (demo content spec, AC-22);
+# the test below proves the count does not depend on the number of events and posts.
+HOME_QUERIES_MAX = 20
+SKY_TONIGHT_QUERIES_MAX = 3
 SNAPSHOT_QUERIES_MAX = 4
 
 

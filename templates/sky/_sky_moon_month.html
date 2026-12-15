@@ -1,0 +1,38 @@
+{% load i18n %}{% if moon_month %}{% with first=moon_month.days.0 %}<section class="block moon-month" id="moon-month" aria-labelledby="moon-month-title" data-testid="moon-month" data-moon-month-state="idle">
+  <h2 id="moon-month-title">{% translate "Moon phases" %}</h2>
+  <p class="lead moon-month-lead">{% blocktranslate with date=first.date_label %}Thirty nights from {{ date }}: the shape of the Moon for each. Choose a day to see it larger.{% endblocktranslate %}</p>
+  <div class="moon-month-grid">
+    {% blocktranslate with n=first.illumination asvar first_illum %}{{ n }}% lit{% endblocktranslate %}
+    <figure class="card moon-month-big" data-testid="moon-month-big" data-date="{{ first.date|date:'Y-m-d' }}" aria-label="{% translate 'The Moon on the chosen night' %}">
+      <svg class="moon-face moon-face--big" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><clipPath id="moon-month-lit"><path class="moon-big-clip" data-testid="moon-month-big-path" d="{{ first.lit_path }}"/></clipPath><clipPath id="moon-month-disc"><circle cx="50" cy="50" r="44"/></clipPath></defs><circle class="moon-face-dark" cx="50" cy="50" r="44"/><g clip-path="url(#moon-month-lit)"><circle class="moon-face-lit-disc" cx="50" cy="50" r="44"/><g clip-path="url(#moon-month-disc)" class="moon-maria"><ellipse cx="38" cy="36" rx="13" ry="9" transform="rotate(-20 38 36)"/><ellipse cx="60" cy="30" rx="9" ry="7"/><ellipse cx="55" cy="52" rx="12" ry="8" transform="rotate(15 55 52)"/><ellipse cx="34" cy="60" rx="10" ry="7"/><circle cx="66" cy="68" r="5"/><circle cx="48" cy="76" r="3.5"/><circle cx="75" cy="46" r="3"/></g></g><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg>
+      <figcaption class="moon-month-caption" data-testid="moon-month-caption" aria-live="polite">
+        <strong class="moon-caption-name">{{ first.phase_label }}</strong>
+        <span class="moon-caption-illum">{{ first_illum }}</span>
+        <span class="moon-caption-date">{{ first.weekday_label }}, {{ first.date_label }}</span>
+        <span class="moon-caption-principal">{% if first.is_principal %}{{ first.principal_label }}{% endif %}</span>
+      </figcaption>
+    </figure>
+    <div class="moon-strip" role="group" aria-label="{% translate 'Nights by date' %}" tabindex="0" data-testid="moon-strip">
+      <ol class="moon-days">
+        {% for day in moon_month.days %}{% blocktranslate with n=day.illumination asvar day_illum %}{{ n }}% lit{% endblocktranslate %}<li><div class="moon-day{% if day.is_principal %} is-principal{% endif %}{% if forloop.first %} is-selected{% endif %}" data-testid="moon-day" data-date="{{ day.date|date:'Y-m-d' }}" data-phase="{{ day.phase }}" data-illumination="{{ day.illumination }}" data-illumination-label="{{ day_illum }}" data-waxing="{% if day.waxing %}1{% else %}0{% endif %}"{% if day.is_principal %} data-principal="1"{% endif %} data-label="{{ day.aria_label }}" data-date-label="{{ day.weekday_label }}, {{ day.date_label }}">
+          <span class="moon-day-wd" aria-hidden="true">{{ day.weekday_label|slice:":3"|lower }}</span><span class="moon-day-date">{{ day.date_label }}</span>{% include "sky/_moon_face.html" with path=day.lit_path size="day" testid="moon-day-path" %}<span class="moon-day-pct">{{ day.illumination_label }}</span>
+          <span class="visually-hidden moon-day-name">{{ day.phase_label }}</span>{% if day.is_principal %}<span class="visually-hidden moon-day-principal">{{ day.principal_label }}</span>{% endif %}
+        </div></li>
+        {% endfor %}
+      </ol>
+    </div>
+    <p class="moon-strip-hint note" aria-hidden="true">{% translate "Scroll sideways to see all 30 nights" %} <svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></p>
+    <div class="moon-phases">
+      <h3>{% translate "Main phases" %}</h3>
+      <ol class="moon-phase-list">
+        {% for p in moon_month.phases %}<li class="moon-phase-item" data-testid="moon-phase-item" data-phase="{{ p.phase }}">{% include "sky/_moon_face.html" with path=p.lit_path size="phase" %}<span class="moon-phase-text"><strong>{{ p.phase_label }}</strong>{% include "sky/_moon_when.html" %}</span></li>
+        {% endfor %}
+      </ol>
+    </div>
+    {% if moon_month.days|length < 30 %}<p class="note moon-month-short" data-testid="moon-month-short"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-maybe"/></svg>{% blocktranslate with n=moon_month.days|length %}Showing {{ n }} of 30 nights: later dates are not calculated yet.{% endblocktranslate %}</p>{% endif %}
+    <p class="note moon-month-note">{% translate "A day in the scale is the night that begins that evening; illumination is measured at midnight. A line above a day marks a main phase (new Moon, first quarter, full Moon, last quarter)." %}</p>
+  </div>
+</section>{% endwith %}{% else %}<section class="block moon-month" aria-labelledby="moon-month-title" data-testid="moon-month-empty-block">
+  <h2 id="moon-month-title">{% translate "Moon phases" %}</h2>
+  <div class="empty-state" data-testid="moon-month-empty"><p>{% translate "The Moon phase scale is not available right now." %}</p><p class="note">{% translate "Sky data for these nights has not been calculated yet. Please try again later." %}</p></div>
+</section>{% endif %}

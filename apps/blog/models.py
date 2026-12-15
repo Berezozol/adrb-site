@@ -26,6 +26,14 @@ from apps.core.images import (
     validate_photo_image,
     validate_photo_size,
 )
+from apps.core.licenses import (
+    PhotoAttribution,
+    credit_field,
+    license_field,
+    source_url_field,
+    validate_photo_credit,
+)
+from apps.core.licenses import photo_attribution as build_attribution
 from apps.core.slugs import slug_base, unique_slug
 
 EXCERPT_FALLBACK_LENGTH = 200
@@ -174,6 +182,9 @@ class Post(models.Model):  # type: ignore[django-manager-missing]
         blank=True,
         help_text=_("For screen readers. Leave empty if the picture is only decoration."),
     )
+    cover_credit = credit_field()
+    cover_license = license_field()
+    cover_source_url = source_url_field()
     tags = models.ManyToManyField(Tag, blank=True, related_name="posts", verbose_name=_("Tags"))
     created_at = models.DateTimeField(_("Created"), auto_now_add=True)
     updated_at = models.DateTimeField(_("Updated"), auto_now=True)
@@ -243,8 +254,22 @@ class Post(models.Model):  # type: ignore[django-manager-missing]
             errors["slug"] = ValidationError(
                 _("This address is reserved for a page of the site."), code="slug_reserved"
             )
+        errors.update(
+            validate_photo_credit(
+                bool(self.cover),
+                self.cover_credit,
+                self.cover_license,
+                self.cover_source_url,
+                prefix="cover_",
+            )
+        )
         if errors:
             raise ValidationError(errors)
+
+    @property
+    def cover_attribution(self) -> PhotoAttribution | None:
+        """Author and licence of the cover; ``None`` without an author."""
+        return build_attribution(self.cover_credit, self.cover_license, self.cover_source_url)
 
     @property
     def excerpt_text(self) -> str:
@@ -298,6 +323,8 @@ class ObservationPhoto(models.Model):
         help_text=_("What is in the picture, in one sentence."),
     )
     credit = models.CharField(_("Photo by"), max_length=120)
+    license = license_field()
+    source_url = source_url_field()
     sort_order = models.PositiveSmallIntegerField(_("Order"), default=0)
 
     class Meta:
@@ -315,6 +342,21 @@ class ObservationPhoto(models.Model):
         super().save(*args, **kwargs)
         if old_image and old_image != (self.image.name or ""):
             delete_file_after_commit(self.image.storage, old_image)
+
+    def clean(self) -> None:
+        super().clean()
+        errors = validate_photo_credit(
+            bool(self.image), self.credit, self.license, self.source_url, prefix=""
+        )
+        # An empty author is already reported by the required field itself.
+        errors.pop("credit", None)
+        if errors:
+            raise ValidationError(errors)
+
+    @property
+    def attribution(self) -> PhotoAttribution | None:
+        """Author and licence of the photo; ``None`` without an author."""
+        return build_attribution(self.credit, self.license, self.source_url)
 
 
 @receiver(post_delete, sender=ObservationPhoto)

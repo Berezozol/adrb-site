@@ -868,3 +868,109 @@ section.block.band{padding-top:var(--s7)}
 /* dark theme: the hero and the event head are separated from the next section like the other bands */
 html[data-theme="dark"] .event-head{border-bottom:1px solid var(--border)}
 @media (prefers-color-scheme:dark){html:not([data-theme="light"]) .event-head{border-bottom:1px solid var(--border)}}
+
+/* ===== demo content (2026-12-15): photo credit, portraits, Moon phases (design/moon-month/) ===== */
+/* Moon face: one SVG for the strip, the big Moon, phase lists and the home row; the same palette in both themes (like the home model) */
+:root{--moon-dark:#262B38;--moon-light:#EDE6D2;--moon-maria:#B8B19B;--moon-rim:#5C4B3D}
+:root[data-theme="dark"]{--moon-rim:#D0BFAE}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="dark"]){--moon-rim:#D0BFAE}}
+.moon-face{display:block;flex:none;overflow:visible}
+.moon-face-dark{fill:var(--moon-dark)}
+.moon-face-lit,.moon-face-lit-disc{fill:var(--moon-light)}
+.moon-maria{fill:var(--moon-maria)}
+.moon-face-rim{fill:none;stroke:var(--moon-rim);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.moon-face--day{width:40px;height:40px}
+.moon-face--phase,.moon-face--next{width:36px;height:36px}
+.moon-face--line{width:48px;height:48px}
+.moon-face--big{width:112px;height:112px}
+
+.moon-month .lead{margin-bottom:var(--s4)}
+.moon-month-grid{display:grid;gap:var(--s4)}
+.moon-month-big{margin:0;display:flex;align-items:center;gap:var(--s4)}
+.moon-month-caption{display:grid;gap:2px;min-width:0}
+.moon-caption-name{font:600 1.15rem/1.2 var(--font-display);overflow-wrap:anywhere}
+.moon-caption-illum{font-size:1.35rem;font-weight:700;line-height:1.2}
+.moon-caption-date{color:var(--date);font-weight:700}
+.moon-caption-principal{color:var(--muted);font-size:.95rem}
+.moon-caption-principal:empty{display:none}
+.moon-strip{overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:var(--s2) var(--s4) var(--s3);margin:0 calc(var(--s4) * -1);scroll-padding-inline:var(--s4)}
+.moon-days{list-style:none;margin:0;padding:0;display:flex;gap:var(--s1);width:max-content}
+.moon-days>li{flex:0 0 68px;scroll-snap-align:start}
+.moon-day{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;min-height:118px;padding:var(--s2) var(--s1);background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--r-sm);font:inherit;text-align:center}
+button.moon-day{cursor:pointer}
+button.moon-day:hover{background:var(--surface-2)}
+.moon-day-wd{font-size:.85rem;color:var(--muted);line-height:1.2}
+.moon-day-date{font-weight:700;font-size:.95rem;line-height:1.2;white-space:nowrap}
+.moon-day-pct{font-size:.9rem;line-height:1.2}
+.moon-day.is-principal{border-top:3px solid var(--text)}
+.moon-day.is-principal .moon-day-date{color:var(--date)}
+.moon-day.is-selected,.moon-day[aria-pressed="true"]{background:var(--surface-2);border-color:var(--text);box-shadow:inset 0 0 0 2px var(--text)}
+.moon-strip-hint{display:flex;align-items:center;gap:var(--s2);margin:calc(var(--s2) * -1) 0 0}
+.moon-phases h3{margin-bottom:var(--s3)}
+.moon-phase-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
+.moon-phase-item{display:flex;align-items:center;gap:var(--s2);padding:var(--s2);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);border-top:3px solid var(--text)}
+.moon-phase-text{display:grid;min-width:0;line-height:1.25}
+.moon-phase-text strong{overflow-wrap:break-word}
+.moon-phase-text time{color:var(--date);font-weight:700;font-size:.95rem}
+.moon-month-note{margin:0}
+.moon-month-short{display:flex;gap:var(--s2);align-items:flex-start;margin:0}
+/* the big Moon changes with a fade of at most 600 ms (moon-month.js); reduced motion and html[data-motion="off"] switch it off */
+.moon-month-big .moon-face{transition:opacity .3s ease}
+[data-moon-month-state="animating"] .moon-month-big .moon-face{opacity:.35}
+html[data-motion="off"] .moon-month-big .moon-face{transition:none}
+
+/* home: the row "Next phases" inside the sky card */
+.moon-next-row{grid-column:1/-1}
+.moon-next-phases{list-style:none;margin:0;padding:var(--s3) 0 0;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3) var(--s2)}
+.moon-next-phase{display:flex;align-items:center;gap:var(--s2);min-width:0}
+.moon-next-text{display:grid;min-width:0;line-height:1.25;font:400 1rem/1.25 var(--font-body);letter-spacing:0}
+.moon-next-text strong{overflow-wrap:break-word;font-weight:700}
+.moon-next-text time,.sky-tonight .sky-card dd .moon-next-text time{color:var(--date);font:700 .95rem/1.25 var(--font-body);letter-spacing:0}
+.moon-month-link{margin-top:var(--s1);font:700 1rem/1.2 var(--font-body)}
+
+/* photo credit: under the photo, always visible; the short form (cards, lists) has no source link */
+.photo-credit{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--s2);margin:var(--s2) 0 0;font-size:.9rem;line-height:1.35;color:var(--muted)}
+.photo-credit>*+*::before{content:"·" / "";margin-right:var(--s2);color:var(--muted);text-decoration:none;display:inline-block}
+.photo-credit-link{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:700}
+.photo-credit-text{overflow-wrap:anywhere}
+.photo-credit--short{font-size:.85rem}
+.telescope-card .photo-credit,.event-card .photo-credit,.post-card .photo-credit{margin:0;padding:var(--s2) var(--s4) 0}
+.cover-figure .photo-credit{margin:0;padding:var(--s2) var(--s4);border-top:1px solid var(--border)}
+.event-list--poster .event-card .photo-credit,.home-events .event-card .photo-credit{grid-column:2;grid-row:2;padding:var(--s1) 0 0}
+.event-list--poster .event-card .body,.home-events .event-card .body{grid-row:3}
+.event-list--poster .event-date,.home-events .event-date{grid-row:1/span 3}
+.post-list--editorial .post-card .photo-credit{grid-row:2;padding:var(--s1) 0 0}
+.post-list--editorial .post-card .body{grid-row:3}
+.person-card .photo-credit{margin:var(--s2) 0 0}
+
+/* portraits in the roll of presidents */
+.people-roll>li.has-photo{display:grid;grid-template-columns:64px minmax(0,1fr);gap:var(--s3);align-items:start}
+.person-fig{margin:0}
+.person-photo{display:block;width:64px;height:80px;object-fit:cover;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface-2)}
+.people-roll .photo-credit{margin:0 0 var(--s1)}
+
+@media (min-width:720px){
+  .moon-month-big{gap:var(--s5);padding:var(--s5)}
+  .moon-face--big{width:176px;height:176px}
+  .moon-caption-name{font-size:1.3rem}
+  .moon-strip{margin:0;padding-inline:0;overflow-x:visible}
+  .moon-days{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));width:auto}
+  .moon-days>li{flex:none}
+  .moon-strip-hint{display:none}
+  .moon-phase-list{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .moon-next-phases{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .sky-tonight .sky-card dl>.moon-next-row{order:4;border-left:0;padding-left:0;border-top:1px solid var(--border)}
+  .post-list--editorial .post-card .photo-credit{grid-column:2;width:12rem;margin:0 0 0 var(--s5)}
+  .post-list--editorial .post-card .body{grid-row:1/span 2}
+}
+@media (min-width:1000px){
+  .moon-month-grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"big phases" "strip strip" "note note";align-items:start}
+  .moon-month-big{grid-area:big;height:100%}
+  .moon-phases{grid-area:phases}
+  .moon-phase-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .moon-strip{grid-area:strip}
+  .moon-days{grid-template-columns:repeat(15,minmax(0,1fr))}
+  .moon-month-note{grid-area:note}
+  .moon-month-short{grid-column:1/-1}
+  .moon-face--big{width:200px;height:200px}
+}

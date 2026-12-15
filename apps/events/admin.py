@@ -39,6 +39,9 @@ class EventAdmin(TranslatedModelAdmin):
                     "description",
                     "cover",
                     "cover_alt",
+                    "cover_credit",
+                    "cover_license",
+                    "cover_source_url",
                 )
             },
         ),

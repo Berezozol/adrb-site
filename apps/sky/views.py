@@ -7,6 +7,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.blog.services import observation_posts_for_night
 
+from .moon_month import moon_month
 from .services import forecast_overview
 from .tonight import sky_overview
 
@@ -44,6 +45,7 @@ def tonight(request: HttpRequest) -> HttpResponse:
     context = {
         "sky": overview,
         "sky_observations": list(observation_posts_for_night(overview.date, now)),
+        "moon_month": moon_month(overview.date),
         "meta_description": SKY_META_DESCRIPTION,
     }
     return render(request, "sky/tonight.html", context)

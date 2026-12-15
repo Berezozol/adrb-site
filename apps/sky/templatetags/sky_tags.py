@@ -11,6 +11,7 @@ from django.utils import timezone
 
 from apps.core.models import SiteSettings
 
+from ..moon_month import next_phases
 from ..services import forecast_home_for_request
 from ..tonight import sky_home
 
@@ -38,4 +39,9 @@ def forecast_block(context: Context) -> dict[str, Any]:
 @register.inclusion_tag("sky/_home_sky.html")
 def sky_block() -> dict[str, Any]:
     """The sky of tonight (Moon, visible planets, darkness) with a link to the sky page."""
-    return {"sky": sky_home(timezone.now()), "sky_url": reverse("sky:tonight")}
+    now = timezone.now()
+    return {
+        "sky": sky_home(now),
+        "sky_url": reverse("sky:tonight"),
+        "moon_next": next_phases(now),
+    }

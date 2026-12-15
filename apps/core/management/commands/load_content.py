@@ -10,6 +10,8 @@ from typing import Any
 
 from django.apps import apps
 from django.conf import settings
+from django.core import serializers
+from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 from django.db import transaction
@@ -84,10 +86,71 @@ def _demo_conflicts(objects: list[dict[str, Any]]) -> list[str]:
     return conflicts
 
 
+def _is_photo_key(key: str) -> bool:
+    """Image fields and their authorship/size fields; the cover description is text."""
+    if key in {"photo", "cover", "image"}:
+        return True
+    return key.startswith(("photo_", "cover_")) and not key.startswith("cover_alt")
+
+
+def _update_objects(objects: list[dict[str, Any]], file_name: str) -> int:
+    """Overwrite the fields named in the file on records that already exist (all or nothing).
+
+    Fields that are not in the file (photos, authorship, anything edited elsewhere) stay as they
+    are. Values are converted by the Django deserializer, like in ``loaddata``.
+    """
+    for obj in objects:
+        for key in obj.get("fields") or {}:
+            if _is_photo_key(key):
+                raise CommandError(
+                    f"{file_name}: '{key}' must not be in a file used with --update "
+                    "(photos and their authorship are managed in the admin or by load_demo_media)"
+                )
+    models_by_label = {
+        obj["model"].lower(): apps.get_model(obj["model"].lower()) for obj in objects
+    }
+    missing = [
+        f"{obj['model'].lower()} pk={obj.get('pk')}"
+        for obj in objects
+        if obj.get("pk") is None
+        or not models_by_label[obj["model"].lower()]._default_manager.filter(pk=obj["pk"]).exists()
+    ]
+    if missing:
+        raise CommandError(
+            f"{file_name}: records that do not exist in the database ({', '.join(missing[:5])}"
+            f"{', ...' if len(missing) > 5 else ''}); nothing was updated."
+        )
+    for obj in objects:
+        model = models_by_label[obj["model"].lower()]
+        fields = obj.get("fields") or {}
+        loaded = next(iter(serializers.deserialize("json", json.dumps([obj]))))
+        instance = model._default_manager.get(pk=obj["pk"])
+        many_to_many: dict[str, Any] = {}
+        for key in fields:
+            field = model._meta.get_field(key)
+            if field.many_to_many:
+                many_to_many[key] = (loaded.m2m_data or {}).get(key, [])
+            else:
+                attname = getattr(field, "attname", key)
+                setattr(instance, attname, getattr(loaded.object, attname))
+        try:
+            instance.full_clean()
+        except ValidationError as exc:
+            problems = "; ".join(exc.messages)
+            raise CommandError(
+                f"{file_name}: {obj['model']} pk={obj['pk']} is not valid: {problems}"
+            ) from exc
+        instance.save()
+        for key, values in many_to_many.items():
+            getattr(instance, key).set(values)
+    return len(objects)
+
+
 class Command(BaseCommand):
     help = (
         "Load content/*.json fixtures. Refuses to run if any of the target tables is not empty, "
-        "so edits made in the admin are never overwritten. Loads everything or nothing."
+        "so edits made in the admin are never overwritten. Loads everything or nothing. "
+        "With --update: overwrite the fields named in the files on records that already exist."
     )
 
     def add_arguments(self, parser: CommandParser) -> None:
@@ -106,9 +169,18 @@ class Command(BaseCommand):
             help=f"Load the demo examples ({' '.join(DEMO_FIXTURES)}) next to existing content: "
             "instead of 'table is empty', checks that no pk or slug from the files is taken.",
         )
+        parser.add_argument(
+            "--update",
+            action="store_true",
+            help="Overwrite the fields named in the files on records that already exist (every pk "
+            "must exist). Photos and fields that are not in the files are not touched.",
+        )
 
     def handle(self, *args: Any, **options: Any) -> None:
         demo: bool = options["demo"]
+        update: bool = options["update"]
+        if update and demo:
+            raise CommandError("--update cannot be combined with --demo")
         default_dir = settings.BASE_DIR / "content"
         if demo:
             default_dir = default_dir / "demo"
@@ -141,6 +213,12 @@ class Command(BaseCommand):
                             f"({', '.join(conflicts[:5])}"
                             f"{', ...' if len(conflicts) > 5 else ''}); nothing was loaded."
                         )
+            if update:
+                for name, objects in contents.items():
+                    count = _update_objects(objects, paths[name].name)
+                    self.stdout.write(f"{name}: {count} objects updated")
+                logger.info("Updated content records: %s", ", ".join(paths))
+                return
             for name, labels_set in ({} if demo else file_models).items():
                 for label in sorted(labels_set):
                     existing = apps.get_model(label)._default_manager.count()

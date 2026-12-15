@@ -218,6 +218,7 @@ def _person_payload(upload=None):
     }
     if upload is not None:
         data["photo"] = upload
+        data["photo_credit"] = "Test Author"  # a photo needs an author (demo content spec, AC-2)
     return data
 
 
@@ -267,6 +268,7 @@ def test_telescope_photo_upload_goes_to_telescopes_folder(admin_client):
         "description_en": "",
         "order": "0",
         "photo": upload,
+        "photo_credit": "Test Author",
     }
     assert admin_client.post(reverse("admin:society_telescope_add"), payload).status_code == 302
     assert re.fullmatch(r"society/telescopes/[0-9a-f]{32}\.png", Telescope.objects.get().photo.name)
@@ -361,6 +363,7 @@ def test_telescope_photo_jpeg_upload_strips_exif(admin_client):
         "description_en": "",
         "order": "0",
         "photo": SimpleUploadedFile("t.jpg", _jpeg_with_exif(), "image/jpeg"),
+        "photo_credit": "Test Author",
     }
     assert admin_client.post(reverse("admin:society_telescope_add"), payload).status_code == 302
     telescope = Telescope.objects.get()
@@ -585,3 +588,13 @@ def test_bulk_delete_of_telescopes_deletes_all_photo_files(
     assert r.status_code == 302
     assert Telescope.objects.count() == 0
     assert all(not default_storage.exists(n) for n in names)
+
+
+def test_person_photo_upload_without_an_author_is_refused_on_the_credit_field(admin_client):
+    """A photo needs an author (demo content spec, AC-2): nothing is saved without it."""
+    data = _person_payload(SimpleUploadedFile("a.png", image_bytes("PNG"), "image/png"))
+    del data["photo_credit"]
+    r = admin_client.post(reverse("admin:society_person_add"), data)
+    assert r.status_code == 200
+    assert "photo_credit" in r.context["adminform"].form.errors
+    assert Person.objects.count() == 0

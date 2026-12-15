@@ -17,7 +17,7 @@
       {% for t in telescopes %}
       <li>
         <article class="card telescope-card" data-testid="telescope-card">
-          {% if t.photo %}<img class="photo" src="{{ t.photo.url }}" alt="{{ t.name }}"{% if t.photo_width %} width="{{ t.photo_width }}"{% endif %}{% if t.photo_height %} height="{{ t.photo_height }}"{% endif %} loading="lazy">{% endif %}
+          {% if t.photo %}<img class="photo" src="{{ t.photo.url }}" alt="{{ t.name }}"{% if t.photo_width %} width="{{ t.photo_width }}"{% endif %}{% if t.photo_height %} height="{{ t.photo_height }}"{% endif %} loading="lazy">{% include "components/photo_credit.html" with attr=t.photo_attribution %}{% endif %}
           <div class="body">
             <h3>{{ t.name }}</h3>
             <ul class="badges" aria-label="{% translate 'Features' %}">

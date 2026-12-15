@@ -222,3 +222,51 @@ Remove: in the admin, delete the events and posts whose title contains "(при�
 2. The owner believes the society has no regular meetings; the schedule page says so. If meetings are introduced, add them in the admin (Society → Meetings).
 3. Is an information meeting about the spring course for beginners held, and when?
 4. Who writes the blog, and under whose name (`author_name` is empty in the demo posts)?
+
+# Demo media and biographies (`content/demo/media.json`, `founders.json`, `people-sources.md`)
+
+Source: demo content proposal `docs/proposals/2026-12-15-demo-content.md`, photo collection report `docs/reports/demo-media-2026-12.md` (2026-12-15).
+
+## Photos: manifest and files
+
+`content/demo/media.json` is a list of 17 entries (format: proposal 6.3). The files themselves are in `content/demo/media/{people,posts,observations}/` and are **not in git and not in the image** (`.gitignore`, `.dockerignore`): 12 files, about 1 MB. The manifest has a `sha256` of every file and a `download_url` for the collection script. Check without files and without the flag: `python manage.py load_demo_media --check-manifest`. Load (needs `DEMO_CONTENT_ENABLED=true` and the main content plus `load_content --demo`): `python manage.py load_demo_media`. Remove: `python manage.py load_demo_media --remove`.
+
+| Entries | Target | File | Author (`credit`) | Licence |
+|---|---|---|---|---|
+| 4 | `Person` 1 and 3 (one file for both records), 11; `Person` 5 | `people/adrb-nikolic.jpg`, `people/adrb-knezevic.jpg`; `people/commons-djuricic.jpg` | АДРБ; Unknown author (as on Wikimedia Commons; the field is not translated) | `adrb`; `pd` |
+| 4 | `Post` cover 1, 101, 102, 104 | `posts/adrb-leto2026.jpg` ("АДРБ (илустрација)": the sky photo under the labels is probably not the society's), `posts/commons-jupiter-saturn.jpg` (David Prasad), `posts/commons-geminids-fathi.jpg` (Aref Fathi), `posts/commons-solstice-lighting.jpg` (Przemyslaw "Blueshade" Idzkiewicz) | as listed | `adrb`; `cc-by-sa-2.0`; `cc-by-4.0`; `cc-by-sa-2.0` |
+| 5 | `Event` cover 101, 102, 103, 105, 106 | the same files by theme: 101 `adrb-landscape1.jpg` (meteor), 102 `commons-solstice-lighting.jpg`, 103 `adrb-posmatranja1.jpg` (crescent Moon), 105 `commons-jupiter-saturn.jpg`, 106 `adrb-posmatranja2.jpg` (observer at a telescope) | as above | as above |
+| 4 | `ObservationPhoto` of `Post` 105 (`sort_order` 1-4) | `observations/adrb-posmatranja1.jpg`, `adrb-posmatranja2.jpg`, `adrb-orion.jpg`, `commons-geminid-trails.jpg` (Paul Balfe) | АДРБ; `cc-by-2.0` | `adrb`; `cc-by-2.0` |
+
+Rules followed: the photo is an illustration of the theme, never of "this" event (the cover `alt` says "illustration"; every demo observation caption starts with "Пример" / "Example" and says the photo is not from that evening); no photo of a telescope (none is known to be of that exact instrument); no NASA/JPL material; posters of events are not used.
+
+**No cover:** the Mars post (`Post` 103) and the Mars lecture (`Event` 104): no free or own Mars photo was found.
+**No photo:** the three telescopes (the only telescope photos on adrb.org carry a third-party photographer's watermark and do not show which instrument it is), and the people `Person` 2/4, 6, 7, 8, 9, 10, 12, 13, 14 (no portrait on adrb.org; none found or no search result on Commons, which was overloaded).
+
+**Deviation from the brief, for the team lead:** for files from adrb.org, `source_url` is the address of the file on adrb.org (not empty), because `apps/core/demo_media.py` rejects an empty `source_url` and the demo photos are recognised by it (proposal Р6). The page therefore shows a "source" link to adrb.org next to "Фото: АДРБ". If the link is unwanted, the loader must accept an empty `source_url` for `adrb` and identify such photos some other way.
+
+**Rights:** the society's own photos from adrb.org have no named author and no confirmed permission (question К4 in `docs/CONTENT.md`); they are for the closed demo site only. `Person` 1 and 3 is an archive portrait, the file name is the only evidence of who it shows; `Person` 11 looks like a press photo. Wikimedia files were checked on the file page (author, licence) by the data engineer; `commons-geminids-fathi.jpg` carries a visible news-agency watermark with the same author name.
+
+## Biographies
+
+`founders.json`: the `bio` / `bio_sr` / `bio_en` of 13 of the 14 `Person` records were rewritten; `Person` 10 (Božidar Popović) is unchanged, nothing beyond his years is known. Nikolić (1 and 3) and Slobodanka Dimitrijević (2 and 4) have the same text in both of their records (founder and president). Texts are retold in our own words from the facts below, not copied; nothing is added that is not in a source. `content/people-sources.md` says where every fact comes from.
+
+Apply to a database that already has the content: `python manage.py load_content --update founders`.
+
+Sources and requests (2026-12-15, one thread, read only, `User-Agent: ADRB-demo-media/1.0 (https://solindex.net)`):
+
+| Host | Requests | What |
+|---|---|---|
+| `adrb.org` | 2 | WP REST pages 6405 (`/predsednici-drustva/`, modified 2024-07-23) and 6583 (`/istorija-drustva/`, modified 2026-05-11); pause of at least 3 s |
+| `sr.wikipedia.org` | 9 | one request lost to a command-line encoding error (garbled titles, all "missing"), 2 batch checks of titles, 6 article texts (Ђурковић, Шеварлић, Милоградов Турин, Ђуричић, Кнежевић, Димитријевић) |
+| `en.wikipedia.org` | 2 | batch title checks (intro extracts) |
+
+11 of the 26 allowed Wikipedia requests; pause of at least 6 s between requests; no HTTP errors, no retries. No article was found under the tried titles for Nikolić, Slobodanka Dimitrijević, Danić, Popović, Dačić (the title does not exist or belongs to another person; the English "Đorđe Nikolić" and "Nenad Janković" are a footballer and a musician); the Serbian article "Ненад Јанковић" is about a different man (born 1973) and was not used.
+
+## Questions to the society (demo media and biographies)
+
+1. **Jelena Milogradov-Turin: year of birth.** adrb.org gives 1936 in the list of presidents (and on `/istorija-drustva/`) and 1935 in the heading of her biography on the same page; Serbian Wikipedia: 28 January 1935. The bio no longer names the year; which one to put?
+2. **Milan S. Dimitrijević: terms.** adrb.org: president of the society 1982-2004, editor of Vasiona 1985-2004, president of the Society of Astronomers of Serbia 2008-2012; Serbian Wikipedia: 1982-2005, 1984-2004 (in one place) and 1985-2004 (in another), 2008-2014. The bio keeps the adrb.org years.
+3. **Observatory building:** adrb.org says the Observatory is in the Dizdar Tower, Serbian Wikipedia (article on Đurković) says the Despot Tower. The bios do not name the tower; the history page does (`HistorySection` 3). Which is right?
+4. **Božidar Popović:** is there a short biography (adrb.org gives only years and term)?
+5. **Photos:** may the archive portraits of Đorđe Nikolić and Zoran Knežević and the sky/observation photos from adrb.org be shown on the demo site; who is their author; is there a portrait of any other president?

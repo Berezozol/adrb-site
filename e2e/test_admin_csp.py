@@ -269,6 +269,7 @@ def test_person_photo_upload_breaks_no_csp_rule(csp_page):
     form.field("photo").set_input_files(
         {"name": "portrait.png", "mimeType": "image/png", "buffer": png_bytes()}
     )
+    form.fill("photo_credit", "Jane Doe")  # a photo needs an author (demo content spec, AC-2)
     assert_no_csp_violations(csp_page, "the person add form with a photo chosen")
     form.save()
     assert_no_csp_violations(csp_page, "the person list after saving")

@@ -37,7 +37,7 @@
 | AC-4 | `GET /sr/o-drustvu/`, у основателя фото, автор «Jane Doe», `cc-by-sa-4.0`, источник `https://commons.wikimedia.org/wiki/File:X.jpg` → под фото `photo-credit` с текстом «Jane Doe», ссылкой «CC BY-SA 4.0» на `https://creativecommons.org/licenses/by-sa/4.0/` и ссылкой на источник; `data-license="cc-by-sa-4.0"` | qa-engineer | views |
 | AC-5 | `GET /sr/o-drustvu/`, у председника фото → в `people-roll` у его `person-card` есть `person-photo` с `width`/`height` и `photo-credit`; без фото — ни того, ни другого | qa-engineer | views |
 | AC-6 | `GET /sr/teleskopi/`, `GET /sr/blog/`, `GET /sr/blog/<slug>/` с фото/обложкой → `photo-credit` рядом с каждым показанным фото (карточка записи — короткая форма, §6.2); у `ObservationPhoto` с лицензией — ссылка лицензии в `observation-photo-credit` | qa-engineer | views |
-| AC-7 | лицензия `adrb` → строка «Фото: АДРБ» (en «Photo: ADRB») и ссылка на страницу adrb.org из `source_url`, без ссылки на Creative Commons | qa-engineer | views |
+| AC-7 | лицензия `adrb` (любой непустой `credit`) → в полной форме строка «Фото: АДРБ» (en «Photo: ADRB», gettext, не `credit`) и ссылка на страницу adrb.org из `source_url`, без ссылки на Creative Commons (уточнение 2026-12-15, §6.2) | qa-engineer | views |
 | AC-8 | `load_demo_media` без `DEMO_CONTENT_ENABLED=true` → `CommandError` «demo content is disabled», БД и хранилище не изменены | qa-engineer | integration |
 | AC-9 | `DEMO_CONTENT_ENABLED=true`, манифест из 4 записей (Person, Telescope, Post, ObservationPhoto) и файлы-картинки во временной папке → фото и поля авторства записаны, 1 `ObservationPhoto` создан; вывод `media: 4 set, 0 skipped`; в сохранённом файле нет EXIF | qa-engineer | integration |
 | AC-10 | то же, но (а) у одного файла неверный `sha256`, (б) файла нет, (в) нет записи с `pk`, (г) у цели уже есть фото не из манифеста, (д) запись манифеста нарушает §6.2 → `CommandError` с именем записи; ни одно поле не изменено, новых файлов в хранилище нет | qa-engineer | integration |
@@ -51,12 +51,12 @@
 | AC-18 | строк меньше 30 (пропуски) → только существующие дни, без ошибок; строк нет → `None` | qa-engineer | integration |
 | AC-19 | `GET /sr/nebo/` (время зафиксировано, строки как в AC-17) → `moon-month` с 30 `moon-day` (`data-date`, `data-phase`, `data-illumination`, `data-waxing`), `d` у `moon-day-path` = `moon_lit_path` дня; 4 `moon-phase-item` с названием фазы и `<time datetime>` в Europe/Belgrade; `moon-month-big` показывает первый день; `GET /sr/nebo/?datum=2027-01-01` → шкала от 2027-01-01 | qa-engineer | views |
 | AC-20 | `GET /en/nebo/` → английские подписи («Full Moon», «First quarter»); `GET /sr-latn/nebo/` → латиница, кириллицы в блоке нет | qa-engineer | views |
-| AC-21 | `GET /sr/` → `moon-next-phases` с 4 `moon-next-phase` (первые четыре главные фазы начиная с сегодняшней ночи, по времени, дата и время), `moon-month-link` → `/sr/nebo/#moon-month`; строк нет → блока нет, страница 200 | qa-engineer | views |
+| AC-21 | `GET /sr/` → `moon-next-phases` с 4 `moon-next-phase` (первые четыре главные фазы с `principal_at >= now`, по времени, дата и время; правило §6.4.3, уточнение 2026-12-15), `moon-month-link` → `/sr/nebo/#moon-month`; строк нет → блока нет, страница 200 | qa-engineer | views |
 | AC-22 | число запросов к БД на `/sr/nebo/` и `/sr/` растёт не больше чем на 1 от блока Луны | qa-engineer | views |
 | AC-23 | `/sr/nebo/`: нажатие на `moon-day` 2026-12-23 → у `moon-month-big` `data-date="2026-12-23"`, `d` пути = `d` этого дня, `moon-month-caption` — фаза и % этого дня, у нажатого `aria-pressed="true"`, у прежнего `false`; стрелки ← → двигают выбор | e2e-qa | e2e |
 | AC-24 | движение включено → после выбора `data-moon-month-state` = `animating`, через ≤ 800 мс (`page.clock`) — `idle`; «Заустави кретање» (`html[data-motion="off"]`) или `reduced_motion="reduce"` → состояние сразу `idle`, `animating` не появляется | e2e-qa | e2e |
 | AC-25 | JS выключен → 30 дней с датами и формами видны, `moon-month-big` — первый день, кнопок выбора без JS нет (или они `hidden`) | e2e-qa | e2e |
-| AC-26 | `/sr/nebo/` и `/sr/` при 360 px: нет горизонтальной прокрутки страницы (шкала прокручивается внутри себя); axe — 0 нарушений в светлой и тёмной теме; нарушений CSP в консоли нет | e2e-qa | e2e |
+| AC-26 | `/sr/nebo/` и `/sr/` при 360 px: нет горизонтальной прокрутки страницы (шкала прокручивается внутри себя); axe — 0 нарушений уровня `serious`/`critical` в светлой и тёмной теме (правило проекта; уточнение 2026-12-15); нарушений CSP в консоли нет | e2e-qa | e2e |
 | AC-27 | после `load_demo_media` на страницах §0 браузер не обращается к хостам кроме своего (фото из `/media/`) | e2e-qa | e2e |
 | AC-28 | у каждого из 12 человек биография содержит только факты из `content/people-sources.md` (факт → URL → дата чтения); фразы Википедии не скопированы (пересказ) | reviewer | ручная (сверка текста с источниками автоматизировать нельзя) |
 | AC-29 | на фото демо-набора нет логотипов NASA/JPL; фото людей и телескопов изображают именно этого человека / этот телескоп (§6.2, правило «без заместителей») | тимлид | ручная (просмотр снимков) |
@@ -128,7 +128,12 @@
 | любое | любое | любое | не `https://…` и не пусто | ошибка `photo_source_https` |
 | да | есть | любое | `https://…` | ок |
 
-Показ (`components/photo_credit.html`, `data-testid="photo-credit"`, `data-license`): «Фото: {credit}» (gettext `Photo: %(credit)s`); если `license_url` — « · » + ссылка `{license_label}` (`rel="license"`); иначе если лицензия есть — « · {license_label}»; если `source_url` — « · » + ссылка «извор» (gettext `source`). Для `adrb`: «Фото: АДРБ» берётся из `credit`, манифест пишет `credit` = «АДРБ». Короткая форма (карточка записи в списке): то же без ссылки «извор». Строка видна всегда, когда видно фото (не по наведению).
+Показ (`components/photo_credit.html`, `data-testid="photo-credit"`, `data-license`): «Фото: {credit}» (gettext `Photo: %(credit)s`); если `license_url` — « · » + ссылка `{license_label}` (`rel="license"`); иначе если лицензия есть — « · {license_label}»; если `source_url` — « · » + ссылка «извор» (gettext `source`). Строка видна всегда, когда видно фото (не по наведению).
+
+*Уточнение 2026-12-15 (решения при реализации):*
+- **`adrb`:** сайт показывает gettext «Фото: АДРБ» / «Photo: ADRB», а не значение `credit` (поле `credit` по-прежнему обязательно по §6.2); пометка «илустрација» для иллюстраций — в `alt`, не в строке авторства.
+- **Формы.** Короткая (без ссылки «извор») — карточки записей (`blog/_post_card.html`), карточки событий (`events/_event_card.html`) и список председников (`people-roll`). Полная — под фото на детальных страницах (запись, событие), в карточках основателей и у телескопов. AC-7 проверяется на полной форме.
+- **Снимки наблюдения** (`ObservationPhoto`, `observation-photo-credit`) сохраняют прежнюю строку «Photo by %(credit)s» (ADR 0012); лицензия и источник добавляются к ней по тем же правилам.
 
 ### 6.3 Демо-набор и команды
 **Файлы:** `content/demo/media.json` (git), `content/demo/media/{people,telescopes,posts,events,observations}/<slug>.jpg|webp` (не в git, не в образе). Имена латиницей.
@@ -140,7 +145,7 @@
 
 **`python manage.py load_demo_media [--path DIR] [--remove] [--check-manifest]`** (`apps/core/management/commands/load_demo_media.py`, логика — `apps/core/demo_media.py`):
 1. `settings.DEMO_CONTENT_ENABLED` ложно → `CommandError("demo content is disabled (DEMO_CONTENT_ENABLED)")`. `--check-manifest` работает и без флага и без файлов: только схема и §6.2.
-2. Проверка всего до записи: схема, §6.2, файл есть, `sha256` совпадает, цель существует, у цели фото пусто **или** её `*_source_url` равен `source_url` записи (тогда — «skipped»). Любая ошибка → `CommandError` с `target pk file`, ничего не записано.
+2. Проверка всего до записи: схема, §6.2, файл есть, `sha256` совпадает, цель существует, у цели фото пусто **или** её `*_source_url` равен `source_url` записи (тогда — «skipped»). Любая ошибка → `CommandError` с `target pk file`, ничего не записано. *Уточнение 2026-12-15:* в манифесте `source_url` обязателен у **каждой** записи, включая `adrb` (адрес файла на adrb.org), — по нему загрузчик опознаёт свои фото; в `clean()` модели правило §6.2 (`adrb` без источника — ок) не меняется. Пустой `source_url` в записи → ошибка схемы (и в `--check-manifest`).
 3. В одной транзакции: `field.save(имя, File)` + поля авторства + `full_clean()` + `save()` (очистка метаданных — штатная); `ObservationPhoto` создаётся, если у `post` нет фото с тем же `source_url`. Ошибка — откат; файлы, уже записанные в хранилище, удаляются (`delete_file_after_commit` не годится — удалять сразу при откате, через `transaction.on_rollback`-аналог: собрать имена и удалить в `except`).
 4. Вывод: `media: N set, M skipped`. `--remove`: у целей, где `*_source_url` совпадает с записью, — фото и поля авторства в `""` (файл удаляет штатный `save()`), `ObservationPhoto` с этим `post` и `source_url` — удалить; вывод `media: N removed`.
 
@@ -184,6 +189,11 @@
 - `MoonDay`: `date`, `date_label` (короткая дата, «23. дец», en «23 Dec»), `weekday_label`, `phase`, `phase_label`, `illumination`, `illumination_label`, `waxing`, `lit_path`, `is_principal` (`moon_phase_at` непуст), `principal_at` (локальное время или `None`), `principal_label` (gettext `%(phase)s: %(date)s at %(time)s`, дата — **локальная дата момента**, а не дата ночи: фаза в 02:14 24.12 в ночи 23.12 → «24. дец у 02:14»), `aria_label` (gettext `%(date)s: %(phase)s, %(percent)s%% lit`).
 - `MoonMonthView`: `start`, `days: tuple[MoonDay, ...]`, `phases: tuple[MoonDay, ...]` (только `is_principal`, по `principal_at`).
 - `next_phases(now) -> tuple[MoonDay, ...]` — для главной: первые 4 главные фазы среди ночей от сегодняшней (`night_of(now)`) в пределах 30 ночей; пусто → `()`.
+
+*Уточнение 2026-12-15 (решения при реализации):*
+- **Принадлежность фазы.** Главная фаза относится к ночи D, если её момент в окне [12:00 D, 12:00 D+1) по Белграду (как `moon_phase_at` в `SkyTonight`); подпись — по **локальной дате момента** (правило выше не меняется).
+- **`next_phases(now)`** берёт ночи начиная с `night_date(now) − 1` (днём до 12:00 фаза прошедшей ночи могла ещё не наступить) и оставляет только `principal_at >= now`; первые 4 по времени. Старт шкалы `/nebo/` по умолчанию остаётся `night_date(now)`.
+- **`MoonDay.principal_when_label`** — gettext `%(date)s at %(time)s` (локальные дата и время момента), `""` без главной фазы; используется там, где название фазы уже выведено отдельно. Момент главной фазы входит в `aria_label` дня: при главной фазе — gettext `%(date)s: %(moment)s, %(percent)s%% lit`, где `moment` = `principal_label`; иначе — прежний `%(date)s: %(phase)s, %(percent)s%% lit`. Момент округляется до минуты.
 
 **Контекст:** `sky:tonight` — переменная `moon_month` (`MoonMonthView | None`, старт = `sky.date`); главная — inclusion-тег блока неба добавляет `moon_next` (tuple). Шаблоны: новый `templates/sky/_sky_moon_month.html` (после `_sky_moon.html`, `id="moon-month"`), в `_home_sky.html` — строка `moon-next-phases` под строкой Луны.
 

@@ -1,9 +1,10 @@
 {% extends "base.html" %}
-{% load i18n core_tags %}
+{% load i18n static core_tags %}
 {% block title %}{% if sky.is_tonight %}{% translate "Sky over Belgrade tonight" %}{% else %}{% blocktranslate with date=sky.date_label %}Sky over Belgrade: {{ date }}{% endblocktranslate %}{% endif %} — {{ site_settings.society_name }}{% endblock %}
 {% block description %}{{ meta_description }}{% endblock %}
 {% block og_title %}{% if sky.is_tonight %}{% translate "Sky over Belgrade tonight" %}{% else %}{% blocktranslate with date=sky.date_label %}Sky over Belgrade: {{ date }}{% endblocktranslate %}{% endif %} — {{ site_settings.society_name }}{% endblock %}
 {% block og_description %}{{ meta_description }}{% endblock %}
+{% block head_scripts %}<script src="{% static 'js/moon-month.js' %}" defer></script>{% endblock %}
 {% block content %}
 <div class="wrap page" data-testid="page-sky">
   <div class="page-head">
@@ -17,6 +18,7 @@
   {% include "sky/_moon_sprite.html" %}
   {% include "sky/_sky_twilight.html" with night=sky.night %}
   {% include "sky/_sky_moon.html" with night=sky.night %}
+  {% include "sky/_sky_moon_month.html" %}
   {% include "sky/_sky_planets.html" with night=sky.night %}
   {% else %}
   <div class="empty-state" data-testid="sky-empty">

@@ -88,7 +88,17 @@ class SiteContentSecurityPolicyMiddleware(ContentSecurityPolicyMiddleware):
 
 # Attributes whose values are human-readable text.
 _TEXT_ATTRS = frozenset(
-    {"title", "alt", "aria-label", "placeholder", "data-label-moving", "data-label-still"}
+    {
+        "title",
+        "alt",
+        "aria-label",
+        "placeholder",
+        "data-label-moving",
+        "data-label-still",
+        "data-label",
+        "data-date-label",
+        "data-illumination-label",
+    }
 )
 # Elements whose content is copied as is (raw text; the closing tag is found by search).
 _RAW_TEXT_TAGS = frozenset({"script", "style", "textarea"})

@@ -179,3 +179,15 @@ def outbound_net(monkeypatch):
     from tests.outbound_helpers import install_outbound_net
 
     return install_outbound_net(monkeypatch)
+
+
+# --- Demo content: photos, people, lunar month -------------------------------------------------
+# Tuesday 2026-12-15 15:00Z (16:00 Belgrade, standard time): the default night is 2026-12-15.
+MOON_NOW = datetime(2026, 12, 15, 15, 0, tzinfo=UTC)
+
+
+@pytest.fixture
+def freeze_moon_now():
+    """Freeze the clock at MOON_NOW: 2026-12-15 15:00Z (16:00 Europe/Belgrade)."""
+    with time_machine.travel(MOON_NOW, tick=False):
+        yield MOON_NOW

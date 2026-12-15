@@ -24,6 +24,7 @@ import json
 import sys
 import time
 from pathlib import Path
+from typing import Any
 from urllib.parse import quote, unquote
 
 import httpx
@@ -46,11 +47,11 @@ COMMONS_API = "https://commons.wikimedia.org/w/api.php"
 _last: dict[str, float] = {}
 
 
-def _load(path: Path, default):
+def _load(path: Path, default: Any) -> Any:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
 
 
-def _save(path: Path, data) -> None:
+def _save(path: Path, data: Any) -> None:
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
 
@@ -66,7 +67,7 @@ def _budget(host: str) -> None:
     _save(COUNTER, counters)
 
 
-def fetch(url: str, params: dict | None = None) -> httpx.Response:
+def fetch(url: str, params: dict[str, Any] | None = None) -> httpx.Response:
     host = httpx.URL(url).host
     _budget(host)
     wait = PAUSE[host] - (time.time() - _load(RAW_DIR / "last.json", {}).get(host, 0.0))
@@ -90,8 +91,9 @@ def fetch(url: str, params: dict | None = None) -> httpx.Response:
 
 def shrink(raw: bytes) -> tuple[bytes, str, tuple[int, int]]:
     """Resize to MAX_SIDE, drop metadata, aim at <= MAX_BYTES. Returns (bytes, ext, size)."""
-    image = Image.open(io.BytesIO(raw))
-    image.load()
+    opened = Image.open(io.BytesIO(raw))
+    opened.load()
+    image: Image.Image = opened
     has_alpha = (
         image.mode in ("RGBA", "LA", "P") and "transparency" in image.info
     ) or image.mode in ("RGBA", "LA")
@@ -111,10 +113,14 @@ def shrink(raw: bytes) -> tuple[bytes, str, tuple[int, int]]:
     return buf.getvalue(), ext, image.size
 
 
-def store(raw: bytes, dest: str, meta: dict) -> None:
+def store(raw: bytes, dest: str, meta: dict[str, Any]) -> None:
     data, ext, size = shrink(raw)
+    if Path(dest).is_absolute() or ".." in Path(dest.replace("\\", "/")).parts:
+        sys.exit(f"DEST must be a relative path without '..': {dest}")
     rel = str(Path(dest).with_suffix("." + ext)).replace("\\", "/")
-    path = MEDIA_DIR / rel
+    path = (MEDIA_DIR / rel).resolve()
+    if not path.is_relative_to(MEDIA_DIR.resolve()):
+        sys.exit(f"DEST escapes {MEDIA_DIR}: {dest}")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(data)
     digest = hashlib.sha256(data).hexdigest()
@@ -131,7 +137,7 @@ def store(raw: bytes, dest: str, meta: dict) -> None:
     print(json.dumps(entry, ensure_ascii=False))
 
 
-def cmd_adrb_list(args) -> None:
+def cmd_adrb_list(args: argparse.Namespace) -> None:
     response = fetch(
         "https://adrb.org/wp-json/wp/v2/media",
         {
@@ -165,7 +171,7 @@ def cmd_adrb_list(args) -> None:
         )
 
 
-def cmd_adrb_get(args) -> None:
+def cmd_adrb_get(args: argparse.Namespace) -> None:
     if not args.url.startswith("https://adrb.org/wp-content/uploads/"):
         sys.exit("only https://adrb.org/wp-content/uploads/ URLs")
     response = fetch(args.url)
@@ -176,7 +182,7 @@ def cmd_adrb_get(args) -> None:
     )
 
 
-def cmd_commons_search(args) -> None:
+def cmd_commons_search(args: argparse.Namespace) -> None:
     response = fetch(
         COMMONS_API,
         {
@@ -207,7 +213,7 @@ def _strip(value: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", value or "")).strip()
 
 
-def cmd_commons_info(args) -> None:
+def cmd_commons_info(args: argparse.Namespace) -> None:
     titles = [t if t.startswith("File:") else "File:" + t for t in args.titles]
     for i in range(0, len(titles), 50):
         response = fetch(
@@ -248,7 +254,7 @@ def cmd_commons_info(args) -> None:
             )
 
 
-def cmd_commons_get(args) -> None:
+def cmd_commons_get(args: argparse.Namespace) -> None:
     # Re-use the thumb URL recorded by commons-info (no extra API request).
     thumb = args.thumb
     if not thumb.startswith("https://upload.wikimedia.org/"):
@@ -266,7 +272,7 @@ def cmd_commons_get(args) -> None:
     )
 
 
-def cmd_commons_cat(args) -> None:
+def cmd_commons_cat(args: argparse.Namespace) -> None:
     response = fetch(
         COMMONS_API,
         {
@@ -285,7 +291,7 @@ def cmd_commons_cat(args) -> None:
         print(member["title"])
 
 
-def cmd_stats(_args) -> None:
+def cmd_stats(_args: argparse.Namespace) -> None:
     print(json.dumps(_load(COUNTER, {}), indent=1))
 
 

@@ -20,3 +20,5 @@ docs
 tasteshift
 tests
 e2e
+# Demo photos are copied to the demo host separately (deploy/DEMO-CHECKLIST.md), never baked into an image
+content/demo/media

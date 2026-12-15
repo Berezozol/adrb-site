@@ -12,6 +12,7 @@ name: adrb-dev
 x-web-env: &web-env
   DJANGO_SETTINGS_MODULE: config.settings.dev
   DATABASE_URL: postgres://adrb:adrb@db:5432/adrb
+  DEMO_CONTENT_ENABLED: "true"
 
 services:
   web:

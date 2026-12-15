@@ -437,7 +437,7 @@ BOTH = pytest.mark.parametrize("kind", ["event", "post"])
 
 def _upload(admin_client, kind, upload, **extra):
     spec = MODELS[kind]
-    payload = spec["payload"](cover=upload, **extra)
+    payload = spec["payload"](cover=upload, cover_credit="Test Author", **extra)
     return admin_client.post(reverse(spec["add"]), payload)
 
 
@@ -511,6 +511,7 @@ def test_cover_replacement_deletes_old_file_and_keeps_new(
         title_sr=obj.title_sr,
         slug=obj.slug,
         cover=SimpleUploadedFile("new.png", image_bytes("PNG", (12, 9))),
+        cover_credit="Test Author",
     )
     with django_capture_on_commit_callbacks(execute=True):
         r = admin_client.post(reverse(spec["change"], args=[obj.pk]), payload)
@@ -596,4 +597,14 @@ def test_deleting_record_without_cover_does_not_fail(
     with django_capture_on_commit_callbacks(execute=True):
         r = admin_client.post(reverse(spec["delete"], args=[obj.pk]), {"post": "yes"})
     assert r.status_code == 302
+    assert spec["model"].objects.count() == 0
+
+
+@BOTH
+def test_cover_upload_without_an_author_is_refused_on_the_credit_field(admin_client, kind):
+    """A cover needs an author (demo content spec, AC-2, AC-32): nothing is saved without it."""
+    spec = MODELS[kind]
+    payload = spec["payload"](cover=SimpleUploadedFile("c.png", image_bytes("PNG"), "image/png"))
+    r = admin_client.post(reverse(spec["add"]), payload)
+    assert "cover_credit" in _form_errors(r)
     assert spec["model"].objects.count() == 0

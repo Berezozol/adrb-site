@@ -466,11 +466,19 @@ def test_page_number_of_queries_does_not_depend_on_the_number_of_visible_planets
 
 
 def test_page_reads_the_night_and_its_planets_with_one_query_each(client, n1):
+    """One query for the night, one for its planets and, since the lunar month, one more for
+    the 30 nights of the moon block (AC-22 of docs/proposals/2026-12-15-demo-content.md: at
+    most +1 query). The two `sky_skytonight` queries differ in columns: the night reads the
+    whole row (`latitude`), the moon block only the moon columns."""
     client.get("/sr/nebo/")
     with CaptureQueriesContext(connection) as queries:
         client.get("/sr/nebo/")
     sql = [q["sql"] for q in queries]
-    assert len([s for s in sql if 'FROM "sky_skytonight"' in s]) == 1
+    nights = [s for s in sql if 'FROM "sky_skytonight"' in s]
+    night = [s for s in nights if '"sky_skytonight"."latitude"' in s]
+    moon = [s for s in nights if '"sky_skytonight"."latitude"' not in s]
+    assert (len(night), len(moon)) == (1, 1), nights
+    assert "moon_phase_at" in moon[0]
     assert len([s for s in sql if 'FROM "sky_skyplanet"' in s]) == 1
 
 

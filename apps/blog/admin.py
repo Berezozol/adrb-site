@@ -55,7 +55,7 @@ class ObservationPhotoInline(TranslationInlineModelAdmin, StackedInline):  # typ
     formset = ObservationPhotoFormSet
     extra = 1
     max_num = OBSERVATION_PHOTOS_MAX
-    fields = ("image", "alt", "caption", "credit", "sort_order")
+    fields = ("image", "alt", "caption", "credit", "license", "source_url", "sort_order")
     verbose_name = _("Observation photo")
     verbose_name_plural = _("Observation photos")
 
@@ -123,6 +123,9 @@ class PostAdmin(TranslatedModelAdmin):
                     "body",
                     "cover",
                     "cover_alt",
+                    "cover_credit",
+                    "cover_license",
+                    "cover_source_url",
                     "tags",
                 )
             },

@@ -1,0 +1,4 @@
+{% load i18n %}{% comment %}
+  Photo credit line. Parameters: attr (PhotoAttribution or None), short (truthy: card form without the source link).
+  Shown whenever the photo is shown; nothing is printed when attr is empty.
+{% endcomment %}{% if attr %}<p class="photo-credit{% if short %} photo-credit--short{% endif %}" data-testid="photo-credit" data-license="{{ attr.license|default:'none' }}"><span class="photo-credit-text">{% blocktranslate with credit=attr.credit %}Photo: {{ credit }}{% endblocktranslate %}</span>{% if attr.license_url %}<a class="photo-credit-link" rel="license" href="{{ attr.license_url }}">{{ attr.license_label }}</a>{% elif attr.license_label and attr.license != "adrb" %}<span class="photo-credit-text">{{ attr.license_label }}</span>{% endif %}{% if attr.source_url and not short %}<a class="photo-credit-link" rel="nofollow ugc noopener noreferrer" href="{{ attr.source_url }}">{% translate "source" %}</a>{% endif %}</p>{% endif %}

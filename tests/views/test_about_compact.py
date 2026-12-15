@@ -225,16 +225,20 @@ def test_presidents_biography_is_in_details_under_the_row_only_when_there_is_one
     assert third.find_all("person-bio-details") == []
 
 
-def test_presidents_row_with_a_photo_does_not_show_it(client):
-    """AC-76: a roll row has no photo, even when the person has one."""
+def test_presidents_row_with_a_photo_shows_the_portrait_64_by_80_with_its_credit(client):
+    """AC-5 (demo content spec): a roll row shows the portrait 64x80 and the credit line."""
     from django.core.files.base import ContentFile
 
     from tests.society_factories import image_bytes
 
-    person = make_person(name_sr="Са сликом", role="president", order=1)
+    person = make_person(name_sr="Са сликом", role="president", order=1, photo_credit="Jane Doe")
     person.photo.save("p.png", ContentFile(image_bytes("PNG", (10, 8))), save=True)
     row = roll_of(about(client)).one("person-card")
-    assert [n for n in row.descendants() if n.tag == "img"] == []
+    images = [n for n in row.descendants() if n.tag == "img"]
+    assert len(images) == 1
+    assert (images[0].get("width"), images[0].get("height")) == ("64", "80")
+    assert row.one("person-photo") is images[0]
+    assert row.one("photo-credit").text.startswith("Фото: Jane Doe")
 
 
 @pytest.mark.parametrize(
