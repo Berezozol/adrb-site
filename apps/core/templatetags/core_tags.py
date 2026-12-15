@@ -13,7 +13,7 @@ from django.utils.safestring import SafeString, mark_safe
 from apps.core.html import sanitize_html
 from apps.core.models import SiteSettings
 from apps.core.visit import VisitAnswer, build_visit_answer
-from apps.sky.services import ForecastOverview
+from apps.sky.services import ForecastOverview, forecast_home_for_request
 
 register = template.Library()
 
@@ -65,9 +65,12 @@ def visit_answer(context: Context) -> dict[str, Any]:
     request = context.get("request")
     site_settings = _settings_from(context)
     answer = _full_answer(request, site_settings)
+    home = forecast_home_for_request(request)
     result: dict[str, Any] = {
         "answer": answer,
         "visit_ics_url": reverse("society:visit_ics") if answer and answer.opening else "",
+        # The home forecast block (rendered later, same overview) shows the pending line itself.
+        "pending_shown_below": bool(home.pending_note) and not home.is_empty,
         **_contact_links(site_settings),
     }
     if request is not None:

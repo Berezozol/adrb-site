@@ -39,3 +39,6 @@ tests/fixtures/sky/raw/
 
 # Lighthouse CI dependencies (npm ci in infra/lighthouse)
 node_modules/
+
+# Demo media set: licensed photos, kept out of git (spec 2026-12-15-demo-content, ADR 0017)
+content/demo/media/

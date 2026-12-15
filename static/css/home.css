@@ -93,8 +93,8 @@ html[data-motion="off"] .rover-hint .still{display:inline}
 .rover-wrap.is-stopped .rover-hint .def,.rover-track:hover~.rover-hint .def{display:none}
 .rover-wrap.is-stopped .rover-hint .alt,.rover-track:hover~.rover-hint .alt{display:inline}
 
-/* ISS (F18): decorative, below the hero text (z-index 0 < .wrap 1). It flies through the right third of the 44 px strip above the h1
-   (the motion switch sits at the left of the same strip), never across text. */
+/* ISS (F18): decorative, from 720 px up; it flies through the right third of the 44 px strip above the h1, below the text
+   (z-index 0 < .wrap 1), never across it. The motion switch is in .hero-tools under the card, not in this strip. */
 .iss-lane{position:absolute;z-index:0;top:0;left:66.667%;right:0;height:var(--tap);pointer-events:none}
 .iss{position:absolute;top:4px;left:0;width:104px;height:34px;color:#EDE6D2;opacity:0;animation:iss 75s linear 4s infinite}
 .iss.is-offscreen{animation-play-state:paused}
@@ -126,4 +126,24 @@ html[data-theme="dark"] .band-s2{background:color-mix(in srgb,var(--surface-2) 9
 html[data-theme="dark"] .wrap>section.block:not(.band){background:color-mix(in srgb,var(--bg) 90%,transparent);padding:var(--s6) var(--s4);margin:var(--s5) calc(-1*var(--s4)) 0}
 @media (min-width:720px){
   html[data-theme="dark"] .wrap>section.block:not(.band){border-radius:var(--r-lg);padding:var(--s6);margin-inline:0}
+}
+
+/* F18: on a short phone (360x640) the "Call us" button must be inside the first screen. Only the English h1 is smaller
+   (it is the longest text); the eyebrow, the card and the line spacing are tighter. Below 720 px only. */
+@media (max-width:719.98px){
+  .home-hero h1{margin-bottom:var(--s2);line-height:1.12}
+  .home-hero .hero-eyebrow{min-height:0;padding:0}
+  .home-hero h1:lang(en){font-size:clamp(1.55rem,6.6vw,1.75rem)}
+  .home-hero .hero-grid{gap:var(--s3)}
+  .home-hero .answer{padding:var(--s3)}
+  .home-hero .answer .today{margin-bottom:var(--s2);font-size:.95rem;line-height:1.3}
+  .home-hero .answer .facts{margin-bottom:var(--s2);padding-top:var(--s2);gap:var(--s1);line-height:1.4}
+  .home-hero .answer .sub{margin-bottom:var(--s2);line-height:1.3}
+}
+
+/* F14: on a phone the planets' labels overlap each other and the Sun as the planets move (the rings are only 5-12 px
+   apart vertically; a 12000 s simulation still found collisions with only Jupiter and Saturn labelled, on either side).
+   So the phone shows the dots only; Earth keeps its colour and the svg has an aria-label naming all five planets. */
+@media (max-width:719.98px){
+  .orbit text{display:none}
 }

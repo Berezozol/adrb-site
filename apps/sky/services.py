@@ -14,9 +14,10 @@ from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from types import TracebackType
-from typing import Protocol
+from typing import Any, Protocol
 
 from django.db import transaction
+from django.utils import timezone
 from django.utils.timesince import timesince
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
@@ -89,6 +90,7 @@ __all__ = [
     "expected_points",
     "forecast_available_from",
     "forecast_home",
+    "forecast_home_for_request",
     "forecast_nights",
     "forecast_overview",
     "forecast_pending",
@@ -338,8 +340,6 @@ class ForecastOverview:
     updated_at: datetime | None = None
     # ``updated_at`` in Belgrade time as text ("13 December, 22:00"); "" without ``updated_at``.
     updated_label: str = ""
-    # At least one night shown has a verdict (same as ``has_forecast``).
-    has_verdict: bool = False
 
 
 def forecast_pending(day: date, today: date) -> str:
@@ -592,6 +592,19 @@ def _overview_for(
     )
 
 
+_HOME_OVERVIEW_ATTR = "_forecast_home_overview"
+
+
+def forecast_home_for_request(request: Any) -> ForecastOverview:
+    """``forecast_home(now)`` computed once per request (memoised on ``request``)."""
+    if request is None:
+        return forecast_home(timezone.now())
+    if not hasattr(request, _HOME_OVERVIEW_ATTR):
+        setattr(request, _HOME_OVERVIEW_ATTR, forecast_home(timezone.now()))
+    overview: ForecastOverview = getattr(request, _HOME_OVERVIEW_ATTR)
+    return overview
+
+
 def forecast_home(now: datetime) -> ForecastOverview:
     """The home page block: the observatory's evenings only; other nights are counted.
 
@@ -689,7 +702,6 @@ def _build_overview(
         else (),
         updated_at=updated_at,
         updated_label=_updated_label(updated_at),
-        has_verdict=any(day.state != NO_DATA for day in days),
     )
 
 
@@ -712,12 +724,13 @@ def _with_pending_note(overview: ForecastOverview, now: datetime) -> ForecastOve
     first = days[0]
     if first.pending != PENDING_NOT_YET:
         return overview
+    available_from = forecast_available_from(first.date)
     note = gettext("The forecast for %(day)s arrives on %(first)s.") % {
         "day": weekday_accusative(first.date),
         "first": gettext("%(weekday)s, %(date)s")
         % {
-            "weekday": weekday_accusative(forecast_available_from(first.date)),
-            "date": format_day_month_genitive(forecast_available_from(first.date)),
+            "weekday": weekday_accusative(available_from),
+            "date": format_day_month_genitive(available_from),
         },
     }
     return replace(overview, pending_note=note)

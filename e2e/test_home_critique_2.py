@@ -7,9 +7,6 @@ AC-16 the phone menu. Decisions of the owner of 2026-12-15 refine the specificat
 sits under the answer card without ``aria-pressed``, the parked rover says so as in
 design/README.md (F6). The clock is frozen (``home_full``): Thursday 10 December 2026, 16:00
 Belgrade.
-
-The Serbian and English strings are new msgids of this round: until content-editor has translated
-them, the tests on texts can fail on the English fallback.
 """
 
 import itertools

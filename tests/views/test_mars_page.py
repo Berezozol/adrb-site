@@ -112,7 +112,7 @@ META_DESCRIPTION_EN = (
     "Fresh raw photos from the Perseverance and Curiosity rovers on Mars: the latest frame "
     "from each camera, with sol, date and credit."
 )
-API_LINK = {"sr": "Подаци о снимку у Mars API", "en": "Photo details in Mars API"}
+API_LINK = {"sr": "Детаљи снимка", "en": "Photo details"}
 NASA_LINK = {"sr": "На сајту NASA", "en": "On the NASA website"}
 CREDIT_PREFIX = {"sr": "Аутор снимка:", "en": "Credit:"}
 ALL_LINK = {"sr": "Сви снимци са Марса", "en": "All photos from Mars"}

@@ -175,6 +175,8 @@ section.block{padding:var(--s7) 0 0;scroll-margin-top:var(--s4)}
 
 /* site-footer */
 .site-footer{margin-top:var(--s8);background:var(--hero);color:var(--on-hero);padding:var(--s6) 0}
+/* the home page ends with a full-bleed band of the same colour: no gap of page background before the footer (F4) */
+main:has(.home-membership.band-hero) + .site-footer{margin-top:0}
 .site-footer a{color:var(--on-hero);display:inline-flex;align-items:center;min-height:var(--tap)}
 .site-footer a:focus-visible{outline-color:var(--on-hero)}
 .site-footer .cols{display:grid;gap:var(--s4)}
@@ -669,7 +671,7 @@ section.block.band{padding-top:var(--s7)}
 .home-first-visit .step::before{width:48px;height:48px;font:500 1.6rem/48px var(--font-head)}
 .home-first-visit .step:not(:last-child)::after{content:"";position:absolute;left:23px;top:54px;bottom:-18px;width:2px;background:var(--border)}
 .home-first-visit .step b{font-weight:var(--display-weight);font-size:1.15rem;letter-spacing:var(--display-track);margin-bottom:var(--s1)}
-.home-first-visit .step a{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:700}
+.home-first-visit .step a{display:inline;padding:13px 0;font-weight:700}
 .first-visit-telescopes{display:inline}
 .first-visit-telescope{white-space:normal}
 /* the planetarium is not a step: a separate line under the steps */

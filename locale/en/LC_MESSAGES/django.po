@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: adrb\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 11:58+0100\n"
+"POT-Creation-Date: 2026-12-15 13:38+0100\n"
 "PO-Revision-Date: 2026-11-21 00:30+0100\n"
 "Last-Translator: ADRB\n"
 "Language-Team: ADRB\n"
@@ -1074,7 +1074,7 @@ msgstr ""
 msgid "The forecast may still change until the observing starts at %(time)s."
 msgstr ""
 
-#: apps/sky/archive.py:168 apps/sky/services.py:398
+#: apps/sky/archive.py:168 apps/sky/services.py:396
 #, python-format
 msgid "Forecast for %(start)s–%(end)s"
 msgstr ""
@@ -1179,7 +1179,7 @@ msgid ""
 msgstr ""
 
 #: apps/sky/formatting.py:133 apps/sky/formatting.py:257
-#: apps/sky/formatting.py:263 apps/sky/services.py:717 apps/sky/services.py:741
+#: apps/sky/formatting.py:263 apps/sky/services.py:715 apps/sky/services.py:739
 #, python-format
 msgid "%(weekday)s, %(date)s"
 msgstr ""
@@ -1704,33 +1704,33 @@ msgstr ""
 msgid "Weather data by Open-Meteo.com"
 msgstr ""
 
-#: apps/sky/services.py:368
+#: apps/sky/services.py:366
 #, python-format
 msgid "%(source)s: no data yet"
 msgstr ""
 
-#: apps/sky/services.py:372
+#: apps/sky/services.py:370
 #, python-format
 msgid "%(source)s: updated %(age)s ago"
 msgstr ""
 
-#: apps/sky/services.py:701
+#: apps/sky/services.py:698
 #, python-format
 msgid "%(date)s, %(time)s"
 msgstr "%(date)s, %(time)s"
 
-#: apps/sky/services.py:715
+#: apps/sky/services.py:713
 #, python-format
 msgid "The forecast for %(day)s arrives on %(first)s."
 msgstr ""
 
-#: apps/sky/services.py:730
+#: apps/sky/services.py:728
 #, python-format
 msgid ""
 "%(date)s: the observatory is open; the forecast is not available right now."
 msgstr ""
 
-#: apps/sky/services.py:746
+#: apps/sky/services.py:744
 #, python-format
 msgid ""
 "Next public observing at the observatory: %(day)s. Its forecast arrives two "
@@ -2649,7 +2649,7 @@ msgid "Credit: %(credit)s"
 msgstr ""
 
 #: templates/mars/_photo.html:8
-msgid "Photo details in Mars API"
+msgid "Photo details"
 msgstr ""
 
 #: templates/mars/_photo.html:8
@@ -2666,13 +2666,9 @@ msgstr ""
 msgid "No photos from this rover yet."
 msgstr ""
 
-#: templates/sky/_forecast_days.html:7
+#: templates/sky/_forecast_days.html:7 templates/sky/_forecast_days.html:17
 msgid "Open to the public if the sky is clear"
 msgstr "Open if the sky is clear"
-
-#: templates/sky/_forecast_days.html:17
-msgid "The observatory is open to the public"
-msgstr "The observatory is open to the public"
 
 #: templates/sky/_forecast_days.html:17
 msgid ""
@@ -3113,3 +3109,6 @@ msgstr ""
 #: templates/society/telescopes.html:44
 msgid "The list of telescopes is being prepared."
 msgstr ""
+
+#~ msgid "The observatory is open to the public"
+#~ msgstr "The observatory is open to the public"

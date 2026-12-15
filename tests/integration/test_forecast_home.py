@@ -195,3 +195,122 @@ def test_forecast_overview_keeps_three_nights_and_no_closed_count():
     result = forecast_overview_in("en", NOW)
     assert [day.date for day in result.days] == [d(17), d(18), d(19)]
     assert result.closed_nights == 0
+
+
+# --- pending_note and updated_at (docs/ARCHITECTURE.md section 6, "fields of ForecastOverview") --
+
+
+def plain(text: str) -> str:
+    """The texts keep a no-break space between the day and the month; compare with a plain one."""
+    return text.replace("\xa0", " ")
+
+
+def only_weekdays(*weekdays: int) -> None:
+    from apps.society.models import OpeningHours
+    from tests.society_factories import make_hours
+
+    OpeningHours.objects.all().delete()
+    make_hours(weekdays=list(weekdays), closes_at=None)
+
+
+@pytest.mark.parametrize(
+    ("lang", "note"),
+    [
+        ("sr", "Прогноза за суботу стиже у четвртак, 17. децембра."),
+        ("en", "The forecast for Saturday arrives on Thursday, 17 December."),
+    ],
+)
+def test_pending_note_when_the_first_evening_is_saturday_names_saturday_and_thursday(lang, note):
+    only_weekdays(6)
+    now = utc(2026, 12, 14, 11, 0)
+    covering(now, d(14), d(15), d(16))
+    result = home(now, lang)
+    assert result.days[0].date == d(19)
+    assert plain(result.pending_note) == note
+
+
+@pytest.mark.parametrize(
+    ("lang", "note"),
+    [
+        ("sr", "Прогноза за петак стиже у среду, 30. децембра."),
+        ("en", "The forecast for Friday arrives on Wednesday, 30 December."),
+    ],
+)
+def test_pending_note_across_the_new_year_points_to_the_old_year(lang, note):
+    """Friday 1 January 2027: its forecast arrives two days earlier, on 30 December 2026."""
+    only_weekdays(5)
+    now = utc(2026, 12, 28, 11, 0)
+    covering(now, d(28), d(29), d(30))
+    result = home(now, lang)
+    assert result.days[0].date == date(2027, 1, 1)
+    assert plain(result.pending_note) == note
+
+
+@pytest.mark.parametrize(
+    ("lang", "note"),
+    [
+        ("sr", "Прогноза за петак стиже у среду, 6. јануара."),
+        ("en", "The forecast for Friday arrives on Wednesday, 6 January."),
+    ],
+)
+def test_pending_note_uses_the_genitive_of_january(lang, note):
+    only_weekdays(5)
+    now = utc(2027, 1, 4, 11, 0)  # Monday
+    covering(now, date(2027, 1, 4), date(2027, 1, 5), date(2027, 1, 6))
+    result = home(now, lang)
+    assert result.days[0].date == date(2027, 1, 8)
+    assert plain(result.pending_note) == note
+
+
+def test_pending_note_is_empty_with_an_empty_cache():
+    result = home(utc(2026, 12, 14, 11, 0))
+    assert result.is_empty is True
+    assert result.pending_note == ""
+
+
+def test_pending_note_is_empty_when_an_evening_has_a_verdict():
+    now = utc(2026, 12, 17, 11, 0)
+    covering(now, d(17), d(18), d(19))
+    assert home(now).pending_note == ""
+
+
+def test_pending_note_is_empty_when_the_first_evening_is_unavailable():
+    now = utc(2026, 12, 17, 11, 0)
+    covering(now, d(17))
+    result = home(now)
+    assert result.days[0].pending == "unavailable"
+    assert result.pending_note == ""
+
+
+def test_updated_at_is_the_oldest_fetch_time_of_both_sources():
+    now = utc(2026, 12, 14, 11, 0)
+    covering(now, d(14), d(15), d(16), seventimer_age=timedelta(hours=14))
+    result = home(now)
+    assert result.updated_at == now - timedelta(hours=14)
+    assert plain(result.updated_label) == "13 December, 22:00"
+
+
+@pytest.mark.parametrize("missing", ["7timer", "open-meteo"])
+def test_updated_at_with_one_source_without_a_snapshot_takes_the_other_one(missing):
+    from apps.sky.models import ForecastSnapshot
+
+    now = utc(2026, 12, 14, 11, 0)
+    covering(now, d(14), d(15), d(16), seventimer_age=timedelta(hours=2))
+    ForecastSnapshot.objects.filter(source=missing).delete()
+    fetched = {"7timer": timedelta(minutes=30), "open-meteo": timedelta(hours=2)}[missing]
+    result = home(now)
+    assert result.updated_at == now - fetched
+    assert (
+        plain(result.updated_label)
+        == {
+            "7timer": "14 December, 11:30",
+            "open-meteo": "14 December, 10:00",
+        }[missing]
+    )
+    assert [s.state for s in result.sources if s.source == missing] == ["missing"]
+
+
+def test_updated_at_is_none_and_the_label_empty_without_any_snapshot():
+    result = home(utc(2026, 12, 14, 11, 0))
+    assert result.updated_at is None
+    assert result.updated_label == ""

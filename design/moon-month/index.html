@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="sr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Макет: Месечеве мене на /nebo/ и на главној</title>
+<style>
+/* Mock-up "Moon phases" (design/moon-month/). Tokens and base are copied from static/css/main.css; the component rules below the marker are what frontend-dev moves into main.css. */
+@font-face{font-family:"Unbounded";src:url("../../static/fonts/unbounded.woff2") format("woff2");font-weight:500 600;font-display:swap}
+@font-face{font-family:"Alegreya Sans";src:url("../../static/fonts/alegreya-sans-regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Alegreya Sans";src:url("../../static/fonts/alegreya-sans-medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Alegreya Sans";src:url("../../static/fonts/alegreya-sans-bold.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{
+  --bg:#FBF4E6;--surface:#FFFAF0;--surface-2:#F3E8D2;--text:#2A1F17;--muted:#5C4B3D;
+  --border:#C9B79A;--pri:#1E4D3B;--hero:#1E4D3B;--on-hero:#FBF4E6;--hero-muted:#E3D9C0;
+  --act:#F0A04B;--on-act:#2A1608;--act-edge:#8F4A08;--date:#7A3B1D;
+  --ok:#1B6B3E;--maybe:#8A4B00;--no:#A3281F;--focus:#1E4D3B;
+  --font-display:"Unbounded",Georgia,serif;
+  --font-body:"Alegreya Sans","Segoe UI",system-ui,sans-serif;
+  --body-size:1.15rem;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;
+  --r-sm:8px;--r-md:16px;--r-lg:24px;--container:1120px;--tap:44px;
+}
+:root[data-theme="dark"]{
+  --bg:#221A1C;--surface:#2E2326;--surface-2:#3A2D31;--text:#F7ECDD;--muted:#D0BFAE;
+  --border:#6B555A;--pri:#A7D6B4;--hero:#36232C;--on-hero:#F7ECDD;--hero-muted:#D9C7B6;
+  --act:#F2A65E;--on-act:#251508;--act-edge:#F2A65E;--date:#F2B88C;
+  --ok:#8FD9A8;--maybe:#F4BC6A;--no:#FFA39A;--focus:#A7D6B4;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="dark"]){
+  --bg:#221A1C;--surface:#2E2326;--surface-2:#3A2D31;--text:#F7ECDD;--muted:#D0BFAE;
+  --border:#6B555A;--pri:#A7D6B4;--act:#F2A65E;--on-act:#251508;--act-edge:#F2A65E;--date:#F2B88C;--focus:#A7D6B4}}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:var(--body-size)/1.55 var(--font-body);overflow-wrap:break-word}
+body,body *{font-variant-numeric:lining-nums tabular-nums}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-.01em;line-height:1.2;margin:0 0 var(--s3);hyphens:manual;text-wrap:balance}
+h1{font-size:clamp(1.85rem,7.6vw,2.6rem)}h2{font-size:clamp(1.45rem,4.8vw,1.9rem)}h3{font-size:1.15rem}
+p{margin:0 0 var(--s3);text-wrap:pretty}
+a{color:var(--pri);text-underline-offset:3px;text-decoration-thickness:1px}
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:var(--r-sm)}
+.wrap{max-width:var(--container);margin:0 auto;padding:0 var(--s4)}
+.page{padding-top:var(--s5)}
+.skip{position:absolute;left:var(--s2);top:-120px;background:var(--act);color:var(--on-act);padding:var(--s3) var(--s4);z-index:20;border-radius:var(--r-sm);font-weight:700}
+.skip:focus{top:var(--s2)}
+.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+[hidden]{display:none!important}
+svg.i{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+section.block{padding:var(--s7) 0 0;scroll-margin-top:var(--s4)}
+.page-head{margin-bottom:var(--s5)}.page-head h1{margin-bottom:var(--s2)}
+.lead{font-size:1.1rem;max-width:42em}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:var(--s4)}
+.note{font-size:.9rem;color:var(--muted)}
+.link{display:inline-flex;align-items:center;gap:var(--s2);min-height:var(--tap);font-weight:700}
+.section-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 var(--s4)}
+.empty-state{border:2px dashed var(--muted);border-radius:var(--r-md);padding:var(--s5) var(--s4);background:var(--surface)}
+.empty-state p{margin:0 0 var(--s2)}.empty-state p:last-child{margin:0}
+.site-header{background:var(--bg);border-bottom:1px solid var(--border)}
+.bar{max-width:var(--container);margin:0 auto;padding:var(--s2) var(--s4);min-height:var(--tap);display:flex;align-items:center}
+.brand b{font:600 1.2rem/1 var(--font-display);letter-spacing:.03em;color:var(--text)}
+.site-footer{background:var(--hero);color:var(--on-hero);margin-top:var(--s8);padding:var(--s6) 0}
+.site-footer p{margin:0}
+.badge-now{display:inline-block;padding:2px var(--s3);border-radius:999px;background:var(--pri);color:var(--bg);font-weight:700;font-size:.9rem}
+.sky-date{margin:0}
+.stale-note{display:flex;align-items:center;gap:var(--s2);margin:0 0 var(--s3)}
+
+/* ---- mock-only chrome (not for the site) ---- */
+.mock-banner{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4);padding:var(--s2) var(--s4);background:#FFE9A8;color:#2A1F17;border-bottom:2px dashed #7A3B1D;font-size:.9rem;line-height:1.35}
+.mock-tools{display:flex;gap:var(--s2)}
+.mock-btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--tap);min-width:var(--tap);padding:0 var(--s3);border:2px solid #2A1F17;border-radius:999px;background:#FFFAF0;color:#2A1F17;font:500 .95rem/1 var(--font-body);cursor:pointer;text-decoration:none}
+.mock-btn:focus-visible{outline-color:#2A1F17}
+.mock-toc ol{margin:0 0 var(--s5);padding-left:var(--s5)}.mock-toc a{display:inline-flex;min-height:var(--tap);align-items:center}
+.mock-h{margin-top:var(--s7);padding-top:var(--s3);border-top:3px solid var(--text);font-size:1.3rem}
+.mock-h3{font-size:1rem;font-family:var(--font-body);font-weight:700;margin:var(--s5) 0 var(--s2);color:var(--muted)}
+.mock-frame{border:1px dashed var(--border);border-radius:var(--r-md);padding:var(--s4);margin:0 0 var(--s4);background:var(--bg)}
+.mock-frame section.block{padding-top:0}
+.mock-cap{margin:var(--s4) 0 0}
+
+/* ===== COMPONENT RULES (move to main.css) ===== */
+/* Moon face (shared by strip, big moon, phase lists, home row): fixed palette in both themes, like the home model (home.css) */
+:root{--moon-dark:#262B38;--moon-light:#EDE6D2;--moon-maria:#B8B19B;--moon-rim:#5C4B3D}
+:root[data-theme="dark"]{--moon-rim:#D0BFAE}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="dark"]){--moon-rim:#D0BFAE}}
+.moon-face{display:block;flex:none;overflow:visible}
+.moon-face-dark{fill:var(--moon-dark)}
+.moon-face-lit,.moon-face-lit-disc{fill:var(--moon-light)}
+.moon-maria{fill:var(--moon-maria)}
+.moon-face-rim{fill:none;stroke:var(--moon-rim);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.moon-face--day{width:40px;height:40px}
+.moon-face--phase,.moon-face--next{width:36px;height:36px}
+.moon-face--line{width:48px;height:48px}
+.moon-face--big{width:112px;height:112px}
+
+.moon-month .lead{margin-bottom:var(--s4)}
+.moon-month-grid{display:grid;gap:var(--s4)}
+.moon-month-big{margin:0;display:flex;align-items:center;gap:var(--s4)}
+.moon-month-caption{display:grid;gap:2px;min-width:0}
+.moon-caption-name{font:600 1.15rem/1.2 var(--font-display);overflow-wrap:anywhere}
+.moon-caption-illum{font-size:1.35rem;font-weight:700;line-height:1.2}
+.moon-caption-date{color:var(--date);font-weight:700}
+.moon-caption-principal{color:var(--muted);font-size:.95rem}
+.moon-caption-principal:empty{display:none}
+
+.moon-strip{overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:var(--s2) 0 var(--s3);margin:0 calc(var(--s4) * -1);padding-inline:var(--s4);scroll-padding-inline:var(--s4)}
+.moon-days{list-style:none;margin:0;padding:0;display:flex;gap:var(--s1);width:max-content}
+.moon-days>li{flex:0 0 68px;scroll-snap-align:start}
+.moon-day{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;min-height:118px;padding:var(--s2) var(--s1) var(--s2);background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--r-sm);font:inherit;text-align:center}
+button.moon-day{cursor:pointer}
+button.moon-day:hover{background:var(--surface-2)}
+.moon-day-wd{font-size:.85rem;color:var(--muted);line-height:1.2}
+.moon-day-date{font-weight:700;font-size:.95rem;line-height:1.2;white-space:nowrap}
+.moon-day-pct{font-size:.9rem;line-height:1.2}
+.moon-day.is-principal{border-top:3px solid var(--text)}
+.moon-day.is-principal .moon-day-date{color:var(--date)}
+.moon-day.is-selected,.moon-day[aria-pressed="true"]{background:var(--surface-2);border-color:var(--text);box-shadow:inset 0 0 0 2px var(--text)}
+.moon-strip-hint{display:flex;align-items:center;gap:var(--s2);margin:calc(var(--s2) * -1) 0 0}
+
+.moon-phases h3{margin-bottom:var(--s3)}
+.moon-phase-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.moon-phase-item{display:flex;align-items:center;gap:var(--s2);padding:var(--s2);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);border-top:3px solid var(--text)}
+.moon-phase-text{display:grid;min-width:0;line-height:1.25}
+.moon-phase-text strong{overflow-wrap:break-word}
+.moon-phase-text time{color:var(--date);font-weight:700;font-size:.95rem}
+.moon-month-note{margin:0}
+.moon-month-short{display:flex;gap:var(--s2);align-items:flex-start;margin:0}
+
+/* home: "Next phases" row inside .sky-card dl */
+.sky-card dl{margin:0;display:grid;gap:var(--s3)}
+.sky-card dl>div{display:grid;gap:2px}
+.sky-card dt{font-size:.9rem;color:var(--muted)}
+.sky-card dd{margin:0;font-weight:700}
+.moon-line{display:flex;align-items:center;gap:var(--s3)}
+.moon-name{display:block}.moon-hint{display:block;font-weight:400;font-size:.9rem;color:var(--muted)}
+.moon-next-phases{list-style:none;margin:0;padding:var(--s3) 0 0;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:var(--s3) var(--s2)}
+.moon-next-phase{display:flex;align-items:center;gap:var(--s2);min-width:0}
+.moon-next-text{display:grid;min-width:0;line-height:1.25;font-weight:400}
+.moon-next-text strong{overflow-wrap:break-word}
+.moon-next-text time{color:var(--date);font-weight:700;font-size:.95rem}
+.moon-month-link{margin-top:var(--s1)}
+
+/* photo-credit */
+.photo-credit{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--s2);margin:var(--s2) 0 0;font-size:.9rem;line-height:1.35;color:var(--muted)}
+.photo-credit>*+*::before{content:"·" / "";margin-right:var(--s2);color:var(--muted);text-decoration:none;display:inline-block}
+.photo-credit-link{display:inline-flex;align-items:center;min-height:var(--tap);font-weight:700}
+.photo-credit-text{overflow-wrap:anywhere}
+.photo-credit--short{font-size:.85rem}
+.photo-fig{margin:0;max-width:46rem}
+.photo-fig img{display:block;width:100%;height:auto;border-radius:var(--r-md)}
+.mock-credits .post-card{max-width:24rem;overflow:hidden;padding:0}
+.post-card .cover{display:block;width:100%;height:auto}
+.post-card .photo-credit{margin:0;padding:var(--s2) var(--s4) 0}
+.post-card .body{padding:var(--s2) var(--s4) var(--s4)}
+.post-card .photo-credit--short .photo-credit-link{min-height:var(--tap)}
+.badges{list-style:none;margin:0 0 var(--s2);padding:0}.badge{display:inline-block;padding:2px var(--s3);background:var(--surface-2);border-radius:999px;font-size:.9rem;font-weight:700}
+.post-card h3{margin-bottom:var(--s2)}.excerpt{color:var(--muted);margin:0}
+
+/* people-roll with portraits */
+.people-roll{list-style:none;margin:0;padding:0;max-width:46rem;border-top:1px solid var(--border)}
+.people-roll>li{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s3);padding:10px 0;border-bottom:1px solid var(--border)}
+.people-roll>li.has-photo{grid-template-columns:64px minmax(0,1fr);align-items:start}
+.person-fig{margin:0}
+.person-photo{display:block;width:64px;height:80px;object-fit:cover;border-radius:var(--r-sm)}
+.people-roll .photo-credit{margin:0 0 var(--s1)}
+.person-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--s4)}
+.people-roll h3{flex:1 1 11rem;min-width:0;margin:0;font-size:1.2rem}
+.person-years{flex:none;margin:0;white-space:nowrap;color:var(--date);font-weight:700;font-size:.95rem}
+.bio-details summary{display:inline-flex;align-items:center;min-height:var(--tap);cursor:pointer;color:var(--pri);font-weight:700}
+.bio{color:var(--muted);font-size:.95rem}
+
+.event-card{position:relative;max-width:24rem;overflow:hidden;padding:0}
+.event-card .cover{display:block;width:100%;height:auto}
+.event-card .event-date{position:absolute;top:var(--s3);left:var(--s3);display:grid;justify-items:center;padding:var(--s1) var(--s3);background:var(--surface);color:var(--text);border-radius:var(--r-sm);font-weight:700;line-height:1.1}
+.event-card .event-date-day{font:600 1.3rem/1 var(--font-display)}.event-card .event-date-month{font-size:.85rem}
+.event-card .photo-credit{margin:0;padding:var(--s2) var(--s4) 0}
+.event-card .body{padding:var(--s2) var(--s4) var(--s4)}
+.event-card .when{color:var(--date);font-weight:700;margin:0 0 var(--s1)}.event-card .where{color:var(--muted);margin:0}
+@media (min-width:720px){
+  .moon-month-big{gap:var(--s5);padding:var(--s5)}
+  .moon-face--big{width:176px;height:176px}
+  .moon-caption-name{font-size:1.3rem}
+  .moon-strip{margin:0;padding-inline:0;overflow-x:visible}
+  .moon-days{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));width:auto}
+  .moon-days>li{flex:none}
+  .moon-strip-hint{display:none}
+  .moon-phase-list{grid-template-columns:repeat(4,1fr)}
+  .moon-next-phases{grid-template-columns:repeat(4,1fr)}
+}
+@media (min-width:1000px){
+  .moon-month-grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"big phases" "strip strip" "note note";align-items:start}
+  .moon-month-big{grid-area:big;height:100%}
+  .moon-phases{grid-area:phases}
+  .moon-phase-list{grid-template-columns:1fr 1fr}
+  .moon-strip{grid-area:strip}
+  .moon-days{grid-template-columns:repeat(15,minmax(0,1fr))}
+  .moon-month-note{grid-area:note}.moon-month-short{grid-column:1/-1}
+  .moon-face--big{width:200px;height:200px}
+}
+/* the big Moon changes with a fade of at most 600 ms; reduced motion and html[data-motion="off"] switch it off */
+.moon-month-big .moon-face{transition:opacity .3s ease}
+[data-moon-month-state="animating"] .moon-month-big .moon-face{opacity:.35}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+html[data-motion="off"] *,html[data-motion="off"] *::before{transition:none!important;animation:none!important}
+.mock-h3x{font-size:1.3rem}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip</a>
+<div class="mock-banner" role="note"><strong>Макет: подаци зашивени, није повезано са сајтом. Датуми, фазе и осветљеност су пример (рачунати грубо, не из Skyfield-а).</strong>
+  <span class="mock-tools"><button type="button" class="mock-btn" id="mock-theme" data-l="Светла" data-d="Тамна">Тема: Тамна</button>
+  <button type="button" class="mock-btn" id="mock-motion" data-off="Заустави кретање" data-on="Покрени кретање">Заустави кретање</button>
+  <a class="mock-btn" href="en.html" hreflang="en">EN</a></span></div>
+<header class="site-header"><div class="bar"><span class="brand"><b>АДРБ</b></span></div></header>
+<main id="main" class="wrap page">
+  <nav class="mock-toc" aria-label="Contents"><ol><li><a href="#s1">Страница /nebo/, ноћ вечерас</a></li><li><a href="#s2">Стања блока (не приказују се истовремено на сајту)</a></li><li><a href="#s3">Главна: ред „Следеће мене“ у блоку неба</a></li><li><a href="#s4">photo-credit: пуни и кратки облик</a></li><li><a href="#s5">Председници: портрет у списку (people-roll)</a></li><li><a href="#s6">Догађаји: обележје (cover) у картици и на страници догађаја</a></li></ol></nav>
+
+  <h2 class="mock-h" id="s1">1. Страница /nebo/, ноћ вечерас</h2>
+  <div class="mock-frame">
+    <div class="page-head"><h1>Небо изнад Београда вечерас</h1><p class="sky-date"><time datetime="2026-12-15">Уторак, 15. децембар 2026</time> <span class="badge-now">Вечерас</span></p></div>
+    <section class="block moon-month" id="moon-month" aria-labelledby="moon-month-title" data-testid="moon-month" data-moon-month-state="idle">
+    <h2 id="moon-month-title">Месечеве мене</h2>
+    <p class="lead moon-month-lead">Тридесет ноћи од 15. дец: облик Месеца за сваку. Изаберите дан да га видите крупно.</p>
+    <div class="moon-month-grid">
+      <figure class="card moon-month-big" data-testid="moon-month-big" data-date="2026-12-15" aria-label="Месец изабране ноћи">
+        <svg class="moon-face moon-face--big" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><clipPath id="mlit1"><path class="moon-big-clip" data-testid="moon-month-big-path" d="M50 6A44 44 0 0 0 50 94A28.16 44 0 0 1 50 6Z"/></clipPath><clipPath id="mdisc1"><circle cx="50" cy="50" r="44"/></clipPath></defs><circle class="moon-face-dark" cx="50" cy="50" r="44"/><g clip-path="url(#mlit1)"><circle class="moon-face-lit-disc" cx="50" cy="50" r="44"/><g clip-path="url(#mdisc1)" class="moon-maria"><ellipse cx="38" cy="36" rx="13" ry="9" transform="rotate(-20 38 36)"/><ellipse cx="60" cy="30" rx="9" ry="7"/><ellipse cx="55" cy="52" rx="12" ry="8" transform="rotate(15 55 52)"/><ellipse cx="34" cy="60" rx="10" ry="7"/><circle cx="66" cy="68" r="5"/><circle cx="48" cy="76" r="3.5"/><circle cx="75" cy="46" r="3"/></g></g><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg>
+        <figcaption class="moon-month-caption" data-testid="moon-month-caption" aria-live="polite">
+          <strong class="moon-caption-name">Опадајући срп</strong>
+          <span class="moon-caption-illum">Осветљено 18%</span>
+          <span class="moon-caption-date">Уторак, 15. дец</span>
+          <span class="moon-caption-principal"></span>
+        </figcaption>
+      </figure>
+      <div class="moon-strip" role="group" aria-label="Ноћи по датумима" tabindex="0" data-testid="moon-strip">
+        <ol class="moon-days">
+      <li><div class="moon-day is-selected" data-testid="moon-day" data-date="2026-12-15" data-phase="waning_crescent" data-illumination="18" data-waxing="0" data-label="15. дец: Опадајући срп, 18% осветљено" data-date-label="Уторак, 15. дец">
+        <span class="moon-day-wd">уто</span><span class="moon-day-date">15. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A28.16 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">18%</span>
+        <span class="visually-hidden moon-day-name">Опадајући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-16" data-phase="waning_crescent" data-illumination="11" data-waxing="0" data-label="16. дец: Опадајући срп, 11% осветљено" data-date-label="Среда, 16. дец">
+        <span class="moon-day-wd">сре</span><span class="moon-day-date">16. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A34.32 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">11%</span>
+        <span class="visually-hidden moon-day-name">Опадајући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-17" data-phase="waning_crescent" data-illumination="5" data-waxing="0" data-label="17. дец: Опадајући срп, 5% осветљено" data-date-label="Четвртак, 17. дец">
+        <span class="moon-day-wd">чет</span><span class="moon-day-date">17. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A39.6 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">5%</span>
+        <span class="visually-hidden moon-day-name">Опадајући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-18" data-phase="waning_crescent" data-illumination="1" data-waxing="0" data-label="18. дец: Опадајући срп, 1% осветљено" data-date-label="Петак, 18. дец">
+        <span class="moon-day-wd">пет</span><span class="moon-day-date">18. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A43.12 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">1%</span>
+        <span class="visually-hidden moon-day-name">Опадајући срп</span>
+      </div></li>
+      <li><div class="moon-day is-principal" data-testid="moon-day" data-date="2026-12-19" data-phase="new_moon" data-illumination="0" data-waxing="0" data-principal="1" data-label="19. дец: Млад Месец, 0% осветљено" data-date-label="Субота, 19. дец">
+        <span class="moon-day-wd">суб</span><span class="moon-day-date">19. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d=""/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">0%</span>
+        <span class="visually-hidden moon-day-name">Млад Месец</span><span class="visually-hidden moon-day-principal">Млад Месец: 20. дец у 02:43</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-20" data-phase="waxing_crescent" data-illumination="1" data-waxing="1" data-label="20. дец: Растући срп, 1% осветљено" data-date-label="Недеља, 20. дец">
+        <span class="moon-day-wd">нед</span><span class="moon-day-date">20. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A43.12 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">1%</span>
+        <span class="visually-hidden moon-day-name">Растући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-21" data-phase="waxing_crescent" data-illumination="4" data-waxing="1" data-label="21. дец: Растући срп, 4% осветљено" data-date-label="Понедељак, 21. дец">
+        <span class="moon-day-wd">пон</span><span class="moon-day-date">21. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A40.48 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">4%</span>
+        <span class="visually-hidden moon-day-name">Растући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-22" data-phase="waxing_crescent" data-illumination="9" data-waxing="1" data-label="22. дец: Растући срп, 9% осветљено" data-date-label="Уторак, 22. дец">
+        <span class="moon-day-wd">уто</span><span class="moon-day-date">22. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A36.08 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">9%</span>
+        <span class="visually-hidden moon-day-name">Растући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-23" data-phase="waxing_crescent" data-illumination="16" data-waxing="1" data-label="23. дец: Растући срп, 16% осветљено" data-date-label="Среда, 23. дец">
+        <span class="moon-day-wd">сре</span><span class="moon-day-date">23. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A29.92 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">16%</span>
+        <span class="visually-hidden moon-day-name">Растући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-24" data-phase="waxing_crescent" data-illumination="25" data-waxing="1" data-label="24. дец: Растући срп, 25% осветљено" data-date-label="Четвртак, 24. дец">
+        <span class="moon-day-wd">чет</span><span class="moon-day-date">24. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A22 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">25%</span>
+        <span class="visually-hidden moon-day-name">Растући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-25" data-phase="waxing_crescent" data-illumination="34" data-waxing="1" data-label="25. дец: Растући срп, 34% осветљено" data-date-label="Петак, 25. дец">
+        <span class="moon-day-wd">пет</span><span class="moon-day-date">25. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A14.08 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">34%</span>
+        <span class="visually-hidden moon-day-name">Растући срп</span>
+      </div></li>
+      <li><div class="moon-day is-principal" data-testid="moon-day" data-date="2026-12-26" data-phase="first_quarter" data-illumination="45" data-waxing="1" data-principal="1" data-label="26. дец: Прва четврт, 45% осветљено" data-date-label="Субота, 26. дец">
+        <span class="moon-day-wd">суб</span><span class="moon-day-date">26. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A4.4 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">45%</span>
+        <span class="visually-hidden moon-day-name">Прва четврт</span><span class="visually-hidden moon-day-principal">Прва четврт: 27. дец у 11:54</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-27" data-phase="waxing_gibbous" data-illumination="55" data-waxing="1" data-label="27. дец: Растући Месец, 55% осветљено" data-date-label="Недеља, 27. дец">
+        <span class="moon-day-wd">нед</span><span class="moon-day-date">27. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A4.4 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">55%</span>
+        <span class="visually-hidden moon-day-name">Растући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-28" data-phase="waxing_gibbous" data-illumination="66" data-waxing="1" data-label="28. дец: Растући Месец, 66% осветљено" data-date-label="Понедељак, 28. дец">
+        <span class="moon-day-wd">пон</span><span class="moon-day-date">28. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A14.08 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">66%</span>
+        <span class="visually-hidden moon-day-name">Растући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-29" data-phase="waxing_gibbous" data-illumination="75" data-waxing="1" data-label="29. дец: Растући Месец, 75% осветљено" data-date-label="Уторак, 29. дец">
+        <span class="moon-day-wd">уто</span><span class="moon-day-date">29. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A22 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">75%</span>
+        <span class="visually-hidden moon-day-name">Растући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-30" data-phase="waxing_gibbous" data-illumination="84" data-waxing="1" data-label="30. дец: Растући Месец, 84% осветљено" data-date-label="Среда, 30. дец">
+        <span class="moon-day-wd">сре</span><span class="moon-day-date">30. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A29.92 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">84%</span>
+        <span class="visually-hidden moon-day-name">Растући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-31" data-phase="waxing_gibbous" data-illumination="91" data-waxing="1" data-label="31. дец: Растући Месец, 91% осветљено" data-date-label="Четвртак, 31. дец">
+        <span class="moon-day-wd">чет</span><span class="moon-day-date">31. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A36.08 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">91%</span>
+        <span class="visually-hidden moon-day-name">Растући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2027-01-01" data-phase="waxing_gibbous" data-illumination="96" data-waxing="1" data-label="1. јан: Растући Месец, 96% осветљено" data-date-label="Петак, 1. јан">
+        <span class="moon-day-wd">пет</span><span class="moon-day-date">1. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A40.48 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">96%</span>
+        <span class="visually-hidden moon-day-name">Растући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2027-01-02" data-phase="waxing_gibbous" data-illumination="99" data-waxing="1" data-label="2. јан: Растући Месец, 99% осветљено" data-date-label="Субота, 2. јан">
+        <span class="moon-day-wd">суб</span><span class="moon-day-date">2. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A43.12 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">99%</span>
+        <span class="visually-hidden moon-day-name">Растући Месец</span>
+      </div></li>
+      <li><div class="moon-day is-principal" data-testid="moon-day" data-date="2027-01-03" data-phase="full_moon" data-illumination="100" data-waxing="0" data-principal="1" data-label="3. јан: Пун Месец, 100% осветљено" data-date-label="Недеља, 3. јан">
+        <span class="moon-day-wd">нед</span><span class="moon-day-date">3. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A44 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">100%</span>
+        <span class="visually-hidden moon-day-name">Пун Месец</span><span class="visually-hidden moon-day-principal">Пун Месец: 3. јан у 21:05</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2027-01-04" data-phase="waning_gibbous" data-illumination="99" data-waxing="0" data-label="4. јан: Опадајући Месец, 99% осветљено" data-date-label="Понедељак, 4. јан">
+        <span class="moon-day-wd">пон</span><span class="moon-day-date">4. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A43.12 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">99%</span>
+        <span class="visually-hidden moon-day-name">Опадајући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2027-01-05" data-phase="waning_gibbous" data-illumination="95" data-waxing="0" data-label="5. јан: Опадајући Месец, 95% осветљено" data-date-label="Уторак, 5. јан">
+        <span class="moon-day-wd">уто</span><span class="moon-day-date">5. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A39.6 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">95%</span>
+        <span class="visually-hidden moon-day-name">Опадајући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2027-01-06" data-phase="waning_gibbous" data-illumination="89" data-waxing="0" data-label="6. јан: Опадајући Месец, 89% осветљено" data-date-label="Среда, 6. јан">
+        <span class="moon-day-wd">сре</span><span class="moon-day-date">6. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A34.32 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">89%</span>
+        <span class="visually-hidden moon-day-name">Опадајући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2027-01-07" data-phase="waning_gibbous" data-illumination="82" data-waxing="0" data-label="7. јан: Опадајући Месец, 82% осветљено" data-date-label="Четвртак, 7. јан">
+        <span class="moon-day-wd">чет</span><span class="moon-day-date">7. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A28.16 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">82%</span>
+        <span class="visually-hidden moon-day-name">Опадајући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2027-01-08" data-phase="waning_gibbous" data-illumination="73" data-waxing="0" data-label="8. јан: Опадајући Месец, 73% осветљено" data-date-label="Петак, 8. јан">
+        <span class="moon-day-wd">пет</span><span class="moon-day-date">8. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A20.24 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">73%</span>
+        <span class="visually-hidden moon-day-name">Опадајући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2027-01-09" data-phase="waning_gibbous" data-illumination="63" data-waxing="0" data-label="9. јан: Опадајући Месец, 63% осветљено" data-date-label="Субота, 9. јан">
+        <span class="moon-day-wd">суб</span><span class="moon-day-date">9. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A11.44 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">63%</span>
+        <span class="visually-hidden moon-day-name">Опадајући Месец</span>
+      </div></li>
+      <li><div class="moon-day is-principal" data-testid="moon-day" data-date="2027-01-10" data-phase="last_quarter" data-illumination="53" data-waxing="0" data-principal="1" data-label="10. јан: Последња четврт, 53% осветљено" data-date-label="Недеља, 10. јан">
+        <span class="moon-day-wd">нед</span><span class="moon-day-date">10. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A2.64 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">53%</span>
+        <span class="visually-hidden moon-day-name">Последња четврт</span><span class="visually-hidden moon-day-principal">Последња четврт: 11. јан у 06:16</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2027-01-11" data-phase="waning_crescent" data-illumination="42" data-waxing="0" data-label="11. јан: Опадајући срп, 42% осветљено" data-date-label="Понедељак, 11. јан">
+        <span class="moon-day-wd">пон</span><span class="moon-day-date">11. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A7.04 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">42%</span>
+        <span class="visually-hidden moon-day-name">Опадајући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2027-01-12" data-phase="waning_crescent" data-illumination="32" data-waxing="0" data-label="12. јан: Опадајући срп, 32% осветљено" data-date-label="Уторак, 12. јан">
+        <span class="moon-day-wd">уто</span><span class="moon-day-date">12. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A15.84 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">32%</span>
+        <span class="visually-hidden moon-day-name">Опадајући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2027-01-13" data-phase="waning_crescent" data-illumination="22" data-waxing="0" data-label="13. јан: Опадајући срп, 22% осветљено" data-date-label="Среда, 13. јан">
+        <span class="moon-day-wd">сре</span><span class="moon-day-date">13. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A24.64 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">22%</span>
+        <span class="visually-hidden moon-day-name">Опадајући срп</span>
+      </div></li>
+        </ol>
+      </div>
+      <p class="moon-strip-hint note" aria-hidden="true">Листајте бочно да видите свих 30 ноћи <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></p>
+      <div class="moon-phases">
+        <h3>Главне фазе</h3>
+        <ol class="moon-phase-list">
+      <li class="moon-phase-item" data-testid="moon-phase-item" data-phase="new_moon"><svg class="moon-face moon-face--phase" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d=""/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-phase-text"><strong>Млад Месец</strong><time datetime="2026-12-20T02:43:00+01:00">20. дец у 02:43</time></span></li>
+      <li class="moon-phase-item" data-testid="moon-phase-item" data-phase="first_quarter"><svg class="moon-face moon-face--phase" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A4.4 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-phase-text"><strong>Прва четврт</strong><time datetime="2026-12-27T11:54:00+01:00">27. дец у 11:54</time></span></li>
+      <li class="moon-phase-item" data-testid="moon-phase-item" data-phase="full_moon"><svg class="moon-face moon-face--phase" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A44 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-phase-text"><strong>Пун Месец</strong><time datetime="2027-01-03T21:05:00+01:00">3. јан у 21:05</time></span></li>
+      <li class="moon-phase-item" data-testid="moon-phase-item" data-phase="last_quarter"><svg class="moon-face moon-face--phase" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A2.64 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-phase-text"><strong>Последња четврт</strong><time datetime="2027-01-11T06:16:00+01:00">11. јан у 06:16</time></span></li>
+        </ol>
+      </div>
+      <p class="note moon-month-note">Дан у шкали је ноћ која почиње увече тог датума; осветљеност је мерена у поноћ. Црта изнад дана означава главну фазу (млад Месец, прва четврт, пун Месец, последња четврт).</p>
+    </div>
+  </section>
+  </div>
+
+  <h2 class="mock-h" id="s2">2. Стања блока (не приказују се истовремено на сајту)</h2>
+  <h3 class="mock-h3">Подаци са пропустима (мање од 30 ноћи)</h3>
+  <div class="mock-frame"><section class="block moon-month" id="moon-month-2" aria-labelledby="moon-month-title-2" data-testid="moon-month" data-moon-month-state="idle">
+    <h2 id="moon-month-title-2">Месечеве мене</h2>
+    <p class="lead moon-month-lead">Тридесет ноћи од 15. дец: облик Месеца за сваку. Изаберите дан да га видите крупно.</p>
+    <div class="moon-month-grid">
+      <figure class="card moon-month-big" data-testid="moon-month-big" data-date="2026-12-15" aria-label="Месец изабране ноћи">
+        <svg class="moon-face moon-face--big" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><clipPath id="mlit36"><path class="moon-big-clip" data-testid="moon-month-big-path" d="M50 6A44 44 0 0 0 50 94A28.16 44 0 0 1 50 6Z"/></clipPath><clipPath id="mdisc36"><circle cx="50" cy="50" r="44"/></clipPath></defs><circle class="moon-face-dark" cx="50" cy="50" r="44"/><g clip-path="url(#mlit36)"><circle class="moon-face-lit-disc" cx="50" cy="50" r="44"/><g clip-path="url(#mdisc36)" class="moon-maria"><ellipse cx="38" cy="36" rx="13" ry="9" transform="rotate(-20 38 36)"/><ellipse cx="60" cy="30" rx="9" ry="7"/><ellipse cx="55" cy="52" rx="12" ry="8" transform="rotate(15 55 52)"/><ellipse cx="34" cy="60" rx="10" ry="7"/><circle cx="66" cy="68" r="5"/><circle cx="48" cy="76" r="3.5"/><circle cx="75" cy="46" r="3"/></g></g><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg>
+        <figcaption class="moon-month-caption" data-testid="moon-month-caption" aria-live="polite">
+          <strong class="moon-caption-name">Опадајући срп</strong>
+          <span class="moon-caption-illum">Осветљено 18%</span>
+          <span class="moon-caption-date">Уторак, 15. дец</span>
+          <span class="moon-caption-principal"></span>
+        </figcaption>
+      </figure>
+      <div class="moon-strip" role="group" aria-label="Ноћи по датумима" tabindex="0" data-testid="moon-strip">
+        <ol class="moon-days">
+      <li><div class="moon-day is-selected" data-testid="moon-day" data-date="2026-12-15" data-phase="waning_crescent" data-illumination="18" data-waxing="0" data-label="15. дец: Опадајући срп, 18% осветљено" data-date-label="Уторак, 15. дец">
+        <span class="moon-day-wd">уто</span><span class="moon-day-date">15. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A28.16 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">18%</span>
+        <span class="visually-hidden moon-day-name">Опадајући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-16" data-phase="waning_crescent" data-illumination="11" data-waxing="0" data-label="16. дец: Опадајући срп, 11% осветљено" data-date-label="Среда, 16. дец">
+        <span class="moon-day-wd">сре</span><span class="moon-day-date">16. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A34.32 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">11%</span>
+        <span class="visually-hidden moon-day-name">Опадајући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-17" data-phase="waning_crescent" data-illumination="5" data-waxing="0" data-label="17. дец: Опадајући срп, 5% осветљено" data-date-label="Четвртак, 17. дец">
+        <span class="moon-day-wd">чет</span><span class="moon-day-date">17. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A39.6 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">5%</span>
+        <span class="visually-hidden moon-day-name">Опадајући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-18" data-phase="waning_crescent" data-illumination="1" data-waxing="0" data-label="18. дец: Опадајући срп, 1% осветљено" data-date-label="Петак, 18. дец">
+        <span class="moon-day-wd">пет</span><span class="moon-day-date">18. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A43.12 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">1%</span>
+        <span class="visually-hidden moon-day-name">Опадајући срп</span>
+      </div></li>
+      <li><div class="moon-day is-principal" data-testid="moon-day" data-date="2026-12-19" data-phase="new_moon" data-illumination="0" data-waxing="0" data-principal="1" data-label="19. дец: Млад Месец, 0% осветљено" data-date-label="Субота, 19. дец">
+        <span class="moon-day-wd">суб</span><span class="moon-day-date">19. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d=""/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">0%</span>
+        <span class="visually-hidden moon-day-name">Млад Месец</span><span class="visually-hidden moon-day-principal">Млад Месец: 20. дец у 02:43</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-20" data-phase="waxing_crescent" data-illumination="1" data-waxing="1" data-label="20. дец: Растући срп, 1% осветљено" data-date-label="Недеља, 20. дец">
+        <span class="moon-day-wd">нед</span><span class="moon-day-date">20. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A43.12 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">1%</span>
+        <span class="visually-hidden moon-day-name">Растући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-21" data-phase="waxing_crescent" data-illumination="4" data-waxing="1" data-label="21. дец: Растући срп, 4% осветљено" data-date-label="Понедељак, 21. дец">
+        <span class="moon-day-wd">пон</span><span class="moon-day-date">21. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A40.48 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">4%</span>
+        <span class="visually-hidden moon-day-name">Растући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-22" data-phase="waxing_crescent" data-illumination="9" data-waxing="1" data-label="22. дец: Растући срп, 9% осветљено" data-date-label="Уторак, 22. дец">
+        <span class="moon-day-wd">уто</span><span class="moon-day-date">22. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A36.08 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">9%</span>
+        <span class="visually-hidden moon-day-name">Растући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-23" data-phase="waxing_crescent" data-illumination="16" data-waxing="1" data-label="23. дец: Растући срп, 16% осветљено" data-date-label="Среда, 23. дец">
+        <span class="moon-day-wd">сре</span><span class="moon-day-date">23. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A29.92 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">16%</span>
+        <span class="visually-hidden moon-day-name">Растући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-24" data-phase="waxing_crescent" data-illumination="25" data-waxing="1" data-label="24. дец: Растући срп, 25% осветљено" data-date-label="Четвртак, 24. дец">
+        <span class="moon-day-wd">чет</span><span class="moon-day-date">24. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A22 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">25%</span>
+        <span class="visually-hidden moon-day-name">Растући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-25" data-phase="waxing_crescent" data-illumination="34" data-waxing="1" data-label="25. дец: Растући срп, 34% осветљено" data-date-label="Петак, 25. дец">
+        <span class="moon-day-wd">пет</span><span class="moon-day-date">25. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A14.08 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">34%</span>
+        <span class="visually-hidden moon-day-name">Растући срп</span>
+      </div></li>
+      <li><div class="moon-day is-principal" data-testid="moon-day" data-date="2026-12-26" data-phase="first_quarter" data-illumination="45" data-waxing="1" data-principal="1" data-label="26. дец: Прва четврт, 45% осветљено" data-date-label="Субота, 26. дец">
+        <span class="moon-day-wd">суб</span><span class="moon-day-date">26. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A4.4 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">45%</span>
+        <span class="visually-hidden moon-day-name">Прва четврт</span><span class="visually-hidden moon-day-principal">Прва четврт: 27. дец у 11:54</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-27" data-phase="waxing_gibbous" data-illumination="55" data-waxing="1" data-label="27. дец: Растући Месец, 55% осветљено" data-date-label="Недеља, 27. дец">
+        <span class="moon-day-wd">нед</span><span class="moon-day-date">27. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A4.4 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">55%</span>
+        <span class="visually-hidden moon-day-name">Растући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-28" data-phase="waxing_gibbous" data-illumination="66" data-waxing="1" data-label="28. дец: Растући Месец, 66% осветљено" data-date-label="Понедељак, 28. дец">
+        <span class="moon-day-wd">пон</span><span class="moon-day-date">28. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A14.08 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">66%</span>
+        <span class="visually-hidden moon-day-name">Растући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-29" data-phase="waxing_gibbous" data-illumination="75" data-waxing="1" data-label="29. дец: Растући Месец, 75% осветљено" data-date-label="Уторак, 29. дец">
+        <span class="moon-day-wd">уто</span><span class="moon-day-date">29. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A22 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">75%</span>
+        <span class="visually-hidden moon-day-name">Растући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-30" data-phase="waxing_gibbous" data-illumination="84" data-waxing="1" data-label="30. дец: Растући Месец, 84% осветљено" data-date-label="Среда, 30. дец">
+        <span class="moon-day-wd">сре</span><span class="moon-day-date">30. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A29.92 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">84%</span>
+        <span class="visually-hidden moon-day-name">Растући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-31" data-phase="waxing_gibbous" data-illumination="91" data-waxing="1" data-label="31. дец: Растући Месец, 91% осветљено" data-date-label="Четвртак, 31. дец">
+        <span class="moon-day-wd">чет</span><span class="moon-day-date">31. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A36.08 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">91%</span>
+        <span class="visually-hidden moon-day-name">Растући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2027-01-01" data-phase="waxing_gibbous" data-illumination="96" data-waxing="1" data-label="1. јан: Растући Месец, 96% осветљено" data-date-label="Петак, 1. јан">
+        <span class="moon-day-wd">пет</span><span class="moon-day-date">1. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A40.48 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">96%</span>
+        <span class="visually-hidden moon-day-name">Растући Месец</span>
+      </div></li>
+        </ol>
+      </div>
+      <p class="moon-strip-hint note" aria-hidden="true">Листајте бочно да видите свих 30 ноћи <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></p>
+      <div class="moon-phases">
+        <h3>Главне фазе</h3>
+        <ol class="moon-phase-list">
+      <li class="moon-phase-item" data-testid="moon-phase-item" data-phase="new_moon"><svg class="moon-face moon-face--phase" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d=""/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-phase-text"><strong>Млад Месец</strong><time datetime="2026-12-20T02:43:00+01:00">20. дец у 02:43</time></span></li>
+      <li class="moon-phase-item" data-testid="moon-phase-item" data-phase="first_quarter"><svg class="moon-face moon-face--phase" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A4.4 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-phase-text"><strong>Прва четврт</strong><time datetime="2026-12-27T11:54:00+01:00">27. дец у 11:54</time></span></li>
+        </ol>
+      </div>
+      <p class="note moon-month-note">Дан у шкали је ноћ која почиње увече тог датума; осветљеност је мерена у поноћ. Црта изнад дана означава главну фазу (млад Месец, прва четврт, пун Месец, последња четврт).</p>
+      <p class="note moon-month-short" data-testid="moon-month-short"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>Приказано 18 од 30 ноћи: за каснији период подаци још нису израчунати.</p>
+    </div>
+  </section></div>
+  <h3 class="mock-h3">Нема података (moon_month = None)</h3>
+  <div class="mock-frame"><section class="block moon-month" aria-labelledby="moon-month-title" data-testid="moon-month-empty-block">
+    <h2 id="moon-month-title">Месечеве мене</h2>
+    <div class="empty-state" data-testid="moon-month-empty"><p>Шкала Месечевих мена тренутно није доступна.</p><p class="note">Подаци о небу за ове ноћи још нису израчунати. Покушајте поново касније.</p></div>
+  </section></div>
+  <h3 class="mock-h3">Подаци старији од једног дана (постојећа стара белешка странице)</h3>
+  <div class="mock-frame"><section class="block moon-month" id="moon-month-3" aria-labelledby="moon-month-title-3" data-testid="moon-month" data-moon-month-state="idle">
+    <h2 id="moon-month-title-3">Месечеве мене</h2>
+    <p class="lead moon-month-lead">Тридесет ноћи од 15. дец: облик Месеца за сваку. Изаберите дан да га видите крупно.</p>
+    <p class="note stale-note" data-testid="moon-month-stale"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>ажурирано пре 5 сати</p>
+    <div class="moon-month-grid">
+      <figure class="card moon-month-big" data-testid="moon-month-big" data-date="2026-12-15" aria-label="Месец изабране ноћи">
+        <svg class="moon-face moon-face--big" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><clipPath id="mlit57"><path class="moon-big-clip" data-testid="moon-month-big-path" d="M50 6A44 44 0 0 0 50 94A28.16 44 0 0 1 50 6Z"/></clipPath><clipPath id="mdisc57"><circle cx="50" cy="50" r="44"/></clipPath></defs><circle class="moon-face-dark" cx="50" cy="50" r="44"/><g clip-path="url(#mlit57)"><circle class="moon-face-lit-disc" cx="50" cy="50" r="44"/><g clip-path="url(#mdisc57)" class="moon-maria"><ellipse cx="38" cy="36" rx="13" ry="9" transform="rotate(-20 38 36)"/><ellipse cx="60" cy="30" rx="9" ry="7"/><ellipse cx="55" cy="52" rx="12" ry="8" transform="rotate(15 55 52)"/><ellipse cx="34" cy="60" rx="10" ry="7"/><circle cx="66" cy="68" r="5"/><circle cx="48" cy="76" r="3.5"/><circle cx="75" cy="46" r="3"/></g></g><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg>
+        <figcaption class="moon-month-caption" data-testid="moon-month-caption" aria-live="polite">
+          <strong class="moon-caption-name">Опадајући срп</strong>
+          <span class="moon-caption-illum">Осветљено 18%</span>
+          <span class="moon-caption-date">Уторак, 15. дец</span>
+          <span class="moon-caption-principal"></span>
+        </figcaption>
+      </figure>
+      <div class="moon-strip" role="group" aria-label="Ноћи по датумима" tabindex="0" data-testid="moon-strip">
+        <ol class="moon-days">
+      <li><div class="moon-day is-selected" data-testid="moon-day" data-date="2026-12-15" data-phase="waning_crescent" data-illumination="18" data-waxing="0" data-label="15. дец: Опадајући срп, 18% осветљено" data-date-label="Уторак, 15. дец">
+        <span class="moon-day-wd">уто</span><span class="moon-day-date">15. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A28.16 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">18%</span>
+        <span class="visually-hidden moon-day-name">Опадајући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-16" data-phase="waning_crescent" data-illumination="11" data-waxing="0" data-label="16. дец: Опадајући срп, 11% осветљено" data-date-label="Среда, 16. дец">
+        <span class="moon-day-wd">сре</span><span class="moon-day-date">16. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A34.32 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">11%</span>
+        <span class="visually-hidden moon-day-name">Опадајући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-17" data-phase="waning_crescent" data-illumination="5" data-waxing="0" data-label="17. дец: Опадајући срп, 5% осветљено" data-date-label="Четвртак, 17. дец">
+        <span class="moon-day-wd">чет</span><span class="moon-day-date">17. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A39.6 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">5%</span>
+        <span class="visually-hidden moon-day-name">Опадајући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-18" data-phase="waning_crescent" data-illumination="1" data-waxing="0" data-label="18. дец: Опадајући срп, 1% осветљено" data-date-label="Петак, 18. дец">
+        <span class="moon-day-wd">пет</span><span class="moon-day-date">18. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A43.12 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">1%</span>
+        <span class="visually-hidden moon-day-name">Опадајући срп</span>
+      </div></li>
+      <li><div class="moon-day is-principal" data-testid="moon-day" data-date="2026-12-19" data-phase="new_moon" data-illumination="0" data-waxing="0" data-principal="1" data-label="19. дец: Млад Месец, 0% осветљено" data-date-label="Субота, 19. дец">
+        <span class="moon-day-wd">суб</span><span class="moon-day-date">19. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d=""/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">0%</span>
+        <span class="visually-hidden moon-day-name">Млад Месец</span><span class="visually-hidden moon-day-principal">Млад Месец: 20. дец у 02:43</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-20" data-phase="waxing_crescent" data-illumination="1" data-waxing="1" data-label="20. дец: Растући срп, 1% осветљено" data-date-label="Недеља, 20. дец">
+        <span class="moon-day-wd">нед</span><span class="moon-day-date">20. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A43.12 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">1%</span>
+        <span class="visually-hidden moon-day-name">Растући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-21" data-phase="waxing_crescent" data-illumination="4" data-waxing="1" data-label="21. дец: Растући срп, 4% осветљено" data-date-label="Понедељак, 21. дец">
+        <span class="moon-day-wd">пон</span><span class="moon-day-date">21. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A40.48 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">4%</span>
+        <span class="visually-hidden moon-day-name">Растући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-22" data-phase="waxing_crescent" data-illumination="9" data-waxing="1" data-label="22. дец: Растући срп, 9% осветљено" data-date-label="Уторак, 22. дец">
+        <span class="moon-day-wd">уто</span><span class="moon-day-date">22. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A36.08 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">9%</span>
+        <span class="visually-hidden moon-day-name">Растући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-23" data-phase="waxing_crescent" data-illumination="16" data-waxing="1" data-label="23. дец: Растући срп, 16% осветљено" data-date-label="Среда, 23. дец">
+        <span class="moon-day-wd">сре</span><span class="moon-day-date">23. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A29.92 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">16%</span>
+        <span class="visually-hidden moon-day-name">Растући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-24" data-phase="waxing_crescent" data-illumination="25" data-waxing="1" data-label="24. дец: Растући срп, 25% осветљено" data-date-label="Четвртак, 24. дец">
+        <span class="moon-day-wd">чет</span><span class="moon-day-date">24. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A22 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">25%</span>
+        <span class="visually-hidden moon-day-name">Растући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-25" data-phase="waxing_crescent" data-illumination="34" data-waxing="1" data-label="25. дец: Растући срп, 34% осветљено" data-date-label="Петак, 25. дец">
+        <span class="moon-day-wd">пет</span><span class="moon-day-date">25. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A14.08 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">34%</span>
+        <span class="visually-hidden moon-day-name">Растући срп</span>
+      </div></li>
+      <li><div class="moon-day is-principal" data-testid="moon-day" data-date="2026-12-26" data-phase="first_quarter" data-illumination="45" data-waxing="1" data-principal="1" data-label="26. дец: Прва четврт, 45% осветљено" data-date-label="Субота, 26. дец">
+        <span class="moon-day-wd">суб</span><span class="moon-day-date">26. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A4.4 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">45%</span>
+        <span class="visually-hidden moon-day-name">Прва четврт</span><span class="visually-hidden moon-day-principal">Прва четврт: 27. дец у 11:54</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-27" data-phase="waxing_gibbous" data-illumination="55" data-waxing="1" data-label="27. дец: Растући Месец, 55% осветљено" data-date-label="Недеља, 27. дец">
+        <span class="moon-day-wd">нед</span><span class="moon-day-date">27. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A4.4 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">55%</span>
+        <span class="visually-hidden moon-day-name">Растући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-28" data-phase="waxing_gibbous" data-illumination="66" data-waxing="1" data-label="28. дец: Растући Месец, 66% осветљено" data-date-label="Понедељак, 28. дец">
+        <span class="moon-day-wd">пон</span><span class="moon-day-date">28. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A14.08 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">66%</span>
+        <span class="visually-hidden moon-day-name">Растући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-29" data-phase="waxing_gibbous" data-illumination="75" data-waxing="1" data-label="29. дец: Растући Месец, 75% осветљено" data-date-label="Уторак, 29. дец">
+        <span class="moon-day-wd">уто</span><span class="moon-day-date">29. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A22 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">75%</span>
+        <span class="visually-hidden moon-day-name">Растући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-30" data-phase="waxing_gibbous" data-illumination="84" data-waxing="1" data-label="30. дец: Растући Месец, 84% осветљено" data-date-label="Среда, 30. дец">
+        <span class="moon-day-wd">сре</span><span class="moon-day-date">30. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A29.92 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">84%</span>
+        <span class="visually-hidden moon-day-name">Растући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2026-12-31" data-phase="waxing_gibbous" data-illumination="91" data-waxing="1" data-label="31. дец: Растући Месец, 91% осветљено" data-date-label="Четвртак, 31. дец">
+        <span class="moon-day-wd">чет</span><span class="moon-day-date">31. дец</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A36.08 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">91%</span>
+        <span class="visually-hidden moon-day-name">Растући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2027-01-01" data-phase="waxing_gibbous" data-illumination="96" data-waxing="1" data-label="1. јан: Растући Месец, 96% осветљено" data-date-label="Петак, 1. јан">
+        <span class="moon-day-wd">пет</span><span class="moon-day-date">1. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A40.48 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">96%</span>
+        <span class="visually-hidden moon-day-name">Растући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2027-01-02" data-phase="waxing_gibbous" data-illumination="99" data-waxing="1" data-label="2. јан: Растући Месец, 99% осветљено" data-date-label="Субота, 2. јан">
+        <span class="moon-day-wd">суб</span><span class="moon-day-date">2. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A43.12 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">99%</span>
+        <span class="visually-hidden moon-day-name">Растући Месец</span>
+      </div></li>
+      <li><div class="moon-day is-principal" data-testid="moon-day" data-date="2027-01-03" data-phase="full_moon" data-illumination="100" data-waxing="0" data-principal="1" data-label="3. јан: Пун Месец, 100% осветљено" data-date-label="Недеља, 3. јан">
+        <span class="moon-day-wd">нед</span><span class="moon-day-date">3. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A44 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">100%</span>
+        <span class="visually-hidden moon-day-name">Пун Месец</span><span class="visually-hidden moon-day-principal">Пун Месец: 3. јан у 21:05</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2027-01-04" data-phase="waning_gibbous" data-illumination="99" data-waxing="0" data-label="4. јан: Опадајући Месец, 99% осветљено" data-date-label="Понедељак, 4. јан">
+        <span class="moon-day-wd">пон</span><span class="moon-day-date">4. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A43.12 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">99%</span>
+        <span class="visually-hidden moon-day-name">Опадајући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2027-01-05" data-phase="waning_gibbous" data-illumination="95" data-waxing="0" data-label="5. јан: Опадајући Месец, 95% осветљено" data-date-label="Уторак, 5. јан">
+        <span class="moon-day-wd">уто</span><span class="moon-day-date">5. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A39.6 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">95%</span>
+        <span class="visually-hidden moon-day-name">Опадајући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2027-01-06" data-phase="waning_gibbous" data-illumination="89" data-waxing="0" data-label="6. јан: Опадајући Месец, 89% осветљено" data-date-label="Среда, 6. јан">
+        <span class="moon-day-wd">сре</span><span class="moon-day-date">6. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A34.32 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">89%</span>
+        <span class="visually-hidden moon-day-name">Опадајући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2027-01-07" data-phase="waning_gibbous" data-illumination="82" data-waxing="0" data-label="7. јан: Опадајући Месец, 82% осветљено" data-date-label="Четвртак, 7. јан">
+        <span class="moon-day-wd">чет</span><span class="moon-day-date">7. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A28.16 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">82%</span>
+        <span class="visually-hidden moon-day-name">Опадајући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2027-01-08" data-phase="waning_gibbous" data-illumination="73" data-waxing="0" data-label="8. јан: Опадајући Месец, 73% осветљено" data-date-label="Петак, 8. јан">
+        <span class="moon-day-wd">пет</span><span class="moon-day-date">8. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A20.24 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">73%</span>
+        <span class="visually-hidden moon-day-name">Опадајући Месец</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2027-01-09" data-phase="waning_gibbous" data-illumination="63" data-waxing="0" data-label="9. јан: Опадајући Месец, 63% осветљено" data-date-label="Субота, 9. јан">
+        <span class="moon-day-wd">суб</span><span class="moon-day-date">9. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A11.44 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">63%</span>
+        <span class="visually-hidden moon-day-name">Опадајући Месец</span>
+      </div></li>
+      <li><div class="moon-day is-principal" data-testid="moon-day" data-date="2027-01-10" data-phase="last_quarter" data-illumination="53" data-waxing="0" data-principal="1" data-label="10. јан: Последња четврт, 53% осветљено" data-date-label="Недеља, 10. јан">
+        <span class="moon-day-wd">нед</span><span class="moon-day-date">10. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A2.64 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">53%</span>
+        <span class="visually-hidden moon-day-name">Последња четврт</span><span class="visually-hidden moon-day-principal">Последња четврт: 11. јан у 06:16</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2027-01-11" data-phase="waning_crescent" data-illumination="42" data-waxing="0" data-label="11. јан: Опадајући срп, 42% осветљено" data-date-label="Понедељак, 11. јан">
+        <span class="moon-day-wd">пон</span><span class="moon-day-date">11. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A7.04 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">42%</span>
+        <span class="visually-hidden moon-day-name">Опадајући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2027-01-12" data-phase="waning_crescent" data-illumination="32" data-waxing="0" data-label="12. јан: Опадајући срп, 32% осветљено" data-date-label="Уторак, 12. јан">
+        <span class="moon-day-wd">уто</span><span class="moon-day-date">12. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A15.84 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">32%</span>
+        <span class="visually-hidden moon-day-name">Опадајући срп</span>
+      </div></li>
+      <li><div class="moon-day" data-testid="moon-day" data-date="2027-01-13" data-phase="waning_crescent" data-illumination="22" data-waxing="0" data-label="13. јан: Опадајући срп, 22% осветљено" data-date-label="Среда, 13. јан">
+        <span class="moon-day-wd">сре</span><span class="moon-day-date">13. јан</span><svg class="moon-face moon-face--day" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A24.64 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-day-pct">22%</span>
+        <span class="visually-hidden moon-day-name">Опадајући срп</span>
+      </div></li>
+        </ol>
+      </div>
+      <p class="moon-strip-hint note" aria-hidden="true">Листајте бочно да видите свих 30 ноћи <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></p>
+      <div class="moon-phases">
+        <h3>Главне фазе</h3>
+        <ol class="moon-phase-list">
+      <li class="moon-phase-item" data-testid="moon-phase-item" data-phase="new_moon"><svg class="moon-face moon-face--phase" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d=""/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-phase-text"><strong>Млад Месец</strong><time datetime="2026-12-20T02:43:00+01:00">20. дец у 02:43</time></span></li>
+      <li class="moon-phase-item" data-testid="moon-phase-item" data-phase="first_quarter"><svg class="moon-face moon-face--phase" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A4.4 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-phase-text"><strong>Прва четврт</strong><time datetime="2026-12-27T11:54:00+01:00">27. дец у 11:54</time></span></li>
+      <li class="moon-phase-item" data-testid="moon-phase-item" data-phase="full_moon"><svg class="moon-face moon-face--phase" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A44 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-phase-text"><strong>Пун Месец</strong><time datetime="2027-01-03T21:05:00+01:00">3. јан у 21:05</time></span></li>
+      <li class="moon-phase-item" data-testid="moon-phase-item" data-phase="last_quarter"><svg class="moon-face moon-face--phase" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A2.64 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-phase-text"><strong>Последња четврт</strong><time datetime="2027-01-11T06:16:00+01:00">11. јан у 06:16</time></span></li>
+        </ol>
+      </div>
+      <p class="note moon-month-note">Дан у шкали је ноћ која почиње увече тог датума; осветљеност је мерена у поноћ. Црта изнад дана означава главну фазу (млад Месец, прва четврт, пун Месец, последња четврт).</p>
+    </div>
+  </section></div>
+  <h3 class="mock-h3">Без JavaScript-а: исти блок, дани су обична листа, велики Месец је први дан</h3>
+  <p class="note">Проверава се у прегледачу са искљученим JS-ом: у макету се то види кад се скрипта не извршава (класа html.no-js на овом блоку не постоји — стање је разлика само у понашању).</p>
+  <p class="note"><b>Ознаке:</b> главна фаза: црта 3 px изнад дана; изабрани дан: оквир 3 px и подлога.</p>
+
+  <h2 class="mock-h" id="s3">3. Главна: ред „Следеће мене“ у блоку неба</h2>
+  <div class="mock-frame">
+    <section class="block sky-tonight" aria-labelledby="sky-title" data-testid="sky-tonight">
+      <div class="section-head"><h3 id="sky-title">Небо изнад Београда вечерас</h3><a class="link sky-link" href="#">Више о вечерашњем небу<svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+      <div class="card sky-card"><dl>
+        <div><dt>Месец</dt><dd><span class="moon-line"><svg class="moon-face moon-face--line" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A25.52 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span><span class="moon-name">Опадајући срп</span><span class="moon-hint">Осветљено 21%</span></span></span></dd></div>
+        <div class="moon-next-row"><dt>Следеће мене</dt><dd>
+          <ol class="moon-next-phases" data-testid="moon-next-phases" aria-label="Следеће четири главне фазе Месеца">
+          <li class="moon-next-phase" data-testid="moon-next-phase" data-phase="new_moon"><svg class="moon-face moon-face--next" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d=""/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-next-text"><strong>Млад Месец</strong><time datetime="2026-12-20T02:43:00+01:00">20. дец у 02:43</time></span></li>
+          <li class="moon-next-phase" data-testid="moon-next-phase" data-phase="first_quarter"><svg class="moon-face moon-face--next" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A4.4 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-next-text"><strong>Прва четврт</strong><time datetime="2026-12-27T11:54:00+01:00">27. дец у 11:54</time></span></li>
+          <li class="moon-next-phase" data-testid="moon-next-phase" data-phase="full_moon"><svg class="moon-face moon-face--next" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 1 50 94A44 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-next-text"><strong>Пун Месец</strong><time datetime="2027-01-03T21:05:00+01:00">3. јан у 21:05</time></span></li>
+          <li class="moon-next-phase" data-testid="moon-next-phase" data-phase="last_quarter"><svg class="moon-face moon-face--next" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A2.64 44 0 0 0 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span class="moon-next-text"><strong>Последња четврт</strong><time datetime="2027-01-11T06:16:00+01:00">11. јан у 06:16</time></span></li>
+          </ol>
+          <a class="link moon-month-link" data-testid="moon-month-link" href="#moon-month">Свих 30 ноћи<svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </dd></div>
+        <div><dt>Видљиве планете</dt><dd>Венера, Сатурн</dd></div>
+        <div><dt>Потпуни мрак</dt><dd>17:12</dd></div>
+      </dl></div>
+    </section>
+  </div>
+  <p class="note">Блок се не приказује ако нема редова (AC-21): ред „Месец“ остаје сам.</p>
+  <div class="mock-frame"><section class="block sky-tonight" aria-labelledby="sky-title" data-testid="sky-tonight">
+      <div class="section-head"><h3 id="sky-title">Небо изнад Београда вечерас</h3><a class="link sky-link" href="#">Више о вечерашњем небу<svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+      <div class="card sky-card"><dl>
+        <div><dt>Месец</dt><dd><span class="moon-line"><svg class="moon-face moon-face--line" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="moon-face-dark" cx="50" cy="50" r="44"/><path class="moon-face-lit moon-day-path" data-testid="moon-day-path" d="M50 6A44 44 0 0 0 50 94A25.52 44 0 0 1 50 6Z"/><circle class="moon-face-rim" cx="50" cy="50" r="44"/></svg><span><span class="moon-name">Опадајући срп</span><span class="moon-hint">Осветљено 21%</span></span></span></dd></div>
+        
+        <div><dt>Видљиве планете</dt><dd>Венера, Сатурн</dd></div>
+        <div><dt>Потпуни мрак</dt><dd>17:12</dd></div>
+      </dl></div>
+    </section></div>
+
+  <h2 class="mock-h" id="s4">4. photo-credit: пуни и кратки облик</h2>
+  <h3 class="mock-h3">Пуни облик (под фотографијом: страница записа, телескопа, „О друштву“)</h3>
+  <div class="mock-frame mock-credits">
+    <figure class="photo-fig"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTAwIj48cmVjdCB3aWR0aD0iMTYwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzZiN2Y3OCIvPjxwYXRoIGQ9Ik0wIDEwMFY3MGw0MC0xNCAzMCAxMCA0MC0yNCA1MCAyMnYzNnoiIGZpbGw9IiNhOWJkYjUiLz48Y2lyY2xlIGN4PSIxMjIiIGN5PSIyNCIgcj0iOSIgZmlsbD0iI2U2ZGNjNCIvPjwvc3ZnPg==" width="800" height="500" alt="Народна опсерваторија на Калемегдану (пример)" loading="lazy"><p class="photo-credit" data-testid="photo-credit" data-license="cc-by-sa-4.0"><span class="photo-credit-text">Фото: Јована Петровић</span><a class="photo-credit-link" rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><a class="photo-credit-link" href="https://commons.wikimedia.org/wiki/File:X.jpg">извор</a></p></figure>
+  </div>
+  <h3 class="mock-h3">Кратки облик (у картици записа, без везе „извор“)</h3>
+  <div class="mock-frame mock-credits">
+    <article class="card post-card"><img class="cover" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTAwIj48cmVjdCB3aWR0aD0iMTYwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzZiN2Y3OCIvPjxwYXRoIGQ9Ik0wIDEwMFY3MGw0MC0xNCAzMCAxMCA0MC0yNCA1MCAyMnYzNnoiIGZpbGw9IiNhOWJkYjUiLz48Y2lyY2xlIGN4PSIxMjIiIGN5PSIyNCIgcj0iOSIgZmlsbD0iI2U2ZGNjNCIvPjwvc3ZnPg==" width="800" height="500" alt="" loading="lazy"><p class="photo-credit photo-credit--short" data-testid="photo-credit" data-license="adrb"><span class="photo-credit-text">Фото: АДРБ</span></p><div class="body"><ul class="badges"><li class="badge">Опсервација</li></ul><h3><a href="#">Опсервације: Јупитер и његови месеци</a></h3><p class="excerpt">Кратак извод из записа, две реда текста, као у списку записа.</p></div></article>
+  </div>
+  <h3 class="mock-h3">Варијанте</h3>
+  <div class="mock-frame mock-credits">
+    <p class="note mock-cap">Wikimedia Commons, CC BY-SA 4.0, са изводом</p><p class="photo-credit" data-testid="photo-credit" data-license="cc-by-sa-4.0"><span class="photo-credit-text">Фото: Јована Петровић</span><a class="photo-credit-link" rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><a class="photo-credit-link" href="https://commons.wikimedia.org/wiki/File:X.jpg">извор</a></p>
+    <p class="note mock-cap">Снимак друштва (adrb)</p><p class="photo-credit" data-testid="photo-credit" data-license="adrb"><span class="photo-credit-text">Фото: АДРБ</span><a class="photo-credit-link" href="https://adrb.org/">извор</a></p>
+    <p class="note mock-cap">Јавно власништво (pd)</p><p class="photo-credit" data-testid="photo-credit" data-license="pd"><span class="photo-credit-text">Фото: Јована Петровић</span><span class="photo-credit-text">Public domain</span><a class="photo-credit-link" href="https://commons.wikimedia.org/wiki/File:Y.jpg">извор</a></p>
+    <p class="note mock-cap">Своја фотографија волонтера (без лиценце и извора)</p><p class="photo-credit" data-testid="photo-credit" data-license="none"><span class="photo-credit-text">Фото: Јована Петровић</span></p>
+    <p class="note mock-cap">Врло дуго име аутора</p><p class="photo-credit" data-testid="photo-credit" data-license="cc-by-sa-4.0"><span class="photo-credit-text">Фото: Проф. др Милутин Миланковић-Петровић Његош од Београда и Новог Сада</span><a class="photo-credit-link" rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><a class="photo-credit-link" href="https://commons.wikimedia.org/wiki/File:Z.jpg">извор</a></p>
+  </div>
+
+  <h2 class="mock-h" id="s5">5. Председници: портрет у списку (people-roll)</h2>
+  <p class="note">Ред без фотографије остаје без простора за портрет: нема празног круга (решење у извештају). (демо-слика)</p>
+  <div class="mock-frame">
+    <h3>Председници</h3>
+    <ol class="people-roll" data-testid="people-roll">
+    <li data-testid="person-card" class="has-photo">
+      <figure class="person-fig"><img class="person-photo" data-testid="person-photo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MCAxMDAiPjxyZWN0IHdpZHRoPSI4MCIgaGVpZ2h0PSIxMDAiIGZpbGw9IiM4YTdhNmEiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjM4IiByPSIxNiIgZmlsbD0iI2Q4YzhiNCIvPjxwYXRoIGQ9Ik04IDEwMGMyLTI2IDE2LTM0IDMyLTM0czMwIDggMzIgMzR6IiBmaWxsPSIjZDhjOGI0Ii8+PC9zdmc+" alt="проф. др Радован Данић" width="64" height="80" loading="lazy"></figure>
+      <div class="person-main">
+        <div class="person-line"><h3>проф. др Радован Данић</h3><p class="person-years" data-testid="person-years">1951–1966</p></div>
+        <p class="photo-credit photo-credit--short" data-testid="photo-credit" data-license="cc-by-sa-4.0"><span class="photo-credit-text">Фото: Јована Петровић</span><a class="photo-credit-link" rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
+        <details class="bio-details" data-testid="person-bio-details"><summary>Биографија</summary><div class="bio"><p>Кратка биографија из садржаја (пример текста).</p></div></details>
+      </div>
+    </li>
+    <li data-testid="person-card">
+      <div class="person-main">
+        <div class="person-line"><h3>проф. др Бранислав Шеварлић</h3><p class="person-years" data-testid="person-years">1966–1970</p></div>
+        
+        <details class="bio-details" data-testid="person-bio-details"><summary>Биографија</summary><div class="bio"><p>Кратка биографија из садржаја (пример текста).</p></div></details>
+      </div>
+    </li>
+    <li data-testid="person-card">
+      <div class="person-main">
+        <div class="person-line"><h3>Перо Ђурковић</h3><p class="person-years" data-testid="person-years">1970–1972</p></div>
+        
+        <details class="bio-details" data-testid="person-bio-details"><summary>Биографија</summary><div class="bio"><p>Кратка биографија из садржаја (пример текста).</p></div></details>
+      </div>
+    </li>
+    <li data-testid="person-card" class="has-photo">
+      <figure class="person-fig"><img class="person-photo" data-testid="person-photo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MCAxMDAiPjxyZWN0IHdpZHRoPSI4MCIgaGVpZ2h0PSIxMDAiIGZpbGw9IiM4YTdhNmEiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjM4IiByPSIxNiIgZmlsbD0iI2Q4YzhiNCIvPjxwYXRoIGQ9Ik04IDEwMGMyLTI2IDE2LTM0IDMyLTM0czMwIDggMzIgMzR6IiBmaWxsPSIjZDhjOGI0Ii8+PC9zdmc+" alt="др Милан С. Димитријевић" width="64" height="80" loading="lazy"></figure>
+      <div class="person-main">
+        <div class="person-line"><h3>др Милан С. Димитријевић</h3><p class="person-years" data-testid="person-years">1982–2004</p></div>
+        <p class="photo-credit photo-credit--short" data-testid="photo-credit" data-license="adrb"><span class="photo-credit-text">Фото: АДРБ</span></p>
+        <details class="bio-details" data-testid="person-bio-details"><summary>Биографија</summary><div class="bio"><p>Кратка биографија из садржаја (пример текста).</p></div></details>
+      </div>
+    </li>
+    <li data-testid="person-card" class="has-photo">
+      <figure class="person-fig"><img class="person-photo" data-testid="person-photo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MCAxMDAiPjxyZWN0IHdpZHRoPSI4MCIgaGVpZ2h0PSIxMDAiIGZpbGw9IiM4YTdhNmEiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjM4IiByPSIxNiIgZmlsbD0iI2Q4YzhiNCIvPjxwYXRoIGQ9Ik04IDEwMGMyLTI2IDE2LTM0IDMyLTM0czMwIDggMzIgMzR6IiBmaWxsPSIjZDhjOGI0Ii8+PC9zdmc+" alt="проф. др Јелена Милоградов-Турин" width="64" height="80" loading="lazy"></figure>
+      <div class="person-main">
+        <div class="person-line"><h3>проф. др Јелена Милоградов-Турин</h3><p class="person-years" data-testid="person-years">2004–2011</p></div>
+        <p class="photo-credit photo-credit--short" data-testid="photo-credit" data-license="cc-by-sa-4.0"><span class="photo-credit-text">Фото: Јована Петровић</span><a class="photo-credit-link" rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
+        <details class="bio-details" data-testid="person-bio-details"><summary>Биографија</summary><div class="bio"><p>Кратка биографија из садржаја (пример текста).</p></div></details>
+      </div>
+    </li>
+    <li data-testid="person-card" class="has-photo">
+      <figure class="person-fig"><img class="person-photo" data-testid="person-photo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MCAxMDAiPjxyZWN0IHdpZHRoPSI4MCIgaGVpZ2h0PSIxMDAiIGZpbGw9IiM4YTdhNmEiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjM4IiByPSIxNiIgZmlsbD0iI2Q4YzhiNCIvPjxwYXRoIGQ9Ik04IDEwMGMyLTI2IDE2LTM0IDMyLTM0czMwIDggMzIgMzR6IiBmaWxsPSIjZDhjOGI0Ii8+PC9zdmc+" alt="др Миодраг Дачић" width="64" height="80" loading="lazy"></figure>
+      <div class="person-main">
+        <div class="person-line"><h3>др Миодраг Дачић</h3><p class="person-years" data-testid="person-years">од 2011.</p></div>
+        <p class="photo-credit photo-credit--short" data-testid="photo-credit" data-license="cc-by-sa-4.0"><span class="photo-credit-text">Фото: Јована Петровић</span><a class="photo-credit-link" rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
+        <details class="bio-details" data-testid="person-bio-details"><summary>Биографија</summary><div class="bio"><p>Кратка биографија из садржаја (пример текста).</p></div></details>
+      </div>
+    </li>
+  </ol>
+  </div>
+
+  <h2 class="mock-h" id="s6">6. Догађаји: обележје (cover) у картици и на страници догађаја</h2>
+  <p class="note">Датум у картици је значка у углу фотографије; ред ауторства је испод слике, у телу картице, да га значка не прекрије. Пуни облик је испод слике на страници догађаја.</p>
+  <div class="mock-frame mock-credits">
+    <article class="card event-card" data-testid="event-card"><span class="event-date" aria-hidden="true"><span class="event-date-day">17</span><span class="event-date-month">дец</span></span><img class="cover" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTAwIj48cmVjdCB3aWR0aD0iMTYwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzZiN2Y3OCIvPjxwYXRoIGQ9Ik0wIDEwMFY3MGw0MC0xNCAzMCAxMCA0MC0yNCA1MCAyMnYzNnoiIGZpbGw9IiNhOWJkYjUiLz48Y2lyY2xlIGN4PSIxMjIiIGN5PSIyNCIgcj0iOSIgZmlsbD0iI2U2ZGNjNCIvPjwvc3ZnPg==" width="800" height="500" alt="Народна опсерваторија на Калемегдану (пример)" loading="lazy"><p class="photo-credit photo-credit--short" data-testid="photo-credit" data-license="cc-by-sa-4.0"><span class="photo-credit-text">Фото: Јована Петровић</span><a class="photo-credit-link" rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p><div class="body"><ul class="badges"><li class="badge">Посматрање</li></ul><h3><a href="#">Посматрање Јупитера на Калемегдану</a></h3><p class="when"><time datetime="2026-12-17T19:00:00+01:00">Среда, 17. децембар, 19:00</time></p><p class="where">Народна опсерваторија</p></div></article>
+  </div>
+  <div class="mock-frame mock-credits">
+    <article class="event-detail"><h2 class="mock-h3x">Посматрање Јупитера на Калемегдану</h2><figure class="photo-fig cover-figure" data-testid="event-cover"><img class="cover" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTAwIj48cmVjdCB3aWR0aD0iMTYwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzZiN2Y3OCIvPjxwYXRoIGQ9Ik0wIDEwMFY3MGw0MC0xNCAzMCAxMCA0MC0yNCA1MCAyMnYzNnoiIGZpbGw9IiNhOWJkYjUiLz48Y2lyY2xlIGN4PSIxMjIiIGN5PSIyNCIgcj0iOSIgZmlsbD0iI2U2ZGNjNCIvPjwvc3ZnPg==" width="800" height="500" alt="Народна опсерваторија на Калемегдану (пример)" loading="lazy"><p class="photo-credit" data-testid="photo-credit" data-license="cc-by-sa-4.0"><span class="photo-credit-text">Фото: Јована Петровић</span><a class="photo-credit-link" rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><a class="photo-credit-link" href="https://commons.wikimedia.org/wiki/File:X.jpg">извор</a></p></figure></article>
+  </div>
+</main>
+<footer class="site-footer"><div class="wrap"><p>Основано 1934. ауторство фотографије је наведено уз сваку фотографију.</p></div></footer>
+<script>
+/* MOCK ONLY (inline for the demo; the site uses static/js/moon-month.js under CSP). Shows the intended behaviour:
+   days become buttons with aria-pressed, roving tabindex, arrows/Home/End, caption from the day's own markup. */
+(function () {
+  var root = document.documentElement;
+  var themeBtn = document.getElementById("mock-theme");
+  themeBtn.addEventListener("click", function () {
+    var dark = root.getAttribute("data-theme") !== "dark";
+    root.setAttribute("data-theme", dark ? "dark" : "light");
+    themeBtn.textContent = themeBtn.textContent.split(":")[0] + ": " + (dark ? themeBtn.dataset.l : themeBtn.dataset.d);
+  });
+  var motionBtn = document.getElementById("mock-motion");
+  motionBtn.addEventListener("click", function () {
+    var off = root.getAttribute("data-motion") !== "off";
+    if (off) root.setAttribute("data-motion", "off"); else root.removeAttribute("data-motion");
+    motionBtn.textContent = off ? motionBtn.dataset.on : motionBtn.dataset.off;
+  });
+  function motionOff() {
+    return root.getAttribute("data-motion") === "off" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+  document.querySelectorAll('.moon-month[data-testid="moon-month"]').forEach(function (block) {
+    var big = block.querySelector('[data-testid="moon-month-big"]');
+    if (!big) return;
+    var caption = big.querySelector(".moon-month-caption");
+    var days = [];
+    block.querySelectorAll(".moon-days > li > .moon-day").forEach(function (div) {
+      var b = document.createElement("button");
+      b.type = "button";
+      Array.prototype.slice.call(div.attributes).forEach(function (a) { b.setAttribute(a.name, a.value); });
+      b.innerHTML = div.innerHTML;
+      b.setAttribute("aria-label", div.getAttribute("data-label"));
+      b.setAttribute("aria-pressed", div.classList.contains("is-selected") ? "true" : "false");
+      b.tabIndex = div.classList.contains("is-selected") ? 0 : -1;
+      div.replaceWith(b);
+      days.push(b);
+    });
+    var strip = block.querySelector(".moon-strip");
+    strip.removeAttribute("tabindex");
+    function pick(b, focus) {
+      days.forEach(function (d) {
+        var on = d === b;
+        d.setAttribute("aria-pressed", on ? "true" : "false");
+        d.classList.toggle("is-selected", on);
+        d.tabIndex = on ? 0 : -1;
+      });
+      var path = b.querySelector(".moon-day-path").getAttribute("d");
+      var apply = function () {
+        big.setAttribute("data-date", b.dataset.date);
+        big.querySelector(".moon-big-clip").setAttribute("d", path);
+        caption.querySelector(".moon-caption-name").textContent = b.querySelector(".moon-day-name").textContent;
+        caption.querySelector(".moon-caption-illum").textContent = b.dataset.illumination + "%";
+        caption.querySelector(".moon-caption-date").textContent = b.dataset.dateLabel;
+        var p = b.querySelector(".moon-day-principal");
+        caption.querySelector(".moon-caption-principal").textContent = p ? p.textContent : "";
+      };
+      if (motionOff()) { apply(); block.setAttribute("data-moon-month-state", "idle"); }
+      else {
+        block.setAttribute("data-moon-month-state", "animating");
+        setTimeout(function () { apply(); block.setAttribute("data-moon-month-state", "idle"); }, 300);
+      }
+      if (focus) b.focus();
+    }
+    days.forEach(function (b, i) {
+      b.addEventListener("click", function () { pick(b, false); });
+      b.addEventListener("keydown", function (e) {
+        var n = null;
+        if (e.key === "ArrowRight") n = days[Math.min(i + 1, days.length - 1)];
+        if (e.key === "ArrowLeft") n = days[Math.max(i - 1, 0)];
+        if (e.key === "Home") n = days[0];
+        if (e.key === "End") n = days[days.length - 1];
+        if (n) { e.preventDefault(); pick(n, true); }
+      });
+    });
+  });
+})();
+
+</script>
+</body>
+</html>

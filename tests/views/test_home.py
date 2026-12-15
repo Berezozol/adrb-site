@@ -593,11 +593,21 @@ def test_home_answer_card_without_opening_hours_has_no_today_line_and_no_facts(c
 
 
 @pytest.mark.parametrize("lang", ["sr", "en"])
-def test_home_answer_card_without_a_forecast_yet_has_no_next_line(client, lang):
-    """Decision of the team lead 2026-12-15 (F3): "arrives ..." is said once, not in the card."""
+def test_home_answer_card_while_the_forecast_is_pending_below_has_no_next_line(client, lang):
+    """F3: "arrives ..." is said once, in the forecast block, not in the card.
+
+    Only with a cache that has no verdicts yet; an empty cache keeps the line in the card
+    (AC-7 of docs/proposals/2026-12-15-home-polish-3.md, tests/views/test_home_polish_3.py).
+    """
+    from datetime import date
+
+    from tests.sky_factories import make_cover
+
     _d3_hours()
-    root = _d3_home(client, D3_SATURDAY_NOON, lang)  # no forecast data at all
+    make_cover([date(2026, 11, n) for n in (28, 29, 30)], now=D3_SATURDAY_NOON)
+    root = _d3_home(client, D3_SATURDAY_NOON, lang)
     card = root.one("visit-answer")
+    assert root.one("forecast-pending")
     assert root.find_all("visit-verdict") == []
     assert "стиже два дана раније" not in card.text
     assert "arrives two days earlier" not in card.text

@@ -1,5 +1,5 @@
 {% load i18n %}<div class="forecast-sources {% if compact %}src{% else %}card{% endif %}" data-testid="forecast-sources">
-  {% if compact and not forecast.has_verdict and forecast.updated_label %}<p class="forecast-updated" data-testid="forecast-updated">{% blocktranslate with when=forecast.updated_label %}Data from {{ when }}.{% endblocktranslate %}</p>
+  {% if compact and not forecast.has_forecast and forecast.updated_label %}<p class="forecast-updated" data-testid="forecast-updated">{% blocktranslate with when=forecast.updated_label %}Data from {{ when }}.{% endblocktranslate %}</p>
   {% else %}<ul class="source-updates">
     {% for source in forecast.sources %}<li data-testid="source-updated" data-source="{{ source.source }}" data-state="{{ source.state }}">{% include "components/freshness_icon.html" with state=source.state %}<span>{{ source.text }}{% if source.state == "stale" %} <span class="state-word">({% translate "out of date" context "freshness" %})</span>{% endif %}</span></li>
     {% endfor %}

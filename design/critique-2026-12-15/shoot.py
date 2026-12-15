@@ -36,9 +36,18 @@ NOTES = {
 LANGS = {"sr": "sr", "sr-latn": "sr-latn", "en": "en"}
 
 
+ALLOWED = ("/design/", "/static/fonts/")  # nothing else under ROOT is served (no .env)
+
+
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, format: str, *args: Any) -> None:
         pass
+
+    def translate_path(self, path: str) -> str:
+        url = path.split("?", 1)[0]
+        if not url.startswith(ALLOWED) or ".." in url:
+            return os.path.join(ROOT, "does-not-exist")
+        return super().translate_path(path)
 
 
 def serve() -> http.server.ThreadingHTTPServer:

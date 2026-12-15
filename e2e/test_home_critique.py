@@ -82,8 +82,11 @@ JS_SMALL_TEXT = """(selectors) => {
   }
   for (const selector of ['.orbit text', '.iss text']) {
     for (const el of main.querySelectorAll(selector)) {
+      // Hidden labels are not read: the orbit labels are display: none below 720 px
+      // (decision of 2026-12-15, home-polish-3 AC-5).
+      if (getComputedStyle(el).display === 'none') continue;
       const matrix = el.getScreenCTM();
-      if (!matrix) continue;  // display: none
+      if (!matrix) continue;
       rows.push([selector, parseFloat(getComputedStyle(el).fontSize) * matrix.a,
         el.textContent.trim().slice(0, 30)]);
     }
@@ -101,7 +104,11 @@ def test_small_text_of_the_home_page_is_at_least_14_px(page, home_full, size, sc
     expect(page.get_by_test_id("mars-strip")).to_be_visible()
     rows = page.evaluate(JS_SMALL_TEXT, [*SMALL_TEXT, ".mars-freshness li"])
     selectors = {row[0] for row in rows}
-    assert {".credit", ".model-note", ".orbit text", ".iss text"} <= selectors, selectors
+    # Below 720 px the orbit labels and the ISS are hidden (decisions of 2026-12-15).
+    expected = {".credit", ".model-note"} | (
+        set() if size is PHONE else {".orbit text", ".iss text"}
+    )
+    assert expected <= selectors, selectors
     too_small = [
         row
         for row in rows

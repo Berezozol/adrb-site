@@ -5,7 +5,7 @@ AC-2 .. AC-7, AC-10 .. AC-12 of docs/proposals/2026-12-15-home-critique-2.md and
 not the code. Decisions of the team lead that refine the spec:
 
 - in the state "no forecast yet" the answer card has no `visit-verdict` line ("arrives ...");
-- `forecast-updated` is shown on the home page while `not forecast.has_verdict`;
+- `forecast-updated` is shown on the home page while `not forecast.has_forecast`;
 - `forecast-pending` only when the first shown evening is still waiting for its forecast (not
   `unavailable`); otherwise the cards stay as before.
 

@@ -47,7 +47,16 @@ apps/
                      автора записей, Р4, ADR 0012), транслитерация,
                      middleware sr-latn,
                      команды load_content (режим --demo — примеры
-                     из content/demo/), setup_groups, create_volunteer;
+                     из content/demo/; --update <имена> — обновить
+                     поля из файла у существующих pk, фото не трогает,
+                     с --demo не сочетается), load_demo_media
+                     (демо-фото по манифесту content/demo/media.json:
+                     --path, --remove, --check-manifest; работает
+                     только при DEMO_CONTENT_ENABLED; логика —
+                     demo_media.py; ADR 0017), setup_groups,
+                     create_volunteer; licenses.py (PhotoLicense,
+                     LICENSE_URLS, photo_attribution,
+                     validate_photo_credit — ADR 0017);
                      groups.py (VOLUNTEER_GROUPS — группы прав
                      волонтёров «Уредник садржаја», «Управа»;
                      sync_volunteer_groups на post_migrate),
@@ -112,7 +121,10 @@ apps/
                      night_view — данные страницы), archive.py
                      (night_archive — карточка ночи для записи о
                      наблюдении: небо и архив прогноза, только БД;
-                     Р4, ADR 0012), checks.py (sky.W001 — нет файла
+                     Р4, ADR 0012), moon_month.py (moon_lit_path,
+                     moon_waxing, moon_month, next_phases — лунный
+                     месяц из SkyTonight, без Skyfield; ADR 0016,
+                     дополнение 2026-12-15), checks.py (sky.W001 — нет файла
                      эфемерид), data/ (de440s-excerpt.bsp, README.md —
                      происхождение, sha256, условия NAIF), formatting.py
                      (тексты причин, метки шкал, тексты неба), views.py,
@@ -152,7 +164,9 @@ content/             начальные данные с adrb.org (fixtures; гр
                      load_content, только в пустые таблицы);
                      content/demo/ — демо-примеры «(пример)»,
                      load_content --demo: проверка занятых pk и slug
-                     вместо пустых таблиц)                           → content-editor
+                     вместо пустых таблиц; content/demo/media.json —
+                     манифест демо-фото, в git; content/demo/media/ —
+                     файлы, не в git и не в образе, ADR 0017)        → content-editor
 tests/               unit, integration, views, contract              → qa-engineer
 e2e/                 Playwright: сквозные сценарии и доступность     → e2e-qa
 design/              HTML-макеты                                     → designer
@@ -162,6 +176,8 @@ docs/, CLAUDE.md, .claude/                                           → тим�
 ```
 
 Слои кода: view → сервис → модель/клиент. Формат чужих API знает только модуль-клиент источника (`apps/<app>/sources/`).
+
+Демо-наполнение (ADR 0017, `docs/proposals/2026-12-15-demo-content.md` §6.3): настройка `DEMO_CONTENT_ENABLED` — env, булева, по умолчанию `false` (`config/settings/base.py`, `.env.example` с комментарием); dev-compose и демо-сервер — `true`, adrb.org (этап 8) — `false`. При `false` `load_demo_media` отказывает (`CommandError`), кроме `--check-manifest`. Порядок на демо: `load_content` → `load_content --demo` → `load_demo_media` → `refresh_sky`; снять демо-фото — `load_demo_media --remove`. Биографии в уже загруженную БД — `load_content --update founders`.
 
 ## 4. Модель данных
 
@@ -176,6 +192,14 @@ docs/, CLAUDE.md, .claude/                                           → тим�
 Часы и цены — единый источник: сервис `apps/society/services.py` и inclusion tags выводят одни и те же записи на главной, в подвале и на страницах «Цене», «Распоред», «Контакт».
 
 Фото (`Person`, `Telescope`) — `ImageField`, ADR 0006.
+
+**Авторство фото** (ADR 0017, `docs/proposals/2026-12-15-demo-content.md` §6.1–6.2; миграции `society/0002_photo_credit`, `blog/0003_photo_credit`, `events/0002_cover_credit` — только `AddField`, обратимы). Поля не переводимые, все `blank=True`, ограничений и индексов БД нет — правила в `clean()` через `apps/core/licenses.py::validate_photo_credit`:
+- `Person`, `Telescope`: `photo_credit` (`CharField(200)`), `photo_license` (`CharField(20)`, choices `PhotoLicense`: `cc0`, `pd`, `cc-by-2.0/3.0/4.0`, `cc-by-sa-2.0/3.0/4.0`, `adrb`), `photo_source_url` (`URLField(500)`); свойство `photo_attribution` → `PhotoAttribution | None`.
+- `blog.Post`, `events.Event`: `cover_credit`, `cover_license`, `cover_source_url` (те же типы); свойство `cover_attribution`.
+- `blog.ObservationPhoto`: `license`, `source_url` (`credit` — прежний, обязательный, переводимый); свойство `attribution`.
+- Правила: фото есть → автор обязателен (`photo_credit_required`); CC/`cc0`/`pd` → нужен источник (`photo_source_required`); источник — только `https://` (`photo_source_https`); `adrb` и пустая лицензия — без источника. Строка авторства `components/photo_credit.html` (`data-testid="photo-credit"`, `data-license`) видна всегда, когда видно фото.
+- Админка: поля авторства сразу под фото, в той же группе/вкладке; `list_display` и фильтры не меняются.
+Демо-фото отдельного признака в БД не имеют: `load_demo_media` опознаёт свои фото по совпадению `*_source_url` с манифестом (§3).
 
 **События и блог** (`events`, `blog`). Поля, ограничения, индексы, админка и правила — `docs/proposals/stage-3.md` §6.
 - `events.Event` — название, слаг (латиница, из названия и даты начала: `<slugify_sr(title_sr)>-<ГГГГ-ММ-ДД>`), тип (`course`, `lecture`, `observation`, `weekend`, `assembly`, `other`), статус (`draft`, `published`, `cancelled`; отменённое видно с меткой), начало и конец (`starts_at`, `ends_at` — обязательны, `ends_at > starts_at`; хранятся в UTC, показываются и вводятся в админке по Europe/Belgrade; без «весь день» и повторов), место (пусто — адрес из `SiteSettings`), цена (`price_rsd`: пусто — не указана, 0 — бесплатно) и примечание к ней, ссылка на запись (`http`/`https`), анонс, описание (HTML, ADR 0007), обложка (ADR 0006), `uid` (UUID для `.ics`), `sequence` (растёт при смене времени, места, статуса). Выдаёт `.ics` и ссылку Google Calendar. Порядок — по `starts_at`.
@@ -269,6 +293,23 @@ docs/, CLAUDE.md, .claude/                                           → тим�
 Уточнения по реализации (сверено с `apps/sky/services.py::forecast_home`, 2026-12-15):
 - предел `DAYS_SHOWN = 2` применяется **после** отбора дней с окном (`_days_for(hours, now, only_with_window=True)`): суббота без часов не занимает одно из двух мест;
 - на главной `has_stale` и `stale_names` заполняются, только если хотя бы у одного показанного дня есть вердикт (`state != "no_data"`); иначе `has_stale = False`, `stale_names = ()` — строки `forecast-stale` нет. На странице `/prognoza/` — прежнее правило: любой источник со `state == "stale"`.
+
+Поля `ForecastOverview` (доработка 2026-12-15, `docs/proposals/2026-12-15-home-polish-3.md`; сверено с `apps/sky/services.py`):
+
+| Поле | Тип | Значение |
+|---|---|---|
+| `has_forecast` | `bool` | хотя бы у одного показанного дня есть вердикт (`state != "no_data"`) |
+| `pending_note` | `str` | только главная (`forecast_home`, обе ветки: с вечерами и без часов): ни у одного показанного дня нет вердикта **и** первый день `pending == "not_yet"` → «Прогноза за <день в вин. п.> стиже у <день в вин. п.>, <дата в родительном>.», где второй день — `forecast_available_from(первый день)` (`D − 2`), например «Прогноза за петак стиже у среду, 16. децембра.»; иначе `""`. Кэш пуст (`is_empty`) или `days` пусто — `""`. `forecast_overview` поле не заполняет |
+| `updated_at` | `datetime \| None` | самый старый `fetched_at` среди `sources` (UTC); источник без снимка не учитывается; нет ни одного — `None` (и при `is_empty`) |
+| `updated_label` | `str` | `updated_at` в Europe/Belgrade: «13. децембра, 22:00» — дата через `apps/core/dates.py::format_day_month_genitive` (месяц — `pgettext` «month, genitive»), время `HH:MM`, склейка gettext «%(date)s, %(time)s»; без `updated_at` — `""` |
+
+`updated_at` и `updated_label` заполняются и для страницы, но шаблон страницы их не читает.
+
+Главная без вердиктов (`has_forecast = False`, кэш не пуст):
+- `pending_note` не пуст → строка `forecast-pending` (иконка часов + текст) **вместо** карточек дней (`sky/_forecast_days.html` не выводится); иначе (первый день `unavailable`) — карточки как раньше;
+- в блоке источников (`sky/_sources.html`, `compact=True`) при непустом `updated_label` — одна строка `forecast-updated` «Подаци од <updated_label>.» **вместо** списка свежести `source-updated`; ссылки на источники, лицензия и оговорка остаются;
+- `forecast-stale` нет (правило выше).
+С вердиктом хотя бы у одного дня — карточки и список свежести, как раньше. Страница `/prognoza/` (`compact=False`) без изменений: список свежести всегда, `forecast-pending` и `forecast-updated` нет.
 
 ## 7. Mars API
 
@@ -444,4 +485,5 @@ form-action 'self'; object-src 'none'; base-uri 'none'
 - [0013](adr/0013-outbound-public-address-guard.md) — исходящие запросы источников: одна фабрика `make_source_http_client`, проверка публичного адреса на уровне соединения (свой `httpcore` network backend, без окна DNS rebinding), `trust_env=False`, `Accept-Encoding: identity` и отказ от сжатых ответов; внутренний адрес — только Mars API по `MARS_API_ALLOW_PRIVATE_ADDRESS`; `httpx>=0.28,<0.29` (2026-12-12, решение владельца; этап 9).
 - [0014](adr/0014-test-report-showcase.md) — отчёт тестов: полный (приватные артефакты CI) и публичный (`reports/public/`: сводка без исходников, трейсбеков и HTML Lighthouse, таблица покрытия и оценок Lighthouse, свои SVG-бейджи), публикация на GitHub Pages только через переменную `PUBLISH_TEST_REPORT` после «ок» владельца, без внешних сервисов покрытия и бейджей; `pytest-cov` в `uv.lock`, покрытие с ветвями; Lighthouse CI (`@lhci/cli` из lock-файла) на стеке `web` + `db` + `caddy` без `scheduler`, четыре категории ≥ 0,9 на мобильном (2026-12-13, решение владельца; этап 9).
 - [0015](adr/0015-admin-csp.md) — CSP админки: своя блокирующая политика `ADMIN_CSP` в том же middleware Django, nonce importmap редактора из `render_change_form` (`js_asset.Media.from_media`) без своих шаблонов, `'unsafe-eval'` и `style-src 'unsafe-inline'` только для `/admin/`, `frame-ancestors 'self'`; санитайзер никогда не пропускает `x-*`, `hx-*`, `on*`, `style`; e2e-страж и повторный инвентарь при обновлении Unfold, редактора, `django-js-asset`, Django (2026-12-13, решение владельца; этап 9).
-- [0016](adr/0016-decorative-motion.md) — декоративное движение: canvas-небо и SVG-модели только на главной, свои статические `sky.js`/`models.js` без библиотек под CSP `'self'`, reduced-motion — статичный кадр, пауза вне экрана, DPR ≤ 2, состояние в `data-*`, модели декоративные или с пометкой «илустрација», текст Луны — данные ночи (2026-12-13, решение владельца; доработка «Клуб уживо»); дополнение 2026-12-14 — переключатель движения на главной (`localStorage['adrb-motion']`, `html[data-motion="off"]`, событие `adrb:motion`, reduced-motion сильнее выбора).
+- [0016](adr/0016-decorative-motion.md) — декоративное движение: canvas-небо и SVG-модели только на главной, свои статические `sky.js`/`models.js` без библиотек под CSP `'self'`, reduced-motion — статичный кадр, пауза вне экрана, DPR ≤ 2, состояние в `data-*`, модели декоративные или с пометкой «илустрација», текст Луны — данные ночи (2026-12-13, решение владельца; доработка «Клуб уживо»); дополнение 2026-12-14 — переключатель движения на главной (`localStorage['adrb-motion']`, `html[data-motion="off"]`, событие `adrb:motion`, reduced-motion сильнее выбора); дополнение 2026-12-15 — «Месечеве мене» на `/nebo/` (`moon-month.js`, форма Луны с сервера `moon_lit_path`, `data-moon-month-state`, те же правила движения).
+- [0017](adr/0017-photo-credit-and-demo-media.md) — авторство фото: поля `*_credit`/`*_license`/`*_source_url` у `Person`, `Telescope`, `Post`, `Event` (и `license`/`source_url` у `ObservationPhoto`), список `PhotoLicense`, автор обязателен при фото, строка авторства всегда видна; демо-набор медиа — манифест `content/demo/media.json` в git, файлы вне git и образа, команда `load_demo_media` только при `DEMO_CONTENT_ENABLED`, снятие `--remove` по `source_url`, без заместителей и без NASA/JPL (2026-12-15, решение владельца; доработка «Демо-наполнение»).
