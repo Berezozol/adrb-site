@@ -12,6 +12,8 @@ from django.utils import timezone
 from django.utils.text import Truncator
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
+from django.views.decorators.cache import cache_control
+from django.views.decorators.http import require_safe
 
 from apps.core.context_processors import site_settings_for
 from apps.core.dates import BELGRADE
@@ -185,6 +187,8 @@ def _event_url_builder(request: HttpRequest) -> Callable[[Event], str]:
     return build
 
 
+@require_safe
+@cache_control(public=True, max_age=900)
 def event_ics(request: HttpRequest, slug: str) -> HttpResponse:
     """``.ics`` file of one event (also for cancelled and past events)."""
     event = get_object_or_404(visible_events(), slug=slug)
@@ -192,6 +196,8 @@ def event_ics(request: HttpRequest, slug: str) -> HttpResponse:
     return _calendar_response(body, f"{event.slug}.ics")
 
 
+@require_safe
+@cache_control(public=True, max_age=900)
 def calendar_feed(request: HttpRequest) -> HttpResponse:
     """Calendar subscription: visible events of the last 365 days and all future ones."""
     since = timezone.now() - timedelta(days=SUBSCRIPTION_PAST_DAYS)

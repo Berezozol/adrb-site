@@ -18,6 +18,12 @@ class SiteSettings(models.Model):
 
     society_name = models.CharField(_("Society name"), max_length=200)
     address = models.CharField(_("Address"), max_length=300, blank=True)
+    planetarium_address = models.CharField(
+        _("Planetarium address"),
+        max_length=300,
+        blank=True,
+        help_text=_("Shown on the home page next to the planetarium hours. Empty: not shown."),
+    )
     directions = models.TextField(
         _("How to get there"),
         blank=True,

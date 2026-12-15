@@ -259,7 +259,7 @@ def test_empty_database_shows_the_empty_block_on_home_and_page(page, site_settin
 def test_menu_has_eleven_items_with_sky_third(page, sky_nights):
     page.set_viewport_size({"width": 1280, "height": 800})
     sky = SkyPage(page).open("sr")
-    items = sky.nav_desktop.locator("[data-testid^='nav-']").evaluate_all(
+    items = sky.nav_desktop.locator("a[data-testid^='nav-']").evaluate_all(
         "nodes => nodes.map(n => n.dataset.testid)"
     )
     assert items == list(SKY_NAV_TESTIDS)
@@ -299,7 +299,22 @@ def friday_and_saturday(forecast):
     return days[CLEAR_NIGHT], days[OVERCAST_NIGHT]
 
 
-@pytest.mark.parametrize("page_class", [HomeForecastPage, ForecastPage], ids=["home", "page"])
+def test_the_home_block_has_the_darkness_line_and_no_moon_note_on_a_no_go_evening(
+    page, forecast_with_moon
+):
+    """The home block shows Friday (overcast, "no go") and Saturday: the darkness line is there,
+    the Moon note is not (the visit is cancelled for the clouds)."""
+    home = HomeForecastPage(page).open("sr")
+    friday = home.days_by_position(expected=2)[0]
+    assert friday.verdict == "no_go"
+    dusk = event_moment(friday.date, "astronomical_dusk")
+    expect(friday.root.get_by_test_id("forecast-darkness")).to_contain_text(
+        f"Потпуни мрак од {time_label(dusk)}"
+    )
+    expect(friday.root.get_by_test_id("verdict-moon")).to_have_count(0)
+
+
+@pytest.mark.parametrize("page_class", [ForecastPage], ids=["page"])
 def test_forecast_marks_the_moon_and_the_darkness_without_changing_the_verdict(
     page, forecast_with_moon, page_class
 ):

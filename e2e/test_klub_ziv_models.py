@@ -201,12 +201,12 @@ def test_scope_button_turns_the_telescope_to_saturn_and_back(page, klub_home, la
     expect(label_off(home.scope)).to_have_text(SCOPE_OFF[lang])
     tab_to(page, "scope-aim")
     page.keyboard.press("Enter")
-    expect(home.slot).to_have_class(re.compile(r"\bis-aimed\b"))
+    expect(home.art).to_have_class(re.compile(r"\bis-aimed\b"))
     expect(home.scope).to_have_attribute("aria-pressed", "true")
     expect(label_on(home.scope)).to_be_visible()
     expect(label_on(home.scope)).to_have_text(SCOPE_ON[lang])
     page.keyboard.press("Enter")
-    expect(home.slot).not_to_have_class(re.compile(r"\bis-aimed\b"))
+    expect(home.art).not_to_have_class(re.compile(r"\bis-aimed\b"))
     expect(home.scope).to_have_attribute("aria-pressed", "false")
     expect(label_off(home.scope)).to_have_text(SCOPE_OFF[lang])
 
@@ -269,9 +269,9 @@ def test_model_buttons_are_44px_with_a_3px_focus_ring(page, klub_home, size, tes
     home.expect_ready_models(wide=size == DESKTOP)
     button = page.get_by_test_id(testid)
     if testid == "scope-aim" and size == MOBILE:
-        # B-1: the photo frame (and the telescope button in it) is hidden at 360 px.
+        # B-1: the illustration (and the telescope button in it) is hidden at 360 px.
         expect(button).to_be_hidden()
-        expect(home.slot).to_have_css("display", "none")
+        expect(home.art).to_have_css("display", "none")
         assert "Сатурн" not in page.get_by_test_id("home-first-visit").aria_snapshot()
         return
     box = button.bounding_box()

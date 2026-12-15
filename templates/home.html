@@ -3,19 +3,26 @@
 {% block head_styles %}
 <link rel="stylesheet" href="{% static 'css/home.css' %}">{% endblock %}
 {% block head_scripts %}<script src="{% static 'js/sky.js' %}" defer></script>
-<script src="{% static 'js/models.js' %}" defer></script>{% endblock %}
+<script src="{% static 'js/models.js' %}" defer></script>
+<script src="{% static 'js/motion.js' %}" defer></script>{% endblock %}
 {% block content %}
 <canvas class="sky sky--page" data-testid="sky-canvas-page" aria-hidden="true"></canvas>
 <section class="home-hero" data-testid="home-hero" aria-labelledby="hero-title">
   <canvas class="sky sky--hero" data-testid="sky-canvas-hero" aria-hidden="true"></canvas>
-  <div class="iss" data-testid="iss-model" aria-hidden="true"><svg viewBox="0 0 70 34" focusable="false"><rect class="a" x="4" y="5" width="12" height="9"/><rect class="a" x="4" y="17" width="12" height="9"/><rect class="a" x="54" y="5" width="12" height="9"/><rect class="a" x="54" y="17" width="12" height="9"/><path class="b" d="M16 9.5h8M16 21.5h8M46 9.5h8M46 21.5h8M10 14v3M60 14v3"/><rect class="a" x="24" y="12" width="22" height="7" rx="2"/><rect class="a" x="31" y="8" width="8" height="15" rx="2"/><rect class="a" x="34" y="3" width="2" height="25"/><text x="35" y="33">{% translate "ISS" %}</text></svg></div>
-  <div class="wrap hero-grid">
-    <div>
-      <h1 id="hero-title">{% translate "Fridays and Saturdays, when the sky is clear, we open the telescope for everyone" %}</h1>
-      <p class="lead">{% if site_settings.address %}{{ site_settings.address }}{% if site_settings.address|last != "." %}.{% endif %} {% endif %}{% translate "The oldest astronomical society in the Balkans, since 1934." %}</p>
-    </div>
-    <div>
-      {% visit_answer %}
+  <div class="iss-lane" aria-hidden="true"><div class="iss" data-testid="iss-model" aria-hidden="true"><svg viewBox="0 0 104 34" focusable="false"><text x="0" y="21">{% translate "ISS" %}</text><g transform="translate(34 0)"><rect class="a" x="0" y="5" width="12" height="9"/><rect class="a" x="0" y="17" width="12" height="9"/><rect class="a" x="50" y="5" width="12" height="9"/><rect class="a" x="50" y="17" width="12" height="9"/><path class="b" d="M12 9.5h8M12 21.5h8M42 9.5h8M42 21.5h8M6 14v3M56 14v3"/><rect class="a" x="20" y="12" width="22" height="7" rx="2"/><rect class="a" x="27" y="8" width="8" height="15" rx="2"/><rect class="a" x="30" y="3" width="2" height="25"/></g></svg></div></div>
+  <div class="wrap">
+    <p class="hero-eyebrow" data-testid="hero-eyebrow">{{ site_settings.society_name }} · <span class="nowrap">{% translate "Since 1934" %}</span></p>
+    <div class="hero-grid">
+      <div>
+        <h1 id="hero-title">{% translate "Fridays and Saturdays, when the sky is clear, we open the telescope for everyone" %}</h1>
+        <p class="lead">{% if site_settings.address %}{{ site_settings.address }}{% if site_settings.address|last != "." %}.{% endif %} {% endif %}{% translate "The oldest astronomical society in the Balkans, since 1934." %}</p>
+      </div>
+      <div>
+        {% visit_answer %}
+        <div class="hero-tools">
+          <button type="button" class="motion-toggle" data-testid="motion-toggle" hidden=""><span class="label-off"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-pause"/></svg>{% translate "Stop the motion" %}</span><span class="label-on" hidden=""><svg class="i" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>{% translate "Start the motion" %}</span></button>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -23,10 +30,12 @@
   {% first_visit_block %}
   {% forecast_block %}
   {% upcoming_events_block %}
-  {% membership_block %}
-  {% sky_block %}
-  {% mars_block %}
+  <section class="block home-sky-mars band band-s2" aria-labelledby="sm-title" data-testid="home-sky-mars">
+    <div class="section-head"><h2 id="sm-title">{% translate "Sky and Mars" %}</h2></div>
+    {% sky_block %}
+    {% mars_block %}
+  </section>
   {% latest_posts_block %}
-  {% home_telescopes_block %}
+  {% membership_block %}
 </div>
 {% endblock %}

@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 
 import pytest
 from playwright.sync_api import expect
-from scenario_data.forecast_moments import SUNDAY, T1, T3, T4
+from scenario_data.forecast_moments import FRIDAY, SATURDAY, SUNDAY, T1, T3, T4
 
 from apps.sky.sources import OPEN_METEO_LICENSE_URL
 from pages.forecast_pages import (
@@ -45,6 +45,38 @@ def assert_verdicts_in_sr(forecast) -> None:
     expect(saturday.reason("cloudy")).to_contain_text("Open-Meteo")
 
 
+OTHER_NIGHTS_SR = "Прогноза за вечери када је опсерваторија затворена"
+
+
+def assert_home_verdicts_in_sr(home) -> None:
+    """The home block shows only the observatory evenings (Friday, Saturday), 2 cards.
+
+    The seed keys the data by the position of the night among the three nights of the forecast
+    page (the 10th, 11th, 12th): the evening of the 11th is overcast, the 12th is half cloudy.
+    """
+    days = home.days_by_position(expected=2)
+    friday, saturday = days[0], days[1]
+    assert (friday.date, saturday.date) == (FRIDAY, SATURDAY)
+    assert friday.is_session and saturday.is_session
+    assert friday.verdict == "no_go"
+    expect(friday.badge).to_have_text(badge("Не посматрамо"))
+    expect(friday.reason("cloudy")).to_contain_text("85%")
+    expect(friday.reason("cloudy")).to_contain_text("Open-Meteo")
+    expect(saturday.badge).to_have_count(1)
+    # Thursday is closed: one line with a link instead of a third card.
+    expect(home.other_nights).to_have_count(1)
+    expect(home.other_nights).to_contain_text(OTHER_NIGHTS_SR)
+    expect(home.other_nights.get_by_role("link")).to_have_attribute("href", "/sr/prognoza/")
+
+
+def assert_verdicts(forecast) -> None:
+    if isinstance(forecast, HomeForecastPage):
+        assert_home_verdicts_in_sr(forecast)
+    else:
+        assert_verdicts_in_sr(forecast)
+        expect(forecast.other_nights).to_have_count(0)
+
+
 def assert_source_links(forecast) -> None:
     expect(forecast.link_7timer).to_be_visible()
     expect(forecast.link_7timer).to_have_attribute("href", SEVENTIMER_URL)
@@ -58,16 +90,22 @@ def assert_source_links(forecast) -> None:
 def test_home_shows_friday_and_saturday_verdicts_and_sources(page, forecast_fresh):
     home = HomeForecastPage(page).open("sr")
     expect(home.widget).to_be_visible()
-    assert_verdicts_in_sr(home)
+    assert_home_verdicts_in_sr(home)
     assert_source_links(home)
     expect(home.stale_note).to_have_count(0)
 
 
 def test_home_friday_explains_the_verdict_with_numbers(page, forecast_fresh):
     home = HomeForecastPage(page).open("sr")
-    friday = home.days_by_position()[CLEAR_NIGHT]
-    expect(friday.reason("clear")).to_contain_text("13%")
+    friday = home.days_by_position(expected=2)[0]
+    expect(friday.reason("cloudy")).to_contain_text("85%")
     expect(friday.window).to_have_text("Прогноза за 20:00–23:00")
+
+
+def test_the_page_explains_the_clear_night_with_numbers(page, forecast_fresh):
+    """The forecast page keeps its three nights: the first one (closed) is the clear one."""
+    first = ForecastPage(page).open("sr").days_by_position()[CLEAR_NIGHT]
+    expect(first.reason("clear")).to_contain_text("13%")
 
 
 def test_forecast_link_opens_the_page_with_hour_tables(page, forecast_fresh):
@@ -109,7 +147,7 @@ def test_stale_source_keeps_verdicts_and_shows_a_note(page, forecast_stale, path
     response = page.goto(forecast.path("sr"))
     assert response is not None and response.status == 200
     expect(forecast.root).to_be_visible()
-    assert_verdicts_in_sr(forecast)
+    assert_verdicts(forecast)
     seventimer = forecast.updated("7timer")
     expect(seventimer).to_have_attribute("data-state", "stale")
     expect(seventimer).to_contain_text("ажурирано пре")
@@ -117,9 +155,15 @@ def test_stale_source_keeps_verdicts_and_shows_a_note(page, forecast_stale, path
     expect(forecast.updated("open-meteo")).to_have_attribute("data-state", "fresh")
     expect(forecast.stale_note).to_be_visible()
     expect(forecast.stale_note).to_have_class(re.compile(r"\bstale-note\b"))
+    # AC-29: the note names the stale source as the freshness list does.
     expect(forecast.stale_note).to_contain_text(
-        "Део прогнозе није ажуран; приказани су последњи примљени подаци."
+        "Застарели подаци: 7Timer; приказани су последњи примљени подаци."
     )
+    expect(forecast.stale_note).not_to_contain_text("Open-Meteo")
+    # AC-30: every card with a verdict says it rests on out-of-date data.
+    for card in forecast.day_cards.all():
+        if card.get_by_test_id("verdict-badge").count():
+            expect(card.get_by_test_id("verdict-stale")).to_have_text("по застарелим подацима")
     expect(forecast.stale_icon).to_have_count(1)
     expect(seventimer).to_contain_text("(застарело)")
     expect(forecast.updated("open-meteo")).not_to_contain_text("(застарело)")
@@ -243,6 +287,11 @@ def test_a_night_too_far_ahead_says_when_its_forecast_arrives(page, forecast_sta
     """AC-6: Thursday 23:30; the 11th and 12th have cards, the 13th "arrives two days earlier"."""
     forecast = path_class(page).open("sr")
     expect(forecast.day_cards).to_have_count(2)
+    if path_class is HomeForecastPage:
+        # The home block shows only the observatory evenings; Sunday is one of the "other nights".
+        expect(forecast.no_data_line(SUNDAY)).to_have_count(0)
+        expect(forecast.other_nights).to_have_count(1)
+        return
     line = forecast.no_data_line(SUNDAY)
     expect(line).to_have_count(1)
     expect(line).to_have_attribute("data-reason", "not_yet")
@@ -268,6 +317,16 @@ def test_observatory_nights_without_data_are_state_cards_with_a_phone_number(
     """AC-7 after N10 (AC-84): Friday and Saturday are observatory evenings, so instead of two
     grey lines they are two state cards in place, next to the card of Thursday with data."""
     forecast = path_class(page).open("sr")
+    if path_class is HomeForecastPage:
+        # Both evenings of the home block lack data: they collapse into one "not available"
+        # block with the phone number inside; Thursday (with data) is an "other night".
+        expect(forecast.day_cards).to_have_count(0)
+        expect(forecast.no_data).to_have_count(1)
+        expect(forecast.no_data).to_have_attribute("data-reason", "unavailable")
+        expect(forecast.no_data).to_contain_text("прогноза тренутно није доступна")
+        expect(forecast.no_data.get_by_test_id("phone-check")).to_have_count(1)
+        expect(forecast.other_nights).to_have_count(1)
+        return
     expect(forecast.day_cards).to_have_count(3)
     states = forecast.day_cards.and_(page.locator(".forecast-day--no-data"))
     expect(states).to_have_count(2)
@@ -298,14 +357,22 @@ def test_answer_without_any_snapshot_says_it_is_unavailable(page, frozen_forecas
 
 
 def test_answer_for_an_evening_beyond_the_forecast_says_when_it_arrives(page, frozen_forecast):
-    """AC-9: Monday; the data covers the 7th to the 9th, Friday's forecast comes on Wednesday."""
+    """AC-9: Monday; the data covers the 7th to the 9th, Friday's forecast comes on Wednesday.
+
+    Owner's decision of 2026-12-15 (F3): the sentence is said once, in ``forecast-pending``; the
+    answer card has no verdict line.
+    """
     frozen_forecast(T3, nights=frozenset({0, 1, 2}))
     home = HomeForecastPage(page).open("sr")
-    expect(home.visit_verdict).to_have_text(
-        "Прогноза за петак стиже два дана раније (среда, 9. децембар)."
+    expect(home.visit_verdict).to_have_count(0)
+    expect(page.get_by_test_id("forecast-pending")).to_have_text(
+        "Прогноза за петак стиже у среду, 9. децембра."
     )
-    expect(HomeForecastPage(page).open("en").visit_verdict).to_have_text(
-        "The forecast for Friday arrives two days earlier (Wednesday, 9 December)."
+    en = HomeForecastPage(page)
+    en.open("en")
+    expect(en.visit_verdict).to_have_count(0)
+    expect(page.get_by_test_id("forecast-pending")).to_have_text(
+        "The forecast for Friday arrives on Wednesday, 9 December."
     )
 
 

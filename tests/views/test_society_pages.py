@@ -502,18 +502,18 @@ def test_navigation_has_eleven_links_with_language_prefix_and_current_marker(cli
 def test_navigation_link_order_in_header(client):
     header = fetch_root(client, "sr", "home").one("site-header")
     ids = [n.get("data-testid") for n in header.descendants() if n.get("data-testid") in NAV]
-    assert ids == [
+    assert ids == [  # F17: home, "Visit us", "Sky and Mars", "The society"
         "nav-home",
+        "nav-schedule",
+        "nav-prices",
+        "nav-events",
+        "nav-contact",
         "nav-forecast",
         "nav-sky",
         "nav-mars",
-        "nav-events",
-        "nav-blog",
-        "nav-schedule",
-        "nav-prices",
-        "nav-telescopes",
         "nav-about",
-        "nav-contact",
+        "nav-telescopes",
+        "nav-blog",
     ]
 
 

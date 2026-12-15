@@ -1,12 +1,20 @@
 from __future__ import annotations
 
-from django.http import HttpRequest, HttpResponse
+from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
+from django.urls import reverse
+from django.utils import timezone
+from django.views.decorators.cache import cache_control
+from django.views.decorators.http import require_safe
 
 from apps.core.context_processors import site_settings_for
+from apps.core.language import current_language
 from apps.core.models import SiteSettings
+from apps.core.seo import absolute_url
 
+from .ics import session_ics
 from .models import HistorySection, Meeting, Person, Telescope
+from .services import next_opening_session
 
 
 def about(request: HttpRequest) -> HttpResponse:
@@ -48,3 +56,22 @@ def contact(request: HttpRequest) -> HttpResponse:
     return render(
         request, "society/contact.html", {"map_url": _map_url(site_settings_for(request))}
     )
+
+
+@require_safe
+@cache_control(public=True, max_age=900)
+def visit_ics(request: HttpRequest) -> HttpResponse:
+    """``.ics`` file of the nearest public observing evening (404 without observatory hours)."""
+    session = next_opening_session(timezone.now())
+    if session is None:
+        raise Http404("No observatory opening ahead")
+    body = session_ics(
+        session,
+        language=current_language(),
+        home_url=absolute_url(request, reverse("home")),
+    )
+    response = HttpResponse(body, content_type="text/calendar; charset=utf-8")
+    response["Content-Disposition"] = (
+        f'attachment; filename="posmatranje-{session.date:%Y-%m-%d}.ics"'
+    )
+    return response

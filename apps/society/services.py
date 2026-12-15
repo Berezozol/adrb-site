@@ -7,12 +7,13 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
-from datetime import date, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from django.utils.translation import pgettext_lazy
 
 from apps.core.dates import format_day_month
+from apps.core.models import SiteSettings
 
 from .formatting import format_rsd, format_time_range, format_weekdays
 from .models import OpeningHours, PriceItem
@@ -23,6 +24,7 @@ __all__ = [
     "HoursRow",
     "MembershipOffer",
     "NextOpening",
+    "OpeningSession",
     "PriceGroup",
     "PriceRow",
     "VenueHours",
@@ -35,6 +37,7 @@ __all__ = [
     "hours_for_day",
     "membership_offer",
     "next_opening",
+    "next_opening_session",
     "observation_price",
     "price_groups",
     "season_for",
@@ -46,6 +49,7 @@ __all__ = [
 BELGRADE = ZoneInfo("Europe/Belgrade")
 NEXT_OPENING_DAYS = 14
 # An opening without a closing time counts as open for the evening forecast window (20:00-23:00).
+# Also the source of ``apps.sky.services.DEFAULT_WINDOW_HOURS`` and the ``.ics`` DTEND.
 OPEN_ENDED_SESSION = timedelta(hours=3)
 # Accusative weekday names for "for Saturday" (literal calls, so makemessages extracts them).
 _WEEKDAY_ACCUSATIVE = {
@@ -128,6 +132,7 @@ class VisitFact:
     days_label: str
     time_label: str
     price_label: str
+    place: str = ""  # address of the venue (observatory: address, planetarium: its own)
 
 
 def season_for(day: date) -> str:
@@ -209,7 +214,9 @@ def _is_over(item: OpeningHours, local: datetime) -> bool:
     return local >= started + OPEN_ENDED_SESSION
 
 
-def next_opening(now: datetime, horizon_days: int = NEXT_OPENING_DAYS) -> NextOpening | None:
+def _find_opening(
+    now: datetime, horizon_days: int = NEXT_OPENING_DAYS
+) -> tuple[NextOpening, OpeningHours] | None:
     """Return the nearest observatory opening, or ``None`` if there is none in the horizon.
 
     Today counts until the closing time (or opening + ``OPEN_ENDED_SESSION`` when the closing
@@ -227,7 +234,7 @@ def next_opening(now: datetime, horizon_days: int = NEXT_OPENING_DAYS) -> NextOp
             continue
         first = rows[0]
         weekday = Weekday(day.isoweekday())
-        return NextOpening(
+        opening = NextOpening(
             date=day,
             is_today=offset == 0,
             weekday_label=str(weekday.label),
@@ -235,10 +242,49 @@ def next_opening(now: datetime, horizon_days: int = NEXT_OPENING_DAYS) -> NextOp
             date_label=format_day_month(day),
             time_label=f"{first.opens_at:%H:%M}",
         )
+        return opening, first
     return None
 
 
-def visit_facts(day: date) -> tuple[VisitFact, ...]:
+def next_opening(now: datetime, horizon_days: int = NEXT_OPENING_DAYS) -> NextOpening | None:
+    """Return the nearest observatory opening, or ``None`` if there is none in the horizon."""
+    found = _find_opening(now, horizon_days)
+    return found[0] if found else None
+
+
+@dataclass(frozen=True)
+class OpeningSession:
+    """The nearest observatory evening as a time span (for the calendar file)."""
+
+    date: date
+    starts_at: datetime  # UTC
+    ends_at: datetime  # UTC; opening + ``OPEN_ENDED_SESSION`` when the hours have no closing time
+    note: str
+
+
+def next_opening_session(
+    now: datetime, horizon_days: int = NEXT_OPENING_DAYS
+) -> OpeningSession | None:
+    """The nearest observatory evening with its start, end and the hours note; ``None`` if none."""
+    found = _find_opening(now, horizon_days)
+    if found is None:
+        return None
+    opening, row = found
+    start = datetime.combine(opening.date, row.opens_at, BELGRADE)
+    end = (
+        datetime.combine(opening.date, row.closes_at, BELGRADE)
+        if row.closes_at is not None
+        else start + OPEN_ENDED_SESSION
+    )
+    return OpeningSession(
+        date=opening.date,
+        starts_at=start.astimezone(UTC),
+        ends_at=end.astimezone(UTC),
+        note=row.note,
+    )
+
+
+def visit_facts(day: date, site_settings: SiteSettings | None = None) -> tuple[VisitFact, ...]:
     """Hours and the first valid price per venue (observatory, planetarium) for ``day``."""
     current = season_for(day)
     items = sorted(
@@ -246,6 +292,11 @@ def visit_facts(day: date) -> tuple[VisitFact, ...]:
         key=lambda item: (item.order, item.pk),
     )
     prices = [item for item in PriceItem.objects.all() if item.is_active_on(day)]
+    site = site_settings or SiteSettings.load()
+    places: dict[str, str] = {
+        OpeningHours.Venue.OBSERVATORY: str(site.address or ""),
+        OpeningHours.Venue.PLANETARIUM: str(site.planetarium_address or ""),
+    }
     facts: list[VisitFact] = []
     for venue in _VENUE_ORDER:
         rows = [item for item in items if item.venue == venue]
@@ -263,6 +314,7 @@ def visit_facts(day: date) -> tuple[VisitFact, ...]:
                 days_label=row.days_label,
                 time_label=row.time_label,
                 price_label=format_rsd(price.price_rsd) if price else "",
+                place=places.get(venue, ""),
             )
         )
     return tuple(facts)

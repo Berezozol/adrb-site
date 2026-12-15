@@ -8,6 +8,8 @@
 (function () {
   'use strict';
   var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  /* "stop" = the system asks for reduced motion, or the visitor stopped the motion (html[data-motion="off"], js/motion.js) */
+  function stopped() { return mq.matches || document.documentElement.dataset.motion === 'off'; }
   var TAU = Math.PI * 2;
 
   /* ---------- one shared animation loop ----------
@@ -17,7 +19,7 @@
   var tickers = [], resets = [], looping = false, lastT = 0;
   function loop(now) {
     looping = false;
-    if (document.hidden || mq.matches) return;
+    if (document.hidden || stopped()) return;
     var dt = Math.min(0.1, Math.max(0, (now - lastT) / 1000)), active = false;
     lastT = now;
     for (var i = 0; i < tickers.length; i++) { if (tickers[i](dt, now)) active = true; }
@@ -25,15 +27,18 @@
     looping = true; requestAnimationFrame(loop);
   }
   function wake() {
-    if (looping || document.hidden || mq.matches || !tickers.length) return;
+    if (looping || document.hidden || stopped() || !tickers.length) return;
     looping = true; lastT = performance.now(); requestAnimationFrame(loop);
   }
   function addTicker(fn) { tickers.push(fn); wake(); }
   document.addEventListener('visibilitychange', wake);
-  /* reduced motion switched on in the middle of an animation: everything stops and the buttons return */
-  function onMq(fn) { if (mq.addEventListener) mq.addEventListener('change', fn); else mq.addListener(fn); }
+  /* reduced motion or the motion switch changed in the middle of an animation: everything stops and the buttons return */
+  function onMq(fn) {
+    if (mq.addEventListener) mq.addEventListener('change', fn); else mq.addListener(fn);
+    document.addEventListener('adrb:motion', fn);
+  }
   onMq(function () {
-    if (mq.matches) resets.forEach(function (fn) { fn(); });
+    if (stopped()) resets.forEach(function (fn) { fn(); });
     wake();
   });
 
@@ -87,7 +92,7 @@
     btn.classList.add('is-live');
     btn.addEventListener('click', function () {
       if (busy) return;
-      if (mq.matches) { // static: jump through the quarters, then back to tonight
+      if (stopped()) { // static: jump through the quarters, then back to tonight
         var q = [0.25, 0.5, 0.75, 0, today];
         show(q[step % q.length]); step += 1;
         btn.setAttribute('aria-pressed', String(step % q.length !== 0));
@@ -142,19 +147,19 @@
     }
     place(); watch(svg);
     if (btn) {
-      btn.hidden = mq.matches; // the speed-up is a motion: no button under reduced motion
+      btn.hidden = stopped(); // the speed-up is a motion: no button under reduced motion or with the motion stopped
       btn.addEventListener('click', function () {
         boost = btn.getAttribute('aria-pressed') !== 'true';
         btn.setAttribute('aria-pressed', String(boost)); setLabels(btn, boost);
       });
       btn.addEventListener('focus', function () { markSeen(svg); });
     }
-    fig.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && !mq.matches) boost = true; });
+    fig.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && !stopped()) boost = true; });
     fig.addEventListener('pointerleave', function (e) {
       if (e.pointerType === 'mouse') boost = !!btn && btn.getAttribute('aria-pressed') === 'true';
     });
     resets.push(function () { boost = false; if (btn) { btn.setAttribute('aria-pressed', 'false'); setLabels(btn, false); } });
-    onMq(function () { if (btn) btn.hidden = mq.matches; });
+    onMq(function () { if (btn) btn.hidden = stopped(); });
     addTicker(function (dt) { if (!inView(svg)) return false; t += dt * (boost ? 14 : 1); place(); return true; });
   }
   function initTitan(svg) {
@@ -167,7 +172,7 @@
 
   /* ---------- toggle buttons: telescope and rover ---------- */
   function initScope(btn) {
-    var slot = btn.closest('.slot'); if (!slot) return;
+    var slot = btn.closest('.first-visit-art'); if (!slot) return;
     btn.hidden = false;
     btn.addEventListener('click', function () {
       var on = !slot.classList.contains('is-aimed');
@@ -177,6 +182,12 @@
   }
   function initRover(wrap) {
     var btn = wrap.querySelector('.rover-track'); if (!btn) return;
+    /* the label tells the truth: a parked rover (motion off or reduced motion) is not "driving" (F6) */
+    function label() {
+      var text = btn.getAttribute(stopped() ? 'data-label-still' : 'data-label-moving');
+      if (text) btn.setAttribute('aria-label', text);
+    }
+    label(); onMq(label);
     btn.addEventListener('click', function () {
       var on = !wrap.classList.contains('is-stopped');
       wrap.classList.toggle('is-stopped', on); btn.setAttribute('aria-pressed', String(on));

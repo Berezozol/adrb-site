@@ -256,8 +256,11 @@ def test_the_invitation_says_tonight_on_an_observing_evening(page, frozen_foreca
 
 
 def test_the_home_page_has_no_invitation_block(page, observing_evening):
+    """Owner's decision of 2026-12-15 (F2) replaces AC-7 of 2026-12-14: the answer is on the
+    first screen, so the home page ends with the membership band, not with ``next-visit``."""
     HomeVisitPage(page).open("sr")
     expect(NextVisitBlock(page).root).to_have_count(0)
+    expect(page.get_by_test_id("visit-answer")).to_be_visible()
 
 
 def test_the_invitation_needs_the_hours_of_the_observatory(page, site_settings):

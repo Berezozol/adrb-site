@@ -5,6 +5,7 @@
    Observable state for tests and debugging, written on every canvas:
      data-sky-state    running | paused (tab hidden or canvas off screen) | static (reduced motion)
                        | off (canvas hidden by the theme)
+                     "static" also when the visitor stopped the motion (html[data-motion="off"])
      data-meteor-count integer, grows by one when a meteor appears.
    prefers-reduced-motion: one static frame, no twinkle, no meteor. */
 (function () {
@@ -12,6 +13,8 @@
   var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
   var skies = [];
   var running = false;
+  /* "stop" = the system asks for reduced motion, or the visitor stopped the motion (html[data-motion="off"], js/motion.js) */
+  function stopped() { return mq.matches || document.documentElement.dataset.motion === 'off'; }
 
   function rng(seed) { // mulberry32: the same sky on every load
     return function () {
@@ -137,7 +140,7 @@
   Sky.prototype.visible = function () { return this.c.clientWidth > 0 && this.c.clientHeight > 0; };
   Sky.prototype.state = function () {
     if (!this.visible()) return 'off';
-    if (mq.matches) return 'static';
+    if (stopped()) return 'static';
     if (!this.inView || document.hidden) return 'paused';
     return 'running';
   };
@@ -166,14 +169,14 @@
       s.ensure();
       if (now - s.last >= 33) { s.last = now; s.draw(now, true); }
     });
-    if (any && !mq.matches) requestAnimationFrame(frame); else running = false;
+    if (any && !stopped()) requestAnimationFrame(frame); else running = false;
   }
   function staticDraw() {
     skies.forEach(function (s) { if (s.visible() && s.ensure()) s.draw(0, false); });
   }
   function kick() {
     skies.forEach(function (s) { s.publish(); });
-    if (mq.matches) { staticDraw(); return; }
+    if (stopped()) { staticDraw(); return; }
     if (!running) { running = true; requestAnimationFrame(frame); }
   }
 
@@ -198,6 +201,9 @@
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     document.addEventListener('visibilitychange', kick);
     (mq.addEventListener ? mq.addEventListener.bind(mq, 'change') : mq.addListener.bind(mq))(function () {
+      skies.forEach(function (s) { s.meteor = null; }); kick();
+    });
+    document.addEventListener('adrb:motion', function () {
       skies.forEach(function (s) { s.meteor = null; }); kick();
     });
     skies.forEach(function (s) { if (s.visible()) s.build(); });

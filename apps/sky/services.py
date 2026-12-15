@@ -10,7 +10,7 @@ import hashlib
 import json
 import logging
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from types import TracebackType
@@ -21,10 +21,10 @@ from django.utils.timesince import timesince
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
-from apps.core.dates import BELGRADE, format_long_date
+from apps.core.dates import BELGRADE, format_day_month_genitive, format_long_date
 from apps.core.models import SiteSettings, SourceStatus
 from apps.society.models import OpeningHours
-from apps.society.services import season_for
+from apps.society.services import OPEN_ENDED_SESSION, season_for, weekday_accusative
 from apps.society.weekdays import Weekday
 
 from .formatting import (
@@ -88,6 +88,7 @@ __all__ = [
     "expected_hours",
     "expected_points",
     "forecast_available_from",
+    "forecast_home",
     "forecast_nights",
     "forecast_overview",
     "forecast_pending",
@@ -103,7 +104,8 @@ __all__ = [
 logger = logging.getLogger(__name__)
 
 OBSERVING_WEEKDAYS = (5, 6)  # ISO: Friday, Saturday
-DEFAULT_WINDOW_HOURS = 3
+# Single source of truth lives in society (it is the lower layer; sky already imports it).
+DEFAULT_WINDOW_HOURS = int(OPEN_ENDED_SESSION.total_seconds() // 3600)
 DAYS_SHOWN = 2
 # The forecast page shows the coming nights, not only the observatory's evenings (owner, R3).
 NIGHTS_SHOWN = 3
@@ -183,8 +185,17 @@ def observing_days(now: datetime) -> list[date]:
     return _days_for(_observatory_hours(), now)
 
 
-def _days_for(hours: Sequence[OpeningHours], now: datetime) -> list[date]:
-    """Rule of ``observing_days`` over already loaded opening hours."""
+def _days_for(
+    hours: Sequence[OpeningHours],
+    now: datetime,
+    *,
+    only_with_window: bool = False,
+) -> list[date]:
+    """Rule of ``observing_days`` over already loaded opening hours.
+
+    ``only_with_window`` skips days without observatory hours (the home block counts only real
+    evenings, so a Saturday without hours does not use up one of the ``DAYS_SHOWN``).
+    """
     day = now.astimezone(BELGRADE).date()
     found: list[date] = []
     for _offset in range(_SCAN_DAYS):
@@ -196,7 +207,7 @@ def _days_for(hours: Sequence[OpeningHours], now: datetime) -> list[date]:
                 if window is not None
                 else datetime.combine(day + timedelta(days=1), time(0), BELGRADE)
             )
-            if end > now:
+            if end > now and not (only_with_window and window is None):
                 found.append(day)
                 if len(found) == DAYS_SHOWN:
                     break
@@ -316,6 +327,19 @@ class ForecastOverview:
     # Line "<date>: the observatory is open; the forecast is not available right now." for the
     # first ``unavailable`` observatory evening shown; "" when there is none.
     unavailable_session_label: str = ""
+    # Home block only: nights of the forecast page that are not observatory evenings.
+    closed_nights: int = 0
+    # Names (SourceFreshness.name) of the stale sources, in the order of ``sources``.
+    stale_names: tuple[str, ...] = ()
+    # Home block only: one sentence "The forecast for Friday arrives on Wednesday, 16 December."
+    # when no shown evening has a verdict yet and the first one is not in reach; else "".
+    pending_note: str = ""
+    # The oldest ``fetched_at`` among the sources shown (UTC); None without any snapshot.
+    updated_at: datetime | None = None
+    # ``updated_at`` in Belgrade time as text ("13 December, 22:00"); "" without ``updated_at``.
+    updated_label: str = ""
+    # At least one night shown has a verdict (same as ``has_forecast``).
+    has_verdict: bool = False
 
 
 def forecast_pending(day: date, today: date) -> str:
@@ -525,21 +549,102 @@ def night_forecast(day: date, now: datetime) -> DayForecast | None:
 
 
 def forecast_overview(now: datetime) -> ForecastOverview:
-    """Everything the forecast page and the home widget show, read from the database only."""
+    """Everything the forecast page shows, read from the database only."""
+    return _overview_for(now, _observatory_hours())
+
+
+def _overview_for(
+    now: datetime,
+    hours: Sequence[OpeningHours],
+    *,
+    snapshots: tuple[ForecastSnapshot | None, ForecastSnapshot | None] | None = None,
+    sources: tuple[SourceFreshness, ...] | None = None,
+) -> ForecastOverview:
+    """Everything the forecast page and the home widget show, read from the database only.
+
+    A caller that has already read the latest snapshots passes ``snapshots`` (Open-Meteo,
+    7Timer) and their ``sources`` to avoid repeating the queries.
+    """
+    if snapshots is None:
+        snapshots = (
+            _latest_snapshot(ForecastSnapshot.Source.OPEN_METEO),
+            _latest_snapshot(ForecastSnapshot.Source.SEVENTIMER),
+        )
+    om_snapshot, st_snapshot = snapshots
+    if sources is None:
+        sources = (
+            source_freshness(st_snapshot, ForecastSnapshot.Source.SEVENTIMER, now),
+            source_freshness(om_snapshot, ForecastSnapshot.Source.OPEN_METEO, now),
+        )
+    is_empty = om_snapshot is None and st_snapshot is None
+    if is_empty:
+        return ForecastOverview(days=(), sources=sources, is_empty=True, has_stale=False)
+
+    planned = [(day, _evening_window(hours, day)) for day in _nights_for(hours, now)]
+    sessions = [day for day in _days_for(hours, now) if _window_from(hours, day) is not None]
+    return _build_overview(
+        now,
+        planned=planned,
+        sessions=sessions,
+        sources=sources,
+        snapshots=(om_snapshot, st_snapshot),
+        next_session_note=_next_session_note(sessions, {day for day, _window in planned}),
+    )
+
+
+def forecast_home(now: datetime) -> ForecastOverview:
+    """The home page block: the observatory's evenings only; other nights are counted.
+
+    Shows up to ``DAYS_SHOWN`` evenings with an observatory window (also those without a
+    forecast yet); ``closed_nights`` is the number of nights of ``forecast_overview`` that are
+    not among them. Without observatory evenings the result equals ``forecast_overview``.
+    """
     om_snapshot = _latest_snapshot(ForecastSnapshot.Source.OPEN_METEO)
     st_snapshot = _latest_snapshot(ForecastSnapshot.Source.SEVENTIMER)
     sources = (
         source_freshness(st_snapshot, ForecastSnapshot.Source.SEVENTIMER, now),
         source_freshness(om_snapshot, ForecastSnapshot.Source.OPEN_METEO, now),
     )
-    is_empty = om_snapshot is None and st_snapshot is None
-    has_stale = any(item.state == "stale" for item in sources)
-    if is_empty:
+    if om_snapshot is None and st_snapshot is None:
         return ForecastOverview(days=(), sources=sources, is_empty=True, has_stale=False)
-
     hours = _observatory_hours()
-    planned = [(day, _evening_window(hours, day)) for day in _nights_for(hours, now)]
-    sessions = [day for day in _days_for(hours, now) if _window_from(hours, day) is not None]
+    sessions = _days_for(hours, now, only_with_window=True)
+    if not sessions:
+        return _with_pending_note(
+            _overview_for(now, hours, snapshots=(om_snapshot, st_snapshot), sources=sources), now
+        )
+    planned = [(day, _window_from(hours, day)) for day in sorted(sessions)]
+    closed = sum(1 for night in _nights_for(hours, now) if night not in sessions)
+    overview = _build_overview(
+        now,
+        planned=planned,
+        sessions=sessions,
+        sources=sources,
+        snapshots=(om_snapshot, st_snapshot),
+        next_session_note="",
+        closed_nights=closed,
+        stale_needs_verdict=True,
+    )
+    return _with_pending_note(overview, now)
+
+
+def _build_overview(
+    now: datetime,
+    *,
+    planned: Sequence[tuple[date, Window | None]],
+    sessions: Sequence[date],
+    sources: tuple[SourceFreshness, ...],
+    snapshots: tuple[ForecastSnapshot | None, ForecastSnapshot | None],
+    next_session_note: str,
+    closed_nights: int = 0,
+    stale_needs_verdict: bool = False,
+) -> ForecastOverview:
+    """Verdict cards for ``planned`` days; ``snapshots`` is ``(Open-Meteo, 7Timer)``."""
+    om_snapshot, st_snapshot = snapshots
+    has_stale = any(item.state == "stale" for item in sources)
+    updated_at = min(
+        (item.fetched_at for item in sources if item.fetched_at is not None), default=None
+    )
     windows = [window for _day, window in planned if window is not None]
     om_points = _points_in(om_snapshot, windows)
     st_points = _points_in(st_snapshot, windows)
@@ -561,20 +666,61 @@ def forecast_overview(now: datetime) -> ForecastOverview:
         )
         for day, window in planned
     )
+    # The home block names stale sources only when a shown evening has a verdict built on them.
+    note_stale = has_stale and (
+        not stale_needs_verdict or any(day.state != NO_DATA for day in days)
+    )
     return ForecastOverview(
         days=days,
         sources=sources,
         is_empty=False,
-        has_stale=has_stale,
+        has_stale=note_stale,
         has_forecast=any(day.state != NO_DATA for day in days),
-        next_session_note=_next_session_note(sessions, {day for day, _window in planned}),
+        next_session_note=next_session_note,
         all_unavailable=bool(days) and all(day.pending == PENDING_UNAVAILABLE for day in days),
         has_unavailable=any(day.pending == PENDING_UNAVAILABLE for day in days),
         has_unavailable_regular=any(
             day.pending == PENDING_UNAVAILABLE and not day.is_session for day in days
         ),
         unavailable_session_label=_unavailable_session_label(days),
+        closed_nights=closed_nights,
+        stale_names=tuple(item.name for item in sources if item.state == "stale")
+        if note_stale
+        else (),
+        updated_at=updated_at,
+        updated_label=_updated_label(updated_at),
+        has_verdict=any(day.state != NO_DATA for day in days),
     )
+
+
+def _updated_label(updated_at: datetime | None) -> str:
+    """``updated_at`` as "13 December, 22:00" in Belgrade time (genitive month)."""
+    if updated_at is None:
+        return ""
+    local = updated_at.astimezone(BELGRADE)
+    return gettext("%(date)s, %(time)s") % {
+        "date": format_day_month_genitive(local.date()),
+        "time": local.strftime("%H:%M"),
+    }
+
+
+def _with_pending_note(overview: ForecastOverview, now: datetime) -> ForecastOverview:
+    """Add ``pending_note`` when no shown evening has a verdict and the first is ``not_yet``."""
+    days = overview.days
+    if not days or any(day.state != NO_DATA for day in days):
+        return overview
+    first = days[0]
+    if first.pending != PENDING_NOT_YET:
+        return overview
+    note = gettext("The forecast for %(day)s arrives on %(first)s.") % {
+        "day": weekday_accusative(first.date),
+        "first": gettext("%(weekday)s, %(date)s")
+        % {
+            "weekday": weekday_accusative(forecast_available_from(first.date)),
+            "date": format_day_month_genitive(forecast_available_from(first.date)),
+        },
+    }
+    return replace(overview, pending_note=note)
 
 
 def _unavailable_session_label(days: Sequence[DayForecast]) -> str:

@@ -5,7 +5,7 @@ from .models import SiteSettings, UserProfile
 
 @register(SiteSettings)
 class SiteSettingsTranslationOptions(TranslationOptions):
-    fields = ("society_name", "address", "directions")
+    fields = ("society_name", "address", "directions", "planetarium_address")
 
 
 @register(UserProfile)

@@ -41,6 +41,7 @@ from tests.mars_factories import (
     make_photo,
     utc,
 )
+from tests.nav_helpers import NAV_HREF, NAV_IDS
 
 pytestmark = [
     pytest.mark.views,
@@ -74,6 +75,10 @@ CAMERA_101 = {  # N11: the label of the camera code SKYCAM, not the API name "ME
     "sr-latn": "Kamera za nebo (MEDA)",
     "en": "Sky camera (MEDA)",
 }
+# The first photo of the home strip is 104 (MCZ_LEFT, sol 2024, taken 2026-10-30 09:21Z), F11.
+DATE_104 = {"sr": "30. октобар 2026", "sr-latn": "30. oktobar 2026", "en": "30 October 2026"}
+SOL_2024 = {"sr": "Сол 2024", "sr-latn": "Sol 2024", "en": "Sol 2024"}
+ALT_104 = {"en": "Perseverance rover, sol 2024, Mast zoom camera (Mastcam-Z), left"}
 ALT_101 = {
     "sr": f"Ровер Персеверанс, сол 2032, {CAMERA_101['sr']}",
     "sr-latn": f"Rover Perseverans, sol 2032, {CAMERA_101['sr-latn']}",
@@ -346,8 +351,8 @@ def test_page_unknown_camera_code_shows_the_api_name_in_the_label_and_the_alt(cl
 def test_home_strip_alt_uses_the_camera_label_too(client):
     make_m1()
     strip = fetch(client, HOME, "en").one("mars-strip")
-    img = inner(photos(strip)[101].one("mars-photo-img"), "img")
-    assert img.get("alt") == ALT_101["en"]
+    img = inner(photos(strip)[104].one("mars-photo-img"), "img")
+    assert img.get("alt") == ALT_104["en"]
 
 
 # --- N11, AC-91: a credit breaks at a slash, never inside a word ---------------------------------
@@ -379,7 +384,7 @@ def test_page_credit_with_markup_is_shown_as_text(client):
 def test_home_strip_credit_has_wbr_too(client):
     make_m1()
     html = client.get(HOME.format(lang="en")).content.decode()
-    assert "NASA/<wbr>JPL-Caltech/<wbr>CAB" in html
+    assert "NASA/<wbr>JPL-Caltech/<wbr>ASU" in html  # photo 104, the first of the strip
 
 
 # --- AC-28: the date is in Belgrade time -------------------------------------------------------
@@ -428,16 +433,16 @@ def test_page_date_is_not_the_earth_date_of_the_api(client):
 def test_home_m1_strip_shows_four_photos_in_the_order_of_the_rule(client, lang):
     make_m1()
     strip = fetch(client, HOME, lang).one("mars-strip")
-    assert photo_ids(strip) == M1_HOME == [101, 103, 201, 203]
+    assert photo_ids(strip) == M1_HOME == [104, 205, 201, 203]
 
 
 @pytest.mark.parametrize("lang", LANGS)
 def test_home_strip_caption_has_the_date_without_time_and_no_nasa_link(client, lang):
     make_m1()
     strip = fetch(client, HOME, lang).one("mars-strip")
-    first = photos(strip)[101]
-    assert first.one("mars-photo-date").text == DATE_101[lang]
-    assert first.one("mars-photo-sol").text == SOL_2032[lang]
+    first = photos(strip)[104]
+    assert first.one("mars-photo-date").text == DATE_104[lang]
+    assert first.one("mars-photo-sol").text == SOL_2024[lang]
     assert strip.find_all("mars-photo-nasa-link") == []
     for photo in strip.find_all("mars-photo"):
         assert photo.find_all("mars-photo-credit")
@@ -450,7 +455,7 @@ def test_home_strip_images_are_all_lazy_and_have_alt_and_sizes(client):
     strip = fetch(client, HOME, "en").one("mars-strip")
     images = [inner(n.one("mars-photo-img"), "img") for n in strip.find_all("mars-photo")]
     assert [i.get("loading") for i in images] == ["lazy"] * 4
-    assert images[0].get("alt") == ALT_101["en"]
+    assert images[0].get("alt") == ALT_104["en"]
     assert all(i.get("width") and i.get("height") for i in images)
 
 
@@ -728,7 +733,7 @@ def test_no_address_at_all_shows_the_photo_without_the_api_link(client, settings
     settings.MARS_API_BASE_URL = ""
     for template in (PAGE, HOME):
         root = fetch(client, template, "sr")
-        assert 101 in photos(root)
+        assert (101 if template == PAGE else 104) in photos(root)  # the home strip starts at 104
         assert root.find_all("mars-photo-link") == []
 
 
@@ -738,7 +743,8 @@ def test_plain_http_base_url_gives_no_api_link_but_https_does(client, settings):
     settings.MARS_API_BASE_URL = "http://host.docker.internal:8000"
     for template in (PAGE, HOME):
         root = fetch(client, template, "sr")
-        assert 101 in photos(root)  # the photo itself is shown
+        # the photo itself is shown (the home strip starts at 104)
+        assert (101 if template == PAGE else 104) in photos(root)
         assert root.find_all("mars-photo-link") == []
     settings.MARS_API_BASE_URL = "https://mars-api.example"
     photo = photos(fetch(client, PAGE, "sr"))[101]
@@ -817,34 +823,11 @@ def test_page_head_has_canonical_and_alternates_for_three_languages(client, lang
     }
 
 
-NAV = [
-    "nav-home",
-    "nav-forecast",
-    "nav-mars",
-    "nav-events",
-    "nav-blog",
-    "nav-schedule",
-    "nav-prices",
-    "nav-telescopes",
-    "nav-about",
-    "nav-contact",
-]
-NAV_HREF = {
-    "nav-home": "/{lang}/",
-    "nav-forecast": "/{lang}/prognoza/",
-    "nav-mars": "/{lang}/mars/",
-    "nav-events": "/{lang}/dogadjaji/",
-    "nav-blog": "/{lang}/blog/",
-    "nav-schedule": "/{lang}/raspored/",
-    "nav-prices": "/{lang}/cene/",
-    "nav-telescopes": "/{lang}/teleskopi/",
-    "nav-about": "/{lang}/o-drustvu/",
-    "nav-contact": "/{lang}/kontakt/",
-}
+NAV = NAV_IDS  # the grouped menu of F17, see tests/nav_helpers.py
 
 
 @pytest.mark.parametrize("lang", LANGS)
-def test_navigation_on_the_mars_page_has_ten_links_and_marks_only_mars(client, lang):
+def test_navigation_on_the_mars_page_has_eleven_links_and_marks_only_mars(client, lang):
     header = fetch(client, PAGE, lang).one("site-header")
     ids = [n.get("data-testid") for n in header.descendants() if n.get("data-testid") in NAV]
     assert ids == NAV
@@ -860,7 +843,7 @@ def test_navigation_mars_label_in_serbian_and_english(client):
     assert fetch(client, PAGE, "en").one("nav-mars").text == "Mars"
 
 
-def test_navigation_on_home_has_mars_third_without_a_current_marker(client):
+def test_navigation_on_home_has_mars_in_the_sky_group_without_a_current_marker(client):
     header = fetch(client, HOME, "sr").one("site-header")
     ids = [n.get("data-testid") for n in header.descendants() if n.get("data-testid") in NAV]
     assert ids == NAV

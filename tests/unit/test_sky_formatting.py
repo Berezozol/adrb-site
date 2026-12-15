@@ -112,6 +112,8 @@ TEXTS = [
     ),
     ("The Moon is not up during observing.", "Месец није на небу у време посматрања."),
     ("Full darkness from %(time)s.", "Потпуни мрак од %(time)s."),
+    # F10 (2026-12-14): the home sky block calls the end of the twilight by what it means
+    ("Full darkness", "Потпуни мрак"),
 ]
 IDS = [msgid[:40] for msgid, _ in TEXTS]
 

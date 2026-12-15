@@ -68,6 +68,9 @@ class Frame:
     credit: str
     is_hidden: bool = False
     has_preview: bool = True
+    # Size of the stored preview: the home page picks frames by it (`select_home`, 6.4).
+    preview_width: int | None = 800
+    preview_height: int | None = 600
 
 
 P, C = "perseverance", "curiosity"
@@ -98,7 +101,10 @@ M1_ROWS: list[tuple[int, str, int, datetime, str, str, bool, bool]] = [
 ]
 
 M1_DISPLAY = {P: [101, 103, 104], C: [201, 203, 204, 205, 206]}
-M1_HOME = [101, 103, 201, 203]
+# Home page (spec 2026-12-14, 6.4): only MCZ/MAST/NAV/FRONT_HAZCAM/FHAZ frames of >= 600 px and
+# aspect <= 2.0 are fit; of M1 that is MCZ 104 for Perseverance and MAST 205, NAV 201, FHAZ 203 for
+# Curiosity (rank of the prefix decides the order); Perseverance is short, Curiosity tops it up.
+M1_HOME = [104, 205, 201, 203]
 M1_NOT_SHOWN = [102, 105, 106, 107, 108, 109, 202]
 M1_NO_NASA_LINK = 103  # the one photo of M1 without `source_link`
 

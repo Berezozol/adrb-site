@@ -167,7 +167,9 @@ def test_the_stale_mark_keeps_the_contrast_and_fits_the_screen(
         HomeVisitPage(page).open("sr")
     else:
         EventDetailPage(page, stale_event).open("sr")
-    mark = page.get_by_test_id("verdict-stale")
+    # On the home page the day cards of the forecast carry a mark too (AC-30): take the card's.
+    scope = page.get_by_test_id("visit-answer") if where == "home" else page
+    mark = scope.get_by_test_id("verdict-stale")
     expect(mark).to_have_count(1)
     expect(mark).to_be_visible()
     rows = mark.evaluate(JS_TEXT_RATIOS)

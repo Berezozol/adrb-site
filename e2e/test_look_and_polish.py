@@ -205,6 +205,11 @@ def test_the_line_of_one_night_without_data_has_no_dashed_frame(page, forecast_s
     """An ordinary night (Sunday) without a forecast stays a grey line; an observatory night
     without one is a state card (N10, the next test)."""
     forecast = page_class(page).open("sr")
+    if page_class is HomeForecastPage:
+        # The home block drops the nights the observatory is closed: one line with a link.
+        expect(forecast.other_nights).to_be_visible()
+        expect(forecast.no_data.and_(page.locator("[data-date]"))).to_have_count(0)
+        return
     lines = forecast.no_data.and_(page.locator("[data-date]"))
     expect(lines.first).to_be_visible()
     assert lines.count() >= 1
@@ -221,9 +226,21 @@ def test_an_observatory_night_without_data_is_a_dashed_state_card(page, forecast
     """N10 (AC-84): Friday and Saturday are open evenings without a forecast: two state cards,
     a dashed 2 px frame in ``--muted`` (the "no data" frame), no verdict badge."""
     forecast = page_class(page).open("sr")
+    muted = page.evaluate(JS_VAR_COLORS, ["--muted"])["--muted"]
+    if page_class is HomeForecastPage:
+        # Both evenings are without data: the home block shows them as one block, in the same
+        # dashed frame, with no card and no verdict badge.
+        expect(forecast.day_cards).to_have_count(0)
+        expect(forecast.no_data).to_have_count(1)
+        frame = forecast.no_data.evaluate(
+            "el => { const s = getComputedStyle(el); return [s.borderTopStyle, s.borderTopWidth,"
+            " s.borderTopColor]; }"
+        )
+        assert frame[0] == "dashed", frame
+        expect(forecast.widget.get_by_test_id("verdict-badge")).to_have_count(0)
+        return
     states = forecast.day_cards.and_(page.locator(".forecast-day--no-data"))
     expect(states).to_have_count(2)
-    muted = page.evaluate(JS_VAR_COLORS, ["--muted"])["--muted"]
     for card in states.all():
         expect(card).to_have_attribute("data-session", "true")
         expect(card).to_have_attribute("data-reason", "unavailable")

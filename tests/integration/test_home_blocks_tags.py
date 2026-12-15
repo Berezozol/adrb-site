@@ -153,17 +153,39 @@ def test_membership_block_contacts_come_from_the_site_settings(freeze_winter):
     assert ctx["prices_url"] == "/sr/cene/"
 
 
-# --- home_telescopes_block --------------------------------------------------------------------
+# --- first_visit_block: telescopes and planetarium address (F3, F5; spec 6.2) -----------
 
 
-def test_home_telescopes_block_without_telescopes_is_empty(freeze_winter):
-    assert list(_call("home_telescopes_block")["telescopes"]) == []
-
-
-def test_home_telescopes_block_lists_all_telescopes_in_the_model_order(freeze_winter):
-    make_telescope(name_sr="Трећи", order=2)
-    make_telescope(name_sr="Први", order=0)
-    make_telescope(name_sr="Други", order=1)
-    ctx = _call("home_telescopes_block")
-    assert [t.name for t in ctx["telescopes"]] == ["Први", "Други", "Трећи"]
+def test_first_visit_block_public_telescopes_are_the_public_ones_in_the_model_order(freeze_winter):
+    make_telescope(name_sr="Трећи", order=2, is_public=True)
+    make_telescope(name_sr="Први", order=0, is_public=True)
+    make_telescope(name_sr="Скривени", order=1, is_public=False)
+    ctx = _call("first_visit_block")
+    assert [t.name for t in ctx["public_telescopes"]] == ["Први", "Трећи"]
     assert ctx["telescopes_url"] == "/sr/teleskopi/"
+
+
+def test_first_visit_block_without_public_telescopes_has_an_empty_list(freeze_winter):
+    make_telescope(is_public=False)
+    assert list(_call("first_visit_block")["public_telescopes"]) == []
+
+
+def test_first_visit_block_planetarium_address_comes_from_the_site_settings(freeze_winter):
+    settings = SiteSettings.load()
+    settings.planetarium_address_sr = "Адреса планетаријума 1"
+    settings.planetarium_address_en = "Planetarium street 1"
+    settings.save()
+    assert _call("first_visit_block")["planetarium_address"] == "Адреса планетаријума 1"
+    assert _call("first_visit_block", "en")["planetarium_address"] == "Planetarium street 1"
+
+
+def test_first_visit_block_planetarium_address_is_empty_when_not_set(freeze_winter):
+    settings = SiteSettings.load()
+    settings.planetarium_address_sr = ""
+    settings.planetarium_address_en = ""
+    settings.save()
+    assert _call("first_visit_block")["planetarium_address"] == ""
+
+
+def test_home_telescopes_block_is_gone():
+    assert not hasattr(society_tags, "home_telescopes_block")

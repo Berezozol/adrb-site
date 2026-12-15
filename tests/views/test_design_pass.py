@@ -253,11 +253,14 @@ def test_events_page_card_also_has_the_date_badge(client, lang):
 # --- 4. the bands of the home page ----------------------------------------------------------------
 
 
-def test_home_membership_is_a_hero_band_and_mars_a_s2_band(client):
+def test_home_membership_is_a_hero_band_and_sky_mars_wrapper_is_the_one_s2_band(client):
     make_price(category="membership", price_rsd=1400)
+    make_m1()
     root = fetch(client, "/sr/")
     assert {"band", "band-hero"} <= set(classes(root.one("home-membership")))
-    assert {"band", "band-s2"} <= set(classes(root.one("mars-strip")))
+    assert {"band", "band-s2"} <= set(classes(root.one("home-sky-mars")))
+    # one band, no doubled background: the strip inside does not repeat it
+    assert "band-s2" not in classes(root.one("mars-strip"))
 
 
 def test_home_sections_keep_their_order_without_the_invite_strip(client):
@@ -267,17 +270,18 @@ def test_home_sections_keep_their_order_without_the_invite_strip(client):
     make_hours()
     make_price(category="membership", price_rsd=1400)
     make_telescope()
-    wanted = [
+    make_m1()
+    wanted = [  # F2: the order of the visitor's path; the invitation is last (AC-6, AC-7)
         "home-hero",
         "home-first-visit",
         "forecast-verdict",
         "home-events",
-        "home-membership",
+        "home-sky-mars",
         "sky-tonight",
         "mars-strip",
         "home-posts",
-        "home-telescopes",
-    ]
+        "home-membership",
+    ]  # owner's decision 2026-12-15 (F2): no `next-visit` at the end of the home page
     root = fetch(client, "/sr/")
     order = [n.get("data-testid") for n in root.descendants() if n.get("data-testid") in wanted]
     assert order == wanted

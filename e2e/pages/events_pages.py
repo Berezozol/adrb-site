@@ -12,19 +12,14 @@ BELGRADE = ZoneInfo("Europe/Belgrade")
 UTC = ZoneInfo("UTC")
 GOOGLE_CALENDAR_PREFIX = "https://calendar.google.com/calendar/render?action=TEMPLATE"
 
-# Header menu in the order of the specification (6.6).
-FULL_NAV_TESTIDS = (
-    "nav-home",
-    "nav-forecast",
-    "nav-mars",
-    "nav-events",
-    "nav-blog",
-    "nav-schedule",
-    "nav-prices",
-    "nav-telescopes",
-    "nav-about",
-    "nav-contact",
-)
+# Header menu of docs/proposals/2026-12-14-home-critique-fixes.md 6.6: "home" and three groups
+# (the group labels are not links), in the Tab order.
+NAV_GROUPS = {
+    "visit": ("nav-schedule", "nav-prices", "nav-events", "nav-contact"),
+    "sky": ("nav-forecast", "nav-sky", "nav-mars"),
+    "society": ("nav-about", "nav-telescopes", "nav-blog"),
+}
+NAV_ORDER = ("nav-home", *(testid for group in NAV_GROUPS.values() for testid in group))
 
 
 def belgrade_window(days_ahead: int = 7, *, start_hour: int = 19, hours: int = 2):

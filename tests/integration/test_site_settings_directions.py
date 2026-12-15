@@ -27,20 +27,28 @@ def sitesettings_columns() -> set[str]:
 @pytest.mark.django_db(transaction=True, serialized_rollback=True)
 def test_migration_0006_adds_the_three_columns_and_is_reversible():
     assert sitesettings_columns() >= DIRECTIONS_COLUMNS
-    call_command("migrate", "core", "0005", verbosity=0)
-    assert DIRECTIONS_COLUMNS.isdisjoint(sitesettings_columns())
-    call_command("migrate", "core", "0006", verbosity=0)
-    assert sitesettings_columns() >= DIRECTIONS_COLUMNS
+    try:
+        call_command("migrate", "core", "0005", verbosity=0)
+        assert DIRECTIONS_COLUMNS.isdisjoint(sitesettings_columns())
+        call_command("migrate", "core", "0006", verbosity=0)
+        assert sitesettings_columns() >= DIRECTIONS_COLUMNS
+    finally:
+        call_command("migrate", verbosity=0)  # back to the latest state for the next test
 
 
 @pytest.mark.django_db(transaction=True, serialized_rollback=True)
 def test_migration_0006_keeps_the_settings_record_and_makes_the_new_field_empty():
-    call_command("migrate", "core", "0005", verbosity=0)
-    call_command("migrate", "core", "0006", verbosity=0)
-    settings = SiteSettings.objects.get()
-    assert settings.phone == "011 303-2133"
-    assert not settings.directions_sr
-    assert not settings.directions_en
+    try:
+        call_command("migrate", "core", "0005", verbosity=0)
+        call_command("migrate", "core", "0006", verbosity=0)
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT phone, directions_sr, directions_en FROM core_sitesettings")
+            ((phone, directions_sr, directions_en),) = cursor.fetchall()
+        assert phone == "011 303-2133"
+        assert not directions_sr
+        assert not directions_en
+    finally:
+        call_command("migrate", verbosity=0)
 
 
 def test_directions_is_optional_and_translatable():

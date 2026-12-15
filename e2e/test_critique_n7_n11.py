@@ -601,8 +601,9 @@ LONG_CREDIT = "NASA/JPL-Caltech/LANL/CNES/CNRS/IRAP/IAS/LPG-Nantes/Arizona-State
 def long_credit(mars_fresh) -> int:
     from apps.mars.models import MarsPhoto
 
-    MarsPhoto.objects.filter(api_id=101).update(credit=LONG_CREDIT)
-    return 101
+    # 104 (MCZ_LEFT) is on the home strip as well as on the Mars page.
+    MarsPhoto.objects.filter(api_id=104).update(credit=LONG_CREDIT)
+    return 104
 
 
 @pytest.mark.parametrize("lang", LANGS)

@@ -1,13 +1,16 @@
 {% load i18n %}{% if observatory %}<section class="block home-first-visit" aria-labelledby="fv1-title" data-testid="home-first-visit">
   <h2 id="fv1-title">{% translate "First time with us?" %}</h2>
   <div class="two">
-    <ol class="steps">
-      <li class="step" data-testid="first-visit-step"><b>{% translate "Check the evening" %}</b><a href="{{ forecast_url }}">{% translate "See the forecast" %}</a>{% if observatory.note %}. {{ observatory.note }}{% endif %}</li>
-      <li class="step" data-testid="first-visit-step"><b>{% if address %}{% blocktranslate %}Come to {{ address }}{% endblocktranslate %}{% else %}{% translate "Come to the observatory" %}{% endif %}</b>{{ observatory.days_label }}, {{ observatory.time_label }}</li>
-      {% if planetarium %}<li class="step" data-testid="first-visit-step"><b>{% translate "Planetarium" %}</b>{{ planetarium.days_label }}, {{ planetarium.time_label }}{% if planetarium.note %}. {{ planetarium.note }}{% endif %}{% if planetarium_price_note %}{% if planetarium.note %}{% if planetarium.note|last != "." %}.{% endif %}{% else %}.{% endif %} {{ planetarium_price_note }}{% endif %}</li>{% endif %}
-    </ol>
+    <div>
+      <ol class="steps">
+        <li class="step" data-testid="first-visit-step"><b>{% translate "Check the evening" %}</b><a href="{{ forecast_url }}">{% translate "See the forecast" %}</a>{% if observatory.note %}. {{ observatory.note }}{% endif %}</li>
+        <li class="step" data-testid="first-visit-step"><b>{% if address %}{% blocktranslate %}Come to {{ address }}{% endblocktranslate %}{% else %}{% translate "Come to the observatory" %}{% endif %}</b></li>
+        {% if public_telescopes %}<li class="step" data-testid="first-visit-step"><b>{% translate "Look through the telescope" %}</b><span class="first-visit-telescopes">{% for t in public_telescopes %}<span class="first-visit-telescope" data-testid="first-visit-telescope">{{ t.name }}{% if t.kind != "other" %} ({{ t.get_kind_display|lower }}){% endif %}</span>{% if not forloop.last %}, {% endif %}{% endfor %}. </span><a href="{{ telescopes_url }}">{% translate "Telescopes" %}</a></li>{% endif %}
+      </ol>
+      {% if planetarium %}<p class="first-visit-planetarium" data-testid="first-visit-planetarium"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-dome"/></svg><span><b>{% translate "Planetarium" %}</b><br>{{ planetarium.days_label }}, {{ planetarium.time_label }}.{% if planetarium_address %} {{ planetarium_address }}{% if planetarium_address|last != "." %}.{% endif %}{% endif %}{% if planetarium.note %} {{ planetarium.note }}{% endif %}{% if planetarium_price_note %}{% if planetarium.note %}{% if planetarium.note|last != "." %}.{% endif %}{% else %}.{% endif %} {{ planetarium_price_note }}{% endif %}</span></p>{% endif %}
+    </div>
     {% translate "Observatory dome and a telescope turning towards Saturn" as scene_label %}
-    <figure class="slot" data-testid="first-visit-photo-slot">
+    <figure class="first-visit-art" data-testid="first-visit-art">
       <svg class="art scene" viewBox="0 0 360 215" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="{{ scene_label }}">
         <circle class="star" cx="30" cy="30" r="1.4"/><circle class="star" cx="70" cy="62" r="1"/><circle class="star" cx="190" cy="24" r="1.4"/><circle class="star" cx="230" cy="88" r="1"/><circle class="star" cx="330" cy="120" r="1.2"/><circle class="star" cx="150" cy="50" r="1"/>
         <g transform="translate(286 62)">
@@ -32,7 +35,6 @@
       </svg>
       <p class="model-note">{% translate "Illustration, not to scale." %}</p>
       <button type="button" class="model-btn scope-btn" data-model="scope" data-testid="scope-aim" aria-pressed="false" hidden=""><span class="label-off">{% translate "Point the telescope at Saturn" %}</span><span class="label-on" hidden="">{% translate "Turn the telescope back" %}</span></button>
-      <figcaption>{% translate "Photo with the society's permission" %}</figcaption>
     </figure>
   </div>
 </section>{% endif %}

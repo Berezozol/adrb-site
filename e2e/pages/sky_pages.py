@@ -5,10 +5,10 @@ from urllib.parse import quote
 
 from playwright.sync_api import Locator, Page, expect
 
-from pages.events_pages import FULL_NAV_TESTIDS, PublicPage
+from pages.events_pages import NAV_ORDER, PublicPage
 
-# The menu of stage 6: "Sky" is the third item, after "Forecast".
-SKY_NAV_TESTIDS = (*FULL_NAV_TESTIDS[:2], "nav-sky", *FULL_NAV_TESTIDS[2:])
+# The 11-item menu in the order of its groups (home, visit us, sky and Mars, society).
+SKY_NAV_TESTIDS = NAV_ORDER
 
 
 class SkyPlanetCard:

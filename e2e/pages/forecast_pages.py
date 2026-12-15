@@ -24,6 +24,7 @@ class ForecastDay:
         self.name = root.get_by_test_id("forecast-day-name")
         self.window = root.get_by_test_id("forecast-window")
         self.badge = root.get_by_test_id("verdict-badge")
+        self.stale_mark = root.get_by_test_id("verdict-stale")
         self.reasons = root.get_by_test_id("verdict-reason")
         self.open_meteo_table = root.get_by_test_id("forecast-hours-open-meteo")
         self.open_meteo_rows = root.get_by_test_id("forecast-hour")
@@ -60,6 +61,8 @@ class ForecastBlocks:
         self.day_cards = page.get_by_test_id("forecast-day")
         self.day_list = page.get_by_test_id("forecast-days")
         self.empty = page.get_by_test_id("forecast-empty")
+        # The home page counts the nights the observatory is closed in one line with a link.
+        self.other_nights = page.get_by_test_id("forecast-other-nights")
         self.stale_note = page.get_by_test_id("forecast-stale")
         self.stale_icon = self.stale_note.locator("svg use[href='#i-clock']")
         self.no_data = page.get_by_test_id("forecast-no-data")

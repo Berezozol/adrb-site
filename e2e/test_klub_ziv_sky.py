@@ -31,12 +31,14 @@ def scheme(request):
 
 
 def test_dark_theme_shows_the_page_sky_and_light_theme_the_hero_sky(page, klub_home):
-    """AC-11: one canvas runs per theme, the other is off; the toggle swaps them in place."""
+    """AC-11 as changed by AC-21 (2026-12-14): the page sky runs in the dark theme and the hero has
+    its own green sky there too; in the light theme the hero sky runs and the page sky is off.
+    The toggle swaps them in place."""
     prepare(page, scheme="dark")
     home = KlubHome(page).open()
     expect(home.canvas_page).to_have_attribute("data-sky-state", "running")
-    expect(home.canvas_hero).to_have_attribute("data-sky-state", "off")
-    expect(home.canvas_hero).to_be_hidden()
+    expect(home.canvas_hero).to_be_visible()
+    expect(home.canvas_hero).not_to_have_attribute("data-sky-state", "off")
     expect(home.canvas_page).to_have_attribute("aria-hidden", "true")
     assert home.canvas_page.evaluate("e => getComputedStyle(e).position") == "fixed"
     box = home.canvas_page.bounding_box()

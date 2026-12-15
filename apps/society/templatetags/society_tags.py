@@ -57,8 +57,12 @@ def price_list(context: Context) -> dict[str, Any]:
 def first_visit_block(context: Context) -> dict[str, Any]:
     """ "First visit" steps of the home page."""
     visit = services.first_visit(timezone.localdate())
+    site_settings = _site_settings(context)
     return {
-        "address": _site_settings(context).address,
+        "address": site_settings.address,
+        "planetarium_address": str(site_settings.planetarium_address or ""),
+        "public_telescopes": list(Telescope.objects.filter(is_public=True)),
+        "telescopes_url": reverse("society:telescopes"),
         "observatory": visit.observatory,
         "planetarium": visit.planetarium,
         "planetarium_price_note": visit.planetarium_price_note,
@@ -77,13 +81,4 @@ def membership_block(context: Context) -> dict[str, Any]:
         "phone_href": site_settings.phone_href,
         "email": site_settings.email,
         "prices_url": reverse("society:prices"),
-    }
-
-
-@register.inclusion_tag("society/_home_telescopes.html")
-def home_telescopes_block() -> dict[str, Any]:
-    """Telescope names of the home page, in the order of the telescopes page."""
-    return {
-        "telescopes": list(Telescope.objects.all()),
-        "telescopes_url": reverse("society:telescopes"),
     }

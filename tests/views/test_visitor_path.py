@@ -175,7 +175,9 @@ def test_home_fact_price_starts_with_a_no_break_space_and_keeps_the_dot(client):
 def test_home_fact_price_follows_the_hours_inside_the_same_dd(client):
     make_price(category="observatory", price_rsd=400)
     (dd,) = [n for n in answer(client).one("visit-facts").descendants() if n.tag == "dd"]
-    assert dd.text == "Петак и субота, од 20:00 · 400 дин."
+    # F3: the place of the venue follows the price in the same dd (`visit-fact-place`)
+    assert dd.text == "Петак и субота, од 20:00 · 400 дин. Горњи град 16, Калемегдан, Београд"
+    assert dd.text.startswith("Петак и субота, од 20:00 · 400 дин.")
 
 
 def test_home_fact_without_a_price_has_no_price_span(client):
@@ -358,7 +360,9 @@ def test_next_visit_without_observatory_hours_is_absent(client, name):
 
 
 def test_home_page_has_no_next_visit_section(client):
-    assert fetch(client, "/sr/").find_all("next-visit") == []
+    """Owner's decision of 2026-12-15 (F2, AC-2): the invitation left the home page."""
+    root = fetch(client, "/sr/")
+    assert root.find_all("next-visit") == []
 
 
 def test_contact_with_blank_directions_has_no_section_and_the_home_button_is_the_contact_one(

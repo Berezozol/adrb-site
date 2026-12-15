@@ -366,8 +366,11 @@ def test_home_has_no_coming_soon_block(client, lang):
     assert "Небо над Београдом вечерас" not in html  # the old line of the list
 
 
-def test_home_sections_follow_the_order_of_the_design(client):
-    """Hero, first visit, forecast, events, membership, sky, Mars, news, telescopes (D3.2)."""
+def test_home_sections_follow_the_visitor_path_order(client):
+    """F2 (AC-6): hero, first visit, forecast, events, sky and Mars, news, membership, invitation.
+
+    The telescopes section is gone (its names moved into the third step of "First visit").
+    """
     from tests.society_factories import make_hours, make_price, make_telescope
 
     _make_n1()
@@ -379,15 +382,17 @@ def test_home_sections_follow_the_order_of_the_design(client):
         "home-first-visit",
         "forecast-verdict",
         "home-events",
-        "home-membership",
+        "home-sky-mars",
         "sky-tonight",
         "mars-strip",
         "home-posts",
-        "home-telescopes",
-    ]
+        "home-membership",
+    ]  # the owner's decision of 2026-12-15 (F2): `next-visit` left the home page
     root = _sky_home(client)
     order = [n.get("data-testid") for n in root.descendants() if n.get("data-testid") in wanted]
     assert order == wanted
+    assert root.find_all("home-telescopes") == []
+    assert root.find_all("home-telescope") == []
 
 
 def test_home_sky_block_n1_shows_moon_planets_and_darkness_in_serbian(client):
@@ -587,23 +592,15 @@ def test_home_answer_card_without_opening_hours_has_no_today_line_and_no_facts(c
     assert root.find_all("visit-facts") == []
 
 
-@pytest.mark.parametrize(
-    ("lang", "pattern"),
-    [
-        (
-            "sr",
-            r"Прогноза за петак стиже два дана раније \(среда, 2\. децембар\)\.",
-        ),
-        (
-            "en",
-            r"The forecast for Friday arrives two days earlier \(Wednesday, 2 December\)\.",
-        ),
-    ],
-)
-def test_home_answer_card_without_a_forecast_says_it_has_not_arrived(client, lang, pattern):
+@pytest.mark.parametrize("lang", ["sr", "en"])
+def test_home_answer_card_without_a_forecast_yet_has_no_next_line(client, lang):
+    """Decision of the team lead 2026-12-15 (F3): "arrives ..." is said once, not in the card."""
     _d3_hours()
     root = _d3_home(client, D3_SATURDAY_NOON, lang)  # no forecast data at all
-    assert re.fullmatch(pattern, root.one("visit-verdict").text)
+    card = root.one("visit-answer")
+    assert root.find_all("visit-verdict") == []
+    assert "стиже два дана раније" not in card.text
+    assert "arrives two days earlier" not in card.text
 
 
 @pytest.mark.parametrize(
@@ -642,17 +639,28 @@ def test_home_answer_card_facts_list_a_row_per_venue_with_days_time_and_price(cl
     assert "from 11:00" in text
 
 
+def _nearest_parts(nearest) -> dict[str, str]:
+    """Texts of the three spans of the nearest-event line (F14: date and title are separate)."""
+    from tests.html_helpers import by_class
+
+    return {
+        name: " ".join(n.text for n in by_class(nearest, f"nearest-{name}", "span"))
+        for name in ("when", "title", "place")
+    }
+
+
 @pytest.mark.parametrize(
-    ("lang", "expected"),
+    ("lang", "when", "title"),
     [
-        ("sr", "Најближе: Предавање о Марсу (3. децембар)"),
-        ("sr-latn", "Najbliže: Predavanje o Marsu (3. decembar)"),
-        ("en", "Nearest: Mars lecture (3 December)"),
+        ("sr", "Најближе · 3. децембар, 19:00", "Предавање о Марсу"),
+        ("sr-latn", "Najbliže · 3. decembar, 19:00", "Predavanje o Marsu"),
+        ("en", "Nearest · 3 December, 19:00", "Mars lecture"),
     ],
 )
-def test_home_answer_card_nearest_event_future_shows_title_and_start_date_in_parentheses(
-    client, lang, expected
+def test_home_answer_card_nearest_event_future_shows_date_and_time_then_the_title(
+    client, lang, when, title
 ):
+    """AC-10: "Nearest · date, time" in its own span, then the title; no colon before the title."""
     from tests.events_factories import bg, make_event
 
     _d3_hours()
@@ -662,21 +670,24 @@ def test_home_answer_card_nearest_event_future_shows_title_and_start_date_in_par
         starts_at=bg(2026, 12, 3, 19),
         ends_at=bg(2026, 12, 3, 21),
     )
-    text = _d3_home(client, D3_FRIDAY_NOON, lang).one("visit-nearest").text
-    assert text == expected
-    assert " — " not in text
+    nearest = _d3_home(client, D3_FRIDAY_NOON, lang).one("visit-nearest")
+    parts = _nearest_parts(nearest)
+    assert parts["when"] == when
+    assert parts["title"] == title
+    assert ":" not in parts["when"].replace("19:00", "")  # F14: no colon after "Nearest"
+    assert " — " not in nearest.text
 
 
 @pytest.mark.parametrize(
-    ("lang", "expected"),
+    ("lang", "when", "title"),
     [
-        ("sr", "Најближе: Изложба (у току, крај: 6. децембар)"),
-        ("sr-latn", "Najbliže: Izložba (u toku, kraj: 6. decembar)"),
-        ("en", "Nearest: Exhibition (ongoing, ends 6 December)"),
+        ("sr", "Најближе · у току, крај: 6. децембар", "Изложба"),
+        ("sr-latn", "Najbliže · u toku, kraj: 6. decembar", "Izložba"),
+        ("en", "Nearest · ongoing, ends 6 December", "Exhibition"),
     ],
 )
 def test_home_answer_card_nearest_event_running_says_in_progress_until_the_end_date(
-    client, lang, expected
+    client, lang, when, title
 ):
     from tests.events_factories import bg, make_event
 
@@ -688,8 +699,9 @@ def test_home_answer_card_nearest_event_running_says_in_progress_until_the_end_d
         starts_at=bg(2026, 11, 25, 10),
         ends_at=bg(2026, 12, 6, 18),
     )
-    text = _d3_home(client, D3_FRIDAY_NOON, lang).one("visit-nearest").text
-    assert text == expected
+    parts = _nearest_parts(_d3_home(client, D3_FRIDAY_NOON, lang).one("visit-nearest"))
+    assert parts["when"] == when
+    assert parts["title"] == title
 
 
 def test_home_answer_card_without_events_has_no_nearest_line(client):

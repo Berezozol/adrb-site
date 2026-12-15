@@ -66,19 +66,30 @@ def test_observatory_evening_has_a_verdict_frame_and_a_closed_night_has_a_plain_
     """AC-3: a 2 px frame in the verdict colour (dome first) against a 1 px ``--border`` one."""
     use_scheme(page, DESKTOP, scheme)
     forecast = page_class(page).open("sr")
-    days = forecast.days_by_position()
-    assert [day.date for day in days.values()] == [THURSDAY, FRIDAY, SATURDAY]
+    on_home = page_class is HomeForecastPage
+    # The home block shows the two observatory evenings only (the closed Thursday is one line).
+    days = forecast.days_by_position(expected=2 if on_home else 3)
+    expected_dates = [FRIDAY, SATURDAY] if on_home else [THURSDAY, FRIDAY, SATURDAY]
+    assert [day.date for day in days.values()] == expected_dates
 
-    closed = days[0]
-    assert not closed.is_session
-    expect(closed.closed).to_be_visible()
-    expect(closed.session).to_have_count(0)
-    frame = closed.root.evaluate(JS_BORDER, "--border")
-    assert frame["width"] == "1px", frame
-    assert frame["color"] == frame["expected"], frame
-    expect(closed.closed.locator("svg[aria-hidden='true'] use[href='#i-dash']")).to_have_count(1)
+    if on_home:
+        expect(forecast.day_cards.and_(page.locator("[data-session=false]"))).to_have_count(0)
+        expect(forecast.other_nights).to_have_count(1)
+        evenings = (0, 1)
+    else:
+        closed = days[0]
+        assert not closed.is_session
+        expect(closed.closed).to_be_visible()
+        expect(closed.session).to_have_count(0)
+        frame = closed.root.evaluate(JS_BORDER, "--border")
+        assert frame["width"] == "1px", frame
+        assert frame["color"] == frame["expected"], frame
+        expect(closed.closed.locator("svg[aria-hidden='true'] use[href='#i-dash']")).to_have_count(
+            1
+        )
+        evenings = (1, 2)
 
-    for position in (1, 2):
+    for position in evenings:
         evening = days[position]
         assert evening.is_session
         expect(evening.session).to_be_visible()
@@ -218,6 +229,8 @@ def test_the_forecast_text_has_no_spaced_em_dash(page, forecast_state, lang):
 
 
 STATE_CARDS = {"session": 3, "no_days": 0, "not_yet": 2, "session_stale": 3}
+# The home block shows the observatory evenings only (the 11th and 12th), never the closed nights.
+HOME_STATE_CARDS = {"session": 2, "no_days": 0, "not_yet": 2, "session_stale": 2}
 
 
 @pytest.mark.parametrize("scheme", SCHEMES)
@@ -229,8 +242,13 @@ def test_states_of_the_forecast_fit_a_phone_without_horizontal_scroll(
 ):
     use_scheme(page, MOBILE, scheme)
     forecast = page_class(page).open(lang)
-    expect(forecast.day_cards).to_have_count(STATE_CARDS[forecast_state])
-    if forecast_state != "session" and forecast_state != "session_stale":
+    on_home = page_class is HomeForecastPage
+    expect(forecast.day_cards).to_have_count(
+        (HOME_STATE_CARDS if on_home else STATE_CARDS)[forecast_state]
+    )
+    if forecast_state == "not_yet" and on_home:
+        expect(forecast.other_nights).to_be_visible()  # Sunday is one of the "other nights"
+    elif forecast_state not in ("session", "session_stale"):
         expect(forecast.no_data.first).to_be_visible()
     assert page.evaluate("document.scrollingElement.scrollWidth") <= MOBILE["width"]
 

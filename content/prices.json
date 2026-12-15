@@ -164,9 +164,9 @@
     "pk": 9,
     "fields": {
       "category": "membership",
-      "name": "Годишња чланарина",
-      "name_sr": "Годишња чланарина",
-      "name_en": "Annual membership",
+      "name": "Чланарина",
+      "name_sr": "Чланарина",
+      "name_en": "Membership",
       "price_rsd": 1400,
       "unit": "годишње",
       "unit_sr": "годишње",

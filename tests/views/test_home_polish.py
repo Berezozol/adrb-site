@@ -51,19 +51,28 @@ def test_home_page_does_not_draw_the_saturn_symbol_anywhere(client):
     assert by_class(home(client), "sky-icon") == []
 
 
-# --- AC-64: the photo frame caption ---------------------------------------------------------------
+# --- AC-14 (F6): no photo exists, so the frame and its caption are gone ---------------------
 
-CAPTION = {
+OLD_CAPTION = {
     "sr": "Фотографија по одобрењу Друштва",
     "sr-latn": "Fotografija po odobrenju Društva",
     "en": "Photo with the society's permission",
 }
+SCALE_NOTE = {
+    "sr": "Илустрација, није у размери.",
+    "sr-latn": "Ilustracija, nije u razmeri.",
+    "en": "Illustration, not to scale.",
+}
 
 
 @pytest.mark.parametrize("lang", ["sr", "sr-latn", "en"])
-def test_first_visit_photo_slot_caption_has_no_dash(client, lang):
+def test_first_visit_has_the_art_figure_without_a_photo_slot_or_caption(client, lang):
     make_hours()
-    slot = home(client, lang).one("first-visit-photo-slot")
-    caption = slot.find_all(tag="figcaption")
-    assert [c.text for c in caption] == [CAPTION[lang]]
-    assert "—" not in slot.text
+    root = home(client, lang)
+    assert root.find_all("first-visit-photo-slot") == []
+    assert OLD_CAPTION[lang] not in root.text
+    figure = root.one("first-visit-art")
+    assert figure.tag == "figure"
+    assert figure.find_all(tag="figcaption") == []
+    assert figure.one("scope-aim") is not None
+    assert [n.text for n in by_class(figure, "model-note", "p")] == [SCALE_NOTE[lang]]

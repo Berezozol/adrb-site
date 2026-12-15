@@ -24,6 +24,7 @@ from apps.sky.models import ForecastPoint, ForecastSnapshot
 from apps.sky.sources import OPEN_METEO_LICENSE_URL, OPEN_METEO_SITE_URL, SEVENTIMER_SITE_URL
 from tests.admin_helpers import visible_strings
 from tests.html_helpers import CYRILLIC, Node, href_of, link_tags, page_title, parse
+from tests.nav_helpers import NAV_HREF, NAV_IDS
 from tests.sky_factories import make_s1, make_site_settings, om_point, st_point, utc
 
 pytestmark = [
@@ -95,10 +96,10 @@ EMPTY = {
     "en": "The forecast is not available right now.",
 }
 DISCLAIMER_EN = (
-    "This is an estimate based on weather forecasts; the decision to observe is made on the "
-    "evening itself. Please check by phone."
-)
-STALE_EN = "Some forecast data is out of date; the latest received data is shown."
+    "This is an estimate based on the forecast; the decision to observe is made on the "
+    "evening itself."
+)  # owner's decision 2026-12-15 (F2): the phone request left the disclaimer
+STALE_EN = "Out of date: 7Timer; the latest received data is shown."
 META_DESCRIPTION_EN = (
     "Will the sky be clear in the next three nights? Observing forecast for the public "
     "observatory in Belgrade: clouds, wind, seeing and transparency."
@@ -168,9 +169,9 @@ def test_page_s1_shows_the_next_three_nights_with_verdicts(client, s1, lang):
 
 
 SESSION = {
-    "sr": "Опсерваторија је вечерас отворена за јавност",
-    "sr-latn": "Opservatorija je večeras otvorena za javnost",
-    "en": "The observatory is open to the public this evening",
+    "sr": "Отворено ако је ведро",
+    "sr-latn": "Otvoreno ako je vedro",
+    "en": "Open if the sky is clear",
 }
 
 
@@ -421,11 +422,15 @@ def test_page_missing_cloud_value_has_no_level_attribute(client, s1):
 
 
 @pytest.mark.parametrize("lang", LANGS)
-def test_home_s1_widget_shows_the_same_days_verdicts_and_reasons_as_the_page(client, s1, lang):
+def test_home_s1_widget_shows_the_observatory_evenings_with_the_verdicts_of_the_page(
+    client, s1, lang
+):
+    """F1: the page keeps three nights; the home widget shows the two evenings (Fri 27, Sat 28)."""
     page_days = days(fetch(client, PAGE, lang))
     widget = fetch(client, HOME, lang).one("forecast-verdict")
     home_days = {d.get("data-date"): d for d in widget.find_all("forecast-day")}
-    assert list(home_days) == list(page_days) == ["2026-11-26", "2026-11-27", "2026-11-28"]
+    assert list(page_days) == ["2026-11-26", "2026-11-27", "2026-11-28"]
+    assert list(home_days) == ["2026-11-27", "2026-11-28"]
     for date, day in home_days.items():
         assert day.get("data-verdict") == page_days[date].get("data-verdict")
         assert day.one("forecast-day-name").text == page_days[date].one("forecast-day-name").text
@@ -538,12 +543,13 @@ def test_page_open_meteo_exactly_three_hours_is_still_fresh(client):
     assert root.find_all("forecast-stale") == []
 
 
-def test_page_stale_notice_text_in_both_languages(client):
+def test_page_stale_notice_text_names_the_stale_source_in_both_languages(client):
+    """F15 / AC-29: the notice names the source that is out of date."""
     make_s1(seventimer_age=timedelta(hours=10))
     assert fetch(client, PAGE, "en").one("forecast-stale").text == STALE_EN
     assert (
         fetch(client, PAGE, "sr").one("forecast-stale").text
-        == "Део прогнозе није ажуран; приказани су последњи примљени подаци."
+        == "Застарели подаци: 7Timer; приказани су последњи примљени подаци."
     )
 
 
@@ -619,9 +625,14 @@ def test_home_widget_shows_the_special_states_like_the_page(client):
     make_s1(nosat=True, short=True)
     widget = fetch(client, HOME, "sr").one("forecast-verdict")
     shown = {d.get("data-date"): d for d in widget.find_all("forecast-day")}
-    # R3: Saturday is an ordinary night now; without data it is not a card, the line says why
-    assert list(shown) == ["2026-11-26", "2026-11-27"]
-    assert widget.one("forecast-no-data").text == SATURDAY_UNAVAILABLE["sr"]
+    # F1: the home shows the observatory evenings only. The hours are Fridays only, so these are
+    # Fri 27 Nov (with a verdict) and Fri 4 Dec (too early for a forecast: a card, not a line);
+    # Thursday and Saturday are ordinary nights and are only counted.
+    assert list(shown) == ["2026-11-27", "2026-12-04"]
+    assert shown["2026-11-27"].get("data-verdict") == "go"
+    assert shown["2026-12-04"].get("data-reason") == "not_yet"
+    assert widget.find_all("forecast-other-nights") != []
+    assert SATURDAY_UNAVAILABLE["sr"] not in widget.text
 
 
 def test_page_without_opening_hours_shows_every_day_as_no_public_observing(client):
@@ -878,32 +889,7 @@ def test_page_empty_state_still_has_title_and_description(client, lang):
     assert 'name="description"' in html
 
 
-NAV = [
-    "nav-home",
-    "nav-forecast",
-    "nav-sky",
-    "nav-mars",
-    "nav-events",
-    "nav-blog",
-    "nav-schedule",
-    "nav-prices",
-    "nav-telescopes",
-    "nav-about",
-    "nav-contact",
-]
-NAV_HREF = {
-    "nav-home": "/{lang}/",
-    "nav-forecast": "/{lang}/prognoza/",
-    "nav-sky": "/{lang}/nebo/",
-    "nav-mars": "/{lang}/mars/",
-    "nav-events": "/{lang}/dogadjaji/",
-    "nav-blog": "/{lang}/blog/",
-    "nav-schedule": "/{lang}/raspored/",
-    "nav-prices": "/{lang}/cene/",
-    "nav-telescopes": "/{lang}/teleskopi/",
-    "nav-about": "/{lang}/o-drustvu/",
-    "nav-contact": "/{lang}/kontakt/",
-}
+NAV = NAV_IDS  # the order of the grouped menu (F17), see tests/nav_helpers.py
 
 
 @pytest.mark.parametrize("lang", LANGS)
@@ -924,10 +910,13 @@ def test_navigation_forecast_label_in_serbian_and_english(client, s1):
 
 
 @pytest.mark.parametrize("lang", LANGS)
-def test_navigation_on_home_has_forecast_second_and_no_current_marker_on_it(client, s1, lang):
+def test_navigation_on_home_has_forecast_first_of_its_group_and_no_current_marker_on_it(
+    client, s1, lang
+):
     header = fetch(client, HOME, lang).one("site-header")
     ids = [n.get("data-testid") for n in header.descendants() if n.get("data-testid") in NAV]
-    assert ids[:2] == ["nav-home", "nav-forecast"]
+    assert ids[0] == "nav-home"
+    assert ids.index("nav-forecast") == ids.index("nav-contact") + 1  # F17: first of "Sky and Mars"
     assert header.one("nav-forecast").get("aria-current") is None
     assert header.one("nav-home").get("aria-current") == "page"
 
@@ -1092,7 +1081,8 @@ def test_forecast_without_sky_rows_has_no_moon_note_and_no_darkness_line(client,
     assert root.find_all("verdict-moon") == []
     assert root.find_all("forecast-darkness") == []
     verdicts = [d.get("data-verdict") for d in root.find_all("forecast-day")]
-    assert verdicts == ["maybe", "go", "no_go"]
+    # the page shows Thursday (maybe, a closed night) first; the home shows the two evenings only
+    assert verdicts == (["maybe", "go", "no_go"] if template == PAGE else ["go", "no_go"])
 
 
 def test_page_with_sky_rows_reads_the_nights_of_the_days_with_one_query(client, s1_n2):
@@ -1109,10 +1099,14 @@ def test_page_without_sky_rows_still_reads_the_nights_with_one_query(client, s1)
     assert len([q for q in queries if 'FROM "sky_skytonight"' in q["sql"]]) == 1
 
 
-def test_navigation_sky_item_is_third_and_labelled_in_the_three_languages(client, s1):
+def test_navigation_sky_item_follows_forecast_and_is_labelled_in_the_three_languages(client, s1):
     header = fetch(client, HOME, "sr").one("site-header")
     ids = [n.get("data-testid") for n in header.descendants() if n.get("data-testid") in NAV]
-    assert ids[:3] == ["nav-home", "nav-forecast", "nav-sky"]
+    assert ids[ids.index("nav-forecast") : ids.index("nav-forecast") + 3] == [
+        "nav-forecast",
+        "nav-sky",
+        "nav-mars",
+    ]
     assert fetch(client, PAGE, "sr").one("nav-sky").text == "Небо"
     assert fetch(client, PAGE, "sr-latn").one("nav-sky").text == "Nebo"
     assert fetch(client, PAGE, "en").one("nav-sky").text == "Sky"

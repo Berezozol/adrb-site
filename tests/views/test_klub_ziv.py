@@ -123,9 +123,9 @@ SUMMARY = {
     "sr-latn": "Rastući Mesec, 78%",
 }
 HINT_OFF = {
-    "sr": "Додирните да видите читав лунарни месец",
-    "sr-latn": "Dodirnite da vidite čitav lunarni mesec",
-    "en": "Tap to watch a whole lunar month",
+    "sr": "Кликните или додирните да видите цео месечев циклус",
+    "sr-latn": "Kliknite ili dodirnite da vidite ceo mesečev ciklus",
+    "en": "Click or tap to see the whole lunar cycle",
 }
 HINT_ON = {
     "sr": "Један лунарни месец за неколико секунди…",
@@ -259,10 +259,13 @@ SCOPE = {
 
 
 @pytest.mark.parametrize("lang", LANGS)
-def test_first_visit_slot_has_a_described_scene_and_a_hidden_aim_button(client, full_home, lang):
-    slot = home(client, lang).one("first-visit-photo-slot")
+def test_first_visit_art_has_a_described_scene_and_a_hidden_aim_button(client, full_home, lang):
+    """F6: no photo exists, so the dashed "photo slot" frame is gone; the illustration stays."""
+    root = home(client, lang)
+    assert root.find_all("first-visit-photo-slot") == []
+    slot = root.one("first-visit-art")
     assert slot.tag == "figure"
-    assert "slot" in classes(slot)
+    assert "slot" not in classes(slot)
     (scene,) = [n for n in slot.find_all(tag="svg") if "scene" in classes(n)]
     assert scene.get("role") == "img"
     assert scene.get("aria-label") == SCENE_ARIA[lang]
@@ -277,26 +280,39 @@ def test_first_visit_slot_has_a_described_scene_and_a_hidden_aim_button(client, 
 
 
 def test_scene_saturn_label_is_translated(client, full_home):
-    slot = home(client).one("first-visit-photo-slot")
+    slot = home(client).one("first-visit-art")
     assert "Сатурн" in one_class(slot, "saturn-label").text
 
 
 # --- AC-22: the rover ---------------------------------------------------------------------------
 
+# F6 of the second round (owner decision 2026-12-15): "Ровер" and a third, parked, state.
 ROVER_ARIA = {
-    "sr": "Марсоход вози по површи Марса. Притисните да застане и сними.",
-    "sr-latn": "Marsohod vozi po površi Marsa. Pritisnite da zastane i snimi.",
-    "en": "The rover drives across the surface of Mars. Press to make it stop and take pictures.",
+    "sr": "Ровер вози по површини Марса. Кликните или додирните да стане и сними фотографије.",
+    "sr-latn": (
+        "Rover vozi po površini Marsa. Kliknite ili dodirnite da stane i snimi fotografije."
+    ),
+    "en": (
+        "The rover drives across the surface of Mars. "
+        "Click or tap to make it stop and take pictures."
+    ),
 }
 ROVER_DEFAULT = {
-    "sr": "Марсоход вози по површи; наведите или додирните и он стаје да снима.",
-    "sr-latn": "Marsohod vozi po površi; navedite ili dodirnite i on staje da snima.",
-    "en": "The rover drives across the surface; hover or tap and it stops to take pictures.",
+    "sr": "Ровер вози по површини; кликните или додирните и он ће стати да сними фотографије.",
+    "sr-latn": (
+        "Rover vozi po površini; kliknite ili dodirnite i on će stati da snimi fotografije."
+    ),
+    "en": "The rover drives across the surface; click or tap and it stops to take pictures.",
+}
+ROVER_PARKED = {
+    "sr": "Ровер стоји. Кликните или додирните да сними фотографију.",
+    "sr-latn": "Rover stoji. Kliknite ili dodirnite da snimi fotografiju.",
+    "en": "The rover is parked. Click or tap to make it take a picture.",
 }
 ROVER_STOPPED = {
-    "sr": "Стао је да снима. Снимци су испод, са именом аутора.",
-    "sr-latn": "Stao je da snima. Snimci su ispod, sa imenom autora.",
-    "en": "It has stopped to take pictures. The pictures are below, with the name of their author.",
+    "sr": "Ровер снима фотографије. Фотографије су испод, са именом аутора.",
+    "sr-latn": "Rover snima fotografije. Fotografije su ispod, sa imenom autora.",
+    "en": "The rover is taking pictures. The photos are below, with the author’s name.",
 }
 ROVER_SCALE = {
     "sr": "Илустрација, није у размери.",
@@ -319,6 +335,7 @@ def test_rover_model_has_a_track_button_hints_and_credits_stay_visible(client, f
     assert track.get("aria-label") == ROVER_ARIA[lang]
     hint = one_class(wrap, "rover-hint")
     assert one_class(hint, "def").text == ROVER_DEFAULT[lang]
+    assert one_class(hint, "still").text == ROVER_PARKED[lang]
     assert one_class(hint, "alt").text == ROVER_STOPPED[lang]
     assert ROVER_SCALE[lang] in hint.text
 

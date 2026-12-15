@@ -1,7 +1,0 @@
-{% load i18n %}{% if telescopes %}<section class="block home-telescopes" aria-labelledby="hs-title" data-testid="home-telescopes">
-  <div class="section-head">
-    <h2 id="hs-title">{% translate "Our telescopes" %}</h2>
-    <a class="link" href="{{ telescopes_url }}">{% translate "Telescopes" %}<svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
-  </div>
-  <p class="scopes-line"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-scope"/></svg><span>{% for t in telescopes %}<span data-testid="home-telescope">{{ t.name }}</span>{% if not forloop.last %}, {% endif %}{% endfor %}</span></p>
-</section>{% endif %}

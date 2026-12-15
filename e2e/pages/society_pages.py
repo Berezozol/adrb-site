@@ -108,16 +108,6 @@ class HomeMembershipBlock:
         )
 
 
-class HomeTelescopesBlock:
-    """``home-telescopes`` (AC-45): the telescopes in one line."""
-
-    def __init__(self, page: Page):
-        self.root = page.get_by_test_id("home-telescopes")
-        self.line = self.root.locator("p.scopes-line")
-        self.names = page.get_by_test_id("home-telescope")
-        self.icons = self.root.locator("use[href='#i-scope']")
-
-
 class ContactPage(SitePage):
     def __init__(self, page: Page):
         super().__init__(page, "contact")

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: adrb\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 17:35+0100\n"
+"POT-Creation-Date: 2026-12-15 11:58+0100\n"
 "PO-Revision-Date: 2026-11-21 00:30+0100\n"
 "Last-Translator: ADRB\n"
 "Language-Team: ADRB\n"
@@ -59,7 +59,7 @@ msgstr ""
 #: templates/base.html:18 templates/blog/detail.html:16
 #: templates/blog/list.html:3 templates/blog/list.html:5
 #: templates/blog/list.html:10 templates/blog/tag.html:11
-#: templates/components/_nav_items.html:7
+#: templates/components/_nav_items.html:20
 msgid "Blog"
 msgstr ""
 
@@ -239,27 +239,27 @@ msgstr ""
 msgid "News of the society and texts by our members about observing the sky."
 msgstr ""
 
-#: apps/core/admin.py:22
+#: apps/core/admin.py:23
 msgid "Contacts"
 msgstr ""
 
-#: apps/core/admin.py:23
+#: apps/core/admin.py:35
 msgid "Requisites"
 msgstr ""
 
-#: apps/core/admin.py:24
+#: apps/core/admin.py:36
 msgid "Social networks"
 msgstr ""
 
-#: apps/core/admin.py:25 apps/society/models.py:184
+#: apps/core/admin.py:37 apps/society/models.py:184
 msgid "Location"
 msgstr ""
 
-#: apps/core/admin.py:56
+#: apps/core/admin.py:68
 msgid "Stale"
 msgstr ""
 
-#: apps/core/admin.py:83 apps/core/admin.py:84 apps/core/models.py:164
+#: apps/core/admin.py:95 apps/core/admin.py:96 apps/core/models.py:170
 msgid "Profile"
 msgstr ""
 
@@ -516,11 +516,71 @@ msgid "December"
 msgstr ""
 
 #: apps/core/dates.py:31
+msgctxt "month, genitive"
+msgid "January"
+msgstr ""
+
+#: apps/core/dates.py:32
+msgctxt "month, genitive"
+msgid "February"
+msgstr ""
+
+#: apps/core/dates.py:33
+msgctxt "month, genitive"
+msgid "March"
+msgstr ""
+
+#: apps/core/dates.py:34
+msgctxt "month, genitive"
+msgid "April"
+msgstr ""
+
+#: apps/core/dates.py:35
+msgctxt "month, genitive"
+msgid "May"
+msgstr ""
+
+#: apps/core/dates.py:36
+msgctxt "month, genitive"
+msgid "June"
+msgstr ""
+
+#: apps/core/dates.py:37
+msgctxt "month, genitive"
+msgid "July"
+msgstr ""
+
+#: apps/core/dates.py:38
+msgctxt "month, genitive"
+msgid "August"
+msgstr ""
+
+#: apps/core/dates.py:39
+msgctxt "month, genitive"
+msgid "September"
+msgstr ""
+
+#: apps/core/dates.py:40
+msgctxt "month, genitive"
+msgid "October"
+msgstr ""
+
+#: apps/core/dates.py:41
+msgctxt "month, genitive"
+msgid "November"
+msgstr ""
+
+#: apps/core/dates.py:42
+msgctxt "month, genitive"
+msgid "December"
+msgstr ""
+
+#: apps/core/dates.py:48 apps/core/dates.py:56
 #, python-format
 msgid "%(day)s %(month)s"
 msgstr "%(day)s %(month)s"
 
-#: apps/core/dates.py:39
+#: apps/core/dates.py:64
 #, python-format
 msgid "%(day)s %(month)s %(year)s"
 msgstr ""
@@ -547,109 +607,117 @@ msgstr ""
 msgid "Society name"
 msgstr ""
 
-#: apps/core/models.py:22 templates/components/invite_strip.html:3
+#: apps/core/models.py:22
+msgid "Planetarium address"
+msgstr ""
+
+#: apps/core/models.py:25
+msgid "Shown on the home page next to the planetarium hours. Empty: not shown."
+msgstr ""
+
+#: apps/core/models.py:28 templates/components/invite_strip.html:3
 #: templates/components/next_visit.html:7
-#: templates/components/visit_answer.html:15 templates/events/detail.html:54
+#: templates/components/visit_answer.html:15 templates/events/detail.html:53
 #: templates/society/contact.html:17
 msgid "How to get there"
 msgstr ""
 
-#: apps/core/models.py:25
+#: apps/core/models.py:31
 msgid ""
 "Directions to the observatory: plain text; separate paragraphs with an empty "
 "line."
 msgstr ""
 
-#: apps/core/models.py:28 templates/events/detail.html:51
+#: apps/core/models.py:34 templates/events/detail.html:50
 #: templates/society/contact.html:33
 msgid "Phone"
 msgstr ""
 
-#: apps/core/models.py:29 templates/society/contact.html:34
+#: apps/core/models.py:35 templates/society/contact.html:34
 msgid "E-mail"
 msgstr ""
 
-#: apps/core/models.py:30 templates/society/contact.html:46
+#: apps/core/models.py:36 templates/society/contact.html:46
 msgid "Bank account"
 msgstr ""
 
-#: apps/core/models.py:31 templates/society/contact.html:45
+#: apps/core/models.py:37 templates/society/contact.html:45
 msgid "Tax ID (PIB)"
 msgstr ""
 
-#: apps/core/models.py:32 templates/society/contact.html:44
+#: apps/core/models.py:38 templates/society/contact.html:44
 msgid "Registration number"
 msgstr ""
 
-#: apps/core/models.py:33
+#: apps/core/models.py:39
 msgid "Facebook"
 msgstr ""
 
-#: apps/core/models.py:34
+#: apps/core/models.py:40
 msgid "Instagram"
 msgstr ""
 
-#: apps/core/models.py:36
+#: apps/core/models.py:42
 msgid "Observatory latitude"
 msgstr ""
 
-#: apps/core/models.py:39
+#: apps/core/models.py:45
 msgid "Observatory longitude"
 msgstr ""
 
-#: apps/core/models.py:43 apps/core/models.py:44 apps/core/models.py:47
+#: apps/core/models.py:49 apps/core/models.py:50 apps/core/models.py:53
 msgid "Site settings"
 msgstr ""
 
-#: apps/core/models.py:89 apps/sky/models.py:30
+#: apps/core/models.py:95 apps/sky/models.py:30
 msgid "Source"
 msgstr ""
 
-#: apps/core/models.py:90
+#: apps/core/models.py:96
 msgid "Expected update interval"
 msgstr ""
 
-#: apps/core/models.py:91
+#: apps/core/models.py:97
 msgid "Last attempt"
 msgstr ""
 
-#: apps/core/models.py:92
+#: apps/core/models.py:98
 msgid "Last success"
 msgstr ""
 
-#: apps/core/models.py:93
+#: apps/core/models.py:99
 msgid "Last error"
 msgstr ""
 
-#: apps/core/models.py:94
+#: apps/core/models.py:100
 msgid "Last error message"
 msgstr ""
 
-#: apps/core/models.py:95
+#: apps/core/models.py:101
 msgid "Consecutive failures"
 msgstr ""
 
-#: apps/core/models.py:98
+#: apps/core/models.py:104
 msgid "Source status"
 msgstr ""
 
-#: apps/core/models.py:99
+#: apps/core/models.py:105
 msgid "Source statuses"
 msgstr ""
 
-#: apps/core/models.py:154
+#: apps/core/models.py:160
 msgid "User"
 msgstr ""
 
-#: apps/core/models.py:157 apps/society/models.py:96
+#: apps/core/models.py:163 apps/society/models.py:96
 msgid "Role"
 msgstr ""
 
-#: apps/core/models.py:160
+#: apps/core/models.py:166
 msgid "Shown in brackets after the name, e.g. “society member”."
 msgstr ""
 
-#: apps/core/models.py:165
+#: apps/core/models.py:171
 msgid "Profiles"
 msgstr ""
 
@@ -658,7 +726,7 @@ msgid "Service information"
 msgstr ""
 
 #: apps/events/apps.py:8 apps/events/models.py:143 templates/404.html:17
-#: templates/components/_nav_items.html:6 templates/events/archive.html:11
+#: templates/components/_nav_items.html:7 templates/events/archive.html:11
 #: templates/events/detail.html:18 templates/events/list.html:3
 #: templates/events/list.html:5 templates/events/list.html:10
 msgid "Events"
@@ -694,7 +762,7 @@ msgid "Other"
 msgstr ""
 
 #: apps/events/models.py:74 templates/events/_event_card.html:7
-#: templates/events/detail.html:45
+#: templates/events/detail.html:44
 msgid "Cancelled"
 msgstr ""
 
@@ -763,18 +831,18 @@ msgstr ""
 msgid "The end must be later than the start."
 msgstr ""
 
-#: apps/events/views.py:34 templates/events/list.html:4
+#: apps/events/views.py:36 templates/events/list.html:4
 #: templates/events/list.html:6 templates/events/list.html:11
 msgid ""
 "Lectures, courses, public observing and meetings of the Astronomical Society "
 "“Rudjer Bošković”."
 msgstr ""
 
-#: apps/events/views.py:49
+#: apps/events/views.py:51
 msgid "All"
 msgstr ""
 
-#: apps/events/views.py:201
+#: apps/events/views.py:207
 msgid "ADRB events"
 msgstr ""
 
@@ -787,7 +855,7 @@ msgid "Has preview"
 msgstr ""
 
 #: apps/mars/apps.py:8 apps/sky/models.py:141
-#: templates/components/_nav_items.html:5 templates/sky/_home_sky.html:21
+#: templates/components/_nav_items.html:14 templates/sky/_home_sky.html:21
 msgid "Mars"
 msgstr ""
 
@@ -877,7 +945,7 @@ msgstr ""
 msgid "Rover"
 msgstr ""
 
-#: apps/mars/models.py:50
+#: apps/mars/models.py:50 templates/mars/_photo.html:4
 msgid "Sol"
 msgstr ""
 
@@ -992,7 +1060,7 @@ msgstr ""
 msgid "Visible planets"
 msgstr ""
 
-#: apps/sky/apps.py:9 templates/components/_nav_items.html:4
+#: apps/sky/apps.py:9 templates/components/_nav_items.html:13
 msgid "Sky"
 msgstr ""
 
@@ -1006,7 +1074,7 @@ msgstr ""
 msgid "The forecast may still change until the observing starts at %(time)s."
 msgstr ""
 
-#: apps/sky/archive.py:168 apps/sky/services.py:374
+#: apps/sky/archive.py:168 apps/sky/services.py:398
 #, python-format
 msgid "Forecast for %(start)s–%(end)s"
 msgstr ""
@@ -1111,7 +1179,7 @@ msgid ""
 msgstr ""
 
 #: apps/sky/formatting.py:133 apps/sky/formatting.py:257
-#: apps/sky/formatting.py:263 apps/sky/services.py:595
+#: apps/sky/formatting.py:263 apps/sky/services.py:717 apps/sky/services.py:741
 #, python-format
 msgid "%(weekday)s, %(date)s"
 msgstr ""
@@ -1205,7 +1273,6 @@ msgid "End of nautical twilight"
 msgstr ""
 
 #: apps/sky/formatting.py:224 apps/sky/models.py:166
-#: templates/sky/_home_sky.html:13
 msgid "End of astronomical twilight"
 msgstr ""
 
@@ -1491,7 +1558,7 @@ msgid "Jupiter"
 msgstr ""
 
 #: apps/sky/models.py:143 templates/sky/_home_sky.html:23
-#: templates/society/_home_first_visit.html:22
+#: templates/society/_home_first_visit.html:25
 msgid "Saturn"
 msgstr ""
 
@@ -1629,31 +1696,41 @@ msgstr ""
 msgid "Forecast records"
 msgstr ""
 
-#: apps/sky/services.py:122
+#: apps/sky/services.py:124
 msgid "7Timer! (NOAA/NCEP GFS)"
 msgstr ""
 
-#: apps/sky/services.py:123
+#: apps/sky/services.py:125
 msgid "Weather data by Open-Meteo.com"
 msgstr ""
 
-#: apps/sky/services.py:344
+#: apps/sky/services.py:368
 #, python-format
 msgid "%(source)s: no data yet"
 msgstr ""
 
-#: apps/sky/services.py:348
+#: apps/sky/services.py:372
 #, python-format
 msgid "%(source)s: updated %(age)s ago"
 msgstr ""
 
-#: apps/sky/services.py:584
+#: apps/sky/services.py:701
+#, python-format
+msgid "%(date)s, %(time)s"
+msgstr "%(date)s, %(time)s"
+
+#: apps/sky/services.py:715
+#, python-format
+msgid "The forecast for %(day)s arrives on %(first)s."
+msgstr ""
+
+#: apps/sky/services.py:730
 #, python-format
 msgid ""
 "%(date)s: the observatory is open; the forecast is not available right now."
 msgstr ""
 
-#: apps/sky/services.py:600
+#: apps/sky/services.py:746
 #, python-format
 msgid ""
 "Next public observing at the observatory: %(day)s. Its forecast arrives two "
@@ -1709,14 +1786,18 @@ msgstr ""
 msgid "from %(time)s"
 msgstr "from %(time)s"
 
-#: apps/society/formatting.py:51 templates/events/detail.html:50
+#: apps/society/formatting.py:51 templates/events/detail.html:49
 msgid "free"
 msgstr ""
 
-#: apps/society/formatting.py:52 templates/events/detail.html:50
+#: apps/society/formatting.py:52 templates/events/detail.html:49
 #, python-format
 msgid "%(amount)s RSD"
 msgstr "%(amount)s RSD"
+
+#: apps/society/ics.py:33
+msgid "Public observing at the observatory"
+msgstr ""
 
 #: apps/society/models.py:77
 msgid "History section"
@@ -1829,15 +1910,15 @@ msgstr ""
 msgid "Telescope"
 msgstr ""
 
-#: apps/society/models.py:199 templates/components/_nav_items.html:10
-#: templates/society/_home_telescopes.html:4
+#: apps/society/models.py:199 templates/components/_nav_items.html:19
+#: templates/society/_home_first_visit.html:8
 #: templates/society/telescopes.html:3 templates/society/telescopes.html:5
 #: templates/society/telescopes.html:10
 msgid "Telescopes"
 msgstr ""
 
 #: apps/society/models.py:228 apps/society/models.py:274
-#: templates/society/_home_first_visit.html:7
+#: templates/society/_home_first_visit.html:10
 msgid "Planetarium"
 msgstr ""
 
@@ -1877,12 +1958,12 @@ msgstr ""
 msgid "The last day the price applies."
 msgstr ""
 
-#: apps/society/models.py:244 templates/events/detail.html:50
+#: apps/society/models.py:244 templates/events/detail.html:49
 #: templates/society/_price_list.html:7
 msgid "Price"
 msgstr ""
 
-#: apps/society/models.py:245 templates/components/_nav_items.html:9
+#: apps/society/models.py:245 templates/components/_nav_items.html:6
 #: templates/society/prices.html:3 templates/society/prices.html:5
 #: templates/society/prices.html:9 templates/society/schedule.html:38
 msgid "Prices"
@@ -1966,37 +2047,37 @@ msgstr ""
 msgid "Meetings"
 msgstr ""
 
-#: apps/society/services.py:52
+#: apps/society/services.py:56
 msgctxt "weekday, accusative"
 msgid "Monday"
 msgstr ""
 
-#: apps/society/services.py:53
+#: apps/society/services.py:57
 msgctxt "weekday, accusative"
 msgid "Tuesday"
 msgstr ""
 
-#: apps/society/services.py:54
+#: apps/society/services.py:58
 msgctxt "weekday, accusative"
 msgid "Wednesday"
 msgstr ""
 
-#: apps/society/services.py:55
+#: apps/society/services.py:59
 msgctxt "weekday, accusative"
 msgid "Thursday"
 msgstr ""
 
-#: apps/society/services.py:56
+#: apps/society/services.py:60
 msgctxt "weekday, accusative"
 msgid "Friday"
 msgstr ""
 
-#: apps/society/services.py:57
+#: apps/society/services.py:61
 msgctxt "weekday, accusative"
 msgid "Saturday"
 msgstr ""
 
-#: apps/society/services.py:58
+#: apps/society/services.py:62
 msgctxt "weekday, accusative"
 msgid "Sunday"
 msgstr ""
@@ -2063,7 +2144,7 @@ msgstr ""
 msgid "Please try again in a few minutes."
 msgstr ""
 
-#: templates/base.html:32
+#: templates/base.html:33
 msgid "Skip to content"
 msgstr ""
 
@@ -2116,7 +2197,7 @@ msgstr ""
 msgid "What the forecast promised"
 msgstr ""
 
-#: templates/blog/_observation_night.html:48 templates/sky/_sources.html:6
+#: templates/blog/_observation_night.html:48 templates/sky/_sources.html:7
 msgid "Forecast sources:"
 msgstr ""
 
@@ -2183,24 +2264,36 @@ msgid "Posts of the society with the tag “%(name)s”."
 msgstr ""
 
 #: templates/components/_nav_items.html:3
-msgid "Forecast"
+msgid "Visit us"
 msgstr ""
 
-#: templates/components/_nav_items.html:8 templates/society/schedule.html:3
+#: templates/components/_nav_items.html:5 templates/society/schedule.html:3
 #: templates/society/schedule.html:5 templates/society/schedule.html:10
 msgid "Schedule"
 msgstr ""
 
-#: templates/components/_nav_items.html:11 templates/society/about.html:3
-#: templates/society/about.html:5 templates/society/about.html:10
-#: templates/society/about.html:13
-msgid "About the society"
-msgstr ""
-
-#: templates/components/_nav_items.html:12
+#: templates/components/_nav_items.html:8
 #: templates/components/site_footer.html:9 templates/society/contact.html:3
 #: templates/society/contact.html:5 templates/society/contact.html:9
 msgid "Contact"
+msgstr ""
+
+#: templates/components/_nav_items.html:10 templates/home.html:34
+msgid "Sky and Mars"
+msgstr ""
+
+#: templates/components/_nav_items.html:12
+msgid "Forecast"
+msgstr ""
+
+#: templates/components/_nav_items.html:16
+msgid "The society"
+msgstr ""
+
+#: templates/components/_nav_items.html:18 templates/society/about.html:3
+#: templates/society/about.html:5 templates/society/about.html:10
+#: templates/society/about.html:13
+msgid "About the society"
 msgstr ""
 
 #: templates/components/invite_strip.html:2
@@ -2218,7 +2311,7 @@ msgstr ""
 
 #: templates/components/invite_strip.html:3
 #: templates/components/next_visit.html:7
-#: templates/components/visit_answer.html:15 templates/events/detail.html:54
+#: templates/components/visit_answer.html:15 templates/events/detail.html:53
 msgid "Address and contact"
 msgstr ""
 
@@ -2231,7 +2324,8 @@ msgid "Come observing"
 msgstr ""
 
 #: templates/components/next_visit.html:5
-#: templates/components/visit_answer.html:5 templates/events/detail.html:60
+#: templates/components/visit_answer.html:5 templates/events/detail.html:59
+#: templates/sky/_forecast_days.html:15
 msgid "based on out-of-date data"
 msgstr ""
 
@@ -2246,7 +2340,7 @@ msgstr ""
 msgid "for %(day)s"
 msgstr ""
 
-#: templates/components/next_visit.html:8 templates/events/detail.html:66
+#: templates/components/next_visit.html:8 templates/events/detail.html:65
 #: templates/sky/_home_forecast.html:4
 msgid "Detailed forecast"
 msgstr ""
@@ -2279,7 +2373,7 @@ msgid "Ask us whether we are observing"
 msgstr ""
 
 #: templates/components/site_footer.html:6
-#: templates/components/site_header.html:3
+#: templates/components/site_header.html:3 templates/home.html:14
 msgid "Since 1934"
 msgstr ""
 
@@ -2329,18 +2423,22 @@ msgstr ""
 msgid "Call us: %(phone)s"
 msgstr ""
 
-#: templates/components/visit_answer.html:18
+#: templates/components/visit_answer.html:17 templates/events/detail.html:76
+msgid "Add to calendar"
+msgstr ""
+
+#: templates/components/visit_answer.html:19
 msgid "j F"
 msgstr "j F"
 
-#: templates/components/visit_answer.html:18
+#: templates/components/visit_answer.html:19
 #, python-format
-msgid "Nearest: %(title)s (ongoing, ends %(date)s)"
+msgid "Nearest · ongoing, ends %(date)s"
 msgstr ""
 
-#: templates/components/visit_answer.html:18
+#: templates/components/visit_answer.html:19
 #, python-format
-msgid "Nearest: %(title)s (%(date)s)"
+msgid "Nearest · %(date)s, %(time)s"
 msgstr ""
 
 #: templates/events/_filter.html:1
@@ -2351,7 +2449,7 @@ msgstr ""
 msgid "Upcoming events"
 msgstr ""
 
-#: templates/events/_home_events.html:4 templates/events/detail.html:87
+#: templates/events/_home_events.html:4 templates/events/detail.html:86
 msgid "All events"
 msgstr ""
 
@@ -2395,14 +2493,14 @@ msgstr ""
 msgid "Back to upcoming events"
 msgstr ""
 
-#: templates/events/detail.html:30
+#: templates/events/detail.html:29
 #, python-format
 msgid ""
 "<b>Cancelled.</b> This event has been cancelled. <a href=\"%(href)s\">See "
 "the upcoming events</a>."
 msgstr ""
 
-#: templates/events/detail.html:35
+#: templates/events/detail.html:34
 #, python-format
 msgid ""
 "<b>Held.</b> This event has taken place. <a href=\"%(upcoming_url)s\">See "
@@ -2410,36 +2508,32 @@ msgid ""
 "calendar</a>."
 msgstr ""
 
-#: templates/events/detail.html:48 templates/sky/_sky_planets.html:4
+#: templates/events/detail.html:47 templates/sky/_sky_planets.html:4
 #: templates/sky/_sky_planets.html:9
 msgid "When"
 msgstr ""
 
-#: templates/events/detail.html:49
+#: templates/events/detail.html:48
 msgid "Where"
 msgstr ""
 
-#: templates/events/detail.html:50
+#: templates/events/detail.html:49
 msgid "Admission"
 msgstr ""
 
-#: templates/events/detail.html:58
+#: templates/events/detail.html:57
 msgid "Forecast for this evening"
 msgstr ""
 
-#: templates/events/detail.html:74
+#: templates/events/detail.html:73
 msgid "Registration"
 msgstr ""
 
-#: templates/events/detail.html:77
-msgid "Add to calendar"
-msgstr ""
-
-#: templates/events/detail.html:79
+#: templates/events/detail.html:78
 msgid "Add to Google Calendar"
 msgstr ""
 
-#: templates/events/detail.html:80
+#: templates/events/detail.html:79
 msgid "Download for Apple and Outlook (.ics)"
 msgstr ""
 
@@ -2460,18 +2554,26 @@ msgstr ""
 msgid "Download the calendar (.ics)"
 msgstr ""
 
-#: templates/home.html:9
+#: templates/home.html:12
 msgid "ISS"
 msgstr ""
 
-#: templates/home.html:12
+#: templates/home.html:17
 msgid ""
 "Fridays and Saturdays, when the sky is clear, we open the telescope for "
 "everyone"
 msgstr ""
 
-#: templates/home.html:13
+#: templates/home.html:18
 msgid "The oldest astronomical society in the Balkans, since 1934."
+msgstr ""
+
+#: templates/home.html:23
+msgid "Stop the motion"
+msgstr ""
+
+#: templates/home.html:23
+msgid "Start the motion"
 msgstr ""
 
 #: templates/mars/_freshness.html:2
@@ -2479,7 +2581,7 @@ msgid "The photos have not been updated for a while."
 msgstr ""
 
 #: templates/mars/_freshness.html:4 templates/mars/_freshness.html:5
-#: templates/sky/_sources.html:3
+#: templates/sky/_sources.html:4
 msgctxt "freshness"
 msgid "out of date"
 msgstr ""
@@ -2501,26 +2603,44 @@ msgstr ""
 msgid "See tonight's sky over Belgrade"
 msgstr ""
 
-#: templates/mars/_home_mars.html:12
+#: templates/mars/_home_mars.html:12 templates/mars/today.html:12
+msgid "A sol is a day on Mars; sols are counted from the rover's landing."
+msgstr ""
+
+#: templates/mars/_home_mars.html:13
 msgid ""
-"The rover drives across the surface of Mars. Press to make it stop and take "
+"The rover drives across the surface of Mars. Click or tap to make it stop "
+"and take pictures."
+msgstr ""
+
+#: templates/mars/_home_mars.html:13
+msgid ""
+"The rover is parked on the surface of Mars. Click or tap to make it take a "
+"picture."
+msgstr ""
+
+#: templates/mars/_home_mars.html:28
+msgid ""
+"The rover drives across the surface; click or tap and it stops to take "
 "pictures."
 msgstr ""
 
-#: templates/mars/_home_mars.html:27
-msgid ""
-"The rover drives across the surface; hover or tap and it stops to take "
-"pictures."
+#: templates/mars/_home_mars.html:28
+msgid "The rover is parked. Click or tap to make it take a picture."
 msgstr ""
 
-#: templates/mars/_home_mars.html:27
+#: templates/mars/_home_mars.html:28
 msgid ""
-"It has stopped to take pictures. The pictures are below, with the name of "
-"their author."
+"The rover is taking pictures. The photos are below, with the author’s name."
 msgstr ""
 
-#: templates/mars/_home_mars.html:27
+#: templates/mars/_home_mars.html:28
+#: templates/society/_home_first_visit.html:36
 msgid "Illustration, not to scale."
+msgstr ""
+
+#: templates/mars/_photo.html:4
+msgid "A sol is a day on Mars, about 24 hours 40 minutes."
 msgstr ""
 
 #: templates/mars/_photo.html:7
@@ -2542,17 +2662,17 @@ msgid ""
 "them: the newest frame from each camera. Updated every three hours."
 msgstr ""
 
-#: templates/mars/today.html:12
-msgid "A sol is a day on Mars; sols are counted from the rover's landing."
-msgstr ""
-
 #: templates/mars/today.html:31
 msgid "No photos from this rover yet."
 msgstr ""
 
-#: templates/sky/_forecast_days.html:7 templates/sky/_forecast_days.html:17
-msgid "The observatory is open to the public this evening"
-msgstr ""
+#: templates/sky/_forecast_days.html:7
+msgid "Open to the public if the sky is clear"
+msgstr "Open if the sky is clear"
+
+#: templates/sky/_forecast_days.html:17
+msgid "The observatory is open to the public"
+msgstr "The observatory is open to the public"
 
 #: templates/sky/_forecast_days.html:17
 msgid ""
@@ -2565,7 +2685,12 @@ msgid "Are we observing?"
 msgstr ""
 
 #: templates/sky/_home_forecast.html:12 templates/sky/forecast.html:21
-msgid "Some forecast data is out of date; the latest received data is shown."
+#, python-format
+msgid "Out of date: %(sources)s; the latest received data is shown."
+msgstr ""
+
+#: templates/sky/_home_forecast.html:15
+msgid "Forecast for the evenings when the observatory is closed"
 msgstr ""
 
 #: templates/sky/_home_sky.html:3 templates/sky/tonight.html:3
@@ -2588,7 +2713,7 @@ msgid "Moon"
 msgstr ""
 
 #: templates/sky/_home_sky.html:11
-msgid "Tap to watch a whole lunar month"
+msgid "Click or tap to see the whole lunar cycle"
 msgstr ""
 
 #: templates/sky/_home_sky.html:11
@@ -2597,6 +2722,10 @@ msgstr ""
 
 #: templates/sky/_home_sky.html:12
 msgid "No planets are visible tonight."
+msgstr ""
+
+#: templates/sky/_home_sky.html:13
+msgid "Full darkness"
 msgstr ""
 
 #: templates/sky/_home_sky.html:20
@@ -2737,24 +2866,29 @@ msgctxt "sky section"
 msgid "Morning"
 msgstr ""
 
-#: templates/sky/_sources.html:10
+#: templates/sky/_sources.html:2
+#, python-format
+msgid "Data from %(when)s."
+msgstr "Data from %(when)s."
+
+#: templates/sky/_sources.html:11
 msgid "CC BY 4.0"
 msgstr ""
 
-#: templates/sky/_sources.html:12
+#: templates/sky/_sources.html:13
 msgid "Open-Meteo.com data is licensed under CC BY 4.0."
 msgstr ""
 
-#: templates/sky/_sources.html:12
+#: templates/sky/_sources.html:13
 msgid ""
 "The verdict uses values averaged over the observing window; 7Timer codes are "
 "converted to percent."
 msgstr ""
 
-#: templates/sky/_sources.html:13
+#: templates/sky/_sources.html:14
 msgid ""
-"This is an estimate based on weather forecasts; the decision to observe is "
-"made on the evening itself. Please check by phone."
+"This is an estimate based on the forecast; the decision to observe is made "
+"on the evening itself."
 msgstr ""
 
 #: templates/sky/forecast.html:14
@@ -2804,36 +2938,36 @@ msgstr ""
 msgid "First time with us?"
 msgstr ""
 
-#: templates/society/_home_first_visit.html:5
+#: templates/society/_home_first_visit.html:6
 msgid "Check the evening"
 msgstr ""
 
-#: templates/society/_home_first_visit.html:5
+#: templates/society/_home_first_visit.html:6
 msgid "See the forecast"
 msgstr ""
 
-#: templates/society/_home_first_visit.html:6
+#: templates/society/_home_first_visit.html:7
 #, python-format
 msgid "Come to %(address)s"
 msgstr ""
 
-#: templates/society/_home_first_visit.html:6
+#: templates/society/_home_first_visit.html:7
 msgid "Come to the observatory"
 msgstr ""
 
-#: templates/society/_home_first_visit.html:9
+#: templates/society/_home_first_visit.html:8
+msgid "Look through the telescope"
+msgstr ""
+
+#: templates/society/_home_first_visit.html:12
 msgid "Observatory dome and a telescope turning towards Saturn"
 msgstr ""
 
-#: templates/society/_home_first_visit.html:33
-msgid "Photo with the society's permission"
-msgstr ""
-
-#: templates/society/_home_first_visit.html:34
+#: templates/society/_home_first_visit.html:37
 msgid "Point the telescope at Saturn"
 msgstr ""
 
-#: templates/society/_home_first_visit.html:34
+#: templates/society/_home_first_visit.html:37
 msgid "Turn the telescope back"
 msgstr ""
 
@@ -2846,17 +2980,12 @@ msgid "The amount and contents of the membership are not confirmed."
 msgstr ""
 
 #: templates/society/_home_membership.html:10
-#, python-format
-msgid "Ask us: %(phone)s"
+msgid "Ask us about membership"
 msgstr ""
 
 #: templates/society/_home_membership.html:11
 #, python-format
 msgid "Write to us: %(email)s"
-msgstr ""
-
-#: templates/society/_home_telescopes.html:3
-msgid "Our telescopes"
 msgstr ""
 
 #: templates/society/_opening_hours_full.html:6

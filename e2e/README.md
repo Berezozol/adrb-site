@@ -40,6 +40,14 @@ Debug: add `--headed`; single file: `... pytest e2e/test_theme.py`.
   fold at 360 x 780; AC-10 verdict = SVG + text; AC-11 a held event; AC-12 menu breakpoints, menu without
   JS, 44 px theme button; AC-14 touch targets of every public page at 360 px; AC-15 one "no forecast" line.
   AC-13 (no date in the sky `h1`, one `sky-date-label`) is in `test_sky.py`.
+- Home critique of 2026-12-14 (`docs/proposals/2026-12-14-home-critique-fixes.md`):
+  `test_home_motion.py` (the motion switch: AC-16...AC-21, `html[data-motion]`,
+  `localStorage['adrb-motion']`, reduced motion wins), `test_home_critique.py` (AC-22 small text,
+  AC-27/AC-39 first screen 360 x 800, AC-35 grouped menu and Tab order, AC-36 the ISS path, AC-38 type
+  scale, AC-40 axe + CSP + no foreign host with and without motion), `test_home_sections.py` (AC-6,
+  AC-7, AC-9, AC-13, AC-14, AC-28). The home forecast block shows the observatory evenings only
+  (2 cards and `forecast-other-nights`); the forecast page keeps three nights. Fixtures: `home_full`
+  (every block, frozen Thursday 10 December 2026), `planetarium_address`.
 - `test_accessibility.py` / `test_mobile_layout.py` run every public page in `sr`, `sr-latn` and `en`
   (axe in both themes at 360 and 1280 px; no horizontal scroll at 360 px).
 - 2 `test_event_calendar.py`: event from the home page, Google Calendar link (`href` only, no click),

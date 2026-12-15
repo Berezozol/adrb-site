@@ -181,5 +181,9 @@ M1_ROWS = [
 
 # What the site shows (spec 6.3.4): by rover, in page order.
 DISPLAYED = {PERSEVERANCE: [101, 103, 104], CURIOSITY: [201, 203, 204, 205, 206]}
-HOME_DISPLAYED = [101, 103, 201, 203]
+# The home page (2026-12-14, 6.4 of docs/proposals/2026-12-14-home-critique-fixes.md): only the
+# eligible cameras (MCZ, MAST, NAV, FRONT_HAZCAM, FHAZ; every preview here is 800 x 600), two per
+# rover, by the rank of the camera: Perseverance 104 (MCZ_LEFT; SKYCAM and SUPERCAM are out),
+# Curiosity 205 (MAST_LEFT) and 201 (NAV_RIGHT_B), then 203 (FHAZ_RIGHT_B) tops up to four.
+HOME_DISPLAYED = [104, 205, 201, 203]
 NOT_DISPLAYED = [102, 105, 107, 108, 109, 202]

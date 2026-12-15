@@ -209,8 +209,9 @@ def _hex_of(page, css_color: str) -> str:
 def test_verdict_badges_on_day_cards_keep_the_contrast(page, forecast_fresh, page_class, scheme):
     page.emulate_media(color_scheme=scheme)
     forecast = page_class(page).open("sr")
-    expect(forecast.day_cards).to_have_count(3)
-    for index in range(3):
+    cards = 2 if page_class is HomeForecastPage else 3  # the home block: observatory evenings
+    expect(forecast.day_cards).to_have_count(cards)
+    for index in range(cards):
         _assert_text_contrast(page, forecast.day_cards.nth(index), f"day card {index}")
 
 
@@ -274,19 +275,19 @@ def visit_content(site_settings, society_content, lecture_event, forecast_fresh)
 
 @pytest.mark.parametrize("lang", LANGS)
 def test_answer_card_fits_the_first_screen_at_360(page, visit_content, lang):
-    """AC-5: at 360 x 780 the whole card, with its button, is above the fold."""
-    page.set_viewport_size(MOBILE)
+    """AC-5 as changed by AC-39 (2026-12-14): at 360 x 800 the heading, the answer and the call
+    button are on the first screen; the card as a whole is taller than that now."""
+    page.set_viewport_size({"width": MOBILE["width"], "height": 800})
     page.goto(f"/{lang}/")
     answer = page.get_by_test_id("visit-answer")
     expect(answer).to_be_visible()
     for testid in ("visit-today", "visit-verdict", "visit-facts"):
         expect(page.get_by_test_id(testid)).to_be_visible()
-    expect(page.get_by_test_id("visit-call")).to_be_visible()
+    expect(page.get_by_test_id("visit-call")).to_be_in_viewport(ratio=1)
     expect(page.get_by_test_id("visit-directions")).to_be_visible()
     box = answer.bounding_box()
     assert box is not None
     assert box["y"] >= 0
-    assert box["y"] + box["height"] <= MOBILE["height"], box
     expect(page.get_by_role("heading", level=1)).to_be_in_viewport()
     assert page.evaluate("document.scrollingElement.scrollTop") == 0
 
@@ -339,12 +340,17 @@ def _assert_badge_has_icon_and_text(badge) -> str:
     return href
 
 
+@pytest.mark.parametrize("forecast_state", ["not_yet"], indirect=True)
 @pytest.mark.parametrize("page_class", [HomeForecastPage, ForecastPage], ids=["home", "forecast"])
 @pytest.mark.parametrize("lang", ["sr", "en"])
-def test_every_day_verdict_is_an_icon_and_a_word(page, forecast_fresh, page_class, lang):
-    """AC-10: day cards on the home widget and on /prognoza/ (go and no_go)."""
+def test_every_day_verdict_is_an_icon_and_a_word(page, forecast_state, page_class, lang):
+    """AC-10: day cards on the home widget and on /prognoza/ (go and no_go).
+
+    Thursday 23:30: the evenings of Friday (clear) and Saturday (overcast) have a forecast; both
+    the home block and the page show exactly these two cards.
+    """
     forecast = page_class(page).open(lang)
-    days = forecast.days_by_position()
+    days = forecast.days_by_position(expected=2)
     seen = {}
     for day in days.values():
         href = _assert_badge_has_icon_and_text(day.badge)
@@ -506,11 +512,13 @@ def test_touch_targets_are_at_least_44_px_at_360(page, site_everything, name, la
 # --- AC-15 and E1: nights without a forecast ---------------------------------------------------
 
 
+@pytest.mark.parametrize("forecast_state", ["no_days"], indirect=True)
 @pytest.mark.parametrize("lang", ["sr", "en"])
 def test_home_without_any_day_forecast_shows_one_line_and_no_empty_cards(
-    page, forecast_no_days, lang
+    page, forecast_state, lang
 ):
-    """Snapshots exist but no night has points: one framed block, the phone inside, no cards."""
+    """Snapshots exist but no night has points (Thursday): one framed block, the phone inside,
+    no cards. (On a Monday the evenings are two "arrives two days earlier" cards: see below.)"""
     page.goto(f"/{lang}/")
     widget = page.get_by_test_id("forecast-verdict")
     expect(widget).to_be_visible()
@@ -531,6 +539,22 @@ def test_home_without_any_day_forecast_shows_one_line_and_no_empty_cards(
     expect(widget.get_by_test_id("forecast-no-data").get_by_test_id("phone-check")).to_have_count(1)
 
 
+def test_home_on_monday_shows_one_line_for_the_evenings_that_wait_for_their_forecast(
+    page, forecast_no_days
+):
+    """Monday, the data ends before Friday: owner's decision of 2026-12-15 (F3) replaces the two
+    state cards with one ``forecast-pending`` line, and a link for the closed nights stays."""
+    home = HomeForecastPage(page).open("sr")
+    expect(home.day_cards).to_have_count(0)
+    expect(home.no_data).to_have_count(0)
+    pending = page.get_by_test_id("forecast-pending")
+    expect(pending).to_be_visible()
+    expect(pending).to_have_text(re.compile(r"Прогноза за петак стиже у среду,\s9\.\sдецембра\."))
+    expect(home.widget.get_by_test_id("verdict-badge")).to_have_count(0)
+    expect(home.other_nights).to_have_count(1)
+    expect(home.other_nights.get_by_role("link")).to_have_attribute("href", "/sr/prognoza/")
+
+
 def test_forecast_page_without_any_day_forecast_has_no_empty_cards(page, forecast_no_days):
     forecast = ForecastPage(page).open("sr")
     expect(page.get_by_test_id("forecast-no-data")).to_have_count(1)
@@ -548,32 +572,51 @@ def test_one_night_with_data_keeps_its_verdict_and_the_others_say_there_is_none(
     Before N10 these were grey lines and the test ran on the real clock; whether a night without
     data is a card or a line now depends on the weekday, so the clock is frozen.
     """
-    home = HomeForecastPage(page).open("sr")
-    expect(home.day_cards).to_have_count(3)
-    expect(home.day_cards.first).to_have_attribute("data-verdict", "go")
-    states = home.day_cards.and_(page.locator(".forecast-day--no-data"))
+    # The page shows three nights: Thursday (with data, closed) and the two evenings without.
+    forecast = ForecastPage(page).open("sr")
+    expect(forecast.day_cards).to_have_count(3)
+    expect(forecast.day_cards.first).to_have_attribute("data-verdict", "go")
+    states = forecast.day_cards.and_(page.locator(".forecast-day--no-data"))
     expect(states).to_have_count(2)
     for state in states.all():
         expect(state.get_by_test_id("forecast-no-data")).to_have_attribute(
             "data-reason", "unavailable"
         )
         expect(state.get_by_test_id("verdict-badge")).to_have_count(0)
-    expect(home.day_cards.first.get_by_test_id("verdict-badge")).to_have_count(1)
+    expect(forecast.day_cards.first.get_by_test_id("verdict-badge")).to_have_count(1)
+
+    # The home block shows the two evenings only, and neither has data: one "not available"
+    # block (no cards, no badge) with the phone, and Thursday is the "other nights" line.
+    home = HomeForecastPage(page).open("sr")
+    expect(home.day_cards).to_have_count(0)
+    expect(home.no_data).to_have_count(1)
+    expect(home.no_data).to_have_attribute("data-reason", "unavailable")
+    expect(home.widget.get_by_test_id("verdict-badge")).to_have_count(0)
+    expect(home.phone_check).to_have_count(1)
+    expect(home.other_nights).to_have_count(1)
 
 
 # --- AC-5 (nearest event) ----------------------------------------------------------------------
 
 
-def test_nearest_event_line_is_on_the_first_screen_at_360(page, visit_content):
-    """AC-5: the "Nearest" line under the card is above the fold too (not only the card)."""
-    page.set_viewport_size(MOBILE)
+def test_nearest_event_line_is_in_three_parts_at_360(page, visit_content):
+    """AC-10 (2026-12-14): "Најближе · date, time", the title and the place, each on its own
+    line. The line is no longer promised to be above the fold at 360 px (only the call button is,
+    AC-39); it is one scroll away."""
+    page.set_viewport_size({"width": MOBILE["width"], "height": 800})
     page.goto("/sr/")
     nearest = page.get_by_test_id("visit-nearest")
     expect(nearest).to_be_visible()
-    expect(nearest).to_contain_text("Предавање: Марс")
-    box = nearest.bounding_box()
-    assert box is not None
-    assert box["y"] + box["height"] <= MOBILE["height"], box
+    expect(nearest.locator(".nearest-when")).to_contain_text("Најближе · ")
+    expect(nearest.locator(".nearest-title")).to_have_text("Предавање: Марс")
+    expect(nearest.locator(".nearest-place")).to_have_text("Опсерваторија, Калемегдан")
+    tops = [
+        nearest.locator(selector).bounding_box()
+        for selector in (".nearest-when", ".nearest-title", ".nearest-place")
+    ]
+    assert all(box is not None for box in tops)
+    ys = [box["y"] for box in tops if box is not None]
+    assert ys == sorted(set(ys)), f"the three parts do not stand on three lines: {ys}"
 
 
 def test_nearest_event_skips_a_cancelled_one(page, visit_content):

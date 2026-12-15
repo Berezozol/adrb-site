@@ -19,7 +19,19 @@ from .models import SiteSettings, SourceStatus, UserProfile
 class SiteSettingsAdmin(TranslatedModelAdmin):
     list_display = ("society_name", "phone", "email")
     fieldsets = (
-        (_("Contacts"), {"fields": ("society_name", "address", "directions", "phone", "email")}),
+        (
+            _("Contacts"),
+            {
+                "fields": (
+                    "society_name",
+                    "address",
+                    "directions",
+                    "planetarium_address",
+                    "phone",
+                    "email",
+                )
+            },
+        ),
         (_("Requisites"), {"fields": ("bank_account", "pib", "registration_number")}),
         (_("Social networks"), {"fields": ("facebook_url", "instagram_url")}),
         (_("Location"), {"fields": ("observatory_lat", "observatory_lon")}),

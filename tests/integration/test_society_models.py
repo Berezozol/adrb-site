@@ -43,9 +43,11 @@ def test_society_migrations_reversible_and_forward_recreates_tables():
     # Same pattern as the core migration test (F16): transactional, so it must not run
     # in parallel with other tests on one test database.
     assert _society_tables() >= SOCIETY_TABLES
-    call_command("migrate", "society", "zero", verbosity=0)
-    assert _society_tables() == set()
-    call_command("migrate", "society", verbosity=0)
+    try:
+        call_command("migrate", "society", "zero", verbosity=0)
+        assert _society_tables() == set()
+    finally:
+        call_command("migrate", verbosity=0)
     assert _society_tables() >= SOCIETY_TABLES
 
 

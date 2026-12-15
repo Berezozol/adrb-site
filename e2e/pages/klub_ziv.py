@@ -28,9 +28,10 @@ HINT_ON = {
     "sr": "Један лунарни месец за неколико секунди…",
     "en": "One lunar month in a few seconds…",
 }
+# Round 2 (F9, owner's decision of 2026-12-15): "click or tap", "whole cycle" (was "lunar month").
 HINT_OFF = {
-    "sr": "Додирните да видите читав лунарни месец",
-    "en": "Tap to watch a whole lunar month",
+    "sr": "Кликните или додирните да видите цео месечев циклус",
+    "en": "Click or tap to see the whole lunar cycle",
 }
 SCENE_LABEL = {
     "sr": "Купола опсерваторије и телескоп који се окреће ка Сатурну",
@@ -99,7 +100,9 @@ class KlubHome:
         self.orbit = page.get_by_test_id("orbit-model")
         self.orbit_speed = page.get_by_test_id("orbit-speed")
         self.scope = page.get_by_test_id("scope-aim")
-        self.slot = page.get_by_test_id("first-visit-photo-slot")
+        self.art = page.get_by_test_id("first-visit-art")
+        self.motion = page.get_by_test_id("motion-toggle")
+        self.html = page.locator("html")
         self.rover = page.get_by_test_id("rover-model")
         self.rover_track = page.get_by_test_id("rover-track")
         self.theme_toggle = page.get_by_test_id("theme-toggle")
@@ -143,3 +146,41 @@ def label_on(button: Locator) -> Locator:
 
 def label_off(button: Locator) -> Locator:
     return button.locator(".label-off")
+
+
+# --- the motion switch (docs/proposals/2026-12-14-home-critique-fixes.md 6.5) ---------------
+
+MOTION_KEY = "adrb-motion"
+MOTION_STOP = {"sr": "Заустави кретање", "sr-latn": "Zaustavi kretanje", "en": "Stop the motion"}
+MOTION_START = {"sr": "Покрени кретање", "sr-latn": "Pokreni kretanje", "en": "Start the motion"}
+
+# The CSS/Web animations of the rover, its wheels and the ISS that are running right now.
+JS_RUNNING_MODEL_ANIMATIONS = """
+() => document.getAnimations()
+  .filter((a) => a.playState === 'running'
+    && a.effect && a.effect.target && a.effect.target.closest
+    && a.effect.target.closest('.rover, .wheel, .iss'))
+  .map((a) => a.animationName || a.id || a.effect.target.className.baseVal
+    || a.effect.target.className)
+"""
+
+# Records every value of ``data-sky-state`` any canvas ever has (from the first parsed element on),
+# so "static from the first frame" can be told from "running, then static".
+RECORD_SKY_STATES = """
+window.__skyStates = [];
+new MutationObserver((records) => {
+  for (const record of records) {
+    if (record.attributeName === 'data-sky-state') {
+      window.__skyStates.push(record.target.getAttribute('data-sky-state'));
+    }
+  }
+}).observe(document, {attributes: true, subtree: true, attributeFilter: ['data-sky-state']});
+"""
+
+
+def stored_motion(page: Page) -> str | None:
+    return page.evaluate(f"localStorage.getItem('{MOTION_KEY}')")
+
+
+def visible_canvases(page: Page) -> Locator:
+    return page.locator("canvas.sky:visible")

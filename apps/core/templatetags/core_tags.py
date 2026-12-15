@@ -45,12 +45,16 @@ def _contact_links(site_settings: SiteSettings) -> dict[str, Any]:
 _FULL_ANSWER_ATTR = "_visit_answer_full"
 
 
-def _full_answer(request: Any) -> VisitAnswer | None:
+def _full_answer(request: Any, site_settings: SiteSettings) -> VisitAnswer | None:
     """The full visit answer, computed once per request (memoised on ``request``)."""
     if request is None:
-        return build_visit_answer(timezone.now())
+        return build_visit_answer(timezone.now(), site_settings=site_settings)
     if not hasattr(request, _FULL_ANSWER_ATTR):
-        setattr(request, _FULL_ANSWER_ATTR, build_visit_answer(timezone.now()))
+        setattr(
+            request,
+            _FULL_ANSWER_ATTR,
+            build_visit_answer(timezone.now(), site_settings=site_settings),
+        )
     answer: VisitAnswer | None = getattr(request, _FULL_ANSWER_ATTR)
     return answer
 
@@ -59,9 +63,12 @@ def _full_answer(request: Any) -> VisitAnswer | None:
 def visit_answer(context: Context) -> dict[str, Any]:
     """The "Can I come?" card of the home page: next opening, forecast, facts, nearest event."""
     request = context.get("request")
+    site_settings = _settings_from(context)
+    answer = _full_answer(request, site_settings)
     result: dict[str, Any] = {
-        "answer": _full_answer(request),
-        **_contact_links(_settings_from(context)),
+        "answer": answer,
+        "visit_ics_url": reverse("society:visit_ics") if answer and answer.opening else "",
+        **_contact_links(site_settings),
     }
     if request is not None:
         result["request"] = request
@@ -76,7 +83,7 @@ def next_visit_invite(
     variant: str = "block",
     show_verdict: bool = True,
 ) -> dict[str, Any]:
-    """The "Come observing" closing block of the sky, forecast and Mars pages.
+    """The "Come observing" closing block of the home, sky, forecast and Mars pages.
 
     ``show_verdict=False`` (the forecast page, which already shows that night) is passed to the
     template as ``show_verdict`` so it omits the ``next-visit-verdict`` line.

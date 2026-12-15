@@ -58,22 +58,22 @@ def ics_uid(event: Event) -> str:
     return f"{event.uid}@{ICS_UID_DOMAIN}"
 
 
-def _single_line(text: str) -> str:
+def single_line(text: str) -> str:
     return _CONTROL_RUN_RE.sub(" ", text).strip()
 
 
-def _multi_line(text: str) -> str:
+def multi_line(text: str) -> str:
     text = _UNICODE_BREAK_RE.sub("\n", text)
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     return _TEXT_CONTROL_RE.sub("", text)
 
 
-def event_location(event: Event) -> str:
+def event_location(event: Event, site_settings: SiteSettings | None = None) -> str:
     """The event's place in the active language; the society's address if it has none."""
     location = str(event.location or "")
     if location:
         return location
-    return str(SiteSettings.load().address or "")
+    return str((site_settings or SiteSettings.load()).address or "")
 
 
 def event_title(event: Event) -> str:
@@ -118,13 +118,13 @@ def _ics_event(event: Event, *, language: str, event_url: str, stamp: datetime) 
     item.add("dtstamp", stamp)
     item.add("dtstart", event.starts_at.astimezone(UTC))
     item.add("dtend", event.ends_at.astimezone(UTC))
-    item.add("summary", _single_line(localize_text(title, language)))
-    location_text = _single_line(localize_text(location, language))
+    item.add("summary", single_line(localize_text(title, language)))
+    location_text = single_line(localize_text(location, language))
     if location_text:
         item.add("location", location_text)
     description = event_details_text(event, language=language, event_url=event_url)
-    item.add("description", _multi_line(description))
-    item.add("url", _single_line(event_url))
+    item.add("description", multi_line(description))
+    item.add("url", single_line(event_url))
     item.add("status", "CANCELLED" if cancelled else "CONFIRMED")
     item.add("sequence", event.sequence)
     if event.updated_at is not None:
@@ -146,7 +146,7 @@ def ics_calendar(
     calendar.add("calscale", "GREGORIAN")
     calendar.add("method", "PUBLISH")
     if calendar_name:
-        calendar.add("x-wr-calname", _single_line(localize_text(calendar_name, language)))
+        calendar.add("x-wr-calname", single_line(localize_text(calendar_name, language)))
         calendar.add("x-wr-timezone", TIMEZONE_NAME)
     stamp = timezone.now().astimezone(UTC)
     for event in events:

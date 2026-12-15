@@ -17,7 +17,9 @@ PO_PATH = Path(__file__).resolve().parents[2] / "locale" / "sr" / "LC_MESSAGES" 
 
 # en msgid (spec proposal) -> sr msgstr.
 STRINGS = {
-    "Tap to watch a whole lunar month": "Додирните да видите читав лунарни месец",
+    "Click or tap to see the whole lunar cycle": (
+        "Кликните или додирните да видите цео месечев циклус"
+    ),
     "One lunar month in a few seconds…": "Један лунарни месец за неколико секунди…",
     "Speed up time": "Убрзај време",
     "Normal speed": "Нормалан ход",
@@ -33,14 +35,19 @@ STRINGS = {
     ),
     "Point the telescope at Saturn": "Усмери телескоп на Сатурн",
     "Turn the telescope back": "Врати телескоп",
-    "The rover drives across the surface of Mars. Press to make it stop and take pictures.": (
-        "Марсоход вози по површи Марса. Притисните да застане и сними."
+    # F6 of 2026-12-15: "Ровер", click or tap, a parked state
+    (
+        "The rover drives across the surface of Mars. "
+        "Click or tap to make it stop and take pictures."
+    ): ("Ровер вози по површини Марса. Кликните или додирните да стане и сними фотографије."),
+    "The rover drives across the surface; click or tap and it stops to take pictures.": (
+        "Ровер вози по површини; кликните или додирните и он ће стати да сними фотографије."
     ),
-    "The rover drives across the surface; hover or tap and it stops to take pictures.": (
-        "Марсоход вози по површи; наведите или додирните и он стаје да снима."
+    "The rover is parked. Click or tap to make it take a picture.": (
+        "Ровер стоји. Кликните или додирните да сними фотографију."
     ),
-    "It has stopped to take pictures. The pictures are below, with the name of their author.": (
-        "Стао је да снима. Снимци су испод, са именом аутора."
+    "The rover is taking pictures. The photos are below, with the author’s name.": (
+        "Ровер снима фотографије. Фотографије су испод, са именом аутора."
     ),
     "Illustration, not to scale.": "Илустрација, није у размери.",
     "ISS": "МКС",

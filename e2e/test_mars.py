@@ -37,7 +37,7 @@ def test_home_strip_shows_four_photos_with_credit_and_sol(page, mars_fresh):
         expect(card.credit).to_contain_text("NASA/JPL-Caltech")
         expect(card.sol).to_be_visible()
         expect(card.nasa_link).to_have_count(0)
-    expect(cards[0].sol).to_have_text("Сол 2032")
+    expect(cards[0].sol).to_have_text("Сол 2024")  # 104, the Mast Zoom camera of sol 2024
     expect(home.updated("perseverance")).to_have_attribute("data-state", "fresh")
     expect(home.stale_note).to_have_count(0)
 

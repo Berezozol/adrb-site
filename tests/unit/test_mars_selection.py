@@ -139,12 +139,48 @@ def test_select_display_does_not_change_its_input():
 # --- AC-6: select_home -------------------------------------------------------------------------
 
 
-def test_select_home_m1_takes_two_from_each_rover_in_rover_order():
-    assert ids(select_home(select_display(m1_frames()))) == M1_HOME
+# Spec 2026-12-14, 6.4 (F11, AC-24): a frame is fit for the home page when its camera code starts
+# with one of HOME_CAMERA_PREFIXES, its preview has both sizes, the long side is >= 600 and the
+# aspect ratio <= 2.0. Of the fit frames of a rover the prefix rank (MCZ, MAST, NAV, FRONT_HAZCAM,
+# FHAZ) decides the order, then freshness. Two per rover, topped up to four; a total of three is
+# cut to two; no fit frame at all falls back to the old rule over every frame.
 
 
-def test_select_home_short_curiosity_is_topped_up_from_perseverance():
-    assert ids(select_home(select_display(m1_short()))) == [101, 103, 104, 201]
+def test_home_constants_are_the_ones_of_the_specification():
+    from apps.mars import selection
+
+    assert selection.HOME_CAMERA_PREFIXES == ("MCZ", "MAST", "NAV", "FRONT_HAZCAM", "FHAZ")
+    assert selection.HOME_MIN_LONG_SIDE == 600
+    assert selection.HOME_MAX_ASPECT == 2.0
+    assert selection.HOME_TOTAL == 4
+
+
+def _home(*frames: Frame) -> list[int]:
+    return ids(select_home(select_display(list(frames))))
+
+
+def _frame(api_id, rover, code, *, sol=100, size=(800, 600), **changes) -> Frame:
+    return Frame(
+        api_id,
+        rover,
+        sol,
+        utc(2026, 11, 1),
+        code,
+        "c",
+        preview_width=size[0],
+        preview_height=size[1],
+        **changes,
+    )
+
+
+def test_select_home_m1_leaves_out_sky_and_science_cameras_and_orders_by_prefix_rank():
+    # Perseverance: only MCZ (104) is fit; Curiosity: MAST 205, NAV 201, FHAZ 203 by rank
+    # (CHEMCAM 204 and MARDI 206 are not in the list); the shortfall is filled from Curiosity.
+    assert ids(select_home(select_display(m1_frames()))) == M1_HOME == [104, 205, 201, 203]
+
+
+def test_select_home_short_curiosity_has_no_filler_when_nothing_else_is_fit():
+    assert ids(select_home(select_display(m1_short()))) == [104, 201]
 
 
 def test_select_home_empty_input_returns_an_empty_list():
@@ -152,25 +188,142 @@ def test_select_home_empty_input_returns_an_empty_list():
     assert select_home({}) == []
 
 
-def test_select_home_only_curiosity_takes_the_rest_from_curiosity():
+def test_select_home_only_curiosity_three_fit_frames_are_cut_to_two():
     frames = [f for f in m1_frames() if f.rover == C]
-    assert ids(select_home(select_display(frames))) == [201, 203, 204, 205]
+    assert ids(select_home(select_display(frames))) == [205, 201]
 
 
-def test_select_home_only_perseverance_returns_its_three():
+def test_select_home_only_perseverance_returns_its_one_fit_frame():
     frames = [f for f in m1_frames() if f.rover == P]
-    assert ids(select_home(select_display(frames))) == [101, 103, 104]
+    assert ids(select_home(select_display(frames))) == [104]
 
 
-def test_select_home_one_photo_per_rover_returns_both():
-    frames = [f for f in m1_frames() if f.api_id in {101, 201}]
-    assert ids(select_home(select_display(frames))) == [101, 201]
+def test_select_home_one_frame_per_rover_keeps_only_the_fit_one():
+    frames = [f for f in m1_frames() if f.api_id in {101, 201}]  # SKYCAM is not in the list
+    assert ids(select_home(select_display(frames))) == [201]
 
 
-def test_select_home_never_returns_more_than_four():
-    many = [Frame(n, P, 3000 - n, utc(2026, 11, 1), f"CAM{n}", "c") for n in range(1, 11)]
-    many += [Frame(100 + n, C, 5000 - n, utc(2026, 11, 1), f"CAM{n}", "c") for n in range(1, 11)]
+def test_select_home_never_returns_more_than_four_fit_frames():
+    codes = ["MCZ_LEFT", "MAST_LEFT", "NAVCAM_LEFT", "FRONT_HAZCAM_LEFT_A", "FHAZ_LEFT_B"]
+    many = [_frame(n, P, code, sol=3000 - n) for n, code in enumerate(codes, start=1)]
+    many += [_frame(100 + n, C, code, sol=5000 - n) for n, code in enumerate(codes, start=1)]
     assert len(select_home(select_display(many))) == 4
+
+
+@pytest.mark.parametrize(
+    ("code", "rank"),
+    [
+        ("MCZ_LEFT", 0),
+        ("MAST_RIGHT", 1),
+        ("NAVCAM_LEFT", 2),
+        ("NAV_LEFT_B", 2),
+        ("FRONT_HAZCAM_LEFT_A", 3),
+        ("FHAZ_LEFT_B", 4),
+    ],
+)
+def test_select_home_prefix_rank_orders_the_frames_of_one_rover(code, rank):
+    """The frame under test is the oldest, so freshness alone would put it last: the rank wins."""
+    prefixes = ["MCZ_LEFT", "MAST_LEFT", "NAVCAM_LEFT", "FRONT_HAZCAM_LEFT_A", "FHAZ_LEFT_B"]
+    frame = _frame(1, C, code, sol=1)
+    # the rival is fresher and ranks one place lower (the last rank is paired with the first)
+    rival = _frame(2, C, prefixes[(rank + 1) % 5], sol=999)
+    expected = [1, 2] if rank < 4 else [2, 1]
+    assert _home(frame, rival) == expected
+
+
+def test_select_home_same_rank_is_ordered_by_freshness_newest_first():
+    older = _frame(1, C, "NAV_LEFT_B", sol=10)
+    newer = _frame(2, C, "NAVCAM_LEFT", sol=11)  # another group, the same prefix NAV
+    assert _home(older, newer) == [2, 1]
+
+
+def test_select_home_prefix_match_is_by_start_of_the_code_only():
+    # No code starts with a listed prefix (a prefix inside the code does not count), so nothing is
+    # fit and the old rule keeps the frames: of equal freshness the greater api_id goes first.
+    assert _home(_frame(1, P, "SUPERCAM_NAV_RMI"), _frame(2, P, "XMAST_LEFT")) == [2, 1]
+    assert _home(_frame(3, P, "ACMCZ_LEFT"), _frame(4, C, "SKYCAM")) == [3, 4]
+
+
+@pytest.mark.parametrize(
+    ("size", "fit"),
+    [
+        ((600, 300), True),  # long side 600, aspect 2.0: both limits are inclusive
+        ((599, 400), False),  # long side 599
+        ((800, 397), False),  # aspect 2.015
+        ((1000, 500), True),  # aspect 2.0
+        ((1005, 500), False),  # aspect 2.01
+        ((400, 800), True),  # portrait, aspect 2.0
+        ((300, 601), False),  # portrait, aspect 2.003
+        ((600, 600), True),
+        ((4000, 3000), True),
+        ((None, 600), False),
+        ((800, None), False),
+        ((None, None), False),
+    ],
+    ids=[
+        "600x300-edge",
+        "599x400-too-small",
+        "800x397-too-wide",
+        "1000x500-edge",
+        "1005x500-too-wide",
+        "400x800-portrait-edge",
+        "300x601-portrait-too-wide",
+        "600x600",
+        "4000x3000",
+        "no-width",
+        "no-height",
+        "no-size",
+    ],
+)
+def test_select_home_preview_size_decides_whether_a_frame_is_fit(size, fit):
+    unfit_filler = _frame(9, C, "NAV_LEFT_B")  # always fit: the rule must still pick by size
+    frame = _frame(1, P, "MCZ_LEFT", size=size)
+    result = _home(frame, unfit_filler)
+    assert (1 in result) is fit
+    assert 9 in result
+
+
+def test_select_home_fit_frame_of_a_group_is_taken_from_select_display_only():
+    # the freshest NAV frame is too small; select_display never offers the older fit one
+    fresh_small = _frame(1, C, "NAV_LEFT_B", sol=20, size=(300, 200))
+    older_fit = _frame(2, C, "NAV_RIGHT_B", sol=10)
+    other = _frame(3, C, "MAST_LEFT", sol=5)
+    assert _home(fresh_small, older_fit, other) == [3]
+
+
+def test_select_home_nothing_fit_falls_back_to_the_old_rule_over_all_frames():
+    small = {"size": (500, 400)}
+    frames = [_frame(n, P, f"CAM{n}", sol=300 - n) for n in range(1, 4)]
+    frames += [_frame(100 + n, C, f"CAM{n}", sol=500 - n, **small) for n in range(1, 4)]
+    # old rule: two per rover from the freshest of each camera group, Perseverance first
+    assert _home(*frames) == [1, 2, 101, 102]
+
+
+def test_select_home_all_previews_too_small_falls_back_to_the_old_rule():
+    frames = [replace(f, preview_width=500, preview_height=300) for f in m1_frames()]
+    assert ids(select_home(select_display(frames))) == [101, 103, 201, 203]
+
+
+def test_select_home_fit_frame_in_one_rover_only_switches_the_fallback_off():
+    # A fit frame exists (Curiosity NAV), so the old rule is not used: the SKYCAM stays out.
+    frames = [_frame(1, P, "SKYCAM"), _frame(2, C, "NAV_LEFT_B")]
+    assert _home(*frames) == [2]
+
+
+def test_select_home_three_in_total_cuts_the_last_frame_of_the_rover_with_more():
+    two_p = [_frame(1, P, "MCZ_LEFT"), _frame(2, P, "MAST_LEFT")]
+    one_c = [_frame(3, C, "NAV_LEFT_B")]
+    assert _home(*two_p, *one_c) == [1, 3]
+    one_p = [_frame(4, P, "MCZ_LEFT")]
+    two_c = [_frame(5, C, "NAV_LEFT_B"), _frame(6, C, "FHAZ_LEFT_B")]
+    assert _home(*one_p, *two_c) == [4, 5]
+
+
+def test_select_home_does_not_change_its_input():
+    by_rover = select_display(m1_frames())
+    snapshot = {rover: list(frames) for rover, frames in by_rover.items()}
+    select_home(by_rover)
+    assert by_rover == snapshot
 
 
 # --- AC-7: download_candidates -----------------------------------------------------------------

@@ -150,7 +150,8 @@ def test_open_meteo_three_hours_and_a_minute_old_gets_the_stale_note_too(client,
     make_cover([THU, FRI, SAT], now=T1, open_meteo_age=timedelta(hours=3, minutes=1))
     root = fetch(client, PAGES[page].format(lang="en"))
     note = root.one("forecast-stale")
-    assert note.text == "Some forecast data is out of date; the latest received data is shown."
+    # F15: it names the source; here Open-Meteo is the stale one (named as in the freshness line)
+    assert note.text == "Out of date: Open-Meteo; the latest received data is shown."
 
 
 # --- AC-71: the verdict says it is based on stale data -------------------------------------------
@@ -226,11 +227,13 @@ def test_fresh_verdicts_have_no_stale_mark_in_any_block(client):
     assert fetch(client, "/sr/dogadjaji/nocno-posmatranje/").find_all("verdict-stale") == []
 
 
-def test_stale_verdict_mark_appears_once_per_block(client):
+def test_stale_verdict_mark_appears_once_per_verdict(client):
+    """The answer card has one mark; since F15 each day card of the widget has its own."""
     cover(stale=True)
     root = fetch(client, "/en/")
     assert len(root.one("visit-answer").find_all("verdict-stale")) == 1
-    assert len(root.find_all("verdict-stale")) == 1
+    assert len(root.one("forecast-verdict").find_all("verdict-stale")) == 2
+    assert len(root.find_all("verdict-stale")) == 3
 
 
 def test_stale_data_without_a_verdict_for_the_evening_has_no_stale_mark(client):

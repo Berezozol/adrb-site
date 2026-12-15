@@ -8,9 +8,9 @@
       "opens_at": "20:00:00",
       "closes_at": null,
       "season": "winter",
-      "note": "Само када је ведро и не дува ветар. Време није потврђено — проверите телефоном.",
-      "note_sr": "Само када је ведро и не дува ветар. Време није потврђено — проверите телефоном.",
-      "note_en": "Only when the sky is clear and there is no wind. The time is not confirmed — please check by phone.",
+      "note": "Само када је ведро и не дува ветар. Време није потврђено.",
+      "note_sr": "Само када је ведро и не дува ветар. Време није потврђено.",
+      "note_en": "Only when the sky is clear and there is no wind. The time is not confirmed.",
       "order": 1
     }
   },
@@ -23,9 +23,9 @@
       "opens_at": "21:00:00",
       "closes_at": null,
       "season": "summer",
-      "note": "Само када је ведро и не дува ветар. Време није потврђено — проверите телефоном.",
-      "note_sr": "Само када је ведро и не дува ветар. Време није потврђено — проверите телефоном.",
-      "note_en": "Only when the sky is clear and there is no wind. The time is not confirmed — please check by phone.",
+      "note": "Само када је ведро и не дува ветар. Време није потврђено.",
+      "note_sr": "Само када је ведро и не дува ветар. Време није потврђено.",
+      "note_en": "Only when the sky is clear and there is no wind. The time is not confirmed.",
       "order": 2
     }
   },

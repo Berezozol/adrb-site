@@ -35,8 +35,9 @@ def test_overview_legacy_photo_without_a_small_preview_has_an_empty_small_addres
 
 
 def test_home_strip_carries_the_small_address_per_photo():
-    make_photo(101, P, small=True)
-    make_photo(102, P, camera_code="MCZ_LEFT", sol=2031)
+    # F11: only frames of the listed cameras reach the home strip
+    make_photo(101, P, camera_code="MCZ_LEFT", small=True)
+    make_photo(102, P, camera_code="NAVCAM_LEFT", sol=2031)
 
     photos = {p.api_id: p for p in mars_home(MARS_NOW).photos}
 

@@ -867,6 +867,36 @@ def home_sections(society_content):
     )
 
 
+PLANETARIUM_ADDRESS = {
+    "sr": "Булевар војводе Бојовића 5, Доњи град Београдске тврђаве",
+    "en": "Bulevar vojvode Bojovića 5, Lower Town of the Belgrade Fortress",
+}
+
+
+@pytest.fixture
+def planetarium_address(site_settings) -> dict[str, str]:
+    """``SiteSettings.planetarium_address`` (the live server flush wipes the migration's value)."""
+    from apps.core.models import SiteSettings
+
+    SiteSettings.objects.filter(pk=1).update(
+        planetarium_address_sr=PLANETARIUM_ADDRESS["sr"],
+        planetarium_address_en=PLANETARIUM_ADDRESS["en"],
+    )
+    return PLANETARIUM_ADDRESS
+
+
+@pytest.fixture
+def home_full(
+    home_sections, events_blog_content, forecast_fresh, sky_nights, mars_fresh, planetarium_address
+):
+    """The home page with every block: first visit, forecast, events, sky, Mars, posts, price.
+
+    The clock is frozen (``forecast_fresh``): Thursday 10 December 2026, 16:00 Belgrade, so the
+    nearest opening of the observatory is Friday 11 December 20:00.
+    """
+    return events_blog_content
+
+
 # --- stage R2: volunteer accounts of the permission groups (not superusers) ---------------------
 
 

@@ -78,7 +78,8 @@ def test_event_page_marks_no_menu_item_as_current(page, events_blog_content):
 def test_forecast_pages_do_not_scroll_horizontally_at_360(page, forecast_fresh, page_class, lang):
     page.set_viewport_size(MOBILE)
     site_page = page_class(page).open(lang)
-    expect(site_page.day_cards).to_have_count(3)
+    # The home block shows the two observatory evenings; the page shows three nights.
+    expect(site_page.day_cards).to_have_count(2 if page_class is HomeForecastPage else 3)
     assert page.evaluate("document.scrollingElement.scrollWidth") <= 360
 
 

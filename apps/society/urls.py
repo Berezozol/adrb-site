@@ -10,4 +10,5 @@ urlpatterns = [
     path("cene/", views.prices, name="prices"),
     path("raspored/", views.schedule, name="schedule"),
     path("kontakt/", views.contact, name="contact"),
+    path("posmatranje.ics", views.visit_ics, name="visit_ics"),
 ]

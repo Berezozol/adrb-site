@@ -2,14 +2,14 @@
    scenes of ADR 0016. Loaded after main.css; no user-visible text here, no colour of its own except the
    night-sky gradients. Rules shared with other pages live in main.css. */
 
-/* ---------- sky canvases (sky.js paints them; without JS the dark page canvas is a plain gradient) ---------- */
+/* ---------- sky canvases (sky.js paints them; without JS they are plain gradients) ---------- */
 .sky{display:none;pointer-events:none}
-.sky--page{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:-1;background:linear-gradient(#06060B,#0D0A12 55%,#171017)}
-.sky--hero{position:absolute;inset:0;width:100%;height:100%;background:linear-gradient(#070D0B 0%,#0D1E17 62%,#173626 100%)}
+.sky--page{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:-1;background:linear-gradient(var(--sky-page-0),var(--sky-page-1) 55%,var(--sky-page-2))}
+.sky--hero{position:absolute;inset:0;width:100%;height:100%;background:linear-gradient(var(--sky-hero-0) 0%,var(--sky-hero-1) 62%,var(--sky-hero-2) 100%)}
 html[data-theme="dark"] .sky--page{display:block}
-html[data-theme="light"] .sky--hero{display:block}
-html[data-theme="dark"] .home-hero{background:rgba(10,7,12,.74)}
-html[data-theme="dark"] .home-hero{border-bottom:1px solid var(--border)}
+/* F8, variant V (В): the green "house" sky in both themes; the hero has no plum haze in the dark theme */
+.sky--hero{display:block}
+html[data-theme="dark"] .home-hero{background:var(--sky-hero-1);border-bottom:1px solid var(--border)}
 html[data-theme="dark"] .home-hero .answer,html[data-theme="dark"] .home-hero .nearest{background-clip:padding-box}
 
 /* ---------- models: shared ---------- */
@@ -27,7 +27,7 @@ html[data-theme="dark"] .home-hero .answer,html[data-theme="dark"] .home-hero .n
 .moon-btn.is-live .moon-model-art{display:block}
 .moon-btn.is-live .moon-glyph{display:none}
 .moon-btn .moon-name{display:block}
-.moon-btn .moon-hint{display:block;font:400 .85rem/1.3 var(--font-body);color:var(--muted);margin-top:2px}
+.moon-btn .moon-hint{display:block;font:400 .9rem/1.3 var(--font-body);color:var(--muted);margin-top:2px}
 .moon-model-art .moon-rim{fill:none;stroke:currentColor;stroke-width:1.5}
 .moon-dark{fill:#262B38}
 .moon-light{fill:#EDE6D2}
@@ -42,7 +42,7 @@ html[data-theme="dark"] .home-hero .answer,html[data-theme="dark"] .home-hero .n
 .orbit .sun{fill:var(--act)}
 .orbit .pl{fill:var(--text)}
 .orbit .pl-earth{fill:var(--pri)}
-.orbit text{font:500 10.5px var(--font-accent);fill:var(--text);text-anchor:middle}
+.orbit text{font:500 11.5px var(--font-accent);fill:var(--text);text-anchor:middle}
 .orbit figcaption{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);align-items:center;margin-top:var(--s2)}
 .orbit figcaption .model-note{margin:0;flex:1 1 12rem}
 @media (min-width:960px){
@@ -51,13 +51,13 @@ html[data-theme="dark"] .home-hero .answer,html[data-theme="dark"] .home-hero .n
   .orbit{flex:0 0 22rem;margin:0}
 }
 
-/* observatory plate (the frame itself, .slot, is in main.css: hidden on a phone, shown from 720 px) */
-.slot .scope-btn{margin-top:var(--s2)}
-.slot .model-note{margin:0;text-align:center}
+/* observatory illustration (the figure itself, .first-visit-art, is in main.css: hidden on a phone, shown from 720 px) */
+.first-visit-art .scope-btn{margin-top:var(--s2)}
+.first-visit-art .model-note{margin:0;text-align:center}
 .scene .tube{transform:rotate(-72deg);transition:transform 1.8s cubic-bezier(.16,1,.3,1)}
 .scene .beam,.scene .saturn-label{opacity:0;transition:opacity .6s .5s}
-.slot:hover .tube,.slot.is-aimed .tube{transform:rotate(-27deg)}
-.slot:hover .beam,.slot.is-aimed .beam,.slot:hover .saturn-label,.slot.is-aimed .saturn-label{opacity:1}
+.first-visit-art:hover .tube,.first-visit-art.is-aimed .tube{transform:rotate(-27deg)}
+.first-visit-art:hover .beam,.first-visit-art.is-aimed .beam,.first-visit-art:hover .saturn-label,.first-visit-art.is-aimed .saturn-label{opacity:1}
 .scene .ring-tilt{animation:libra 14s ease-in-out infinite alternate}
 @keyframes libra{from{transform:rotate(-24deg)}to{transform:rotate(-16deg)}}
 .scene .solid{fill:var(--surface);stroke:currentColor}
@@ -65,7 +65,7 @@ html[data-theme="dark"] .home-hero .answer,html[data-theme="dark"] .home-hero .n
 .scene .ground,.scene .line{fill:none;stroke:currentColor}
 .scene .star{fill:currentColor;stroke:none}
 .scene .pier{fill:var(--text);stroke:none}
-.scene text{font:500 12px var(--font-accent);fill:var(--text);stroke:none}
+.scene text{font:500 14px var(--font-accent);fill:var(--text);stroke:none}
 
 /* Mars rover: the button is the track; the hint switches exactly when the rover stands (hover on the track or .is-stopped) */
 .rover-wrap{margin:0 0 var(--s4)}
@@ -85,33 +85,39 @@ html[data-theme="dark"] .home-hero .answer,html[data-theme="dark"] .home-hero .n
 .rover .wheel-t{fill:var(--surface-2);stroke:currentColor;stroke-width:2.2}
 .rover .line{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .rover-hint{margin:var(--s2) 0 0;font-size:.9rem;color:var(--muted)}
-.rover-hint .alt{display:none}
+.rover-hint .alt,.rover-hint .still{display:none}
+html[data-motion="off"] .rover-hint .def{display:none}
+html[data-motion="off"] .rover-hint .still{display:inline}
+@media (prefers-reduced-motion:reduce){.rover-hint .def{display:none}.rover-hint .still{display:inline}}
+.rover-wrap.is-stopped .rover-hint .still,.rover-track:hover~.rover-hint .still{display:none!important}
 .rover-wrap.is-stopped .rover-hint .def,.rover-track:hover~.rover-hint .def{display:none}
 .rover-wrap.is-stopped .rover-hint .alt,.rover-track:hover~.rover-hint .alt{display:inline}
 
-/* ISS: decorative, below the hero text (z-index 0 < .wrap 1). It flies through the strip of the hero padding above the h1 (44 px, ISS 34 px tall), never across text. */
-.home-hero{padding-top:44px}
-.iss{position:absolute;z-index:0;top:4px;left:0;width:70px;height:34px;color:#EDE6D2;opacity:0;pointer-events:none;animation:iss 75s linear 4s infinite}
+/* ISS (F18): decorative, below the hero text (z-index 0 < .wrap 1). It flies through the right third of the 44 px strip above the h1
+   (the motion switch sits at the left of the same strip), never across text. */
+.iss-lane{position:absolute;z-index:0;top:0;left:66.667%;right:0;height:var(--tap);pointer-events:none}
+.iss{position:absolute;top:4px;left:0;width:104px;height:34px;color:#EDE6D2;opacity:0;animation:iss 75s linear 4s infinite}
 .iss.is-offscreen{animation-play-state:paused}
 .iss svg{display:block;width:100%;height:100%}
 .iss .a{fill:currentColor}.iss .b{fill:none;stroke:currentColor;stroke-width:1.2}
-.iss text{font:500 9px var(--font-accent);fill:#E6DCC4;text-anchor:middle}
-@keyframes iss{0%{transform:translate(-90px,3px) rotate(2deg);opacity:0}2%{opacity:.88}26%{opacity:.88}28%{transform:translate(calc(100vw + 30px),-3px) rotate(0deg);opacity:0}100%{transform:translate(calc(100vw + 30px),-3px);opacity:0}}
-
-/* the telescope icon at "Our telescopes" tilts on hover */
-.scopes-line svg.i{transition:transform .8s cubic-bezier(.16,1,.3,1);transform-origin:50% 70%}
-.scopes-line:hover svg.i{transform:rotate(-14deg)}
+.iss text{font:500 12.5px var(--font-accent);fill:#E6DCC4;text-anchor:start}
+@keyframes iss{0%{transform:translate(0,3px) rotate(2deg);opacity:0}3%{opacity:.88}26%{opacity:.88}30%{transform:translate(calc(33.4vw + 24px),-3px) rotate(0deg);opacity:0}100%{transform:translate(calc(33.4vw + 24px),-3px);opacity:0}}
 
 @media (max-width:719.98px){
+  .iss-lane{display:none}
   .rover{width:76px;height:44px}
 }
 
-/* ---------- reduced motion: everything stands still ---------- */
+/* ---------- reduced motion and the motion switch (F7): everything stands still ---------- */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-  .iss{display:none}
+  .iss-lane,.iss{display:none}
   .rover{transform:translateX(18vw)}
 }
+html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="off"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html[data-motion="off"] .iss-lane,html[data-motion="off"] .iss{display:none}
+html[data-motion="off"] .rover{transform:translateX(18vw)}
+
 /* dark theme: calm panels over the home page sky keep the contrast (table in design/README.md) */
 html[data-theme="dark"] .site-header{background:color-mix(in srgb,var(--bg) 93%,transparent)}
 html[data-theme="dark"] .site-footer{background:color-mix(in srgb,var(--hero) 94%,transparent)}

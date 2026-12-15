@@ -56,7 +56,14 @@ def test_heading_and_text_are_drawn_by_unbounded_and_alegreya(page, society_cont
     assert body_family.replace('"', "").startswith("Alegreya Sans"), body_family
     heading = platform_fonts(page, "main h1")
     assert list(heading) == ["Unbounded"], heading
-    text = platform_fonts(page, "main p")
+    # Round 2 (2026-12-15): the first ``main p`` is ``hero-eyebrow``, hidden from 720 px (it draws
+    # nothing there), so the probe is the first paragraph that is on screen.
+    page.evaluate(
+        "document.querySelector('main').querySelectorAll('p').forEach((p) => {"
+        " if (!document.querySelector('[data-font-text]') && p.getClientRects().length)"
+        " p.setAttribute('data-font-text', '');})"
+    )
+    text = platform_fonts(page, "[data-font-text]")
     assert list(text) == ["Alegreya Sans"], text
     loaded = page.evaluate(
         "[...document.fonts].filter(f => f.status === 'loaded').map(f => f.family)"

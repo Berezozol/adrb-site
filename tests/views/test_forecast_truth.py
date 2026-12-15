@@ -129,7 +129,7 @@ def test_page_observatory_evenings_are_marked_open_and_not_closed(client, night)
     card = cards(fetch(client, PAGE, "sr"))[night]
     assert card.get("data-session") == "true"
     assert card.find_all("forecast-closed") == []
-    assert card.one("forecast-session").text == "Опсерваторија је вечерас отворена за јавност"
+    assert card.one("forecast-session").text == "Отворено ако је ведро"
 
 
 def test_page_session_line_comes_right_after_the_day_head_and_the_closed_line_too(client):
@@ -141,11 +141,14 @@ def test_page_session_line_comes_right_after_the_day_head_and_the_closed_line_to
         assert content[1] is line[0]
 
 
-def test_home_widget_marks_the_ordinary_night_closed_too(client):
+def test_home_widget_has_no_closed_night_card_it_counts_the_night_in_one_line(client):
+    """F1: the ordinary Thursday is not a card on the home any more; the page keeps it."""
     cover_three_nights()
     widget = fetch(client, HOME, "en").one("forecast-verdict")
-    thursday = {d.get("data-date"): d for d in widget.find_all("forecast-day")}["2026-12-10"]
-    assert thursday.one("forecast-closed").text == CLOSED["en"]
+    shown = {d.get("data-date"): d for d in widget.find_all("forecast-day")}
+    assert list(shown) == ["2026-12-11", "2026-12-12"]
+    assert widget.find_all("forecast-closed") == []
+    assert widget.one("forecast-other-nights") is not None
 
 
 # --- AC-5, AC-6, AC-7: a night without a forecast: "too early" or "not available"
@@ -260,20 +263,15 @@ def test_page_when_only_the_first_night_is_covered_each_missing_night_has_its_ow
 def test_home_widget_shows_the_same_state_cards_as_the_page(client):
     make_cover([THU], now=T1)
     widget = fetch(client, HOME, "en").one("forecast-verdict")
-    # N10: Friday and Saturday are observatory evenings, so the widget shows them as state cards
-    # (the shared `_forecast_days` partial); the date is on the card, not on its line.
-    assert [
-        (d.get("data-date"), d.get("data-reason"))
-        for d in widget.find_all("forecast-day")
-        if d.get("data-reason")
-    ] == [
-        ("2026-12-11", "unavailable"),
-        ("2026-12-12", "unavailable"),
-    ]
-    (phone,) = widget.find_all("phone-check")  # exactly one, in the first state card
-    cards = {d.get("data-date"): d for d in widget.find_all("forecast-day")}
-    assert phone in cards["2026-12-11"].descendants()
-    assert cards["2026-12-12"].find_all("phone-check") == []
+    # F1: the home shows the two evenings only (Thursday, the covered night, is not among them).
+    # Both evenings lack a forecast within the sources' reach, so every shown day is
+    # "unavailable": the same single block as the page gives when all its nights are (R-1),
+    # with one phone offer (spec 6.3: the flags are computed over the shown days).
+    assert widget.find_all("forecast-day") == []
+    (block,) = widget.find_all("forecast-no-data")
+    assert block.get("data-reason") == "unavailable"
+    assert len(widget.find_all("phone-check")) == 1
+    assert "Friday, 11 December" in block.text
 
 
 def test_page_with_every_night_covered_has_no_line_and_no_phone_offer(client):
@@ -355,9 +353,9 @@ def test_home_widget_shows_the_disagreement_like_the_page(client):
 
 # --- AC-15: a stale source is a plain line with a clock and a word
 
-STALE = {
-    "sr": "Део прогнозе није ажуран; приказани су последњи примљени подаци.",
-    "en": "Some forecast data is out of date; the latest received data is shown.",
+STALE = {  # F15: the notice names the source that is out of date (7Timer is 10 h old below)
+    "sr": "Застарели подаци: 7Timer; приказани су последњи примљени подаци.",
+    "en": "Out of date: 7Timer; the latest received data is shown.",
 }
 STATE_WORD = {"sr": "(застарело)", "en": "(out of date)"}
 
@@ -523,11 +521,14 @@ def test_home_answer_without_any_snapshot_says_the_forecast_is_not_available(cli
         ("en", "The forecast for Friday arrives two days earlier (Wednesday, 9 December)."),
     ],
 )
-def test_home_answer_four_days_before_the_opening_says_when_the_forecast_arrives(
+def test_home_answer_four_days_before_the_opening_does_not_repeat_the_arrival_line(
     client, lang, text
 ):
+    """Decision of the team lead 2026-12-15 (F3): the arrival is said once, in the forecast."""
     make_cover([date(2026, 12, d) for d in (7, 8, 9)], now=T3)
-    assert verdict_line(client, lang, T3).text == text
+    root = fetch(client, HOME, lang, at=T3)
+    assert root.find_all("visit-verdict") == []
+    assert text not in root.one("visit-answer").text
 
 
 @pytest.mark.parametrize(

@@ -26,6 +26,31 @@ MONTHS = (
 )
 
 
+# Genitive month names for "on Wednesday, 16 December" (sr: "у среду, 16. децембра").
+MONTHS_GENITIVE = (
+    pgettext_lazy("month, genitive", "January"),
+    pgettext_lazy("month, genitive", "February"),
+    pgettext_lazy("month, genitive", "March"),
+    pgettext_lazy("month, genitive", "April"),
+    pgettext_lazy("month, genitive", "May"),
+    pgettext_lazy("month, genitive", "June"),
+    pgettext_lazy("month, genitive", "July"),
+    pgettext_lazy("month, genitive", "August"),
+    pgettext_lazy("month, genitive", "September"),
+    pgettext_lazy("month, genitive", "October"),
+    pgettext_lazy("month, genitive", "November"),
+    pgettext_lazy("month, genitive", "December"),
+)
+
+
+def format_day_month_genitive(day: date) -> str:
+    """Format a date without the year, month in the genitive: "16 December" / "16. децембра"."""
+    return gettext("%(day)s %(month)s") % {
+        "day": day.day,
+        "month": str(MONTHS_GENITIVE[day.month - 1]),
+    }
+
+
 def format_day_month(day: date) -> str:
     """Format a date without the year: "4 December" / "4. децембар"."""
     return gettext("%(day)s %(month)s") % {

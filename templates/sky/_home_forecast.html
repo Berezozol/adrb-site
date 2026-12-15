@@ -9,8 +9,10 @@
     {% include "components/phone_check.html" %}
   </div>
   {% else %}
-  {% if forecast.has_stale and not forecast.all_unavailable %}{% translate "Some forecast data is out of date; the latest received data is shown." as stale_text %}{% include "components/stale_note.html" with text=stale_text testid="forecast-stale" %}{% endif %}
-  {% include "sky/_forecast_days.html" %}
+  {% if forecast.has_stale and not forecast.all_unavailable and forecast.has_verdict %}{% blocktranslate with sources=forecast.stale_names|join:", " asvar stale_text %}Out of date: {{ sources }}; the latest received data is shown.{% endblocktranslate %}{% include "components/stale_note.html" with text=stale_text testid="forecast-stale" %}{% endif %}
+  {% if forecast.pending_note %}<p class="forecast-pending" data-testid="forecast-pending"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>{{ forecast.pending_note }}</span></p>
+  {% else %}{% include "sky/_forecast_days.html" %}{% endif %}
+  {% if forecast.closed_nights %}<p class="forecast-other-nights" data-testid="forecast-other-nights"><a href="{{ forecast_url }}">{% translate "Forecast for the evenings when the observatory is closed" %}<svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>{% endif %}
   {% endif %}
   {% include "sky/_sources.html" with compact=True %}
 </section>

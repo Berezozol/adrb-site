@@ -136,6 +136,7 @@ def test_forecast_pages_have_no_wcag_violations(
     page.set_viewport_size({"width": size[0], "height": size[1]})
     page.emulate_media(color_scheme=scheme)
     site_page = page_class(page).open(lang)
+    on_home = page_class is HomeForecastPage  # the home block: the observatory evenings only
     if forecast_state == "empty":
         expect(site_page.empty).to_be_visible()
     elif forecast_state == "no_days":
@@ -143,9 +144,12 @@ def test_forecast_pages_have_no_wcag_violations(
         expect(site_page.phone_check).to_be_visible()
     elif forecast_state == "not_yet":
         expect(site_page.day_cards).to_have_count(2)
-        expect(site_page.no_data).to_be_visible()
+        if on_home:
+            expect(site_page.other_nights).to_be_visible()
+        else:
+            expect(site_page.no_data).to_be_visible()
     else:
-        expect(site_page.day_cards).to_have_count(3)
+        expect(site_page.day_cards).to_have_count(2 if on_home else 3)
         if forecast_state == "session_stale":
             expect(site_page.stale_note).to_be_visible()
     assert_no_wcag_violations()
@@ -242,8 +246,10 @@ def test_forecast_with_the_moon_note_has_no_wcag_violations(
     page.set_viewport_size({"width": size[0], "height": size[1]})
     page.emulate_media(color_scheme=scheme)
     forecast = page_class(page).open("sr")
-    expect(forecast.day_cards).to_have_count(3)
-    expect(page.get_by_test_id("verdict-moon").first).to_be_visible()  # not on "no_go" nights
+    expect(forecast.day_cards).to_have_count(2 if page_class is HomeForecastPage else 3)
+    expect(page.get_by_test_id("forecast-darkness").first).to_be_visible()
+    if page_class is ForecastPage:  # the home evenings are not "go": no Moon note there
+        expect(page.get_by_test_id("verdict-moon").first).to_be_visible()
     assert_no_wcag_violations()
 
 
@@ -257,6 +263,12 @@ def test_forecast_without_day_data_has_no_wcag_violations(
     """AC-15: the single "no forecast yet" line (dashed frame) is accessible in both themes."""
     page.set_viewport_size({"width": size[0], "height": size[1]})
     page.emulate_media(color_scheme=scheme)
-    page_class(page).open(lang)
-    expect(page.get_by_test_id("forecast-no-data")).to_be_visible()
+    site_page = page_class(page).open(lang)
+    if page_class is HomeForecastPage:
+        # Monday: owner's decision of 2026-12-15 (F3): no verdict for either evening, so the home
+        # block is one "forecast arrives" line instead of two state cards.
+        expect(site_page.day_cards).to_have_count(0)
+        expect(page.get_by_test_id("forecast-pending")).to_be_visible()
+    else:
+        expect(page.get_by_test_id("forecast-no-data")).to_be_visible()
     assert_no_wcag_violations()

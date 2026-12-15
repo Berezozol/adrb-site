@@ -11,7 +11,7 @@ from django.utils import timezone
 
 from apps.core.models import SiteSettings
 
-from ..services import forecast_overview
+from ..services import forecast_home
 from ..tonight import sky_home
 
 register = template.Library()
@@ -25,7 +25,7 @@ def forecast_block(context: Context) -> dict[str, Any]:
     """
     found = context.get("site_settings")
     result: dict[str, Any] = {
-        "forecast": forecast_overview(timezone.now()),
+        "forecast": forecast_home(timezone.now()),
         "forecast_url": reverse("sky:forecast"),
         "site_settings": found if isinstance(found, SiteSettings) else SiteSettings.load(),
     }

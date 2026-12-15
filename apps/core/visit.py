@@ -10,6 +10,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date, datetime
 
+from apps.core.models import SiteSettings
+from apps.events.calendar import event_location
 from apps.events.models import Event
 from apps.events.services import upcoming_events
 from apps.sky.formatting import pending_for_text, pending_tonight_text
@@ -43,6 +45,8 @@ class VisitAnswer:
     forecast_pending: str = ""
     # True when the shown verdict was computed while a forecast source is stale.
     forecast_stale: bool = False
+    # Place of the nearest event (its location, else the society address); "" without an event.
+    nearest_place: str = ""
 
 
 def _forecast_note(
@@ -99,6 +103,7 @@ def build_visit_answer(
     *,
     full: bool = True,
     with_forecast: bool = True,
+    site_settings: SiteSettings | None = None,
 ) -> VisitAnswer | None:
     """Return the answer, or ``None`` when there is nothing to say (no hours, no facts).
 
@@ -108,7 +113,7 @@ def build_visit_answer(
     forecast notes are empty).
     """
     opening = next_opening(now)
-    facts = visit_facts(now.astimezone(BELGRADE).date()) if full else ()
+    facts = visit_facts(now.astimezone(BELGRADE).date(), site_settings) if full else ()
     if opening is None and (not full or not facts):
         return None
     forecast: DayForecast | None = None
@@ -128,4 +133,5 @@ def build_visit_answer(
         forecast_note=note,
         forecast_pending=pending,
         forecast_stale=forecast is not None and forecast.state != NO_DATA and forecast.stale,
+        nearest_place=event_location(nearest, site_settings) if nearest is not None else "",
     )

@@ -25,6 +25,8 @@ from tests.events_factories import (
     make_reference_event,
 )
 from tests.html_helpers import href_of, link_tags, parse
+from tests.nav_helpers import NAV_HREF
+from tests.nav_helpers import NAV_IDS as _NAV_IDS
 
 pytestmark = [
     pytest.mark.views,
@@ -615,26 +617,8 @@ def test_detail_title_with_markup_is_escaped(client):
 
 # --- AC-27: navigation on the new pages -------------------------------------------------------
 
-NAV_IDS = [
-    "nav-home",
-    "nav-events",
-    "nav-blog",
-    "nav-schedule",
-    "nav-prices",
-    "nav-telescopes",
-    "nav-about",
-    "nav-contact",
-]
-NAV_PATHS = {
-    "nav-home": "/{lang}/",
-    "nav-events": "/{lang}/dogadjaji/",
-    "nav-blog": "/{lang}/blog/",
-    "nav-schedule": "/{lang}/raspored/",
-    "nav-prices": "/{lang}/cene/",
-    "nav-telescopes": "/{lang}/teleskopi/",
-    "nav-about": "/{lang}/o-drustvu/",
-    "nav-contact": "/{lang}/kontakt/",
-}
+NAV_IDS = _NAV_IDS  # the grouped menu of F17, see tests/nav_helpers.py
+NAV_PATHS = NAV_HREF
 PAGES_AND_CURRENT = [
     ("/{lang}/dogadjaji/", "nav-events"),
     ("/{lang}/dogadjaji/arhiva/", None),
@@ -651,7 +635,7 @@ PAGES_AND_CURRENT = [
     ids=["events", "archive", "event", "blog", "tag", "post"],
 )
 @pytest.mark.parametrize("lang", LANGS)
-def test_navigation_on_new_pages_has_eight_links_in_order_with_exact_current_marker(
+def test_navigation_on_new_pages_has_eleven_links_in_order_with_exact_current_marker(
     client, lang, template, current
 ):
     make_event(slug="dogadjaj-1")

@@ -48,9 +48,9 @@ SATURDAY_AFTERNOON = datetime(2026, 12, 12, 15, 0, tzinfo=UTC)  # Saturday 16:00
 SUNDAY_AFTERNOON = datetime(2026, 12, 13, 15, 0, tzinfo=UTC)
 
 SESSION = {
-    "sr": "Опсерваторија је вечерас отворена за јавност",
-    "sr-latn": "Opservatorija je večeras otvorena za javnost",
-    "en": "The observatory is open to the public this evening",
+    "sr": "Отворено ако је ведро",
+    "sr-latn": "Otvoreno ako je vedro",
+    "en": "Open if the sky is clear",
 }
 SATURDAY_NAME = {
     "sr": "Субота, 12. децембар 2026",
@@ -330,10 +330,24 @@ def test_all_nights_unavailable_without_an_open_evening_is_one_block_with_the_pl
 def test_all_nights_unavailable_has_no_stale_note_although_the_snapshots_are_old(client, page):
     nothing_covered()  # snapshots are six days old: both sources are stale
     root = fetch(client, page, "en", at=SATURDAY_AFTERNOON)
-    assert root.find_all("forecast-day") == []
+    if page.endswith("/prognoza/"):
+        assert root.find_all("forecast-day") == []
+    else:
+        # home shows two observatory evenings; one is not_yet, so not "all unavailable" (6.3)
+        cards = root.find_all("forecast-day")
+        assert [(c.get("data-date"), c.get("data-reason")) for c in cards] == [
+            ("2026-12-12", "unavailable"),
+            ("2026-12-18", "not_yet"),
+        ]
+        assert {c.get("data-verdict") for c in cards} == {"no_data"}
     assert root.find_all("forecast-stale") == []
     states = {n.get("data-source"): n.get("data-state") for n in root.find_all("source-updated")}
-    assert states == {"7timer": "stale", "open-meteo": "stale"}  # the word stays in the sources
+    if page.endswith("/prognoza/"):
+        assert states == {"7timer": "stale", "open-meteo": "stale"}  # the word stays in the sources
+    else:
+        # owner's decision 2026-12-15 (F3, AC-6): no verdict on the home page -> one muted line
+        assert states == {}
+        assert root.one("forecast-updated").text.startswith("Data from ")
 
 
 def test_ordinary_staleness_with_verdicts_still_has_the_stale_note(client):

@@ -1,6 +1,6 @@
-{% load i18n %}<section class="block mars-strip band band-s2" aria-labelledby="mars-title" data-testid="mars-strip">
+{% load i18n %}<section class="block mars-strip" aria-labelledby="mars-title" data-testid="mars-strip">
   <div class="section-head">
-    <h2 id="mars-title">{% translate "Mars today" %}</h2>
+    <h3 id="mars-title">{% translate "Mars today" %}</h3>
     <a class="mars-link" href="{{ mars_url }}" data-testid="mars-link">{% translate "All photos from Mars" %}</a>
   </div>
   {% if mars.is_empty %}
@@ -9,9 +9,10 @@
     <p><a class="link" href="{% url 'sky:tonight' %}" data-testid="mars-empty-next">{% translate "See tonight's sky over Belgrade" %}<svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
   </div>
   {% else %}
-  {% translate "The rover drives across the surface of Mars. Press to make it stop and take pictures." as rover_label %}
+  <p class="mars-sol-note" data-testid="mars-sol-note">{% translate "A sol is a day on Mars; sols are counted from the rover's landing." %}</p>
+  {% translate "The rover drives across the surface of Mars. Click or tap to make it stop and take pictures." as rover_label %}{% translate "The rover is parked on the surface of Mars. Click or tap to make it take a picture." as rover_label_still %}
   <div class="rover-wrap" data-model="rover" data-testid="rover-model">
-    <button type="button" class="rover-track" data-testid="rover-track" aria-pressed="false" aria-label="{{ rover_label }}">
+    <button type="button" class="rover-track" data-testid="rover-track" aria-pressed="false" aria-label="{{ rover_label }}" data-label-moving="{{ rover_label }}" data-label-still="{{ rover_label_still }}">
       <svg class="dunes" viewBox="0 0 1200 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 26V16c80-8 150-10 240-4s150 8 250 2 180-10 300-4 250 6 410-2v18z"/></svg>
       <svg class="rover" viewBox="0 0 92 52" aria-hidden="true" focusable="false">
         <path class="line" d="M24 36l14-8 14 8M38 28l22 8"/>
@@ -24,10 +25,10 @@
         <g class="wheel"><circle class="wheel-t" cx="62" cy="42" r="7"/><path class="line" d="M62 36v12M56 42h12"/></g></g>
       </svg>
     </button>
-    <p class="rover-hint"><span class="def">{% translate "The rover drives across the surface; hover or tap and it stops to take pictures." %}</span><span class="alt">{% translate "It has stopped to take pictures. The pictures are below, with the name of their author." %}</span> {% translate "Illustration, not to scale." %}</p>
+    <p class="rover-hint"><span class="def">{% translate "The rover drives across the surface; click or tap and it stops to take pictures." %}</span><span class="still">{% translate "The rover is parked. Click or tap to make it take a picture." %}</span><span class="alt">{% translate "The rover is taking pictures. The photos are below, with the author’s name." %}</span> {% translate "Illustration, not to scale." %}</p>
   </div>
   <ul class="mars-photos">
-    {% for photo in mars.photos %}<li>{% include "mars/_photo.html" with photo=photo compact=True %}</li>
+    {% for photo in mars.photos %}<li>{% include "mars/_photo.html" with photo=photo compact=True sol_abbr=forloop.first %}</li>
     {% endfor %}
   </ul>
   {% endif %}

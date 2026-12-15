@@ -4,7 +4,7 @@
     <div class="day-head">
       <h3 class="forecast-day-name" data-testid="forecast-day-name">{{ day.name_label }}</h3>
     </div>
-    <p class="forecast-session" data-testid="forecast-session"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-dome"/></svg><span>{% translate "The observatory is open to the public this evening" %}</span></p>
+    <p class="forecast-session" data-testid="forecast-session"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-dome"/></svg><span>{% translate "Open to the public if the sky is clear" %}</span></p>
     <p class="forecast-no-data" data-testid="forecast-no-data" data-reason="{{ day.pending }}">{{ day.pending_short }}</p>
     {% if day.pending == "unavailable" %}{% ifchanged "session-phone" %}{% include "components/phone_check.html" %}{% endifchanged %}{% endif %}
   </li>
@@ -12,9 +12,9 @@
   <li class="card forecast-day{% if day.is_session %} forecast-day-session{% endif %}" data-testid="forecast-day" data-date="{{ day.date|date:'Y-m-d' }}" data-verdict="{{ day.state }}" data-session="{{ day.is_session|yesno:'true,false' }}">
     <div class="day-head">
       <h3 class="forecast-day-name" data-testid="forecast-day-name">{{ day.name_label }}</h3>
-      {% include "components/verdict_badge.html" %}
+      {% include "components/verdict_badge.html" %}{% if forecast.has_stale %}<span class="verdict-stale" data-testid="verdict-stale">{% translate "based on out-of-date data" %}</span>{% endif %}
     </div>
-    {% if day.is_session %}<p class="forecast-session" data-testid="forecast-session"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-dome"/></svg><span>{% translate "The observatory is open to the public this evening" %}</span></p>{% elif day.state != "no_session" %}<p class="forecast-closed" data-testid="forecast-closed"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-dash"/></svg><span>{% translate "The observatory is closed to the public this evening; the estimate is for the sky only." %}</span></p>{% endif %}
+    {% if day.is_session %}<p class="forecast-session" data-testid="forecast-session"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-dome"/></svg><span>{% translate "Open to the public if the sky is clear" %}</span></p>{% elif day.state != "no_session" %}<p class="forecast-closed" data-testid="forecast-closed"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-dash"/></svg><span>{% translate "The observatory is closed to the public this evening; the estimate is for the sky only." %}</span></p>{% endif %}
     {% if day.window_label %}<p class="forecast-window" data-testid="forecast-window">{{ day.window_label }}</p>{% endif %}
     <ul class="verdict-reasons" data-testid="verdict-reasons">
       {% for reason in day.reasons %}<li data-testid="verdict-reason" data-reason="{{ reason.code }}">{{ reason.text }}</li>

@@ -13,6 +13,9 @@ from typing import Protocol
 from .sources.mars_api import ROVERS
 
 __all__ = [
+    "HOME_CAMERA_PREFIXES",
+    "HOME_MAX_ASPECT",
+    "HOME_MIN_LONG_SIDE",
     "HOME_PER_ROVER",
     "HOME_TOTAL",
     "PAGE_PER_ROVER",
@@ -26,6 +29,10 @@ __all__ = [
 PAGE_PER_ROVER = 12
 HOME_PER_ROVER = 2
 HOME_TOTAL = 4
+# The home page shows only photos from these cameras (best first), big enough and not too wide.
+HOME_CAMERA_PREFIXES = ("MCZ", "MAST", "NAV", "FRONT_HAZCAM", "FHAZ")
+HOME_MIN_LONG_SIDE = 600
+HOME_MAX_ASPECT = 2.0
 
 _SIDE_TOKENS = frozenset({"LEFT", "RIGHT"})
 
@@ -49,6 +56,10 @@ class PhotoLike(Protocol):
     def is_hidden(self) -> bool: ...
     @property
     def has_preview(self) -> bool: ...
+    @property
+    def preview_width(self) -> int | None: ...
+    @property
+    def preview_height(self) -> int | None: ...
 
 
 def camera_group(code: str) -> str:
@@ -90,8 +101,37 @@ def select_display[P: PhotoLike](photos: Iterable[P]) -> dict[str, list[P]]:
     return {rover: _freshest_per_group(items) for rover, items in _by_rover(eligible).items()}
 
 
-def select_home[P: PhotoLike](by_rover: Mapping[str, Sequence[P]]) -> list[P]:
-    """Photos for the home page: 2 per rover, the shortfall filled from the remaining ones."""
+def _home_rank(photo: PhotoLike) -> int | None:
+    """Rank of a photo fit for the home page (lower is better); ``None`` if it is not fit.
+
+    Fit: the camera code starts with one of ``HOME_CAMERA_PREFIXES``, the preview size is known,
+    its long side is at least ``HOME_MIN_LONG_SIDE``, the aspect ratio at most ``HOME_MAX_ASPECT``.
+    """
+    width, height = photo.preview_width, photo.preview_height
+    if not width or not height:
+        return None
+    if (
+        max(width, height) < HOME_MIN_LONG_SIDE
+        or max(width, height) / min(width, height) > HOME_MAX_ASPECT
+    ):
+        return None
+    code = photo.camera_code.upper()
+    for rank, prefix in enumerate(HOME_CAMERA_PREFIXES):
+        if code.startswith(prefix):
+            return rank
+    return None
+
+
+def _fit_for_home[P: PhotoLike](photos: Sequence[P]) -> list[P]:
+    """Photos fit for the home page: best camera rank first, then the freshest first."""
+    ranked = [(rank, photo) for photo in photos if (rank := _home_rank(photo)) is not None]
+    ranked.sort(key=lambda pair: _freshness(pair[1]), reverse=True)
+    ranked.sort(key=lambda pair: pair[0])  # stable: freshness order is kept inside a rank
+    return [photo for _rank, photo in ranked]
+
+
+def _pick_home[P: PhotoLike](by_rover: Mapping[str, Sequence[P]], *, trim: bool) -> list[P]:
+    """2 per rover, the shortfall filled from the remaining photos, in ``ROVERS`` order."""
     chosen = {rover: list(by_rover.get(rover, ()))[:HOME_PER_ROVER] for rover in ROVERS}
     total = sum(len(items) for items in chosen.values())
     for rover in ROVERS:
@@ -99,7 +139,23 @@ def select_home[P: PhotoLike](by_rover: Mapping[str, Sequence[P]]) -> list[P]:
         while rest and total < HOME_TOTAL:
             chosen[rover].append(rest.pop(0))
             total += 1
+    if trim and total == HOME_TOTAL - 1:
+        # Three photos make a ragged strip: drop the last one of the fullest rover (a tie:
+        # the last rover of ``ROVERS``).
+        fullest = max(reversed(ROVERS), key=lambda rover: len(chosen[rover]))
+        chosen[fullest].pop()
     return [photo for rover in ROVERS for photo in chosen[rover]]
+
+
+def select_home[P: PhotoLike](by_rover: Mapping[str, Sequence[P]]) -> list[P]:
+    """Photos for the home page: only the fit ones (see ``_home_rank``), 2 per rover, up to 4.
+
+    Without any fit photo the older rule applies to all photos (2 per rover, filled up to 4).
+    """
+    fit = {rover: _fit_for_home(list(by_rover.get(rover, ()))) for rover in ROVERS}
+    if any(fit.values()):
+        return _pick_home(fit, trim=True)
+    return _pick_home(by_rover, trim=False)
 
 
 def download_candidates[P: PhotoLike](photos: Iterable[P], limit: int) -> list[P]:

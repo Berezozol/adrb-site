@@ -286,32 +286,32 @@ def test_the_sky_and_mars_pages_have_exactly_one_filled_button_in_main(page, pol
     expect(filled).to_have_attribute("data-testid", "next-visit-directions")
 
 
-# --- 5. the photo frame of "First time with us?" ------------------------------------------------
+# --- 5. the illustration of "First time with us?" (AC-14 of 2026-12-14: no frame, no caption) ----
 
 
 @pytest.mark.parametrize("scheme", SCHEMES)
 @pytest.mark.parametrize("width", [960, 1280], ids=lambda w: f"{w}px")
-def test_the_photo_frame_is_dashed_as_tall_as_the_steps_and_has_its_caption(
+def test_the_illustration_has_no_dashed_frame_and_no_photo_caption(
     page, polish_world, width, scheme
 ):
+    """AC-14: no photographer's slot; the figure has no dashed border and no "photo" caption."""
     use_scheme(page, width, scheme)
     HomePage(page).open("sr")
     block = FirstVisitBlock(page)
-    expect(block.slot).to_be_visible()
-    borders = block.slot.evaluate(JS_BORDERS)
-    assert all(b["style"] == "dashed" and b["width"] == "2px" for b in borders), borders
-    slot, steps = block.slot.bounding_box(), block.steps.bounding_box()
-    assert slot is not None and steps is not None
-    assert abs(slot["height"] - steps["height"]) <= 8, (slot, steps)
-    expect(block.caption).to_be_visible()
-    expect(block.caption).to_have_text(PHOTO_CAPTION_SR)
+    expect(block.old_photo_slot).to_have_count(0)
+    expect(block.art).to_be_visible()
+    borders = block.art.evaluate(JS_BORDERS)
+    assert all(b["style"] != "dashed" for b in borders), borders
+    expect(block.art.locator("figcaption")).to_have_count(0)
+    expect(block.root).not_to_contain_text(PHOTO_CAPTION_SR)
+    expect(block.art.locator(".model-note")).to_have_text("Илустрација, није у размери.")
 
 
-def test_the_photo_frame_is_hidden_on_a_phone(page, polish_world):
+def test_the_illustration_is_hidden_on_a_phone(page, polish_world):
     page.set_viewport_size(size_of(360))
     HomePage(page).open("sr")
     expect(FirstVisitBlock(page).root).to_be_visible()
-    expect(FirstVisitBlock(page).slot).to_be_hidden()
+    expect(FirstVisitBlock(page).art).to_be_hidden()
 
 
 # --- 7. the price note ---------------------------------------------------------------------------

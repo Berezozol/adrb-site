@@ -15,11 +15,15 @@ class InviteStrip:
 
 
 class HomeBands:
-    """The two full-bleed bands of the home page: membership (green) and the Mars strip."""
+    """The two full-bleed bands of the home page: membership (green) and "Sky and Mars".
+
+    Since 2026-12-14 the sky and Mars blocks share one section, ``home-sky-mars``, which is the
+    band (``mars-strip`` inside it is no longer one).
+    """
 
     def __init__(self, page: Page):
         self.membership = page.get_by_test_id("home-membership")
-        self.mars = page.get_by_test_id("mars-strip")
+        self.mars = page.get_by_test_id("home-sky-mars")
 
 
 class HomeEventAgenda:
@@ -39,10 +43,13 @@ class HomeEventAgenda:
 
 
 class FirstVisitBlock:
-    """``home-first-visit``: the three steps and the dashed photo frame."""
+    """``home-first-visit``: the steps, the planetarium line and the illustration."""
 
     def __init__(self, page: Page):
         self.root = page.get_by_test_id("home-first-visit")
         self.steps = self.root.locator("ol.steps")
-        self.slot = page.get_by_test_id("first-visit-photo-slot")
-        self.caption = self.slot.locator("figcaption")
+        self.step = self.root.get_by_test_id("first-visit-step")
+        self.telescopes = self.root.get_by_test_id("first-visit-telescope")
+        self.planetarium = self.root.get_by_test_id("first-visit-planetarium")
+        self.art = page.get_by_test_id("first-visit-art")
+        self.old_photo_slot = page.get_by_test_id("first-visit-photo-slot")
