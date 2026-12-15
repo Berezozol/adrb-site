@@ -6,6 +6,8 @@
 # Scheduler: NOT started by `up` (compose profile "scheduler"), because its crontab makes
 # live requests to 7Timer and Open-Meteo on every start. Enable updates in dev explicitly:
 #   docker compose -f docker-compose.dev.yml --profile scheduler up -d
+# Long-running services have `restart: unless-stopped`: after a reboot they come back by themselves.
+# Check that `scheduler` is Up: docker compose -f docker-compose.dev.yml --profile scheduler ps
 # Port 8000 is never published on the host (used by Mars API); the DB port is not exposed.
 name: adrb-dev
 
@@ -19,6 +21,7 @@ services:
     build:
       context: .
       target: dev
+    restart: unless-stopped
     command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
     ports:
       - "127.0.0.1:8100:8000"
@@ -32,6 +35,7 @@ services:
 
   db:
     image: postgres:17-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_DB: adrb
       POSTGRES_USER: adrb
@@ -46,6 +50,7 @@ services:
 
   scheduler:
     profiles: ["scheduler"]
+    restart: unless-stopped
     build:
       context: .
       target: dev

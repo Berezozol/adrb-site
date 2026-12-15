@@ -19,7 +19,7 @@ Python 3.13, Django 6.1, PostgreSQL 17, Django admin + тема Unfold (`django-
 
 ## Команды
 Python запускается **только в контейнере**: на этой машине Windows Application Control блокирует бинарные модули из venv (psycopg, mypy) и Python, скачанный uv. Префикс — `docker compose -f docker-compose.dev.yml exec web`. Python на хосте не падает, а виснет на часы вместе с вызвавшим его агентом, поэтому хук `.claude/hooks/host_python_guard.js` (Node) отклоняет в Bash и PowerShell `python`, `py`, `pip`, `uv run`, `pytest`, `mypy` без `docker`.
-- поднять: `docker compose -f docker-compose.dev.yml up -d --build` → сайт `http://localhost:8100/sr/`, админка `http://localhost:8100/admin/`. **Порт 8000 на этой машине занят production-сервером Mars API (его публикует Tailscale Funnel) — ADRB никогда не слушает 8000.**
+- поднять: `docker compose -f docker-compose.dev.yml --profile scheduler up -d --build` (без `--profile scheduler` не стартует `scheduler`, и прогноз через три дня устаревает; у сервисов `restart: unless-stopped`, после перезагрузки поднимаются сами) → сайт `http://localhost:8100/sr/`, админка `http://localhost:8100/admin/`. **Порт 8000 на этой машине занят production-сервером Mars API (его публикует Tailscale Funnel) — ADRB никогда не слушает 8000.**
 - миграции: `… exec web python manage.py migrate`; новая — `makemigrations <app>`
 - все проверки: скилл `/check`
 - тесты: `… exec web python -m pytest -q tests` (слои: `-m unit`, `integration`, `views`, `contract`); e2e — `… exec web python -m pytest -q e2e`. Вывод краткий (`addopts` в `pyproject.toml`): только падения и ошибки, `--tb=short`, без предупреждений; `-q` — один раз, `-qq` теряет строку «N passed»
