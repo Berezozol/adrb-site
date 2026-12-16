@@ -3,7 +3,7 @@
 
 # supercronic is downloaded in a throwaway stage so curl stays out of the final images.
 # tag 3.13-slim, digest of 2026-12-15
-FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS supercronic
+FROM python:3.15-slim@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d AS supercronic
 ARG SUPERCRONIC_VERSION=v0.2.51
 ARG TARGETARCH
 RUN apt-get update \
@@ -22,7 +22,7 @@ RUN set -eu; \
     chmod +x /supercronic
 
 # tag 3.13-slim, digest of 2026-12-15
-FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS base
+FROM python:3.15-slim@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d AS base
 # tag 0.13.9, digest of 2026-12-15
 COPY --from=ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d /uv /uvx /bin/
 COPY --from=supercronic /supercronic /usr/local/bin/supercronic
