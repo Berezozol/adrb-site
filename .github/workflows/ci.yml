@@ -81,7 +81,7 @@ jobs:
           if [ -f reports/coverage.json ]; then cov=(--coverage-json reports/coverage.json); fi
           uv run python scripts/test-report-html.py reports/index.html reports/junit/tests.xml \
             --title "ADRB tests" --link "Coverage=coverage/index.html" "${cov[@]}"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: test-report
@@ -134,7 +134,7 @@ jobs:
           fi
           uv run python scripts/test-report-html.py reports/index.html reports/junit/e2e.xml \
             --title "ADRB e2e (Playwright)" "${link[@]}"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: e2e-report
@@ -269,7 +269,7 @@ jobs:
       # @lhci/cli comes from the committed infra/lighthouse/package-lock.json (npm ci).
       - run: npm ci --ignore-scripts --no-audit --no-fund --prefix infra/lighthouse
       - run: infra/lighthouse/node_modules/.bin/lhci autorun --config=infra/lighthouse/lighthouserc.json
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: lighthouse-report
@@ -321,7 +321,7 @@ jobs:
             echo "reports/public must not contain source code, traces, the HTML coverage report or Lighthouse HTML reports" >&2
             exit 1
           fi
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: public-report
           path: reports/public/
