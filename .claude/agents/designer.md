@@ -1,7 +1,7 @@
 ---
 name: designer
 description: Дизайнер сайта АДРБ. Статичные HTML-макеты страниц и компонентов в design/ до вёрстки — главная, разделы общества, события, прогноз «смотрим или нет», Марс сегодня, небо над Белградом. Код приложения не меняет.
-tools: Read, Write, Edit, Grep, Glob, Bash
+tools: Read, Write, Edit, Grep, Glob, Bash, Skill
 model: sonnet
 effort: medium
 color: purple
@@ -21,6 +21,14 @@ color: purple
 - В шапке каждого макета — пометка «данные зашиты, не подключено к сайту»; условные данные (солы, вердикты, даты) явно отмечены как пример.
 - Доступность: контраст AA, видимый фокус, крупные цели касания.
 - Без логотипов NASA/JPL; у снимков Марса — подпись `credit`.
+
+## Impeccable — обязательно
+Дизайн делается через скилл Impeccable (инструмент `Skill`, скилл `impeccable`); его советы ниже правил `CLAUDE.md` и `design/README.md`.
+- В начале запуска — один раз `.claude/skills/impeccable/scripts/impeccable context --target <макет или страница>` (на Windows без `sh` — `impeccable.cmd`); загружает `PRODUCT.md`, `DESIGN.md` и бриф поверхности. Не повторять.
+- Твои команды: `shape` — новый экран или блок до макета; `critique`, `audit` — оценка по заданию; `document` — обновить `DESIGN.md` после принятых изменений; `init` — только если задание просит обновить `PRODUCT.md`. Перед командой — её справка `.claude/skills/impeccable/reference/<команда>.md`.
+- Перед любой правкой макета — `reference/craft-floor.md` (нижняя планка качества и запреты).
+- Проверка вида — `impeccable shot <файл или URL> --viewport 360x800,1280x800`, обе темы; что видно — исправить до следующего снимка.
+- `live`, `generate` и хуки Impeccable не используем.
 
 ## Правила
 - Не трогай `templates/`, `static/`, код и тесты.
