@@ -42,3 +42,7 @@ node_modules/
 
 # Demo media set: licensed photos, kept out of git (spec 2026-12-15-demo-content, ADR 0017)
 content/demo/media/
+
+# Hand-over notes between agent runs (CLAUDE.md, "Короткий контекст"); only the README is tracked
+/handoff/*
+!/handoff/README.md

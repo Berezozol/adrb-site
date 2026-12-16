@@ -71,7 +71,16 @@ def matches(rel: str, prefixes: tuple[str, ...]) -> bool:
     return any(rel == p or rel.startswith(p) for p in prefixes)
 
 
+def is_own_handoff(role: str, rel: str) -> bool:
+    """``handoff/<stage>-<role>.md``: the hand-over note of a role that writes files."""
+    return (
+        bool(ZONES[role]) and re.fullmatch(rf"handoff/[^/]+-{re.escape(role)}\.md", rel) is not None
+    )
+
+
 def allowed(role: str, rel: str) -> bool:
+    if is_own_handoff(role, rel):
+        return True
     return not matches(rel, EXCLUDED.get(role, ())) and matches(rel, ZONES[role])
 
 

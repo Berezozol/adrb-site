@@ -1,7 +1,7 @@
 ---
 name: impeccable-asset-producer
 description: Produces clean reusable raster assets from approved Impeccable mock references without redesigning the direction.
-model: inherit
+model: sonnet
 effort: medium
 maxTurns: 24
 ---
