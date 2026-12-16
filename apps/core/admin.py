@@ -11,6 +11,7 @@ from unfold.admin import ModelAdmin, StackedInline
 from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
 
 from apps.core.admin_base import TranslatedModelAdmin
+from apps.core.monitoring import MONITORED_SOURCES, row_reasons
 
 from .models import SiteSettings, SourceStatus, UserProfile
 
@@ -63,11 +64,17 @@ class SourceStatusAdmin(ModelAdmin):
         "last_error_at",
         "consecutive_failures",
         "is_stale_now",
+        "needs_attention",
     )
 
     @admin.display(boolean=True, description=_("Stale"))
     def is_stale_now(self, obj: SourceStatus) -> bool:
         return obj.is_stale(timezone.now())
+
+    @admin.display(boolean=True, description=_("Needs attention"))
+    def needs_attention(self, obj: SourceStatus) -> bool:
+        """Same rule as the alerts (``apps.core.monitoring``); unknown sources never alert."""
+        return obj.source in MONITORED_SOURCES and bool(row_reasons(obj, timezone.now()))
 
     def has_add_permission(self, request: HttpRequest) -> bool:
         return False

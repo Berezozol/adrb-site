@@ -7,6 +7,8 @@ from django.utils.safestring import SafeString
 from django.utils.translation import gettext_lazy as _
 from unfold.admin import ModelAdmin
 
+from apps.core.admin_base import safe_url_link
+
 from .models import MarsPhoto
 
 
@@ -38,14 +40,26 @@ class MarsPhotoAdmin(ModelAdmin):
         "camera_code",
         "camera_name",
         "credit",
-        "image_url",
-        "full_image_url",
-        "source_link",
+        "image_url_link",
+        "full_image_url_link",
+        "source_link_link",
         "preview_width",
         "preview_height",
         "fetched_at",
     )
     readonly_fields = tuple(name for name in fields if name != "is_hidden")
+
+    @admin.display(description=MarsPhoto._meta.get_field("image_url").verbose_name)
+    def image_url_link(self, obj: MarsPhoto) -> SafeString | str:
+        return safe_url_link(obj.image_url)
+
+    @admin.display(description=MarsPhoto._meta.get_field("full_image_url").verbose_name)
+    def full_image_url_link(self, obj: MarsPhoto) -> SafeString | str:
+        return safe_url_link(obj.full_image_url)
+
+    @admin.display(description=MarsPhoto._meta.get_field("source_link").verbose_name)
+    def source_link_link(self, obj: MarsPhoto) -> SafeString | str:
+        return safe_url_link(obj.source_link)
 
     @admin.display(description=_("Preview"))
     def preview_thumb(self, obj: MarsPhoto) -> SafeString | str:

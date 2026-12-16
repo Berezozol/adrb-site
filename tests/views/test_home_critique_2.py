@@ -297,7 +297,7 @@ def test_forecast_disclaimer_no_longer_sends_the_visitor_to_the_phone(client, ho
     cover([17, 18, 19], THU)
     sr = home(client, "sr", THU).one("forecast-disclaimer").text
     en = home(client, "en", THU).one("forecast-disclaimer").text
-    assert sr == "Ово је процена на основу прогнозе; о посматрању се одлучује истог вечери."
+    assert sr == "Ово је процена на основу прогнозе; о посматрању се одлучује те исте вечери."
     assert en == (
         "This is an estimate based on the forecast; "
         "the decision to observe is made on the evening itself."

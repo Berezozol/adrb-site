@@ -184,8 +184,10 @@ def test_admin_editor_form_nonce_is_fresh_on_every_request(admin_client, admin_m
 
 
 def test_public_page_policy_has_no_eval_no_nonce_and_forbids_framing(client):
-    header = client.get("/sr/").headers[REPORT_ONLY_HEADER]
+    response = client.get("/sr/")
+    header = response.headers[CSP_HEADER]
 
+    assert REPORT_ONLY_HEADER not in response.headers
     assert "frame-ancestors 'none'" in header
     assert "'unsafe-eval'" not in header
     assert "nonce-" not in header
@@ -293,8 +295,9 @@ def test_admin_editor_form_step_b_importmap_nonce_matches_the_blocking_header(ad
 def test_public_page_is_unaffected_by_step_b(client, step_b):
     response = client.get("/sr/")
 
-    assert "nonce-" not in response.headers[REPORT_ONLY_HEADER]
-    assert CSP_HEADER not in response.headers
+    assert "nonce-" not in response.headers[CSP_HEADER]
+    assert "frame-ancestors 'none'" in response.headers[CSP_HEADER]
+    assert REPORT_ONLY_HEADER not in response.headers
 
 
 def test_admin_with_both_settings_empty_has_no_csp_header(client, settings):

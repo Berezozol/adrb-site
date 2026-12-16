@@ -236,10 +236,10 @@ PERMISSIONS_POLICY: dict[str, list[str]] = {
         "xr-spatial-tracking",
     )
 }
-# CSP of the public site: Report-Only until the policy is proven in browsers. /admin/ gets its own
-# policy (ADMIN_CSP*, ADR 0015); /media/ gets MEDIA_CSP.
-SECURE_CSP: dict[str, Any] = {}
-SECURE_CSP_REPORT_ONLY: dict[str, Any] = {
+# CSP of the public site: blocking. /admin/ gets its own policy (ADMIN_CSP*, ADR 0015); /media/
+# gets MEDIA_CSP. Rollback to Report-Only is a swap of the two values:
+# SECURE_CSP = {}, SECURE_CSP_REPORT_ONLY = <the dict below>.
+SECURE_CSP: dict[str, Any] = {
     "default-src": [CSP.SELF],
     "script-src": [CSP.SELF],
     "style-src": [CSP.SELF],
@@ -251,6 +251,7 @@ SECURE_CSP_REPORT_ONLY: dict[str, Any] = {
     "form-action": [CSP.SELF],
     "frame-ancestors": [CSP.NONE],
 }
+SECURE_CSP_REPORT_ONLY: dict[str, Any] = {}
 # CSP of /admin/ (ADR 0015). 'unsafe-eval' is for Alpine/htmx, style 'unsafe-inline' for inline
 # <style> and style attributes; CSP.NONCE is for the importmap of the rich-text editor
 # (CSPNonceMediaMixin). Step B: blocking. Rollback to step A (Report-Only) is a swap of the two
@@ -303,4 +304,6 @@ UNFOLD = {
     "SITE_TITLE": _("ADRB administration"),
     "SITE_HEADER": _("ADRB administration"),
     "STYLES": [lambda request: static("css/admin.css")],
+    # Red label in the header when a data source needs attention (stage 9).
+    "ENVIRONMENT": "apps.core.monitoring.admin_environment",
 }

@@ -319,3 +319,35 @@ html.dark body.login h1 span.tracking-tight,
 html.dark body.login a[href="/"] {
   color: var(--color-primary-400);
 }
+
+/* ---------- 5. Header source-alert label on narrow screens ---------- */
+/* Unfold's environment label is nowrap and the header is a fixed 4rem row, so with the
+   source alert the text is clipped and the actions overflow 360 px. On a phone the label
+   moves to its own full-width line under the breadcrumbs and actions; the header grows. */
+@media (max-width: 640px) {
+  div.h-16:has(> #header-inner) {
+    height: auto;
+    min-height: 4rem;
+  }
+
+  #header-inner > div:has(> div.ml-auto.flex-row > span.whitespace-nowrap.uppercase) {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+
+  /* Dissolve Unfold's wrapper so the label and the actions become items of the header row. */
+  #header-inner > div > div.ml-auto.flex-row:has(> span.whitespace-nowrap.uppercase) {
+    display: contents;
+  }
+
+  div.ml-auto.flex-row > span.whitespace-nowrap.uppercase {
+    order: 10;
+    flex: 0 0 100%;
+    box-sizing: border-box;
+    white-space: normal;
+    height: auto;
+    line-height: 1.25rem;
+    padding-block: 0.25rem;
+    text-align: center;
+  }
+}

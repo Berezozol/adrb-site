@@ -6,6 +6,8 @@ from typing import Any
 
 from django.http import HttpRequest, HttpResponse
 from django.middleware.csp import get_nonce
+from django.utils.html import format_html
+from django.utils.safestring import SafeString
 from js_asset.media import Media
 from modeltranslation.admin import TabbedTranslationAdmin
 from unfold.admin import ModelAdmin
@@ -38,3 +40,16 @@ class TranslatedModelAdmin(CSPNonceMediaMixin, TabbedTranslationAdmin, ModelAdmi
     through ``UNFOLD["STYLES"]`` in the settings, not through ``Media``. Rolling the theme back
     means changing this one base class (plus ``INSTALLED_APPS`` and ``UNFOLD``).
     """
+
+
+def safe_url_link(url: str) -> SafeString | str:
+    """Readonly-field helper: a link for http(s) URLs, plain escaped text for anything else.
+
+    Other schemes (``javascript:``, ``data:``, ``vbscript:``, scheme-relative ``//host``) are
+    shown as text, never as ``href``. An empty value is shown as a dash.
+    """
+    if not url:
+        return "—"
+    if url.lower().startswith(("http://", "https://")):
+        return format_html('<a href="{0}" rel="noopener noreferrer" target="_blank">{0}</a>', url)
+    return format_html("{}", url)

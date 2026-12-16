@@ -2,7 +2,8 @@
 # Build context is the repository root. Targets: dev, prod.
 
 # supercronic is downloaded in a throwaway stage so curl stays out of the final images.
-FROM python:3.13-slim AS supercronic
+# tag 3.13-slim, digest of 2026-12-15
+FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS supercronic
 ARG SUPERCRONIC_VERSION=v0.2.51
 ARG TARGETARCH
 RUN apt-get update \
@@ -20,8 +21,10 @@ RUN set -eu; \
     echo "${SHA1}  /supercronic" | sha1sum -c -; \
     chmod +x /supercronic
 
-FROM python:3.13-slim AS base
-COPY --from=ghcr.io/astral-sh/uv:0.13.9 /uv /uvx /bin/
+# tag 3.13-slim, digest of 2026-12-15
+FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS base
+# tag 0.13.9, digest of 2026-12-15
+COPY --from=ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d /uv /uvx /bin/
 COPY --from=supercronic /supercronic /usr/local/bin/supercronic
 ENV UV_PYTHON_DOWNLOADS=never \
     UV_LINK_MODE=copy \
@@ -74,4 +77,6 @@ RUN useradd --system --uid 10001 --home-dir /app --shell /usr/sbin/nologin app \
 USER app
 ENV DJANGO_SETTINGS_MODULE=config.settings.prod
 EXPOSE 8000
+# Keep in step with docker-compose.yml: 3 sync workers; one 49 MP photo upload takes up to
+# ~450 MB per worker, which is what mem_limit of web (1536m) is sized for. Change both together.
 CMD ["gunicorn", "config.wsgi:application", "-b", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-"]

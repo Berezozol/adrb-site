@@ -30,6 +30,9 @@ _FORMATS = sorted(set(EXTENSION_FORMATS.values()))
 MAX_PIXELS = 50_000_000
 PHOTO_EXTENSIONS = ["jpg", "jpeg", "png", "webp"]
 PHOTO_MAX_BYTES = 5 * 1024 * 1024
+# An ICC profile larger than this (or with a broken header) is dropped; the photo is still accepted.
+PHOTO_ICC_MAX_BYTES = 1024 * 1024
+_ICC_HEADER_SIZE = 128
 # Only data needed to render the picture correctly is kept; everything else is dropped.
 _KEPT_INFO = ("icc_profile", "transparency")
 
@@ -109,6 +112,29 @@ def validate_photo_image(photo: Any) -> None:
             photo.seek(0)
 
 
+def _safe_icc_profile(data: bytes | None) -> bytes | None:
+    """Return ``data`` if it looks like a sane ICC profile, else None (and log a WARNING).
+
+    Sane: at most PHOTO_ICC_MAX_BYTES, a full 128-byte header, the declared size (bytes 0-3,
+    big-endian) equal to the real length and the ``acsp`` signature at bytes 36-39.
+    """
+    if not data:
+        return None
+    reason = ""
+    if len(data) > PHOTO_ICC_MAX_BYTES:
+        reason = "too large"
+    elif len(data) < _ICC_HEADER_SIZE:
+        reason = "shorter than the ICC header"
+    elif int.from_bytes(data[0:4], "big") != len(data):
+        reason = "declared size differs from the length"
+    elif data[36:40] != b"acsp":
+        reason = "wrong signature"
+    if reason:
+        logger.warning("Dropped ICC profile (%d bytes): %s", len(data), reason)
+        return None
+    return bytes(data)
+
+
 def strip_image_metadata(data: Any, name: str = "photo") -> ContentFile[bytes]:
     """Return a re-encoded copy of an image without metadata, rotated by its EXIF orientation.
 
@@ -134,7 +160,7 @@ def strip_image_metadata(data: Any, name: str = "photo") -> ContentFile[bytes]:
         options["quality"] = 92
     if image_format == "JPEG":
         options["optimize"] = True
-    icc_profile = image.info.get("icc_profile")
+    icc_profile = _safe_icc_profile(image.info.get("icc_profile"))
     if icc_profile:
         options["icc_profile"] = icc_profile
     buffer = io.BytesIO()

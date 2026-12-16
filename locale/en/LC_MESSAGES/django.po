@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: adrb\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 15:52+0100\n"
+"POT-Creation-Date: 2026-12-16 00:16+0100\n"
 "PO-Revision-Date: 2026-11-21 00:30+0100\n"
 "Last-Translator: ADRB\n"
 "Language-Team: ADRB\n"
@@ -239,27 +239,31 @@ msgstr ""
 msgid "News of the society and texts by our members about observing the sky."
 msgstr ""
 
-#: apps/core/admin.py:23
+#: apps/core/admin.py:24
 msgid "Contacts"
 msgstr ""
 
-#: apps/core/admin.py:35
+#: apps/core/admin.py:36
 msgid "Requisites"
 msgstr ""
 
-#: apps/core/admin.py:36
+#: apps/core/admin.py:37
 msgid "Social networks"
 msgstr ""
 
-#: apps/core/admin.py:37 apps/society/models.py:217
+#: apps/core/admin.py:38 apps/society/models.py:217
 msgid "Location"
 msgstr ""
 
-#: apps/core/admin.py:68
+#: apps/core/admin.py:70
 msgid "Stale"
 msgstr ""
 
-#: apps/core/admin.py:95 apps/core/admin.py:96 apps/core/models.py:170
+#: apps/core/admin.py:74
+msgid "Needs attention"
+msgstr ""
+
+#: apps/core/admin.py:102 apps/core/admin.py:103 apps/core/models.py:177
 msgid "Profile"
 msgstr ""
 
@@ -585,21 +589,21 @@ msgstr "%(day)s %(month)s"
 msgid "%(day)s %(month)s %(year)s"
 msgstr ""
 
-#: apps/core/images.py:50
+#: apps/core/images.py:53
 #, python-format
 msgid "The photo is larger than %(max)s MB."
 msgstr ""
 
-#: apps/core/images.py:62
+#: apps/core/images.py:65
 msgid "The file is not a valid image."
 msgstr ""
 
-#: apps/core/images.py:67
+#: apps/core/images.py:70
 #, python-format
 msgid "The image is too large: at most %(max)s megapixels are allowed."
 msgstr ""
 
-#: apps/core/images.py:94
+#: apps/core/images.py:97
 msgid "The image format does not match the file extension."
 msgstr ""
 
@@ -722,57 +726,64 @@ msgstr ""
 msgid "Site settings"
 msgstr ""
 
-#: apps/core/models.py:95 apps/sky/models.py:30
+#: apps/core/models.py:97 apps/sky/models.py:30
 msgid "Source"
 msgstr ""
 
-#: apps/core/models.py:96
+#: apps/core/models.py:98
 msgid "Expected update interval"
 msgstr ""
 
-#: apps/core/models.py:97
+#: apps/core/models.py:99
 msgid "Last attempt"
 msgstr ""
 
-#: apps/core/models.py:98
+#: apps/core/models.py:100
 msgid "Last success"
 msgstr ""
 
-#: apps/core/models.py:99
+#: apps/core/models.py:101
 msgid "Last error"
 msgstr ""
 
-#: apps/core/models.py:100
+#: apps/core/models.py:102
 msgid "Last error message"
 msgstr ""
 
-#: apps/core/models.py:101
+#: apps/core/models.py:103
 msgid "Consecutive failures"
 msgstr ""
 
-#: apps/core/models.py:104
+#: apps/core/models.py:106
 msgid "Source status"
 msgstr ""
 
-#: apps/core/models.py:105
+#: apps/core/models.py:107
 msgid "Source statuses"
 msgstr ""
 
-#: apps/core/models.py:160
+#: apps/core/models.py:167
 msgid "User"
 msgstr ""
 
-#: apps/core/models.py:163 apps/society/models.py:117
+#: apps/core/models.py:170 apps/society/models.py:117
 msgid "Role"
 msgstr ""
 
-#: apps/core/models.py:166
+#: apps/core/models.py:173
 msgid "Shown in brackets after the name, e.g. “society member”."
 msgstr ""
 
-#: apps/core/models.py:171
+#: apps/core/models.py:178
 msgid "Profiles"
 msgstr ""
+
+#: apps/core/monitoring.py:76
+#, python-format
+msgid "%(count)d data source needs attention"
+msgid_plural "%(count)d data sources need attention"
+msgstr[0] ""
+msgstr[1] ""
 
 #: apps/events/admin.py:49
 msgid "Service information"
@@ -890,6 +901,8 @@ msgid ""
 "Lectures, courses, public observing and meetings of the Astronomical Society "
 "“Rudjer Bošković”."
 msgstr ""
+"Lectures, courses, public observing and meetings of the Astronomical Society "
+"“Ruđer Bošković”."
 
 #: apps/events/views.py:51
 msgid "All"
@@ -899,11 +912,11 @@ msgstr ""
 msgid "ADRB events"
 msgstr ""
 
-#: apps/mars/admin.py:50 apps/mars/models.py:64
+#: apps/mars/admin.py:64 apps/mars/models.py:64
 msgid "Preview"
 msgstr ""
 
-#: apps/mars/admin.py:56
+#: apps/mars/admin.py:70
 msgid "Has preview"
 msgstr ""
 
@@ -2035,7 +2048,7 @@ msgstr ""
 
 #: apps/society/models.py:220
 msgid "Used at public observations"
-msgstr ""
+msgstr "Used at public observing"
 
 #: apps/society/models.py:222
 msgid "Shown with a mark on the telescopes page."
@@ -2245,7 +2258,7 @@ msgstr ""
 msgid "Sunday"
 msgstr ""
 
-#: config/settings/base.py:303 config/settings/base.py:304
+#: config/settings/base.py:304 config/settings/base.py:305
 msgid "ADRB administration"
 msgstr ""
 
@@ -2616,6 +2629,8 @@ msgid ""
 "Archive of events of the Astronomical Society “Rudjer Bošković”, from the "
 "newest to the oldest."
 msgstr ""
+"Archive of events of the Astronomical Society “Ruđer Bošković”, from the "
+"newest to the oldest."
 
 #: templates/events/archive.html:12
 msgid "Archive"
@@ -3175,11 +3190,11 @@ msgstr ""
 
 #: templates/society/_home_membership.html:2
 msgid "Become part of the society"
-msgstr ""
+msgstr "Join the society"
 
 #: templates/society/_home_membership.html:7
 msgid "The amount and contents of the membership are not confirmed."
-msgstr ""
+msgstr "The membership fee and what it includes are not confirmed."
 
 #: templates/society/_home_membership.html:10
 msgid "Ask us about membership"
@@ -3287,6 +3302,9 @@ msgid ""
 "Instruments of the society, in the observatory and portable. The mark “Used "
 "at public observing” means that visitors look through that telescope too."
 msgstr ""
+"The society’s instruments, in the observatory and portable. The “Used at "
+"public observing” mark means that visitors get to look through that "
+"telescope too."
 
 #: templates/society/telescopes.html:15
 msgid "Our instruments"

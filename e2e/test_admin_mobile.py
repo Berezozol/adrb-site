@@ -1,5 +1,7 @@
 """The admin on a 360 px phone: no horizontal scroll in either theme (AC-15), events (AC-16)."""
 
+import re
+
 import pytest
 from playwright.sync_api import expect
 
@@ -55,6 +57,66 @@ def test_admin_page_has_no_horizontal_scroll_on_a_phone(
     expect_admin_theme(page, theme)
 
     assert _scroll_width(page) <= PHONE["width"], f"{name} ({theme}) overflows {PHONE['width']} px"
+
+
+# The sources alert label (``UNFOLD["ENVIRONMENT"]``): the e2e database has no SourceStatus rows,
+# so it is always shown. Unfold draws it as a ``span.rounded-default`` inside the user links.
+ALERT_TEXT = re.compile("пажњу|attention", re.IGNORECASE)
+
+# For the label: its box in the viewport, and the first ancestor box (with a clipping overflow)
+# that does not contain it.
+LABEL_GEOMETRY = """(el) => {
+  const box = el.getBoundingClientRect();
+  const clippers = [];
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const style = getComputedStyle(p);
+    if ([style.overflow, style.overflowX, style.overflowY].some((v) => v !== 'visible')) {
+      const r = p.getBoundingClientRect();
+      if (box.top < r.top - 0.5 || box.bottom > r.bottom + 0.5
+          || box.left < r.left - 0.5 || box.right > r.right + 0.5) {
+        clippers.push({tag: p.tagName, cls: String(p.className).slice(0, 80),
+                       top: r.top, bottom: r.bottom, left: r.left, right: r.right});
+      }
+    }
+  }
+  return {top: box.top, bottom: box.bottom, left: box.left, right: box.right, clippers};
+}"""
+
+
+@pytest.mark.parametrize("theme", THEMES)
+@pytest.mark.parametrize("name", ["index", "person-change-with-photo"])
+def test_sources_alert_label_is_whole_on_a_phone(page, volunteer, admin_content, name, theme):
+    from django.urls import reverse
+
+    url_name, args, _ = PAGES[name]
+    if args == "photo":
+        args = (admin_content.person_with_photo_pk,)
+    page.set_viewport_size(PHONE)
+    use_admin_theme(page, theme)
+    AdminLoginPage(page).log_in(*volunteer)
+    page.goto(reverse(url_name, args=args))
+    expect_admin_theme(page, theme)
+
+    label = page.locator("span.rounded-default").filter(has_text=ALERT_TEXT)
+    expect(label).to_have_count(1)
+    expect(label).to_be_visible()
+    page.evaluate("document.fonts.ready")
+    geometry = label.evaluate(LABEL_GEOMETRY)
+
+    where = f"{name} ({theme}): {geometry}"
+    assert geometry["top"] >= 0, f"label cut by the top edge, {where}"
+    assert geometry["left"] >= 0, f"label cut by the left edge, {where}"
+    assert geometry["right"] <= PHONE["width"], f"label cut by the right edge, {where}"
+    assert geometry["clippers"] == [], f"label clipped by an ancestor, {where}"
+    # What a finger would hit at the top and the bottom of the label is the label itself.
+    for y in (geometry["top"] + 1, geometry["bottom"] - 1):
+        x = (geometry["left"] + geometry["right"]) / 2
+        hit = page.evaluate(
+            "([x, y, el]) => { const t = document.elementFromPoint(x, y);"
+            " return !!t && (t === el || el.contains(t)); }",
+            [x, y, label.element_handle()],
+        )
+        assert hit, f"label is covered at y={y:.0f}, {where}"
 
 
 def test_volunteer_creates_an_event_on_a_phone_in_the_dark_theme(page, volunteer):

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: adrb\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 15:52+0100\n"
+"POT-Creation-Date: 2026-12-16 00:16+0100\n"
 "PO-Revision-Date: 2026-11-21 00:30+0100\n"
 "Last-Translator: ADRB\n"
 "Language-Team: ADRB\n"
@@ -193,7 +193,7 @@ msgstr "Ноћ посматрања не може бити у будућност
 
 #: apps/blog/models.py:244
 msgid "The observing night is too early."
-msgstr "Ноћ посматрања је прерано."
+msgstr "Ноћ посматрања је прерана."
 
 #: apps/blog/models.py:250
 msgid "Choose an author with an account or enter a guest author, not both."
@@ -240,27 +240,31 @@ msgstr "%(name)s (%(role)s)"
 msgid "News of the society and texts by our members about observing the sky."
 msgstr "Вести друштва и текстови наших чланова о посматрању неба."
 
-#: apps/core/admin.py:23
+#: apps/core/admin.py:24
 msgid "Contacts"
 msgstr "Контакти"
 
-#: apps/core/admin.py:35
+#: apps/core/admin.py:36
 msgid "Requisites"
 msgstr "Подаци о друштву"
 
-#: apps/core/admin.py:36
+#: apps/core/admin.py:37
 msgid "Social networks"
 msgstr "Друштвене мреже"
 
-#: apps/core/admin.py:37 apps/society/models.py:217
+#: apps/core/admin.py:38 apps/society/models.py:217
 msgid "Location"
 msgstr "Локација"
 
-#: apps/core/admin.py:68
+#: apps/core/admin.py:70
 msgid "Stale"
 msgstr "Застарело"
 
-#: apps/core/admin.py:95 apps/core/admin.py:96 apps/core/models.py:170
+#: apps/core/admin.py:74
+msgid "Needs attention"
+msgstr "Захтева пажњу"
+
+#: apps/core/admin.py:102 apps/core/admin.py:103 apps/core/models.py:177
 msgid "Profile"
 msgstr "Профил"
 
@@ -594,21 +598,21 @@ msgstr "%(day)s. %(month)s"
 msgid "%(day)s %(month)s %(year)s"
 msgstr "%(day)s. %(month)s %(year)s"
 
-#: apps/core/images.py:50
+#: apps/core/images.py:53
 #, python-format
 msgid "The photo is larger than %(max)s MB."
 msgstr "Фотографија је већа од %(max)s МБ."
 
-#: apps/core/images.py:62
+#: apps/core/images.py:65
 msgid "The file is not a valid image."
 msgstr "Датотека није исправна слика."
 
-#: apps/core/images.py:67
+#: apps/core/images.py:70
 #, python-format
 msgid "The image is too large: at most %(max)s megapixels are allowed."
 msgstr "Слика је превелика: дозвољено је највише %(max)s мегапиксела."
 
-#: apps/core/images.py:94
+#: apps/core/images.py:97
 msgid "The image format does not match the file extension."
 msgstr "Формат слике не одговара наставку датотеке."
 
@@ -739,57 +743,65 @@ msgstr "Географска дужина опсерваторије"
 msgid "Site settings"
 msgstr "Подешавања сајта"
 
-#: apps/core/models.py:95 apps/sky/models.py:30
+#: apps/core/models.py:97 apps/sky/models.py:30
 msgid "Source"
 msgstr "Извор"
 
-#: apps/core/models.py:96
+#: apps/core/models.py:98
 msgid "Expected update interval"
 msgstr "Очекивани интервал ажурирања"
 
-#: apps/core/models.py:97
+#: apps/core/models.py:99
 msgid "Last attempt"
 msgstr "Последњи покушај"
 
-#: apps/core/models.py:98
+#: apps/core/models.py:100
 msgid "Last success"
 msgstr "Последњи успех"
 
-#: apps/core/models.py:99
+#: apps/core/models.py:101
 msgid "Last error"
 msgstr "Последња грешка"
 
-#: apps/core/models.py:100
+#: apps/core/models.py:102
 msgid "Last error message"
 msgstr "Порука о последњој грешци"
 
-#: apps/core/models.py:101
+#: apps/core/models.py:103
 msgid "Consecutive failures"
 msgstr "Узастопни неуспеси"
 
-#: apps/core/models.py:104
+#: apps/core/models.py:106
 msgid "Source status"
 msgstr "Статус извора"
 
-#: apps/core/models.py:105
+#: apps/core/models.py:107
 msgid "Source statuses"
 msgstr "Статуси извора"
 
-#: apps/core/models.py:160
+#: apps/core/models.py:167
 msgid "User"
 msgstr "Корисник"
 
-#: apps/core/models.py:163 apps/society/models.py:117
+#: apps/core/models.py:170 apps/society/models.py:117
 msgid "Role"
 msgstr "Улога"
 
-#: apps/core/models.py:166
+#: apps/core/models.py:173
 msgid "Shown in brackets after the name, e.g. “society member”."
 msgstr "Приказује се у загради иза имена, нпр. „члан друштва“."
 
-#: apps/core/models.py:171
+#: apps/core/models.py:178
 msgid "Profiles"
 msgstr "Профили"
+
+#: apps/core/monitoring.py:76
+#, python-format
+msgid "%(count)d data source needs attention"
+msgid_plural "%(count)d data sources need attention"
+msgstr[0] "%(count)d извор података захтева пажњу"
+msgstr[1] "%(count)d извора података захтевају пажњу"
+msgstr[2] "%(count)d извора података захтева пажњу"
 
 #: apps/events/admin.py:49
 msgid "Service information"
@@ -918,11 +930,11 @@ msgstr "Сви"
 msgid "ADRB events"
 msgstr "АДРБ — догађаји"
 
-#: apps/mars/admin.py:50 apps/mars/models.py:64
+#: apps/mars/admin.py:64 apps/mars/models.py:64
 msgid "Preview"
 msgstr "Преглед"
 
-#: apps/mars/admin.py:56
+#: apps/mars/admin.py:70
 msgid "Has preview"
 msgstr "Има преглед"
 
@@ -1570,7 +1582,7 @@ msgstr "Падавине, mm"
 
 #: apps/sky/models.py:85
 msgid "Precipitation type"
-msgstr "Тип падавина"
+msgstr "Врста падавина"
 
 #: apps/sky/models.py:88 apps/sky/models.py:307
 msgid "Wind speed, m/s"
@@ -1578,7 +1590,7 @@ msgstr "Брзина ветра, m/s"
 
 #: apps/sky/models.py:90 apps/sky/models.py:302
 msgid "Seeing (1 is best)"
-msgstr "Seeing (1 је најбоље)"
+msgstr "Мирноћа ваздуха (seeing, 1 је најбоље)"
 
 #: apps/sky/models.py:92 apps/sky/models.py:304
 msgid "Transparency (1 is best)"
@@ -1643,7 +1655,7 @@ msgstr "Сатурн"
 
 #: apps/sky/models.py:155 apps/sky/models.py:216
 msgid "Night of"
-msgstr "Ноћ између дана"
+msgstr "Ноћ од датума"
 
 #: apps/sky/models.py:157
 msgid "The evening date; the night ends the next morning."
@@ -2016,7 +2028,7 @@ msgstr "Људи"
 
 #: apps/society/models.py:150
 msgid "The end year cannot be earlier than the start year."
-msgstr "Крајња година не може бити раније од почетне."
+msgstr "Крајња година не може бити ранија од почетне."
 
 #: apps/society/models.py:179
 #, python-format
@@ -2142,7 +2154,7 @@ msgstr "Цене"
 
 #: apps/society/models.py:298
 msgid "The end date cannot be earlier than the start date."
-msgstr "Крајњи датум не може бити раније од почетног."
+msgstr "Крајњи датум не може бити ранији од почетног."
 
 #: apps/society/models.py:322
 msgid "All year"
@@ -2281,7 +2293,7 @@ msgstr "субота"
 msgid "Sunday"
 msgstr "недеља"
 
-#: config/settings/base.py:303 config/settings/base.py:304
+#: config/settings/base.py:304 config/settings/base.py:305
 msgid "ADRB administration"
 msgstr "Администрација АДРБ"
 
@@ -2625,7 +2637,7 @@ msgstr "Најближе · %(date)s, %(time)s"
 
 #: templates/events/_filter.html:1
 msgid "Event type"
-msgstr "Тип догађаја"
+msgstr "Врста догађаја"
 
 #: templates/events/_home_events.html:3 templates/events/list.html:16
 msgid "Upcoming events"
@@ -3162,7 +3174,7 @@ msgid ""
 "This is an estimate based on the forecast; the decision to observe is made "
 "on the evening itself."
 msgstr ""
-"Ово је процена на основу прогнозе; о посматрању се одлучује истог вечери."
+"Ово је процена на основу прогнозе; о посматрању се одлучује те исте вечери."
 
 #: templates/sky/forecast.html:14
 msgid "The next three nights"
@@ -3396,7 +3408,7 @@ msgstr "Жижна даљина"
 
 #: templates/society/telescopes.html:31
 msgid "Focal ratio"
-msgstr "Светлосна моћ"
+msgstr "Жижни однос"
 
 #: templates/society/telescopes.html:44
 msgid "The list of telescopes is being prepared."

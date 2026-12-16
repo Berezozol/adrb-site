@@ -103,7 +103,7 @@ Debug: add `--headed`; single file: `... pytest e2e/test_theme.py`.
   `ForecastRecord`, `Group`, `SiteSettings`; read-only models only as list/view pages). Light/dark x
   `sr`/`en`. `test_collector_sees_a_violation` is the canary; `test_policy_is_enforced` demands the
   blocking `Content-Security-Policy` header (no skip: a fallback to Report-Only fails).
-- `test_csp_report_only.py`: the public pages' Report-Only policy produces no violations.
+- `test_csp_site.py`: the public pages are served under a blocking Content-Security-Policy: no violations in 18 pages x 2 themes; the theme button, the hero sky and the Moon month still work.
 - `test_admin_a11y_known.py`: full axe (all rules, any impact) on the admin login and signed-in
   pages. It blocks: any rule outside `KNOWN_ADMIN_AXE_RULES` fails the test, so a new finding of
   the theme or of our code shows up at once; the known rules are listed there with the reason.

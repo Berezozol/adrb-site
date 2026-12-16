@@ -20,7 +20,20 @@
 		file_server
 	}
 
+	# Admin forms send the cover and up to 12 photos in one POST: 13 x 5 MiB + fields (stage 9).
+	# Keep 70MB >= 13 x PHOTO_MAX_BYTES (guard: tests/unit/test_infra_pins.py).
+	handle /admin/* {
+		request_body {
+			max_size 70MB
+		}
+		reverse_proxy web:8000
+	}
+
+	# The public site has no POST forms.
 	handle {
+		request_body {
+			max_size 1MB
+		}
 		reverse_proxy web:8000
 	}
 }

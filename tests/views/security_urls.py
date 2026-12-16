@@ -6,13 +6,13 @@ from django.urls import path
 from config.urls import urlpatterns as site_urlpatterns
 
 PRESET_PERMISSIONS_POLICY = "camera=(self)"
-PRESET_CSP_REPORT_ONLY = "default-src 'none'"
+PRESET_CSP = "default-src 'none'"
 
 
 def preset_headers(request: HttpRequest) -> HttpResponse:
     response = HttpResponse("preset")
     response["Permissions-Policy"] = PRESET_PERMISSIONS_POLICY
-    response["Content-Security-Policy-Report-Only"] = PRESET_CSP_REPORT_ONLY
+    response["Content-Security-Policy"] = PRESET_CSP
     return response
 
 

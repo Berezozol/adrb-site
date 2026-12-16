@@ -758,8 +758,7 @@ def test_head_rss_link_follows_site_url(client, settings):
 
 
 LIST_DESCRIPTION_EN = (
-    "Lectures, courses, public observing and meetings of the Astronomical Society "
-    "“Rudjer Bošković”."
+    "Lectures, courses, public observing and meetings of the Astronomical Society “Ruđer Bošković”."
 )
 
 

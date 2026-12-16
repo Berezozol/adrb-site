@@ -90,6 +90,8 @@ class SourceStatus(models.Model):
 
     # Data is stale when the last success is older than this many expected intervals.
     STALE_FACTOR = 3
+    # This many failed refreshes in a row raise an alert (see apps.core.monitoring).
+    ALERT_FAILURES = 3
     MAX_ERROR_LENGTH = 500
 
     source = models.CharField(_("Source"), max_length=40, unique=True)
@@ -113,6 +115,11 @@ class SourceStatus(models.Model):
         if self.last_success_at is None:
             return True
         return now - self.last_success_at > self.STALE_FACTOR * self.expected_interval
+
+    @property
+    def has_alert_failures(self) -> bool:
+        """True after ALERT_FAILURES or more consecutive failures (staleness is checked apart)."""
+        return self.consecutive_failures >= self.ALERT_FAILURES
 
     @classmethod
     def record_success(cls, source: str, interval: timedelta, now: datetime) -> SourceStatus:

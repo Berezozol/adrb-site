@@ -39,7 +39,8 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17-alpine
+        # tag 17-alpine, digest of 2026-12-15
+        image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
         env:
           POSTGRES_DB: adrb
           POSTGRES_USER: adrb
@@ -92,7 +93,8 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17-alpine
+        # tag 17-alpine, digest of 2026-12-15
+        image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
         env:
           POSTGRES_DB: adrb
           POSTGRES_USER: adrb
@@ -168,6 +170,24 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+      - name: infra-config
+        # Compose limits (AC-15) and Caddyfile syntax (AC-16). Runs once, not per matrix target.
+        if: ${{ matrix.target == 'prod' }}
+        env:
+          CADDY_IMAGE: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+        run: |
+          cp .env.example .env
+          docker compose -f docker-compose.yml config --format json > "$RUNNER_TEMP/compose.json"
+          # compose prints mem_limit as a string of bytes: 1536m, 1g, 512m, 128m.
+          jq -e '
+            (.services.web.mem_limit | tostring) == "1610612736" and
+            (.services.scheduler.mem_limit | tostring) == "1073741824" and
+            (.services.db.mem_limit | tostring) == "536870912" and
+            (.services.caddy.mem_limit | tostring) == "134217728" and
+            (.services.web.command | join(" ") | test("--workers 3"))
+          ' "$RUNNER_TEMP/compose.json"
+          docker run --rm -v "$PWD/infra/Caddyfile:/etc/caddy/Caddyfile:ro" "$CADDY_IMAGE" \
+            caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
       - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:

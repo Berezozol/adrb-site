@@ -1,0 +1,19 @@
+# Monthly update PRs for pinned base images and pinned actions (stage 9).
+# Dependabot does not touch docker-compose.dev.yml pins: there are none by design.
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3

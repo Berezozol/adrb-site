@@ -73,6 +73,7 @@ def test_source_status_list_shows_every_source_with_the_columns_of_the_spec(admi
         "last_error_at",
         "consecutive_failures",
         "is_stale_now",
+        "needs_attention",
     ]
     assert _cells(response, "source") == ["7timer", "mars", "open-meteo"]
     assert sorted(_cells(response, "consecutive_failures")) == ["0", "0", "1"]
